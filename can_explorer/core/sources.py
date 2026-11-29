@@ -62,50 +62,102 @@ def _queue_socketcand_frames(bus, text: str, convert) -> str:
         text = text[end + 1 :]
 
 
-# --------------------------------------------------------------------------------------------------
-# CAN FD support for the socketcand interface (SocketCanDaemonBus)
-#
-# Where:  can_explorer/core/sources.py
-# How:    1. Replace the previous version of this block (if present) or paste it directly above the
-#            existing function `_patch_socketcand()`.
-#         2. Call `_patch_socketcand_fd()` on the line BEFORE the existing module-level call
-#            `_patch_socketcand()`. The order matters: `_patch_socketcand()` captures
-#            `convert_ascii_message_to_can_message` when it runs, so the extended converter must
-#            already be in place.
-#
-# Requires socketcand with CAN FD support in raw mode (master since 343fad6,
-# "doc: document CAN FD frames in raw mode"). Protocol as documented in doc/protocol.md:
-#   receive:  < fdframe can_id flags seconds.useconds [data] >   data uppercase hex, no spaces
-#   send:     < fdsend can_id flags len [data]* >                len decimal, data hex with spaces
-#   flags:    hex, 0x01 = CANFD_BRS (bit rate switch), 0x02 = CANFD_ESI (error state indicator)
-# With an older socketcand nothing changes: classic frames keep working, CAN FD frames simply
-# never arrive.
-# --------------------------------------------------------------------------------------------------
+# Valid CAN FD payload lengths (DLC 0..15)
+_SOCKETCAND_FD_LENGTHS = (0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 24, 32, 48, 64)
+# socketcand's CAN FD flags (linux/can.h)
+_CANFD_BRS = 0x01
+_CANFD_ESI = 0x02
+# An unfinished '< ... >' message longer than this is garbage: no socketcand message (a 64-byte CAN FD frame is about
+# 170 characters) comes close, so the receive buffer cannot grow without bound on a corrupt stream
+_SOCKETCAND_MAX_PENDING = 512
 
-_SOCKETCAND_CANFD_BRS = 0x01
-_SOCKETCAND_CANFD_ESI = 0x02
-_SOCKETCAND_CANFD_MAX_LEN = 64
+
+def _socketcand_fd_length(length: int) -> int:
+    """Return the smallest valid CAN FD payload length that holds `length` bytes."""
+    for valid in _SOCKETCAND_FD_LENGTHS:
+        if valid >= length:
+            return valid
+    raise ValueError(f'A CAN FD frame carries at most 64 bytes, got {length}')
+
+
+def _parse_socketcand_fd_frame(text: str) -> tuple[Optional[can.Message], bool]:
+    """Parse socketcand's '< fdframe ... >' raw-mode message into a CAN FD can.Message (None if it is malformed).
+
+    Returns the message and whether it came in the legacy format.
+
+    Current socketcand sends '< fdframe ID FLAGS SECS.USECS DATA >' (FLAGS hex: 0x01 BRS, 0x02 ESI). Its 2020
+    rawmode-canfd branch sent '< fdframe ID SECS.USECS DATA >' without flags; both are accepted, told apart by the
+    second field (a timestamp has a dot, flags have none).
+    """
+    if not text.endswith('>'):
+        logger.warning(f'socketcand: incomplete CAN FD frame {text!r}')
+        return None, False
+    parts = text[len('< fdframe ') : -1].split()
+    legacy = False
+    try:
+        legacy = '.' in parts[1]
+        if legacy:
+            identifier, flags, timestamp, data = parts[0], 0, parts[1], parts[2:]
+        else:
+            identifier, flags, timestamp, data = parts[0], int(parts[1], 16), parts[2], parts[3:]
+        if len(data) > 1:
+            raise ValueError('unexpected field after the data')
+        message = can.Message(
+            timestamp=float(timestamp),
+            arbitration_id=int(identifier, 16) & 0x1FFFFFFF,
+            is_extended_id=len(identifier) == 8,
+            is_fd=True,
+            bitrate_switch=bool(flags & _CANFD_BRS),
+            error_state_indicator=bool(flags & _CANFD_ESI),
+            data=bytes.fromhex(data[0]) if data else b'',
+            is_rx=True,
+            check=True,
+        )
+    except (IndexError, ValueError) as error:
+        logger.warning(f'socketcand: cannot parse CAN FD frame {text!r}: {error}')
+        return None, legacy
+    return message, legacy
+
+
+def _socketcand_fd_command(msg: can.Message, legacy: bool = False) -> str:
+    """The raw-mode command that sends the CAN FD frame `msg`.
+
+    Current socketcand takes '< fdsend ID FLAGS LEN B0 B1 ... >' (FLAGS and bytes hex, LEN decimal); its 2020
+    rawmode-canfd branch took '< sendfd ID LEN B0 B1 ... >' without flags (`legacy`). The data is zero-padded to a
+    valid CAN FD length, which the legacy branch requires and current socketcand would do itself.
+    """
+    length = _socketcand_fd_length(len(msg.data))
+    data = bytes(msg.data).ljust(length, b'\x00')
+    if msg.is_extended_id:
+        identifier = f'{msg.arbitration_id & 0x1FFFFFFF:08X}'
+    else:
+        identifier = f'{msg.arbitration_id & 0x7FF:03X}'
+    fields = [identifier]
+    if not legacy:
+        flags = (_CANFD_BRS if msg.bitrate_switch else 0) | (_CANFD_ESI if msg.error_state_indicator else 0)
+        fields.append(f'{flags:02X}')
+    fields.append(str(length))
+    fields.extend(f'{byte:02X}' for byte in data)
+    return f'< {"sendfd" if legacy else "fdsend"} {" ".join(fields)} >'
 
 
 def _patch_socketcand_fd() -> None:
-    """Teach python-can's SocketCanDaemonBus the CAN FD messages of socketcand's raw mode.
+    """Teach python-can's SocketCanDaemonBus the CAN FD frames of socketcand's raw mode.
 
-    python-can only knows '< frame ... >' and '< send ... >': it drops received '< fdframe ... >'
-    messages and cannot send CAN FD frames. The patch
+    python-can only knows '< frame ... >' and '< send ... >': it drops received CAN FD frames and cannot send any.
+    socketcand passes CAN FD frames when the CAN interface on its side is in FD mode (MTU of CANFD_MTU, e.g.
+    'ip link set can0 type can bitrate 500000 dbitrate 2000000 fd on'); with a socketcand or an interface without
+    CAN FD, nothing changes: classic frames keep working and CAN FD frames never arrive.
 
-      * wraps convert_ascii_message_to_can_message so that '< fdframe ... >' becomes a
-        can.Message with is_fd=True, bitrate_switch and error_state_indicator taken from the flags
-        (all other messages go to the original converter),
-      * replaces _recv_internal with a parser that splits the TCP stream at '< ... >' and runs
-        every complete message through the converter, raising can.CanOperationError on socket
-        errors like the original implementation,
-      * routes messages with is_fd=True to '< fdsend ... >'; classic frames still use the original
-        send(). socketcand pads payloads to the next valid CAN FD length itself.
-
-    Must run before _patch_socketcand(), which captures the converter.
+    The patch
+      * wraps convert_ascii_message_to_can_message so that '< fdframe ... >' becomes a CAN FD can.Message (all other
+        messages go to the original converter),
+      * replaces _recv_internal with a parser that splits the TCP stream at '< ... >', runs every complete message
+        through the converter and reports a closed connection instead of spinning on it,
+      * sends messages with is_fd=True as '< fdsend ... >' — or as the legacy '< sendfd ... >' once the server has
+        shown it speaks the 2020 rawmode-canfd format; classic frames still use the original send().
     """
     import select
-    import socket
 
     try:
         from can.interfaces.socketcand import socketcand as module
@@ -118,46 +170,24 @@ def _patch_socketcand_fd() -> None:
         return
 
     def convert(text: str):
-        if not text.startswith('< fdframe '):
-            return original_convert(text)
-        if not text.endswith('>'):
-            logger.warning(f'socketcand: incomplete CAN FD frame {text!r}')
-            return None
-        parts = text[len('< fdframe ') : -1].split()
-        try:
-            identifier = parts[0]
-            flags = int(parts[1], 16)
-            timestamp = float(parts[2])
-            data = bytes.fromhex(parts[3]) if len(parts) > 3 else b''
-            return can.Message(
-                timestamp=timestamp,
-                arbitration_id=int(identifier, 16),
-                is_extended_id=len(identifier) == 8,
-                is_fd=True,
-                bitrate_switch=bool(flags & _SOCKETCAND_CANFD_BRS),
-                error_state_indicator=bool(flags & _SOCKETCAND_CANFD_ESI),
-                data=data,
-                is_rx=True,
-            )
-        except (IndexError, ValueError) as error:
-            logger.warning(f'socketcand: cannot parse CAN FD frame {text!r}: {error}')
-            return None
+        if text.startswith('< fdframe '):
+            return _parse_socketcand_fd_frame(text)[0]
+        return original_convert(text)
 
     def queue_frames(bus, text: str) -> str:
-        """Move the complete '< ... >' messages of `text` into the receive queue; return the rest."""
-        queue = bus._SocketCanDaemonBus__message_buffer
-        while True:
-            start = text.find('<')
-            if start == -1:
-                return ''
-            end = text.find('>', start)
-            if end == -1:
-                return text[start:]
-            message = convert(text[start : end + 1])
-            if message is not None:
-                message.channel = bus.channel
-                queue.append(message)
-            text = text[end + 1 :]
+        def convert_and_note_format(message_text: str):
+            if not message_text.startswith('< fdframe '):
+                return original_convert(message_text)
+            message, legacy = _parse_socketcand_fd_frame(message_text)
+            if message is not None and legacy:
+                bus._canexplorer_fd_legacy = True  # this server answers '< sendfd ... >', not '< fdsend ... >'
+            return message
+
+        rest = _queue_socketcand_frames(bus, text, convert_and_note_format)
+        if len(rest) > _SOCKETCAND_MAX_PENDING:
+            logger.warning(f'socketcand: discarding unterminated message {rest[:80]!r}…')
+            return ''
+        return rest
 
     def recv_internal(self, timeout):
         queue = self._SocketCanDaemonBus__message_buffer
@@ -173,15 +203,13 @@ def _patch_socketcand_fd() -> None:
                 try:
                     sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_QUICKACK, 1)
                 except OSError:
-                    pass
+                    pass  # only a latency tweak: never lose the chunk just received over it
             text = chunk.decode('ascii')
         except (OSError, UnicodeDecodeError) as error:
             raise can.CanOperationError(f'socketcand: receiving failed: {error}') from error
         if not chunk:
             raise can.CanOperationError('socketcand: connection closed by the server')
-        self._SocketCanDaemonBus__receive_buffer = queue_frames(
-            self, self._SocketCanDaemonBus__receive_buffer + text
-        )
+        self._SocketCanDaemonBus__receive_buffer = queue_frames(self, self._SocketCanDaemonBus__receive_buffer + text)
         if queue:
             return queue.popleft(), False
         return None, False
@@ -191,20 +219,9 @@ def _patch_socketcand_fd() -> None:
     def send(self, msg, timeout=None):
         if not msg.is_fd:
             return original_send(self, msg, timeout)
-        length = len(msg.data)
-        if length > _SOCKETCAND_CANFD_MAX_LEN:
-            raise ValueError(f'A CAN FD frame carries at most 64 bytes, got {length}')
-        if msg.is_extended_id:
-            identifier = f'{msg.arbitration_id & 0x1FFFFFFF:08X}'
-        else:
-            identifier = f'{msg.arbitration_id & 0x7FF:03X}'
-        flags = (_SOCKETCAND_CANFD_BRS if msg.bitrate_switch else 0) | (
-            _SOCKETCAND_CANFD_ESI if msg.error_state_indicator else 0
-        )
-        payload = ''.join(f' {byte:x}' for byte in msg.data)
-        command = f'< fdsend {identifier} {flags:02X} {length}{payload} >'
+        command = _socketcand_fd_command(msg, legacy=getattr(self, '_canexplorer_fd_legacy', False))
         try:
-            self._SocketCanDaemonBus__socket.sendall(command.encode('ascii'))
+            self._tcp_send(command)
         except OSError as error:
             raise can.CanOperationError(f'socketcand: sending failed: {error}') from error
 
@@ -225,7 +242,6 @@ def _patch_socketcand() -> None:
         from can.interfaces.socketcand import socketcand as module
 
         bus_class = module.SocketCanDaemonBus
-        convert = module.convert_ascii_message_to_can_message
     except (ImportError, AttributeError):
         return
     if getattr(bus_class, '_canexplorer_patched', False):
@@ -245,10 +261,13 @@ def _patch_socketcand() -> None:
             buffer += chunk
         index = buffer.find(msg)
         rest = buffer[:index] + buffer[index + len(msg) :]
-        self._SocketCanDaemonBus__receive_buffer = _queue_socketcand_frames(self, rest, convert)
+        self._SocketCanDaemonBus__receive_buffer = _queue_socketcand_frames(
+            self, rest, module.convert_ascii_message_to_can_message
+        )
 
     bus_class._expect_msg = _expect_msg
     bus_class._canexplorer_patched = True
+
 
 _patch_socketcand_fd()
 _patch_socketcand()

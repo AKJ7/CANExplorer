@@ -15,6 +15,16 @@ development stages are listed by date and commit, newest first.
   through the read-only MCP tools: survey the bus, find the fields, work out what they mean from marked actions or
   a reference, confirm the layout, and save a DBC that records the evidence for each signal. A test checks that the
   skill only names tools the server has.
+- **CAN FD over socketcand**: *SocketCanDaemonBus* now receives and sends CAN FD frames in socketcand's raw mode
+  (`< fdframe … >` / `< fdsend … >`, with the BRS and ESI flags). Payloads are padded to a valid CAN FD length.
+  The flagless format of socketcand's 2020 `rawmode-canfd` branch (`< sendfd … >`) is recognised and used once the
+  server sends it. The remote interface must be in FD mode; socketcand drops FD frames sent to a classic bus
+  without reporting an error.
+
+### Fixed
+
+- socketcand: a closed connection or a read error now raises a `CanOperationError` instead of spinning or
+  reporting a generic error, and an unterminated message can no longer make the receive buffer grow without bound.
 
 ## [1.11.0] – 2026-11-22
 

@@ -3,7 +3,6 @@ manifests must stay valid JSON in step with the package version."""
 
 import json
 import re
-import tomllib
 import uuid
 from pathlib import Path
 
@@ -57,5 +56,8 @@ def test_manifests_valid_and_versioned():
     marketplace = json.loads((ROOT / '.claude-plugin' / 'marketplace.json').read_text(encoding='utf-8'))
     plugin = json.loads((PLUGIN / '.claude-plugin' / 'plugin.json').read_text(encoding='utf-8'))
     assert [entry['source'] for entry in marketplace['plugins']] == ['./plugins/canexplorer']
-    version = tomllib.loads((ROOT / 'pyproject.toml').read_text(encoding='utf-8'))['project']['version']
+    # not tomllib: it is Python 3.11+ and the package supports 3.10
+    pyproject = (ROOT / 'pyproject.toml').read_text(encoding='utf-8')
+    project = re.search(r'^\[project\]\n(.*?)(?=^\[)', pyproject, re.M | re.S)
+    version = re.search(r'^version\s*=\s*"([^"]+)"', project.group(1), re.M).group(1)
     assert plugin['version'] == version

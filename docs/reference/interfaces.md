@@ -42,7 +42,7 @@ the first column. Install the vendor's driver or library for your adapter first;
 | *SerialBus* | `serial` | Adapters speaking python-can's own serial protocol | Windows, Linux, macOS | None: a serial port | – |
 | *robotellBus* | `robotell` | Robotell USB-CAN adapters | Windows, Linux, macOS | None: a serial port | – |
 | *SeeedBus* | `seeedstudio` | Seeed Studio USB-CAN Analyzer | Windows, Linux, macOS | None: a serial port | – |
-| *SocketCanDaemonBus* | `socketcand` | A SocketCAN bus on another Linux computer, shared by the [socketcand](https://github.com/linux-can/socketcand) daemon | Windows, Linux, macOS | None on this computer; socketcand on the other | – |
+| *SocketCanDaemonBus* | `socketcand` | A SocketCAN bus on another Linux computer, shared by the [socketcand](https://github.com/linux-can/socketcand) daemon (see [below](#socketcand)) | Windows, Linux, macOS | None on this computer; socketcand on the other | ✓ |
 | *RemoteBus* | `canexplorer_remote` | A bus on another computer, shared by CANExplorer's [can-server](../user-guide/remote-buses.md) | Windows, Linux, macOS | None on this computer; can-server on the other | ✓ |
 | *UdpMulticastBus* | `udp_multicast` | A software bus between computers or programs over UDP multicast | Windows, Linux, macOS (some socket options only on Linux) | The Python package `msgpack` ¹ | ✓ |
 | *VirtualBus* | `virtual` | A software bus inside CANExplorer: all connections with the same channel name share it | Windows, Linux, macOS | None | ✓ |
@@ -396,6 +396,28 @@ Limitations:
 - **Sending is best-effort.** J1708 arbitrates by MID priority and bus timing, which a plain UART cannot reproduce,
   so a sent message may collide on a busy bus; the checksum is computed and appended automatically.
 - **Detect** lists nothing: an ordinary serial port cannot be told from a J1708 adapter, so type the port.
+
+## socketcand
+
+*SocketCanDaemonBus* connects to a [socketcand](https://github.com/linux-can/socketcand) daemon over TCP (port
+`29536` unless you set another) and uses its raw mode, so every frame of the remote SocketCAN interface reaches
+CANExplorer.
+
+**CAN FD** works when two things are true:
+
+- the socketcand is recent enough to pass CAN FD frames (its raw mode answers `< fdframe … >` and accepts
+  `< fdsend … >`), and
+- the remote CAN interface is in FD mode, e.g. `ip link set can0 type can bitrate 500000 dbitrate 2000000 fd on`
+  (or `ip link set vcan0 mtu 72` for a virtual bus). Change these settings while the interface is down.
+
+The bit rates are set on the remote computer: socketcand does not take them from the connection dialog. The
+bit-rate-switch (BRS) and error-state (ESI) flags are carried in both directions. CANExplorer also understands the
+older CAN FD format of socketcand's 2020 `rawmode-canfd` branch (frames without flags, sent with `< sendfd … >`)
+and switches to it once it receives such a frame. That format has no flags, so BRS and ESI are lost there.
+
+!!! note
+    When the remote interface is not in FD mode, socketcand drops CAN FD frames you send without reporting an
+    error. Sending them looks successful, but nothing reaches the bus. Classic CAN frames are not affected.
 
 ## Adapters through SocketCAN
 
