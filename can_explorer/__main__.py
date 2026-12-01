@@ -50,6 +50,8 @@ def _run() -> int:
 
 
 DESKTOP_ENTRY_OPTIONS = ('--install-desktop-entry', '--uninstall-desktop-entry')
+# Loads every interface the installation should have and exits (see can_explorer/core/interface_check.py)
+CHECK_INTERFACES_OPTION = '--check-interfaces'
 
 
 def main():
@@ -57,6 +59,10 @@ def main():
         from can_explorer import desktop
 
         sys.exit(desktop.run(sys.argv[1]))
+    if len(sys.argv) == 2 and sys.argv[1] == CHECK_INTERFACES_OPTION:
+        from can_explorer.core import interface_check
+
+        sys.exit(interface_check.run())
     sys.exit(run_app())
 
 

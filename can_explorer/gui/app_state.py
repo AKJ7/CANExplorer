@@ -228,6 +228,17 @@ class AppState(QObject):
         self._settings.sync()
         self.preferences_changed.emit()
 
+    @pyqtProperty(bool, notify=preferences_changed)
+    def compact_trace(self) -> bool:
+        """Keep the trace in memory as columns instead of one object per frame (core/trace_columns.py)."""
+        return str(self._settings.value('preferences/compact_trace', 'false')).lower() == 'true'
+
+    @pyqtSlot(bool)
+    def set_compact_trace(self, enabled: bool) -> None:
+        self._settings.setValue('preferences/compact_trace', 'true' if enabled else 'false')
+        self._settings.sync()
+        self.preferences_changed.emit()
+
     @pyqtSlot(int, int)
     def set_preferences(self, max_trace_rows: int, refresh_interval_ms: int) -> None:
         rows = min(max(max_trace_rows, TRACE_ROWS_RANGE[0]), TRACE_ROWS_RANGE[1])

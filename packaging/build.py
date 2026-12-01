@@ -20,13 +20,14 @@ With --j2534-bridge (Windows), the 32-bit J2534 bridge (can_explorer/core/j2534_
 import argparse
 import contextlib
 import datetime
+import importlib.util
 import os
 import platform
 import re
 import shutil
 import subprocess
 import sys
-from importlib.metadata import version
+from importlib.metadata import distribution, version
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -55,16 +56,29 @@ DRIVER_MODULES = (
     'can.interfaces.ixxat',
     'can.interfaces.usb2can',
 )
-# CANExplorer's own python-can interfaces, registered as entry points (pyproject.toml) and imported by name only
+# The libusb library of the pyusb-based interfaces (gs_usb, CANalyst-II, panda), from the `usb` extra: the package is
+# loaded by name in can_explorer/core/usb_backend.py, and its shared library is a data file
+USB_PACKAGES = ('libusb_package',)
 # The J2534 bridge, a 32-bit program for 32-bit J2534 drivers (standard library only)
 J2534_BRIDGE = ROOT / 'can_explorer' / 'core' / 'j2534_bridge.py'
 J2534_BRIDGE_NAME = 'j2534-bridge32'
-INTERFACE_MODULES = (
-    'can_explorer.core.remote',
-    'can_explorer.core.gvret',
-    'can_explorer.core.elm327',
-    'can_explorer.core.j2534',
-)
+
+
+def interface_modules() -> tuple:
+    """CANExplorer's own python-can interfaces: the modules of its `can.interface` entry points (pyproject.toml).
+
+    python-can imports them by name only, so import analysis does not find them. Read from the installed package
+    metadata (uv sync installs the project), so a new interface is bundled without being listed here.
+    """
+    entry_points = distribution(DISTRIBUTION).entry_points
+    modules = sorted({entry.value.split(':')[0] for entry in entry_points if entry.group == 'can.interface'})
+    if not modules:
+        raise SystemExit(f'No python-can interfaces in the metadata of {DISTRIBUTION}: run uv sync first')
+    return tuple(modules)
+
+
+def _installed(package: str) -> bool:
+    return importlib.util.find_spec(package) is not None
 
 
 def _clean(path: Path) -> None:
@@ -106,8 +120,15 @@ def build_pyinstaller() -> Path:
     ]
     for package in DYNAMIC_PACKAGES:
         arguments += ['--collect-submodules', package]
-    for module in INTERFACE_MODULES + DRIVER_MODULES:
+    for module in interface_modules() + DRIVER_MODULES:
         arguments += ['--hidden-import', module]
+    for package in USB_PACKAGES:
+        if _installed(package):
+            # Its own PyInstaller hook copies the library to the bundle's top folder only, where pyusb's run-time hook
+            # finds it; libusb_package looks for it in its package folder, so it goes there as well
+            arguments += ['--hidden-import', package, '--collect-binaries', package]
+        else:
+            print(f'Warning: {package} is not installed, the bundle has no libusb (sync with --extra usb)')
     for package in DATA_PACKAGES:
         arguments += ['--collect-data', package]
     PyInstaller.__main__.run(arguments)
@@ -233,7 +254,9 @@ def build_nuitka(onefile: bool) -> Path:
         f'--include-data-dir={DOCS_DIR}={DOCS_TARGET}',
         '--include-module=can_explorer._build_version',
         *(f'--include-package={package}' for package in DYNAMIC_PACKAGES),
-        *(f'--include-module={module}' for module in INTERFACE_MODULES),
+        *(f'--include-module={module}' for module in interface_modules()),
+        # Nuitka's own package configuration bundles the libusb library of libusb_package
+        *(f'--include-package={package}' for package in USB_PACKAGES if _installed(package)),
         # Nuitka's own package configuration already includes the lark grammars
         *(f'--include-package-data={package}' for package in DATA_PACKAGES if package != 'lark'),
         '--assume-yes-for-downloads',

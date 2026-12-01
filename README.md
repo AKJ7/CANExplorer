@@ -33,6 +33,8 @@
 - MCP: `can-mcp` exposes a bus to an AI agent over the Model Context Protocol — inspect identifiers, decode frames
   and protocols, run the reverse-engineering analysis, correlate fields, promote results to a DBC, read trouble
   codes over OBD-II/UDS, and optionally transmit; as tools, resources and prompts, behind permission tiers
+- Agent skill: a Claude Code plugin teaches an agent the reverse-engineering workflow over `can-mcp`
+  (`/plugin marketplace add AKJ7/CANExplorer`, then `/plugin install canexplorer@canexplorer`)
 - Signal plots with zoom and pan over the whole buffer, two cursors with values and statistics, several signals per
   chart and CSV export
 - Reverse engineering: bit and byte statistics per identifier and a notch; automatic detection of checksums,
@@ -213,7 +215,7 @@ support and the Linux kernel drivers.
 | python-can serial (`serial`) | Adapters with python-can's serial protocol | Windows, Linux, macOS |
 | Robotell (`robotell`) | Robotell USB-CAN | Windows, Linux, macOS |
 | Seeed Studio (`seeedstudio`) | USB-CAN Analyzer | Windows, Linux, macOS |
-| socketcand (`socketcand`) | SocketCAN buses of another Linux computer, over the network | Windows, Linux, macOS |
+| socketcand (`socketcand`) | SocketCAN buses of another Linux computer, over the network, CAN FD included | Windows, Linux, macOS |
 | CANExplorer remote (`canexplorer_remote`) | Buses shared by `can-server` on another computer, e.g. a Raspberry Pi | Windows, Linux, macOS |
 | UDP multicast (`udp_multicast`) ¹ | A software bus between computers over UDP multicast | Windows, Linux, macOS |
 | Virtual (`virtual`) | A software bus inside CANExplorer, no hardware needed | Windows, Linux, macOS |

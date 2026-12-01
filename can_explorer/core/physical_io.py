@@ -27,6 +27,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Deque, Dict, List, Optional, Tuple
 
+from can_explorer.core.usb_backend import libusb1_backend
+
 SIMULATED = 'simulated'
 
 # aio_usb wire protocol: vendor control requests to the interface, packed little-endian structures
@@ -173,11 +175,7 @@ def _usb():
 
 def _usb_backend():
     """libusb from the libusb-package wheel where installed (Windows, macOS), else the system's."""
-    try:
-        import libusb_package
-    except ImportError:
-        return None
-    return libusb_package.get_libusb1_backend()
+    return libusb1_backend()
 
 
 def _aio_interface(device) -> Optional[int]:

@@ -14,6 +14,7 @@
 | Trace in memory (frames) | 100 000 | 1 000 – 2 000 000 | The most recent frames of the trace, kept in memory |
 | Trace history (frames) | 5 000 000 | 0 – 50 000 000 | Frames of the trace kept in total, the older ones on disk (about 160 bytes each); 0 keeps only those in memory. See [long recordings](trace-and-overview.md#long-recordings) |
 | Trace history directory | the cache directory | | Where the temporary files of the history go, e.g. `~/.cache/AKJ7/CANExplorer/trace` on Linux |
+| Trace storage: compact (experimental) | Off | | Keep the frames in memory as compact columns instead of one object per frame: about a tenth of the memory, much faster filtering and shorter pauses on busy buses. See [long recordings](trace-and-overview.md#long-recordings) |
 | GPS map: show map tiles | Off | | Draw GPS tracks on map tiles downloaded from the tile server, which then sees the map area shown; off, the track is drawn on a plain background. See [Video and GPS map](video-and-map.md#map-tiles) |
 | Map tile URL | OpenStreetMap | | A tile server URL with `{z}`, `{x}` and `{y}`; **Default** restores OpenStreetMap's |
 | Updates: check at start | On | | Look for new releases on GitHub each time CANExplorer starts; see [Updates](updates.md) |

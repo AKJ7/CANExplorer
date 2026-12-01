@@ -1,6 +1,6 @@
 [project]
 name = "can-explorer"
-version = "1.11.0"
+version = "1.11.1"
 description = "Monitor, analyse, diagnose, simulate and test CAN, CAN FD and LIN buses"
 authors = [{ name = "AKJ7", email = "akj123429@gmail.com" }]
 license = "MIT"
@@ -104,6 +104,13 @@ ethercat = [
 ]
 # USB I/O adapters (aio_usb) for the Physical I/O tool: pyusb, and libusb for Windows and macOS
 io = [
+    "pyusb>=1.3",
+    "libusb-package>=1.0.26",
+]
+# USB adapters without a vendor driver: gs_usb/candleLight and CANalyst-II through pyusb, with libusb for Windows and
+# macOS (pure Python, and part of the installers). Panda on USB uses pyusb and libusb as well
+usb = [
+    "python-can[gs-usb,canalystii]",
     "pyusb>=1.3",
     "libusb-package>=1.0.26",
 ]

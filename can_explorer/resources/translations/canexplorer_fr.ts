@@ -6304,147 +6304,162 @@ B : %3</translation>
             <translation>Préférences</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="54" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="56" />
             <source>Theme</source>
             <translation>Thème</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="63" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="65" />
             <source>Previewed at once; OK keeps it, Cancel goes back. System follows the light or dark mode of the operating system</source>
             <translation>Aperçu immédiat ; OK le conserve, Annuler revient en arrière. « Système » suit le mode clair ou sombre du système d'exploitation</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="71" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="73" />
             <source>In light mode</source>
             <translation>En mode clair</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="81" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="83" />
             <source>The theme shown while the operating system is in light mode</source>
             <translation>Le thème affiché lorsque le système d'exploitation est en mode clair</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="85" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="87" />
             <source>In dark mode</source>
             <translation>En mode sombre</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="95" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="97" />
             <source>The theme shown while the operating system is in dark mode</source>
             <translation>Le thème affiché lorsque le système d'exploitation est en mode sombre</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="98" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="100" />
             <source>Language</source>
             <translation>Langue</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="102" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="104" />
             <source>System language</source>
             <translation>Langue du système</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="107" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="109" />
             <source>Applies at once to the whole interface; texts without a translation stay in English</source>
             <translation>S'applique immédiatement à toute l'interface ; les textes sans traduction restent en anglais</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="110" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="112" />
             <source>Trace in memory (frames)</source>
             <translation>Trace en mémoire (trames)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="119" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="121" />
             <source>Trace history (frames)</source>
             <translation>Historique de trace (trames)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="128" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="130" />
             <source>Frames kept in total; those beyond the memory limit go to temporary files on disk. 0: memory only.</source>
             <translation>Trames conservées au total ; celles au-delà de la limite mémoire vont dans des fichiers temporaires sur disque. 0 : mémoire seule.</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="130" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="132" />
             <source>Trace history directory</source>
             <translation>Dossier d'historique de trace</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="135" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="137" />
             <source>Where the temporary files go; a directory on disk, not in memory (often /tmp)</source>
             <translation>Où vont les fichiers temporaires ; un dossier sur disque, pas en mémoire (souvent /tmp)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="138" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="139" />
+            <source>Trace storage</source>
+            <translation>Stockage de la trace</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="143" />
+            <source>Compact (experimental)</source>
+            <translation>Compact (expérimental)</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="145" />
+            <source>Keeps the frames in memory as compact columns: about a tenth of the memory, much faster filtering and shorter pauses on busy buses</source>
+            <translation>Garde les trames en mémoire sous forme de colonnes compactes : environ un dixième de la mémoire, un filtrage bien plus rapide et des pauses plus courtes sur les bus chargés</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="148" />
             <source>About %1 GB of disk at most. Trace settings apply to connections opened afterwards.</source>
             <translation>Au plus environ %1 Go de disque. Les réglages de trace s'appliquent aux connexions ouvertes ensuite.</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="146" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="156" />
             <source>View refresh interval (ms)</source>
             <translation>Intervalle de rafraîchissement de l'affichage (ms)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="156" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="166" />
             <source>GPS map</source>
             <translation>Carte GPS</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="159" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="169" />
             <source>Show map tiles</source>
             <translation>Afficher les tuiles de carte</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="161" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="171" />
             <source>Download map tiles for the GPS track in Video &amp; map. The tile server sees the map area shown.</source>
             <translation>Télécharger les tuiles de carte pour la trace GPS dans Vidéo &amp; carte. Le serveur de tuiles voit la zone affichée.</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="163" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="173" />
             <source>Map tile URL</source>
             <translation>URL des tuiles</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="170" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="180" />
             <source>A tile server's URL with {z}, {x} and {y}; follow its usage policy</source>
             <translation>L'URL d'un serveur de tuiles avec {z}, {x} et {y} ; respectez sa politique d'utilisation</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="173" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="183" />
             <source>Default</source>
             <translation>Par défaut</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="178" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="188" />
             <source>Updates</source>
             <translation>Mises à jour</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="181" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="191" />
             <source>Check at start</source>
             <translation>Vérifier au démarrage</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="185" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="195" />
             <source>Look for new releases on GitHub each time CANExplorer starts</source>
             <translation>Rechercher de nouvelles versions sur GitHub à chaque démarrage de CANExplorer</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="188" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="198" />
             <source>Pre-releases</source>
             <translation>Préversions</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="192" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="202" />
             <source>Also offer release candidates and other pre-releases</source>
             <translation>Proposer aussi les versions candidates et autres préversions</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="195" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="205" />
             <source>Check now</source>
             <translation>Vérifier maintenant</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="204" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="214" />
             <source>Clear recent connections and files</source>
             <translation>Effacer les connexions et fichiers récents</translation>
         </message>

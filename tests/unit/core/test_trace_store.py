@@ -2,7 +2,11 @@ import can
 import pytest
 
 from can_explorer.core.frames import Frame
+from can_explorer.core.trace_columns import ColumnarTraceStore
 from can_explorer.core.trace_store import SEGMENT_FRAMES, SPILL_CHUNK, TraceStore
+
+# Both stores have the same behaviour; every test runs on each
+pytestmark = pytest.mark.parametrize('TraceStore', [TraceStore, ColumnarTraceStore], ids=['objects', 'columns'])
 
 
 def frame(index, **kwargs):
@@ -12,7 +16,7 @@ def frame(index, **kwargs):
     return Frame(can.Message(**{**defaults, **kwargs}), f'info {index}')
 
 
-def test_memory_only_is_a_ring_buffer():
+def test_memory_only_is_a_ring_buffer(TraceStore):
     store = TraceStore(3)
     for i in range(5):
         store.append(frame(i))
@@ -21,7 +25,7 @@ def test_memory_only_is_a_ring_buffer():
     assert store.get(1) is None and store.get(4).info == 'info 4'
 
 
-def test_frames_go_to_disk_and_come_back_exactly(tmp_path):
+def test_frames_go_to_disk_and_come_back_exactly(TraceStore, tmp_path):
     store = TraceStore(1000, 10 * SPILL_CHUNK, tmp_path)
     special = [
         frame(0, arbitration_id=0x18FEF100, is_extended_id=True, is_rx=False),
@@ -46,7 +50,7 @@ def test_frames_go_to_disk_and_come_back_exactly(tmp_path):
     assert sum(1 for _ in store) == len(store) == store.total
 
 
-def test_history_limit_deletes_old_files(tmp_path):
+def test_history_limit_deletes_old_files(TraceStore, tmp_path):
     store = TraceStore(SPILL_CHUNK, SEGMENT_FRAMES, tmp_path)
     for i in range(3 * SEGMENT_FRAMES):
         store.append(frame(i))
@@ -57,19 +61,20 @@ def test_history_limit_deletes_old_files(tmp_path):
     assert len(store) == 0 and not store._segments
 
 
-def test_disk_errors_fall_back_to_memory(tmp_path):
+def test_disk_errors_fall_back_to_memory(TraceStore, tmp_path):
     errors = []
     blocked = tmp_path / 'file'
     blocked.write_text('not a directory')
     store = TraceStore(10, 1000 * SPILL_CHUNK, blocked / 'trace', on_error=errors.append)
     for i in range(SPILL_CHUNK + 20):
         store.append(frame(i))
+    assert len(store) == 10  # Reading first: the columnar store writes the frames it staged when it is read
     assert len(errors) == 1 and 'turned off' in errors[0]
     assert not store.uses_disk and len(store) == 10 and store.get(store.total - 1).info == f'info {store.total - 1}'
 
 
 @pytest.mark.parametrize('memory', [1, 7])
-def test_drain_returns_new_frames(memory):
+def test_drain_returns_new_frames(TraceStore, memory):
     store = TraceStore(memory)
     store.append(frame(0))
     assert [f.info for f in store.drain()] == ['info 0'] and store.drain() == []

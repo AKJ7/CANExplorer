@@ -6304,147 +6304,162 @@ B：%3</translation>
             <translation>設定</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="54" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="56" />
             <source>Theme</source>
             <translation>テーマ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="63" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="65" />
             <source>Previewed at once; OK keeps it, Cancel goes back. System follows the light or dark mode of the operating system</source>
             <translation>すぐにプレビューされます。OK で確定、キャンセルで元に戻します。「システム」は OS のライト/ダークモードに従います</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="71" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="73" />
             <source>In light mode</source>
             <translation>ライトモード時</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="81" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="83" />
             <source>The theme shown while the operating system is in light mode</source>
             <translation>OS がライトモードのときに表示するテーマ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="85" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="87" />
             <source>In dark mode</source>
             <translation>ダークモード時</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="95" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="97" />
             <source>The theme shown while the operating system is in dark mode</source>
             <translation>OS がダークモードのときに表示するテーマ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="98" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="100" />
             <source>Language</source>
             <translation>言語</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="102" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="104" />
             <source>System language</source>
             <translation>システムの言語</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="107" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="109" />
             <source>Applies at once to the whole interface; texts without a translation stay in English</source>
             <translation>インターフェース全体にすぐに適用されます。翻訳のないテキストは英語のままです</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="110" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="112" />
             <source>Trace in memory (frames)</source>
             <translation>メモリ内のトレース（フレーム）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="119" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="121" />
             <source>Trace history (frames)</source>
             <translation>トレース履歴（フレーム）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="128" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="130" />
             <source>Frames kept in total; those beyond the memory limit go to temporary files on disk. 0: memory only.</source>
             <translation>保持するフレームの総数。メモリ上限を超えた分はディスクの一時ファイルに保存されます。0：メモリのみ。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="130" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="132" />
             <source>Trace history directory</source>
             <translation>トレース履歴ディレクトリ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="135" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="137" />
             <source>Where the temporary files go; a directory on disk, not in memory (often /tmp)</source>
             <translation>一時ファイルの保存先。メモリではなくディスク上のディレクトリ（多くは /tmp）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="138" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="139" />
+            <source>Trace storage</source>
+            <translation>トレースの保存方式</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="143" />
+            <source>Compact (experimental)</source>
+            <translation>コンパクト（試験的）</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="145" />
+            <source>Keeps the frames in memory as compact columns: about a tenth of the memory, much faster filtering and shorter pauses on busy buses</source>
+            <translation>メモリ上のフレームをコンパクトな列形式で保持します：メモリ使用量は約10分の1、フィルタリングが大幅に高速になり、高負荷のバスでの停止時間も短くなります</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="148" />
             <source>About %1 GB of disk at most. Trace settings apply to connections opened afterwards.</source>
             <translation>最大で約 %1 GB のディスクを使用します。トレース設定は以降に開く接続に適用されます。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="146" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="156" />
             <source>View refresh interval (ms)</source>
             <translation>表示の更新間隔（ms）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="156" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="166" />
             <source>GPS map</source>
             <translation>GPS 地図</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="159" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="169" />
             <source>Show map tiles</source>
             <translation>地図タイルを表示</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="161" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="171" />
             <source>Download map tiles for the GPS track in Video &amp; map. The tile server sees the map area shown.</source>
             <translation>ビデオ &amp; 地図の GPS トラック用に地図タイルをダウンロードします。タイルサーバーには表示中の範囲が伝わります。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="163" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="173" />
             <source>Map tile URL</source>
             <translation>地図タイルの URL</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="170" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="180" />
             <source>A tile server's URL with {z}, {x} and {y}; follow its usage policy</source>
             <translation>{z}、{x}、{y} を含むタイルサーバーの URL。利用規約に従ってください</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="173" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="183" />
             <source>Default</source>
             <translation>既定</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="178" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="188" />
             <source>Updates</source>
             <translation>更新</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="181" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="191" />
             <source>Check at start</source>
             <translation>起動時に確認</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="185" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="195" />
             <source>Look for new releases on GitHub each time CANExplorer starts</source>
             <translation>CANExplorer の起動ごとに GitHub で新しいリリースを確認</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="188" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="198" />
             <source>Pre-releases</source>
             <translation>プレリリース</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="192" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="202" />
             <source>Also offer release candidates and other pre-releases</source>
             <translation>リリース候補やその他のプレリリースも提示する</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="195" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="205" />
             <source>Check now</source>
             <translation>今すぐ確認</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="204" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="214" />
             <source>Clear recent connections and files</source>
             <translation>最近の接続とファイルをクリア</translation>
         </message>

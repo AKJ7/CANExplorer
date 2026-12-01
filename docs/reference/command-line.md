@@ -27,6 +27,12 @@ On Linux, `canexplorer --install-desktop-entry` adds CANExplorer with its icon t
 `canexplorer --uninstall-desktop-entry` removes it, see
 [Installation](../getting-started/installation.md#desktop-menu-entry-linux).
 
+`canexplorer --check-interfaces` loads every interface CANExplorer adds to python-can, the gs_usb and CANalyst-II
+interfaces and the libusb library, prints one line for each and exits with 1 if one fails to load. It needs no
+adapter. Use it when an interface reports *Cannot import module* or *No module named …*, and attach its output to
+a bug report. On Windows the installed program prints nothing to a console; redirect its output, e.g.
+`Start-Process CANExplorer.exe -ArgumentList '--check-interfaces' -Wait -NoNewWindow -RedirectStandardOutput check.txt`.
+
 ## can-test
 
 Runs [test scripts](../user-guide/test-automation.md) on a bus without the user interface.

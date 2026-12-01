@@ -21,12 +21,12 @@ the first column. Install the vendor's driver or library for your adapter first;
 | *Usb2canBus* | `usb2can` | 8devices USB2CAN (Korlan) | Windows | 8devices USB2CAN driver (`usb2can.dll`); on Linux use *SocketcanBus* | – |
 | *IscanBus* | `iscan` | Thorsis isCAN | Windows | isCAN driver (`iscandrv`) | – |
 | *NeousysBus* | `neousys` | CAN ports of Neousys industrial computers | Windows, Linux | Neousys WDT_DIO library | – |
-| *CANalystIIBus* | `canalystii` | Chuangxin Technology CANalyst-II (and compatible) | Windows, Linux, macOS | libusb and the Python package `canalystii` ¹ | – |
+| *CANalystIIBus* | `canalystii` | Chuangxin Technology CANalyst-II (and compatible) | Windows, Linux, macOS | libusb and the Python package `canalystii` ² | – |
 | *CantactBus* | `cantact` | CANtact, CANable with candleLight firmware | Windows, Linux, macOS | The Python package `cantact` ¹ | – |
-| *GsUsbBus* | `gs_usb` | Adapters with gs_usb / candleLight firmware (CANable, candleLight, CANtact …) without a kernel driver | Windows, macOS, Linux | libusb (WinUSB on Windows) and the Python package `gs_usb` ¹; on Linux the kernel driver and *SocketcanBus* are simpler | – |
+| *GsUsbBus* | `gs_usb` | Adapters with gs_usb / candleLight firmware (CANable, candleLight, CANtact …) without a kernel driver | Windows, macOS, Linux | libusb (WinUSB on Windows) and the Python package `gs_usb` ²; on Linux the kernel driver and *SocketcanBus* are simpler | – |
 | *slcanBus* | `slcan` | Lawicel CANUSB, CANable with slcan firmware, USBtin, … (serial adapters with the slcan protocol) | Windows, Linux, macOS | None: a serial port (`COM3`, `/dev/ttyACM0`); FD-capable slcan firmware also takes a data bitrate | ✓ |
 | *GvretBus* | `gvret` | Devices with SavvyCAN's GVRET protocol: ESP32RET boards, Macchina M2 (M2RET), CANDue (GVRET firmware) | Windows, Linux, macOS | None: a serial port, with `@1` for the device's second bus (`COM5@1`), or `socket://IP:23` for ESP32RET on WiFi (see [below](#gvret-devices)) | – |
-| *PandaBus* | `panda` | comma.ai pandas on USB: red panda, and the panda of comma three/3X and comma four (see [below](#commaai-panda-on-usb)); **experimental** | Windows, Linux, macOS | pyusb and libusb ¹ (WinUSB on Windows) | ✓ |
+| *PandaBus* | `panda` | comma.ai pandas on USB: red panda, and the panda of comma three/3X and comma four (see [below](#commaai-panda-on-usb)); **experimental** | Windows, Linux, macOS | pyusb and libusb ² (WinUSB on Windows) | ✓ |
 | *PandaUdpBus* | `panda_udp` | comma.ai panda (original white panda) on WiFi: its UDP CAN stream, **receive only** (see [below](#commaai-panda-on-wifi)) | Windows, Linux, macOS | None: the panda's address (`192.168.0.10`), with `@1` for a single bus | – |
 | *J2534Bus* | `j2534` | J2534 pass-thru devices: Drew Technologies Mongoose and CarDAQ, Tactrix OpenPort 2.0, J2534 drivers of Bosch, Autel, Kvaser, PEAK, Intrepid … (see [below](#j2534-pass-thru-devices)) | Windows | The device's J2534 (04.04) driver; 32-bit drivers run in the J2534 bridge ([below](#32-bit-drivers)) | – |
 | *Rp1210Bus* | `rp1210` | TMC RP1210 heavy-duty (truck, bus, off-highway) adapters: Nexiq USB-Link, DG Technologies DPA 5, Noregon DLA+, Cummins INLINE … (see [below](#rp1210-heavy-duty-adapters)) | Windows | The adapter's RP1210 driver; the driver is 32-bit, so run CANExplorer as 32-bit Python ([below](#rp1210-heavy-duty-adapters)) | – |
@@ -42,7 +42,7 @@ the first column. Install the vendor's driver or library for your adapter first;
 | *SerialBus* | `serial` | Adapters speaking python-can's own serial protocol | Windows, Linux, macOS | None: a serial port | – |
 | *robotellBus* | `robotell` | Robotell USB-CAN adapters | Windows, Linux, macOS | None: a serial port | – |
 | *SeeedBus* | `seeedstudio` | Seeed Studio USB-CAN Analyzer | Windows, Linux, macOS | None: a serial port | – |
-| *SocketCanDaemonBus* | `socketcand` | A SocketCAN bus on another Linux computer, shared by the [socketcand](https://github.com/linux-can/socketcand) daemon | Windows, Linux, macOS | None on this computer; socketcand on the other | – |
+| *SocketCanDaemonBus* | `socketcand` | A SocketCAN bus on another Linux computer, shared by the [socketcand](https://github.com/linux-can/socketcand) daemon (see [below](#socketcand)) | Windows, Linux, macOS | None on this computer; socketcand on the other | ✓ |
 | *RemoteBus* | `canexplorer_remote` | A bus on another computer, shared by CANExplorer's [can-server](../user-guide/remote-buses.md) | Windows, Linux, macOS | None on this computer; can-server on the other | ✓ |
 | *UdpMulticastBus* | `udp_multicast` | A software bus between computers or programs over UDP multicast | Windows, Linux, macOS (some socket options only on Linux) | The Python package `msgpack` ¹ | ✓ |
 | *VirtualBus* | `virtual` | A software bus inside CANExplorer: all connections with the same channel name share it | Windows, Linux, macOS | None | ✓ |
@@ -56,6 +56,18 @@ uv run canexplorer
 ```
 
 The `drivers` extra needs Python 3.13 or older: the `cantact` package has no build for Python 3.14 yet.
+
+² Part of the installers. From source, sync the `usb` extra (`uv sync --extra usb`: `gs_usb`, `canalystii`, pyusb
+and the libusb library of `libusb-package`) or the `drivers` extra, which includes them. On Windows the adapter
+uses the WinUSB driver: current candleLight firmware has Windows install it by itself, for other devices install it
+with [Zadig](https://zadig.akeo.ie/).
+
+!!! tip "A USB adapter that appears as a serial port"
+    gs_usb (candleLight) adapters do not create a serial port. An adapter that does (`COM3` on Windows,
+    `/dev/ttyACM0` on Linux, `/dev/cu.usbmodem…` on macOS) runs a firmware with a serial protocol, most often
+    slcan: connect it with *slcanBus* (`slcan`) and the port as channel, not with `gs_usb`. **Detect** lists such
+    ports under *SerialBus*, *GvretBus* and *Elm327Bus*, as it cannot tell the protocol before opening the port;
+    the adapter's documentation says which firmware it has.
 
 CAN FD (✓) means the interface can send and receive CAN FD frames with python-can, if the adapter supports them;
 enable **Flexible Data (CAN FD)** and the data bitrate in the connection dialog. *VirtualBus* and *RemoteBus*
@@ -396,6 +408,28 @@ Limitations:
 - **Sending is best-effort.** J1708 arbitrates by MID priority and bus timing, which a plain UART cannot reproduce,
   so a sent message may collide on a busy bus; the checksum is computed and appended automatically.
 - **Detect** lists nothing: an ordinary serial port cannot be told from a J1708 adapter, so type the port.
+
+## socketcand
+
+*SocketCanDaemonBus* connects to a [socketcand](https://github.com/linux-can/socketcand) daemon over TCP (port
+`29536` unless you set another) and uses its raw mode, so every frame of the remote SocketCAN interface reaches
+CANExplorer.
+
+**CAN FD** works when two things are true:
+
+- the socketcand is recent enough to pass CAN FD frames (its raw mode answers `< fdframe … >` and accepts
+  `< fdsend … >`), and
+- the remote CAN interface is in FD mode, e.g. `ip link set can0 type can bitrate 500000 dbitrate 2000000 fd on`
+  (or `ip link set vcan0 mtu 72` for a virtual bus). Change these settings while the interface is down.
+
+The bit rates are set on the remote computer: socketcand does not take them from the connection dialog. The
+bit-rate-switch (BRS) and error-state (ESI) flags are carried in both directions. CANExplorer also understands the
+older CAN FD format of socketcand's 2020 `rawmode-canfd` branch (frames without flags, sent with `< sendfd … >`)
+and switches to it once it receives such a frame. That format has no flags, so BRS and ESI are lost there.
+
+!!! note
+    When the remote interface is not in FD mode, socketcand drops CAN FD frames you send without reporting an
+    error. Sending them looks successful, but nothing reaches the bus. Classic CAN frames are not affected.
 
 ## Adapters through SocketCAN
 

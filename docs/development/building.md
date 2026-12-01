@@ -60,8 +60,9 @@ CI fails on lint errors and on code that `ruff format` would reformat.
 QT_QPA_PLATFORM=offscreen uv run python tools/benchmark.py
 ```
 
-Measures the receive pipeline (frames per second, with and without decoding) and the table models. The frames are
-handed straight to the session, so this is the processing speed alone.
+Measures the receive pipeline (frames per second, with and without decoding) and the trace store with frame objects
+against the columnar one (memory per frame, full garbage collection, filtering, painting rows, iterating). The
+frames are handed straight to the session, so this is the processing speed alone.
 
 ### End to end on SocketCAN
 
@@ -76,7 +77,19 @@ sudo ip link add dev vcan0 type vcan && sudo ip link set up vcan0
 uv run python tools/benchmark_socketcan.py                     # both benchmarks on vcan0
 uv run python tools/benchmark_socketcan.py --only receive --decoder j1939 --dbc tests/data/example.dbc --extended
 uv run python tools/benchmark_socketcan.py --channels vcan0,vcan1 --json results.json
+uv run python tools/benchmark_socketcan.py --only receive --store columns    # the compact (columnar) trace
+uv run python tools/benchmark_socketcan.py --only receive --no-gc-control    # full collections left automatic
 ```
+
+Without root, a private network namespace works as well, provided the `vcan` module is loaded:
+
+```bash
+unshare --user --map-root-user --net sh -c \
+    'ip link add dev vcan0 type vcan && ip link set up vcan0 && uv run python tools/benchmark_socketcan.py'
+```
+
+`--store columns` runs the sessions with the columnar trace store; `--no-gc-control` leaves Python's full garbage
+collections automatic while capturing, as they are on Python 3.14, where `core/gc_control.py` cannot defer them.
 
 - **Receive**: `cangen`, a separate process, sends at increasing rates (1 000 to 200 000 frames/s, then as fast as
   possible). For each rate the tool reports the frames the session lost, the CPU it used, and the longest garbage
@@ -116,6 +129,27 @@ pause stays below 2 ms.
 
 The kernel-timed transmission is far more regular, but its period runs slightly long, by up to 0.04 ms per period
 (37 ms over 10 s), more on an idle CPU. This drift is the kernel's, not CANExplorer's.
+
+#### Trace stores compared
+
+Receive only, same laptop, one channel, no decoder, 3 s per step, two runs per row (both runs shown). On Python
+3.14 full collections cannot be deferred, so `--no-gc-control` on 3.12 shows the same situation:
+
+| Python, GC                 | Store   | Lost at 10 000/s | Lost at 20 000/s | Lost at 50 000/s | Longest GC (10–100k/s) |
+|----------------------------|---------|-----------------:|-----------------:|-----------------:|-----------------------:|
+| 3.12, deferred (default)   | objects | 0 %, 0 %         | 0 %, 0.18 %      | 10.4 %, 9.9 %    | ≤ 2.1 ms               |
+| 3.12, deferred (default)   | columns | 0 %, 0 %         | 0 %, 0.04 %      | 8.0 %, 8.5 %     | ≤ 3.1 ms               |
+| 3.12, `--no-gc-control`    | objects | 0.59 %, 0.47 %   | 1.97 %, 1.09 %   | 13.0 %, 15.0 %   | 36–94 ms               |
+| 3.12, `--no-gc-control`    | columns | 0 %, 0 %         | 0 %, 0 %         | 7.0 %, 10.4 %    | ≤ 3.5 ms               |
+| 3.14.4 (automatic)         | objects | 0 %, 0 %         | 0.33 %, 0.92 %   | 13.4 %, 7.8 %    | 20–71 ms               |
+| 3.14.4 (automatic)         | columns | 0 %, 0 %         | 0.02 %, 0.04 %   | 14.5 %, 16.2 %   | ≤ 3.8 ms               |
+
+With frame objects, automatic full collections pause for 20 to 94 ms and lose frames from 10 000 frames/s on;
+deferring them (Python 3.12, 3.13) avoids that, but Python 3.14 cannot. With columns the trace no longer counts for
+the collector, pauses stay below 4 ms on every version, and up to 20 000 frames/s at most a few frames in 10 000 are
+lost. From 50 000 frames/s on both stores are CPU-bound (90–100 % of a core) and lose frames; the differences there
+are within the noise of the runs. The first full collection of a session (up to 50 ms, at 5 000 frames/s) walks the
+objects the application loaded and happens once.
 
 ## Documentation
 

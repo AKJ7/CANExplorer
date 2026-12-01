@@ -1352,6 +1352,7 @@ class ConnectionManager(QObject):
             buffer_size=state.max_trace_rows,
             history_size=state.trace_history,
             history_directory=Path(state.trace_directory),
+            columnar_trace=state.compact_trace,
         )
         connection = CanConnection(
             name, session, protocol, state.max_trace_rows, state.refresh_interval_ms, parent=self

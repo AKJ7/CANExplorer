@@ -38,6 +38,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 import can
 
+from can_explorer.core.usb_backend import libusb1_backend
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)
@@ -160,11 +161,7 @@ def _usb():
 
 def _usb_backend():
     """libusb from the libusb-package wheel where installed (Windows, macOS), else the system's."""
-    try:
-        import libusb_package
-    except ImportError:
-        return None
-    return libusb_package.get_libusb1_backend()
+    return libusb1_backend()
 
 
 def find_pandas() -> List[Any]:

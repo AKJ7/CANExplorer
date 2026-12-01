@@ -204,6 +204,130 @@ def test_socketcand_patch_raises_when_connection_closes(mocker):
         bus._expect_msg('< hi >')
 
 
+def _fd_bus(mocker, *reads: bytes):
+    """A SocketCanDaemonBus whose socket is always readable and returns `reads`."""
+    bus = _handshake_bus(mocker, *reads)
+    bus._filters = None  # what BusABC.__init__ would set
+    mocker.patch('select.select', side_effect=lambda r, w, x, t: (r, [], []))
+    return bus
+
+
+def test_socketcand_receives_fd_frame_with_flags(mocker):
+    """Current socketcand: '< fdframe ID FLAGS SECS.USECS DATA >'."""
+    bus = _fd_bus(mocker, b'< fdframe 18DAF110 03 23.424242 000A62F19031323334353637 >')
+
+    message = bus.recv(0)
+
+    assert message.is_fd and message.is_extended_id and message.arbitration_id == 0x18DAF110
+    assert message.bitrate_switch and message.error_state_indicator
+    assert message.timestamp == pytest.approx(23.424242)
+    assert message.data == bytes.fromhex('000A62F19031323334353637') and message.channel == 'can0'
+    assert not getattr(bus, '_canexplorer_fd_legacy', False)
+
+
+def test_socketcand_receives_legacy_fd_frame_without_flags(mocker):
+    """The 2020 rawmode-canfd branch: '< fdframe ID SECS.USECS DATA >' without flags."""
+    bus = _fd_bus(mocker, b'< fdframe 00000123 1.500000 1122334455667788AABBCCDD >')
+
+    message = bus.recv(0)
+
+    assert message.is_fd and not message.bitrate_switch and message.arbitration_id == 0x123
+    assert message.data == bytes.fromhex('1122334455667788AABBCCDD')
+    assert bus._canexplorer_fd_legacy
+
+
+def test_socketcand_receives_empty_fd_frame_and_classic_frames(mocker):
+    bus = _fd_bus(mocker, b'< fdframe 123 01 1.000000 >< frame 456 2.000000 AABB >')
+
+    first, second = bus.recv(0), bus.recv(0)
+
+    assert first.is_fd and first.data == b'' and not first.is_extended_id and first.bitrate_switch
+    assert not second.is_fd and second.arbitration_id == 0x456 and second.data == b'\xaa\xbb'
+
+
+def test_socketcand_fd_frame_split_across_reads(mocker):
+    bus = _fd_bus(mocker, b'< fdframe 123 01 1.0000', b'00 DEAD >')
+
+    assert bus.recv(0) is None
+    message = bus.recv(0)
+    assert message.is_fd and message.data == b'\xde\xad'
+
+
+@pytest.mark.parametrize(
+    'text',
+    [
+        '< fdframe 123 >',
+        '< fdframe 123 01 1.000000 XYZ >',
+        '< fdframe 123 01 1.000000 00 11 >',
+        '< fdframe 123 01 1.000000 ' + '00' * 65 + ' >',
+    ],
+)
+def test_socketcand_malformed_fd_frame_is_dropped(text):
+    from can_explorer.core.sources import _parse_socketcand_fd_frame
+
+    assert _parse_socketcand_fd_frame(text)[0] is None
+
+
+def test_socketcand_closed_connection_raises(mocker):
+    bus = _fd_bus(mocker, b'')
+    with pytest.raises(can.CanOperationError, match='closed'):
+        bus.recv(0)
+
+
+def test_socketcand_discards_unterminated_garbage(mocker):
+    bus = _fd_bus(mocker, b'< ' + b'A' * 600, b'< frame 123 1.000000 01 >')
+
+    assert bus.recv(0) is None
+    assert bus._SocketCanDaemonBus__receive_buffer == ''
+    assert bus.recv(0).data == b'\x01'
+
+
+def test_socketcand_handshake_queues_fd_frames(mocker):
+    bus = _handshake_bus(mocker, b'< ok >< fdframe 123 00 1.000000 0102 >')
+    bus._expect_msg('< ok >')
+    (message,) = bus._SocketCanDaemonBus__message_buffer
+    assert message.is_fd and message.data == b'\x01\x02'
+
+
+def test_socketcand_sends_fd_frame_with_flags_and_padding(mocker):
+    bus = _handshake_bus(mocker)
+    message = can.Message(arbitration_id=0x123, is_extended_id=False, is_fd=True, bitrate_switch=True, data=range(9))
+
+    bus.send(message)
+
+    bus._SocketCanDaemonBus__socket.sendall.assert_called_once_with(
+        b'< fdsend 123 01 12 00 01 02 03 04 05 06 07 08 00 00 00 >'
+    )
+
+
+def test_socketcand_sends_extended_empty_fd_frame(mocker):
+    bus = _handshake_bus(mocker)
+    bus.send(can.Message(arbitration_id=0x18DAF110, is_fd=True, error_state_indicator=True))
+    bus._SocketCanDaemonBus__socket.sendall.assert_called_once_with(b'< fdsend 18DAF110 02 0 >')
+
+
+def test_socketcand_sends_legacy_command_to_legacy_server(mocker):
+    bus = _fd_bus(mocker, b'< fdframe 00000123 1.000000 00 >')
+    bus.recv(0)
+
+    bus.send(can.Message(arbitration_id=0x7E0, is_extended_id=False, is_fd=True, bitrate_switch=True, data=b'\x01'))
+
+    bus._SocketCanDaemonBus__socket.sendall.assert_called_once_with(b'< sendfd 7E0 1 01 >')
+
+
+def test_socketcand_classic_frames_still_use_send(mocker):
+    bus = _handshake_bus(mocker)
+    bus.send(can.Message(arbitration_id=0x123, is_extended_id=False, data=b'\x01\x02'))
+    bus._SocketCanDaemonBus__socket.sendall.assert_called_once_with(b'< send 123 2 1 2 >')
+
+
+def test_socketcand_send_error_is_a_can_error(mocker):
+    bus = _handshake_bus(mocker)
+    bus._SocketCanDaemonBus__socket.sendall.side_effect = BrokenPipeError('gone')
+    with pytest.raises(can.CanOperationError, match='gone'):
+        bus.send(can.Message(arbitration_id=0x123, is_fd=True, data=b'\x01'))
+
+
 def test_send_gives_a_slow_serial_adapter_enough_time():
     """A serial adapter (ELM327, GVRET, …) runs a multi-round-trip dialogue per frame, so LiveSource.send must
     allow more than a real CAN interface needs: a send slower than the old 0.1 s budget still succeeds, and the

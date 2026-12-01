@@ -7,12 +7,14 @@ limit equal to the memory limit nothing goes to disk.
 
 import struct
 import tempfile
+from array import array
 from collections import OrderedDict, deque
 from pathlib import Path
 from typing import Callable, Deque, Iterator, List, Optional
 
 import can
 
+from can_explorer.core.filters import MessageFilter
 from can_explorer.core.frames import Frame
 
 # timestamp, identifier, flags, DLC, data length, protocol text offset and length, data
@@ -293,6 +295,12 @@ class TraceStore:
 
     def __iter__(self) -> Iterator[Frame]:
         return self.iter_from(self._first)
+
+    def matching_indices(self, message_filter: MessageFilter, start: int) -> array:
+        """Absolute indices from `start` on of the retained frames that match the filter, ascending."""
+        start = max(start, self._first)
+        matches = message_filter.matches
+        return array('Q', (index for index, frame in enumerate(self.iter_from(start), start) if matches(frame.message)))
 
     def __bool__(self) -> bool:
         return len(self) > 0

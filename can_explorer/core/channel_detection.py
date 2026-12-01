@@ -24,6 +24,8 @@ import can
 from can.exceptions import CanInterfaceNotImplementedError
 from can.interface import _get_class_for_interface  # python-can's own backend loader (not public API)
 
+from can_explorer.core.usb_backend import prepare_interface
+
 FOUND = 'found'
 NONE = 'none'
 UNAVAILABLE = 'unavailable'
@@ -74,6 +76,7 @@ def probe_backend(interface: str) -> BackendProbe:
     except Exception as e:  # A backend's import may raise anything (e.g. OSError loading its DLL)
         return result(UNAVAILABLE, detail=repr(e))
     try:
+        prepare_interface(interface)  # gs_usb, CANalyst-II: the bundled libusb
         configs = list(bus_class._detect_available_configs())  # pylint: disable=protected-access
     except NotImplementedError:
         return result(UNSUPPORTED, detail='does not support channel detection')

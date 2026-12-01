@@ -47,6 +47,16 @@ flowchart LR
   nothing builds up; `CaptureGc` runs the full collection itself when all buses together are below 500 frames/s, at
   most once a minute, or after 30 minutes regardless. Python 3.14's incremental collector scans old objects a slice
   at a time and ignores the generation 2 threshold, so there `CaptureGc` stays inactive.
+- **Columnar trace** (`core/trace_columns.py`, the *compact trace* preference, experimental): `ColumnarTraceStore`
+  has the interface of `TraceStore` but keeps the frames in memory as numpy columns (timestamp, identifier, flags,
+  DLC, length, channel, data, protocol text). A full collection then no longer walks the trace, whatever its length,
+  and a frame takes about 40 bytes instead of about 320. Appended frames are staged as objects and written to the
+  columns in blocks of 1024 (or at the next read); reads turn them back into `Frame` objects, cached per page of 256
+  so a frame on screen keeps its identity and its decoded-signal cache. `matching_indices` filters the columns, and
+  the records on disk, vectorised; `TraceStore` has the same method as a plain loop, and the trace model uses it for
+  both. The temporary files have the same format in both stores. The multi-bus view keeps `TraceStore`, since its
+  frames carry the name of their connection. On Python 3.14, where `CaptureGc` is inactive, this keeps the longest
+  pause below 4 ms instead of 20 to 70 ms ([measurements](building.md#trace-stores-compared)).
 
 `tools/benchmark.py` measures the pipeline: about 300 000 frames per second with J1939 and DBC decoding on a desktop
 computer. `tools/benchmark_socketcan.py` measures the whole path through SocketCAN: on a laptop (Intel Core Ultra 5
@@ -102,6 +112,7 @@ computer. `tools/benchmark_socketcan.py` measures the whole path through SocketC
 | `core/remote.py` | `RemoteBus`, the python-can interface for buses shared by `can-server` |
 | `core/diagnostic_description.py`, `core/odx.py` | ECU diagnostic descriptions: CANdelaStudio CDD; ASAM ODX and packaged ODX (PDX) |
 | `core/trace_store.py` | Trace frames in memory and in temporary files on disk, by absolute index |
+| `core/trace_columns.py` | The same trace store with the frames in memory as numpy columns (the *compact* preference) |
 | `core/conditions.py`, `core/recording.py` | Conditions on frames; split and triggered recordings |
 | `core/simulation.py` | Simulated UDS ECU and LIN slaves (tests, demos) |
 | `scripting/` | Simulation node API and runtime |
@@ -121,6 +132,8 @@ computer. `tools/benchmark_socketcan.py` measures the whole path through SocketC
 | `gui/qt/CanExplorerStyle/` | Qt Quick Controls style drawing buttons, inputs, dialogs, menus etc. with the theme colours (Fusion for the rest) |
 | `build_info.py` | The running build: version, commit, build date and packaging backend |
 | `core/channel_detection.py` | Channel detection of every python-can backend, with the outcome of each (found, none, unavailable, unsupported, error, timeout) and a retry alone of those that failed |
+| `core/interface_check.py` | `canexplorer --check-interfaces`: loads CANExplorer's python-can interfaces, gs_usb, CANalyst-II and libusb, and reports each; run on every release bundle |
+| `core/usb_backend.py` | The libusb library for pyusb (from `libusb-package`, bundled in the installers), also for gs_usb and CANalyst-II, which look it up themselves |
 | `core/e2e_check.py` | Live AUTOSAR E2E checks (profiles 2, 5, 22) of signal PDUs, configured from the E2E protections of an ARXML |
 | `core/keystore.py` | The security manager's encrypted key store (scrypt and AES-256-GCM): SecOC keys, TLS certificates, IPsec/MACsec associations |
 | `core/secoc.py`, `core/secoc_check.py` | SecOC primitives (CMAC/AES); live checks and securing of the secured PDUs of an ARXML, with freshness value managers |

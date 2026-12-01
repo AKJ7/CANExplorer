@@ -32,12 +32,14 @@ Dialog {
         languageBox.currentIndex = Math.max(0, languageBox.model.findIndex(item => item.code === appState.language))
         historyBox.value = appState.trace_history
         directoryField.text = appState.trace_directory
+        compactTraceBox.checked = appState.compact_trace
         mapTilesBox.checked = appState.map_tiles
         tileUrlField.text = appState.map_tile_url
     }
     onAccepted: {
         appState.set_preferences(rowsBox.value, refreshBox.value)
         appState.set_trace_history(historyBox.value, directoryField.text)
+        appState.set_compact_trace(compactTraceBox.checked)
         appState.set_map_tiles(mapTilesBox.checked, tileUrlField.text)
         appState.set_system_themes(systemLightBox.currentText, systemDarkBox.currentText)
         appState.set_theme(themeBox.currentText)
@@ -133,6 +135,14 @@ Dialog {
             Layout.preferredWidth: 320
             ToolTip.visible: hovered
             ToolTip.text: qsTr("Where the temporary files go; a directory on disk, not in memory (often /tmp)")
+        }
+        Label { text: qsTr("Trace storage") }
+        CheckBox {
+            id: compactTraceBox
+            objectName: "compactTraceBox"
+            text: qsTr("Compact (experimental)")
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("Keeps the frames in memory as compact columns: about a tenth of the memory, much faster filtering and shorter pauses on busy buses")
         }
         Label {
             text: qsTr("About %1 GB of disk at most. Trace settings apply to connections opened afterwards.")
