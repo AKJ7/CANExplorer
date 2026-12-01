@@ -11,6 +11,7 @@ import can
 from can_explorer.core.log_formats import is_log_file, unsupported_message
 from can_explorer.core.breakpoints import BreakpointSet
 from can_explorer.core.playback import PlaybackClock, scan_log
+from can_explorer.core.usb_backend import prepare_interface
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)
@@ -291,6 +292,7 @@ class LiveSource:
         # (SocketCAN, virtual) single-wire is just the 33.3 kbit/s bitrate, set here or on the link.
         if config.single_wire and config.interface in SINGLE_WIRE_INTERFACES:
             options['single_wire'] = True
+        prepare_interface(config.interface)  # gs_usb, CANalyst-II: the bundled libusb
         try:
             self._bus = can.Bus(**options)
         except Exception as e:

@@ -18,7 +18,9 @@ uv run python packaging/build.py --backend nuitka --onefile  # Single executable
 `--archive` also zips the bundle to `dist/CANExplorer-<version>-<platform>-<arch>[-nuitka].zip`.
 
 Both builds include the QML files, the Qt QML modules, the grammar files of ldfparser and lark, and all python-can
-interface modules (which python-can imports by name at run time). The build writes `can_explorer/_build_version.py`
+interface modules (which python-can imports by name at run time). CANExplorer's own interfaces are read from the
+`can.interface` entry points of the installed package, so an interface registered in `pyproject.toml` is bundled
+without further changes (run `uv sync` after adding one); a test compares both. The build writes `can_explorer/_build_version.py`
 (removed afterwards) with the version, the commit (from git, else `GITHUB_SHA`), the build date (UTC, or
 `SOURCE_DATE_EPOCH` for reproducible builds) and the backend; the About dialog, the crash report and the system
 report show them (`can_explorer/build_info.py`). Nuitka also takes the version from it, as it cannot relate the
@@ -34,7 +36,15 @@ uv pip install --python build/j2534-bridge-python pyinstaller
 uv run python packaging/build.py --archive --j2534-bridge build/j2534-bridge-python/Scripts/python.exe
 ```
 
-The release bundles contain MQTT (the `mqtt` extra, synced with `--extra mqtt`).
+The release bundles contain MQTT and the USB adapters without a vendor driver (the `mqtt` and `usb` extras, synced
+with `--extra mqtt --extra usb`): gs_usb, CANalyst-II and the panda through pyusb, with the libusb library of
+`libusb-package` (LGPL-2.1, loaded as a shared library like python-can itself). The `drivers` extra is not bundled:
+`cantact` has no build for current Python versions and `python-ics` and `nixnet` need vendor drivers anyway.
+
+After building, the release workflow runs `--check-interfaces` on each bundle (see
+[Command line](../reference/command-line.md#canexplorer)): it fails the job when an interface or libusb does not
+load, which a build itself does not notice for modules that are only loaded by name. Run it on a local build with
+`dist/CANExplorer/CANExplorer --check-interfaces` (`dist/CANExplorer.app/Contents/MacOS/CANExplorer` on macOS).
 
 MF4 log files are only supported when asammdf is installed in the build environment. The release bundles are
 built without it to keep them small (it adds pandas); to include it, sync with `--extra mf4` before
@@ -98,7 +108,7 @@ It writes `packaging/icons/`, `can_explorer/gui/qt/CanExplorer/images/logo.png`,
 | Workflow | Runs | Does |
 |---|---|---|
 | `build.yaml` | Pushes and pull requests to `develop` | Ruff (lint and format check); tests on Linux, Windows and macOS with Python 3.10 and 3.14 |
-| `release.yaml` | Pushes and merges to `master`; `v*` tags; manually; pull requests changing the packaging | Builds the bundles and installers for Windows, Linux and macOS (PyInstaller, or Nuitka when started manually), installs each one to check that it starts, and stores them as workflow artifacts for 90 days. For `master` it publishes them to GitHub Packages (see below); for tags it publishes a GitHub release with the installers, the zip archives and `SHA256SUMS.txt` (a pre-release for tags such as `v1.0.0-rc1`) |
+| `release.yaml` | Pushes and merges to `master`; `v*` tags; manually; pull requests changing the packaging | Builds the bundles and installers for Windows, Linux and macOS (PyInstaller, or Nuitka when started manually), checks that every interface loads in each bundle, installs each one to check that it starts, and stores them as workflow artifacts for 90 days. For `master` it publishes them to GitHub Packages (see below); for tags it publishes a GitHub release with the installers, the zip archives and `SHA256SUMS.txt` (a pre-release for tags such as `v1.0.0-rc1`) |
 | `docs.yaml` | Pushes and pull requests to `develop` | Builds the documentation strictly; publishes it to GitHub Pages from `develop` |
 
 ### Installers in GitHub Packages

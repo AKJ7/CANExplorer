@@ -23,6 +23,12 @@ Usage:
     uv run python tools/benchmark_socketcan.py                       # both benchmarks on vcan0
     uv run python tools/benchmark_socketcan.py --only receive --decoder j1939 --dbc tests/data/example.dbc
     uv run python tools/benchmark_socketcan.py --channels vcan0,vcan1 --json results.json
+    uv run python tools/benchmark_socketcan.py --only receive --store columns    # the columnar trace store
+
+Without root, a private network namespace works too (the vcan module must be loaded):
+
+    unshare --user --map-root-user --net sh -c \
+        'ip link add dev vcan0 type vcan && ip link set up vcan0 && uv run python tools/benchmark_socketcan.py'
 """
 
 import argparse
@@ -47,6 +53,7 @@ import can
 
 from can_explorer.core.decoding import DbcDecoder, FrameDecoder
 from can_explorer.core.protocols import create_protocol_decoder
+from can_explorer.core.gc_control import capture_gc
 from can_explorer.core.session import BusSession
 from can_explorer.core.sources import BusConfig, LiveSource
 
@@ -111,8 +118,12 @@ def cangen(channel: str, rate: int, count: int, extended: bool, background: bool
     return subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 
 
+COLUMNAR_TRACE = False  # --store columns: sessions keep their trace in numpy columns (core/trace_columns.py)
+
+
 async def open_session(channel: str, decoder: FrameDecoder) -> BusSession:
-    session = BusSession(LiveSource(BusConfig(interface='socketcan', channel=channel)), decoder, buffer_size=100_000)
+    config = BusConfig(interface='socketcan', channel=channel)
+    session = BusSession(LiveSource(config), decoder, buffer_size=100_000, columnar_trace=COLUMNAR_TRACE)
     session.start()
     deadline = time.monotonic() + 5
     while not session.is_open:
@@ -326,10 +337,16 @@ async def run(args) -> Results:
     dbc = Path(args.dbc) if args.dbc else None
     results = Results(
         machine=machine_info(),
-        settings={'channels': channels, 'decoder': args.decoder, 'dbc': str(dbc) if dbc else None},
+        settings={'channels': channels, 'decoder': args.decoder, 'dbc': str(dbc) if dbc else None, 'store': args.store},
     )
+    global COLUMNAR_TRACE
+    COLUMNAR_TRACE = args.store == 'columns'
+    if args.no_gc_control:
+        capture_gc.enabled = False
+    results.settings['gc_control'] = capture_gc.enabled
     print(f'Machine: {results.machine["cpu"]} ({results.machine["cores"]} cores), kernel {results.machine["kernel"]}')
-    print(f'Decoder: {args.decoder}' + (f' + DBC {dbc.name}' if dbc else ''))
+    print(f'Decoder: {args.decoder}' + (f' + DBC {dbc.name}' if dbc else '') + f', trace store: {args.store}')
+    print(f'Full collections deferred while capturing (core/gc_control.py): {"yes" if capture_gc.enabled else "no"}')
 
     def decoder_factory():
         return make_decoder(args.decoder, dbc)
@@ -360,6 +377,14 @@ def main() -> None:
     parser.add_argument('--decoder', default='raw', help='raw (default), j1939, uds or another protocol name')
     parser.add_argument('--dbc', help='Also decode with this database')
     parser.add_argument('--extended', action='store_true', help='Send 29-bit identifiers (e.g. for J1939)')
+    parser.add_argument(
+        '--store', choices=('objects', 'columns'), default='objects', help='Trace store (default objects)'
+    )
+    parser.add_argument(
+        '--no-gc-control',
+        action='store_true',
+        help='Leave full garbage collections automatic while capturing (as on Python 3.14, where they cannot be deferred)',
+    )
     parser.add_argument('--json', help='Also write the results to this JSON file')
     args = parser.parse_args()
     results = asyncio.run(run(args))

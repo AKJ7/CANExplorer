@@ -304,6 +304,29 @@ async def test_tests_view_controller(manager, tmp_path):
     assert tests.items == []
 
 
+async def test_compact_trace_preference(manager):
+    from can_explorer.core.trace_columns import ColumnarTraceStore
+    from can_explorer.core.trace_store import TraceStore
+
+    channel = f'gui-{uuid.uuid4().hex}'
+    manager.add_connection({'name': 'Objects', 'interface': 'VirtualBus', 'channel': channel, 'bitrate': '500000'})
+    manager.app_state.set_compact_trace(True)  # Applies to connections opened afterwards
+    manager.add_connection({'name': 'Compact', 'interface': 'VirtualBus', 'channel': channel, 'bitrate': '500000'})
+    objects, compact = manager.connections
+    assert type(objects.session.trace) is TraceStore and type(compact.session.trace) is ColumnarTraceStore
+    compact.open()
+    peer = can.Bus(interface='virtual', channel=channel)
+    for i in range(30):
+        peer.send(can.Message(arbitration_id=0x100 + i % 3, is_extended_id=False, data=bytes([i])))
+    await wait_until(lambda: compact.session.trace.total == 30)
+    peer.shutdown()
+    compact._refresh()
+    assert compact.trace.rowCount() == 30 and compact.trace.display(29, 5) == '1D'
+    compact.set_filter('101')
+    assert compact.trace.rowCount() == 10 and compact.trace.display(0, 3) == '101'
+    manager.app_state.set_compact_trace(False)
+
+
 async def test_trace_search_and_bookmarks(manager, tmp_path):
     from PyQt6.QtCore import QItemSelectionModel
 

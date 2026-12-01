@@ -99,8 +99,9 @@ jobs:
           }
 
       - name: Install dependencies
-        # MQTT (aiomqtt, paho-mqtt: small and pure Python) is part of the installers
-        run: uv sync --locked --no-default-groups --group packaging --extra mqtt
+        # MQTT (aiomqtt, paho-mqtt: small and pure Python) and the USB adapters without a vendor driver (gs_usb,
+        # CANalyst-II, panda: pyusb and libusb) are part of the installers
+        run: uv sync --locked --no-default-groups --group packaging --extra mqtt --extra usb
       - name: Cache Nuitka compilation
         if: env.BACKEND == 'nuitka'
         uses: actions/cache@v4
@@ -121,6 +122,21 @@ jobs:
         run: >
           uv run python packaging/build.py --backend ${{ env.BACKEND }} --archive
           ${{ runner.os == 'Windows' && '--j2534-bridge build/j2534-bridge-python/Scripts/python.exe' || '' }}
+      # Every interface CANExplorer registers, gs_usb, CANalyst-II and libusb load in the bundle: import analysis
+      # misses modules loaded by name only, and the build would leave them out without failing
+      - name: Check the interfaces of the bundle
+        if: runner.os != 'Windows'
+        run: >
+          ${{ runner.os == 'macOS' && 'dist/CANExplorer.app/Contents/MacOS/CANExplorer' || 'dist/CANExplorer/CANExplorer' }}
+          --check-interfaces
+      - name: Check the interfaces of the bundle
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          # A windowed program: started without waiting unless asked to, and its output only reaches a redirect
+          $check = Start-Process dist/CANExplorer/CANExplorer.exe -ArgumentList '--check-interfaces' -Wait -PassThru -NoNewWindow -RedirectStandardOutput check-interfaces.txt
+          Get-Content check-interfaces.txt
+          if ($check.ExitCode -ne 0) { Write-Error 'Interfaces missing from the bundle'; exit 1 }
       - name: Build the installers
         run: uv run python packaging/installer.py
 
@@ -194,9 +210,11 @@ jobs:
           sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libxkbcommon-x11-0
           libxcb-cursor0 libfontconfig1 libdbus-1-3
       - name: Install dependencies
-        run: uv sync --locked --no-default-groups --group packaging --extra mqtt
+        run: uv sync --locked --no-default-groups --group packaging --extra mqtt --extra usb
       - name: Build the bundle
         run: uv run python packaging/build.py --backend pyinstaller
+      - name: Check the interfaces of the bundle
+        run: dist/CANExplorer/CANExplorer --check-interfaces
       - name: Build the snap
         id: build
         uses: snapcore/action-build@v1

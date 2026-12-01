@@ -304,10 +304,7 @@ class TraceModel(FrameTableModel):
             self._indices = None
             self._first, self._count = store.first, len(store)
         else:
-            matches = self._filter.matches
-            self._indices = array(
-                'Q', (index for index, frame in enumerate(store, start=store.first) if matches(frame.message))
-            )
+            self._indices = store.matching_indices(self._filter, store.first)
         self._scanned = store.total
         if store.total == 0:
             self._bookmarks.clear()
@@ -341,14 +338,7 @@ class TraceModel(FrameTableModel):
                 self.beginRemoveRows(QModelIndex(), 0, dropped - 1)
                 del self._indices[:dropped]
                 self.endRemoveRows()
-            matches = self._filter.matches
-            new = [
-                index
-                for index, frame in enumerate(
-                    store.iter_from(max(self._scanned, first)), start=max(self._scanned, first)
-                )
-                if matches(frame.message)
-            ]
+            new = store.matching_indices(self._filter, max(self._scanned, first))
             if new:
                 rows = len(self._indices)
                 self.beginInsertRows(QModelIndex(), rows, rows + len(new) - 1)

@@ -106,3 +106,32 @@ def test_the_build_script_finds_the_commit_from_the_ci_environment(monkeypatch):
     monkeypatch.setattr(build.subprocess, 'run', no_git)
     monkeypatch.setenv('GITHUB_SHA', '0c63aeb5e1d2f3a4b5c6d7e8f9a0b1c2d3e4f5a6')
     assert build._commit() == '0c63aeb'
+
+
+def _registered_interface_modules():
+    """The modules of the `can.interface` entry points in pyproject.toml."""
+    tomllib = pytest.importorskip('tomllib')  # Python 3.11+
+    project = tomllib.loads((ROOT / 'pyproject.toml').read_text())['project']
+    return {target.split(':')[0] for target in project['entry-points']['can.interface'].values()}
+
+
+def test_the_build_bundles_every_registered_interface():
+    # Issue #30: interfaces added to pyproject.toml but not to a list in the build script were left out of the
+    # installers, as python-can imports them by name only
+    assert set(_load_build_script().interface_modules()) == _registered_interface_modules()
+
+
+def test_pyinstaller_gets_the_interfaces_and_libusb(monkeypatch, tmp_path):
+    pyinstaller = pytest.importorskip('PyInstaller.__main__')
+    build = _load_build_script()
+    calls = []
+    monkeypatch.setattr(pyinstaller, 'run', calls.append)
+    monkeypatch.setattr(build, 'DIST', tmp_path)
+    (tmp_path / (f'{build.NAME}.app' if sys.platform == 'darwin' else build.NAME)).mkdir()
+    monkeypatch.setattr(build, '_installed', lambda package: True)
+    build.build_pyinstaller()
+    arguments = calls[0]
+    hidden = {arguments[i + 1] for i, argument in enumerate(arguments) if argument == '--hidden-import'}
+    assert _registered_interface_modules() <= hidden
+    assert 'libusb_package' in hidden and 'can.interfaces.etas' in hidden
+    assert arguments[arguments.index('--collect-binaries') + 1] == 'libusb_package'

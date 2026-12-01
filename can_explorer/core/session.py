@@ -16,6 +16,7 @@ from can_explorer.core.signals import SignalTracker
 from can_explorer.core.log_formats import is_log_file, unsupported_message
 from can_explorer.core.sources import MessageSource, SourceError
 from can_explorer.core.store import IdStatistics
+from can_explorer.core.trace_columns import ColumnarTraceStore
 from can_explorer.core.trace_store import TraceStore
 from can_explorer.sys.log_handler import get_logger
 
@@ -143,12 +144,15 @@ class BusSession:
         buffer_size: int = 100_000,
         history_size: int = 0,
         history_directory: Optional[Path] = None,
+        columnar_trace: bool = False,
     ):
         """`buffer_size` frames of the trace are kept in memory, up to `history_size` in total (older ones in
-        temporary files in `history_directory`)."""
+        temporary files in `history_directory`). `columnar_trace` keeps them in numpy columns instead of objects
+        (experimental, see core/trace_columns.py)."""
         self.source = source
         self.decoder = decoder or FrameDecoder()
-        self.trace = TraceStore(buffer_size, history_size, history_directory, on_error=self._report_error)
+        store = ColumnarTraceStore if columnar_trace else TraceStore
+        self.trace = store(buffer_size, history_size, history_directory, on_error=self._report_error)
         self.statistics = IdStatistics()
         self.signals = SignalTracker()
         self.bus_statistics = BusStatistics(source.bitrates, getattr(source, 'lin_baudrate', None))

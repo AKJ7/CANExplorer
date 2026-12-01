@@ -36,6 +36,12 @@ def test_preferences_are_clamped(state):
     assert state.max_trace_rows == 1_000 and state.refresh_interval_ms == 1_000
 
 
+def test_compact_trace_is_off_until_enabled_and_persists(state, tmp_path):
+    assert not state.compact_trace
+    state.set_compact_trace(True)
+    assert AppState(QSettings(str(tmp_path / 'settings.ini'), QSettings.Format.IniFormat)).compact_trace
+
+
 def test_trace_time_format_persists(state, tmp_path):
     changes = []
     state.preferences_changed.connect(lambda: changes.append(True))
