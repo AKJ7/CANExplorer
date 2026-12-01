@@ -8,6 +8,8 @@ development stages are listed by date and commit, newest first.
 
 ## [Unreleased]
 
+## [1.11.1] – 2026-12-01
+
 ### Added
 
 - **Reverse-engineering agent skill**: a Claude Code plugin (`plugins/canexplorer`, installable with

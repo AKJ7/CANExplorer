@@ -215,7 +215,7 @@ support and the Linux kernel drivers.
 | python-can serial (`serial`) | Adapters with python-can's serial protocol | Windows, Linux, macOS |
 | Robotell (`robotell`) | Robotell USB-CAN | Windows, Linux, macOS |
 | Seeed Studio (`seeedstudio`) | USB-CAN Analyzer | Windows, Linux, macOS |
-| socketcand (`socketcand`) | SocketCAN buses of another Linux computer, over the network | Windows, Linux, macOS |
+| socketcand (`socketcand`) | SocketCAN buses of another Linux computer, over the network, CAN FD included | Windows, Linux, macOS |
 | CANExplorer remote (`canexplorer_remote`) | Buses shared by `can-server` on another computer, e.g. a Raspberry Pi | Windows, Linux, macOS |
 | UDP multicast (`udp_multicast`) ¹ | A software bus between computers over UDP multicast | Windows, Linux, macOS |
 | Virtual (`virtual`) | A software bus inside CANExplorer, no hardware needed | Windows, Linux, macOS |
