@@ -47,12 +47,11 @@ T.MenuItem {
         font.bold: true
     }
 
-    arrow: Text {
+    arrow: Chevron {
         x: control.mirrored ? control.leftPadding : control.width - width - control.rightPadding
         y: control.topPadding + (control.availableHeight - height) / 2
         visible: control.subMenu
-        text: "›"
-        font.pixelSize: 16
+        rotation: control.mirrored ? 90 : -90
         color: control.enabled ? Theme.muted : Theme.alpha(Theme.muted, 0.4)
     }
 

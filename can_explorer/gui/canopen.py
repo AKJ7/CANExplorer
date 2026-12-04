@@ -5,7 +5,7 @@ from typing import Any, Awaitable, Callable, Dict, List, Optional
 import can
 from PyQt6.QtCore import QObject, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.canopen_tools import (
+from can_explorer.core.networks.canopen_tools import (
     PDO_KINDS,
     CanOpenNetwork,
     ObjectDictionary,
@@ -20,7 +20,7 @@ from can_explorer.core.canopen_tools import (
     nmt_message,
     pdo_mappings,
 )
-from can_explorer.core.frames import format_hex, parse_hex_bytes
+from can_explorer.core.bus.frames import format_hex, parse_hex_bytes
 from can_explorer.core.protocols.canopen import NMT_COMMANDS
 from can_explorer.sys.log_handler import get_logger
 

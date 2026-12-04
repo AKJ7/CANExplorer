@@ -27,16 +27,16 @@ observation and event correlation.
 The following capabilities already exist and form the base this roadmap
 extends:
 
-- **Active security tests** (`core/active_security_test.py`): replay and
+- **Active security tests** (`core/security/active_security_test.py`): replay and
   forgery framework with send-tier gating.
 - **Gateway security analysis** (`core/reverse/gateway_security.py`):
   topology mapping, auth timing, NRC fingerprinting, reset-behaviour
   analysis.
 - **Crypto analysis** (`core/reverse/crypto.py`): randomness tests,
   freshness analysis, MAC classification.
-- **SecOC verification** (`core/secoc.py`, `core/secoc_check.py`): MAC
+- **SecOC verification** (`core/security/secoc.py`, `core/security/secoc_check.py`): MAC
   generation/verification, freshness counter reconstruction.
-- **Seed/key cracking** (`core/seedkey_crack.py`): algorithmic seed/key
+- **Seed/key cracking** (`core/security/seedkey_crack.py`): algorithmic seed/key
   recovery.
 - **Connection manager** (`gui/connection_manager.py`): multi-interface
   support, bus configuration.
@@ -553,7 +553,7 @@ incorrectly authenticated frame):
 campaign for SecOC), builds on `core/hardware/fault_injection.py`.
 
 **Dependencies**: 1.2 (glitch campaign runner), 4.1 (HSM timing profile).
-Existing SecOC frame construction (`core/secoc.py`).
+Existing SecOC frame construction (`core/security/secoc.py`).
 
 **Priority**: P1 -- fault injection against SecOC is a key attack
 scenario in UNECE R155 threat analysis.

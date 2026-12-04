@@ -45,15 +45,15 @@ RowLayout {
         ToolTip.text: qsTr("Signal comparisons, identifiers and data patterns as for triggers, or any text of the row. "
                            + "Quotes search for the text: \"BEEF\". Enter or F3: next, Shift+F3: previous.")
     }
-    ToolButton {
-        text: "▲"
+    ChevronButton {
+        direction: "up"
         enabled: findField.text.length > 0
         ToolTip.visible: hovered
         ToolTip.text: qsTr("Previous (Shift+F3)")
         onClicked: root.find(false)
     }
-    ToolButton {
-        text: "▼"
+    ChevronButton {
+        direction: "down"
         enabled: findField.text.length > 0
         ToolTip.visible: hovered
         ToolTip.text: qsTr("Next (F3)")
@@ -70,6 +70,7 @@ RowLayout {
         color: root.tools.status === "No match" ? Theme.warning : Theme.muted
         elide: Text.ElideRight
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
     }
 
     Button {
@@ -93,6 +94,7 @@ RowLayout {
                         color: Theme.text
                         font.bold: true
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                     }
                     Button {
                         text: qsTr("Clear all")
@@ -107,6 +109,7 @@ RowLayout {
                     color: Theme.muted
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                 }
                 ListView {
                     clip: true
@@ -139,6 +142,7 @@ RowLayout {
                                     color: Theme.text
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
+                                    Layout.maximumWidth: Infinity
                                 }
                                 ToolButton {
                                     text: "✕"

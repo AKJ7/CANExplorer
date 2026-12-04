@@ -128,7 +128,7 @@ class _Signal:
         self.walk = self.center
         self.position = rng.random()
         self.last_time = 0.0
-        self.toggle_values = sorted(rng.sample(range(self.low, self.high + 1), min(3, self.high - self.low + 1)))
+        self.toggle_values = _distinct_values(rng, self.low, self.high, 3)
         self.toggle_value = self.toggle_values[0]
         self.constant = rng.randint(self.low, self.high)
         self.count = 0
@@ -170,6 +170,18 @@ class _Signal:
         if span >= 256:  # Measurement noise of a few steps
             value += round(self.rng.gauss(0, max(0.7, span / 20000)))
         return min(high, max(low, value))
+
+
+def _distinct_values(rng: random.Random, low: int, high: int, count: int) -> List[int]:
+    """Up to `count` distinct values in [low, high], sorted. `random.sample` over the range fails for wide signals
+    (a 64-bit range does not fit a C length)."""
+    span = high - low + 1
+    if span <= 1 << 20:
+        return sorted(rng.sample(range(low, high + 1), min(count, span)))
+    values = set()
+    while len(values) < count:
+        values.add(rng.randint(low, high))
+    return sorted(values)
 
 
 def _default_behaviour(signal, rng: random.Random) -> Behaviour:

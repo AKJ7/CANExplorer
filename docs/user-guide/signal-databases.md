@@ -149,8 +149,8 @@ The same is available on the command line, including converting a single bus; se
 ```python
 import can
 
-from can_explorer.core.database_io import convert_database
-from can_explorer.core.decoding import DbcDecoder
+from can_explorer.core.databases.database_io import convert_database
+from can_explorer.core.databases.decoding import DbcDecoder
 
 database = DbcDecoder('vehicle.dbc')  # Also .dbf, .arxml, .kcd and .sym
 engine = database.database.get_message_by_name('EngineData')  # A cantools message

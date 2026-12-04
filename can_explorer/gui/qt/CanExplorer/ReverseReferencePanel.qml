@@ -28,6 +28,7 @@ ColumnLayout {
             valueRole: "key"
             displayText: count === 0 ? qsTr("Load a database or CSV file, or poll OBD-II") : currentText
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
             Layout.minimumWidth: 200
         }
         Button {
@@ -119,6 +120,7 @@ ColumnLayout {
                     color: Theme.muted
                     elide: Text.ElideRight
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                 }
             }
         }
@@ -139,6 +141,7 @@ ColumnLayout {
             font.pixelSize: 12
             wrapMode: Text.Wrap
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
     }
 

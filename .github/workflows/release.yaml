@@ -8,6 +8,16 @@ name: release
 #   Publishing needs the repository secret SNAPCRAFT_STORE_CREDENTIALS (`snapcraft export-login --snaps canexplorer
 #   --acls package_access,package_push,package_release -`).
 # - Manual runs and pull requests changing the packaging: the installers are stored as workflow artifacts only.
+# - Microsoft Store: the Windows job also builds an MSIX package (artifact canexplorer-msix-<version>, not part of the
+#   GitHub release: it is unsigned, the Store signs it when it publishes it). Stable v* tags submit it to Partner
+#   Center once it is set up; until then the store job is skipped. Setup, once:
+#   1. Reserve the app in Partner Center and publish its first version by hand (the CLI only updates a live app).
+#   2. Repository variables (Settings → Secrets and variables → Actions → Variables), from Partner Center → Product
+#      identity: MSIX_IDENTITY_NAME (Package/Identity/Name), MSIX_PUBLISHER (Package/Identity/Publisher, CN=…),
+#      MSIX_PUBLISHER_DISPLAY_NAME; and MSSTORE_PRODUCT_ID (the Store ID, e.g. 9NXXXXXXXXXX).
+#   3. A Microsoft Entra application with the Manager role in Partner Center (User management → Microsoft Entra
+#      applications), and the repository secrets AZURE_AD_TENANT_ID, SELLER_ID, AZURE_AD_APPLICATION_CLIENT_ID and
+#      AZURE_AD_APPLICATION_SECRET.
 
 on:
   push:
@@ -139,6 +149,11 @@ jobs:
           if ($check.ExitCode -ne 0) { Write-Error 'Interfaces missing from the bundle'; exit 1 }
       - name: Build the installers
         run: uv run python packaging/installer.py
+        env:
+          # The identity of the Microsoft Store package (MSIX), from Partner Center; placeholders when not set
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+          MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
 
       # Install (or mount) every installer and start the installed application with --help
       - name: Test the Windows installer
@@ -155,6 +170,36 @@ jobs:
           Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
           Start-Sleep -Seconds 5
           if (Test-Path "$dir\CANExplorer.exe") { Write-Error 'The uninstaller left the application behind'; exit 1 }
+      # The Store signs the package itself; to install it here, a copy is signed with a throwaway certificate of the
+      # same publisher (never uploaded) and run through its command line alias
+      - name: Test the Microsoft Store package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $msix = (Get-ChildItem dist/store/*.msix).FullName
+          $identity = ([xml](Get-Content dist/msix/AppxManifest.xml)).Package.Identity
+          $cert = New-SelfSignedCertificate -Type Custom -Subject $identity.Publisher -KeyUsage DigitalSignature `
+            -FriendlyName 'CANExplorer MSIX test' -CertStoreLocation Cert:\CurrentUser\My `
+            -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
+          $password = ConvertTo-SecureString -String 'msix-test' -Force -AsPlainText
+          Export-PfxCertificate -Cert $cert -FilePath msix-test.pfx -Password $password | Out-Null
+          Export-Certificate -Cert $cert -FilePath msix-test.cer | Out-Null
+          Import-Certificate -FilePath msix-test.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          $signtool = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\signtool.exe" |
+            Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1).FullName
+          $test = Join-Path $env:RUNNER_TEMP 'msix-test.msix'
+          Copy-Item $msix $test
+          & $signtool sign /fd SHA256 /f msix-test.pfx /p msix-test $test
+          if ($LASTEXITCODE -ne 0) { Write-Error 'Signing the test copy failed'; exit 1 }
+          Add-AppxPackage -Path $test
+          $package = Get-AppxPackage -Name $identity.Name
+          if (-not $package) { Write-Error 'The MSIX package did not install'; exit 1 }
+          $alias = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\canexplorer.exe'
+          $check = Start-Process $alias -ArgumentList '--check-interfaces' -Wait -PassThru -NoNewWindow -RedirectStandardOutput msix-check.txt
+          Get-Content msix-check.txt
+          if ($check.ExitCode -ne 0) { Write-Error 'The packaged application failed its interface check'; exit 1 }
+          Remove-AppxPackage -Package $package.PackageFullName
+          Remove-Item -Path "Cert:\CurrentUser\My\$($cert.Thumbprint)"
       - name: Test the Linux installers
         if: runner.os == 'Linux'
         run: |
@@ -195,6 +240,48 @@ jobs:
           if-no-files-found: error
           retention-days: 90
           compression-level: 0  # The installers are compressed already
+      - name: Store the Microsoft Store package
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: canexplorer-msix-${{ needs.version.outputs.version }}
+          path: dist/store/*.msix
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 0
+
+  store:
+    name: Submit to the Microsoft Store
+    # Stable releases, once Partner Center is set up (see the top of this file); the Store signs and certifies it
+    if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') && vars.MSSTORE_PRODUCT_ID != ''
+    needs: [version, installers]
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: canexplorer-msix-${{ needs.version.outputs.version }}
+          path: store
+      - name: Set up the Microsoft Store CLI
+        uses: microsoft/microsoft-store-apppublisher@v1.1
+      - name: Sign in to Partner Center
+        shell: pwsh
+        env:
+          TENANT_ID: ${{ secrets.AZURE_AD_TENANT_ID }}
+          SELLER_ID: ${{ secrets.SELLER_ID }}
+          CLIENT_ID: ${{ secrets.AZURE_AD_APPLICATION_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.AZURE_AD_APPLICATION_SECRET }}
+        run: msstore reconfigure --tenantId $env:TENANT_ID --sellerId $env:SELLER_ID --clientId $env:CLIENT_ID --clientSecret $env:CLIENT_SECRET
+      # A new submission from the last published one with this package, committed for certification (a pending draft
+      # in Partner Center is replaced)
+      - name: Submit the package
+        shell: pwsh
+        env:
+          PRODUCT_ID: ${{ vars.MSSTORE_PRODUCT_ID }}
+        run: |
+          $msix = (Get-ChildItem store/*.msix).FullName
+          msstore publish $msix -id $env:PRODUCT_ID
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   snap:
     name: Snap

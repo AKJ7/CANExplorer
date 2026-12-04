@@ -6,15 +6,15 @@ from typing import Any, Callable, Dict, List, Optional
 import can
 from PyQt6.QtCore import QItemSelectionModel, QObject, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.conditions import ConditionError, parse_condition
-from can_explorer.core.frames import Frame, format_hex
+from can_explorer.core.trace.conditions import ConditionError, parse_condition
+from can_explorer.core.bus.frames import Frame, format_hex
 from can_explorer.gui.models import TraceModel, format_id
 
 SEARCH_CHUNK = 2000  # Rows checked between giving the event loop back to the GUI
 
 
 def frame_matcher(query: str, database: Callable[[], Any], describe: Callable[[Frame], str]) -> Callable[[Frame], bool]:
-    """A predicate for a search: a condition (see core/conditions.py), or else text in the ID, data or info.
+    """A predicate for a search: a condition (see core/trace/conditions.py), or else text in the ID, data or info.
     Quotes force a text search ('"BEEF"' finds the text, not the identifier 0xBEEF)."""
     query = query.strip()
     quoted = len(query) >= 2 and query[0] == query[-1] and query[0] in '"\''

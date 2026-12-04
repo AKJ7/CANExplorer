@@ -6,16 +6,16 @@ Point it at a VW-group diagnostic capture that includes the channel setup: TP 2.
 module assigns in its setup response (typically 0x300 and 0x740), which nothing else marks as TP 2.0, so the
 decoder learns them from the setup response (as the XCP decoder learns from a CONNECT). Broadcast frames (0x23 /
 0x24) are labelled but not expanded, and negative setup responses carry no reason: the community description the
-transport follows (see `core/tp20.py`) documents neither.
+transport follows (see `core/diagnostics/tp20.py`) documents neither.
 """
 
 from typing import Dict, Optional, Tuple
 
 import can
 
-from can_explorer.core.frames import format_hex
+from can_explorer.core.bus.frames import format_hex
 from can_explorer.core.protocols.kwp2000 import describe_payload as describe_kwp
-from can_explorer.core.tp20 import (
+from can_explorer.core.diagnostics.tp20 import (
     DATA_OPCODES,
     OP_BREAK,
     OP_BROADCAST_REQUEST,

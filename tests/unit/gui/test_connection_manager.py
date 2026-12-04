@@ -6,8 +6,8 @@ import can
 import pytest
 from PyQt6.QtCore import QUrl
 
-from can_explorer.core.decoding import open_signal_database
-from can_explorer.core.session import SessionState
+from can_explorer.core.databases.decoding import open_signal_database
+from can_explorer.core.bus.session import SessionState
 from can_explorer.gui.connection_manager import ConnectionManager
 
 
@@ -304,16 +304,13 @@ async def test_tests_view_controller(manager, tmp_path):
     assert tests.items == []
 
 
-async def test_compact_trace_preference(manager):
-    from can_explorer.core.trace_columns import ColumnarTraceStore
-    from can_explorer.core.trace_store import TraceStore
+async def test_connections_keep_the_trace_in_columns(manager):
+    from can_explorer.core.trace.trace_columns import ColumnarTraceStore
 
     channel = f'gui-{uuid.uuid4().hex}'
-    manager.add_connection({'name': 'Objects', 'interface': 'VirtualBus', 'channel': channel, 'bitrate': '500000'})
-    manager.app_state.set_compact_trace(True)  # Applies to connections opened afterwards
     manager.add_connection({'name': 'Compact', 'interface': 'VirtualBus', 'channel': channel, 'bitrate': '500000'})
-    objects, compact = manager.connections
-    assert type(objects.session.trace) is TraceStore and type(compact.session.trace) is ColumnarTraceStore
+    (compact,) = manager.connections
+    assert type(compact.session.trace) is ColumnarTraceStore
     compact.open()
     peer = can.Bus(interface='virtual', channel=channel)
     for i in range(30):
@@ -324,7 +321,6 @@ async def test_compact_trace_preference(manager):
     assert compact.trace.rowCount() == 30 and compact.trace.display(29, 5) == '1D'
     compact.set_filter('101')
     assert compact.trace.rowCount() == 10 and compact.trace.display(0, 3) == '101'
-    manager.app_state.set_compact_trace(False)
 
 
 async def test_trace_search_and_bookmarks(manager, tmp_path):
@@ -448,6 +444,17 @@ async def test_workspace_round_trip(manager, tmp_path):
     vehicle.load_database(QUrl.fromLocalFile(str(project / 'vehicle.dbc')))
     vehicle.set_filter('100-1FF')
     vehicle.track_signal('EngineData', 'EngineSpeed', 'rpm')
+    assert vehicle.plot_view.add_math_channel('rpm_k', 'EngineData.EngineSpeed / 1000', 'krpm') == ''
+    assert vehicle.plot_view.add_math_channel('double', 'rpm_k * 2', '') == ''  # Uses the channel before it
+    assert vehicle.plot_view.set_limits('EngineData.EngineSpeed', '', '6000') == ''
+    assert vehicle.plot_view.set_limits('ƒ rpm_k', '0.5', '6') == ''
+    assert vehicle.dashboard.pin_signal('VehicleSpeed.WheelSpeed', 'gauge') == ''  # Plotted while pinned
+    assert vehicle.dashboard.pin_signal('ƒ double', 'sparkline') == ''
+    assert vehicle.dashboard.pin_identifier('100', 'number') == ''
+    vehicle.plot_view.move_to_chart('ƒ rpm_k', 0)  # Into the chart of EngineSpeed, on a scale of its own
+    vehicle.plot_view.set_separate_scales(0, True)
+    vehicle.plot_view.move_to_chart('ƒ double', 2)  # Into the chart of WheelSpeed (now chart 1), shown against it
+    vehicle.plot_view.set_xy(1, True)
     vehicle.simulation.load_script(QUrl.fromLocalFile(str(project / 'engine_simulation.py')))
     vehicle.simulation.add_panel(QUrl.fromLocalFile(str(project / 'engine_panel.qml')))
     assert vehicle.simulation.start() == ''
@@ -469,6 +476,24 @@ async def test_workspace_round_trip(manager, tmp_path):
         'enabled': True,
         'mode': 'cyclic_on_change',
     }
+    assert first['math_channels'] == [
+        {'name': 'rpm_k', 'expression': 'EngineData.EngineSpeed / 1000', 'unit': 'krpm'},
+        {'name': 'double', 'expression': 'rpm_k * 2', 'unit': ''},
+    ]
+    assert first['limits'] == [
+        {'key': 'EngineData.EngineSpeed', 'low': None, 'high': 6000.0},
+        {'key': 'ƒ rpm_k', 'low': 0.5, 'high': 6.0},
+    ]
+    assert [(tile['kind'], tile['key'], tile['style']) for tile in first['tiles']] == [
+        ('signal', 'VehicleSpeed.WheelSpeed', 'gauge'),
+        ('signal', 'ƒ double', 'sparkline'),
+        ('id', '100', 'number'),
+    ]
+    assert not any(signal['key'].startswith('ƒ ') for signal in first['signals'])  # Saved as math channels
+    assert first['charts'] == [
+        {'keys': ['EngineData.EngineSpeed', 'ƒ rpm_k'], 'separate_scales': True, 'xy': False},
+        {'keys': ['VehicleSpeed.WheelSpeed', 'ƒ double'], 'separate_scales': None, 'xy': True},
+    ]
 
     # The project moves elsewhere: relative paths still work
     moved = shutil.move(str(project), str(tmp_path / 'moved'))
@@ -479,7 +504,17 @@ async def test_workspace_round_trip(manager, tmp_path):
     vehicle, replay = manager.connections
     assert vehicle.name == 'Vehicle' and vehicle.connected and vehicle.filter_text == '100-1FF'
     assert Path(vehicle.database_file) == (Path(moved) / 'vehicle.dbc').resolve()
-    assert vehicle.tracked_signals == ['EngineData.EngineSpeed']
+    assert vehicle.tracked_signals == ['EngineData.EngineSpeed', 'VehicleSpeed.WheelSpeed', 'ƒ rpm_k', 'ƒ double']
+    assert [channel['name'] for channel in vehicle.plot_view.math_channels] == ['rpm_k', 'double']
+    assert vehicle.plot_view.charts == [['EngineData.EngineSpeed', 'ƒ rpm_k'], ['VehicleSpeed.WheelSpeed', 'ƒ double']]
+    assert vehicle.plot_view.separate_scales(0) and vehicle.plot_view.xy(1) and not vehicle.plot_view.xy(0)
+    assert vehicle.plot_view.limits_of('EngineData.EngineSpeed') == (None, 6000.0)
+    assert vehicle.plot_view.limits_of('ƒ rpm_k') == (0.5, 6.0)
+    assert [(tile['ident'], tile['style']) for tile in vehicle.dashboard.tiles] == [
+        ('signal:VehicleSpeed.WheelSpeed', 'gauge'),
+        ('signal:ƒ double', 'sparkline'),
+        ('id:100', 'number'),
+    ]
     assert vehicle.simulation.running and [panel['name'] for panel in vehicle.simulation.panels] == ['engine_panel']
     assert [script['name'] for script in vehicle.tests.scripts] == ['vehicle_tests.py']
     assert vehicle.restbus.running and vehicle.restbus.message_row('VehicleSpeed')['mode'] == 'cyclic_on_change'
@@ -622,3 +657,42 @@ def test_add_connection_invalid_port(manager):
     assert len(manager.connections) == 0
     assert len(errors) == 1
     assert 'Invalid connection settings' in errors[0]
+
+
+async def test_connections_split_the_trace_memory_preference(manager):
+    from can_explorer.core.trace.trace_columns import split_budget
+
+    manager.app_state.set_preferences(64, 33)
+    manager.app_state.set_trace_history(0, '')
+    channel = f'gui-{uuid.uuid4().hex}'
+    manager.add_connection({'name': 'Budget', 'interface': 'VirtualBus', 'channel': channel, 'bitrate': '500000'})
+    trace = manager.connections[-1].session.trace
+    rows, compressed = split_budget(64 * 1024 * 1024)
+    assert trace.maxlen == rows and trace.memory_budget == compressed and not trace.uses_disk
+
+
+async def test_multi_bus_view_merges_by_time_without_copying_frames(manager):
+    from can_explorer.core.trace.filters import MessageFilter
+    from can_explorer.gui.multibus import MergedStore
+
+    for name in ('A', 'B'):
+        manager.add_connection({'name': name, 'interface': 'VirtualBus', 'channel': f'gui-{uuid.uuid4().hex}'})
+    a, b = manager.connections[-2:]
+    a.session._ingest([can.Message(arbitration_id=0x100, data=bytes([i]), timestamp=10.0 + 2 * i) for i in range(5)])
+    b.session._ingest([can.Message(arbitration_id=0x200, data=bytes([i]), timestamp=11.0 + 2 * i) for i in range(5)])
+    multi = manager.multi_bus
+    multi.set_selected('A', True)
+    multi.set_selected('B', True)
+    store = multi._store
+    assert isinstance(store, MergedStore) and len(store) == 10
+    frames = list(store)
+    assert [frame.bus for frame in frames] == ['A', 'B'] * 5
+    assert [frame.message.timestamp for frame in frames] == sorted(frame.message.timestamp for frame in frames)
+    assert frames[2].message is a.session.trace.get(1).message  # Read from the connection's own trace
+    assert multi.trace.display(1, 1) == 'B' and multi.trace.display(1, 4) == '00000200'
+    assert list(store.matching_indices(MessageFilter.parse('200'), 0)) == [1, 3, 5, 7, 9]
+    b.session._ingest([can.Message(arbitration_id=0x201, data=b'\x09', timestamp=30.0)])
+    multi.poll()
+    assert len(store) == 11 and store.get(10).bus == 'B'
+    multi.set_selected('A', False)
+    multi.set_selected('B', False)

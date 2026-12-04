@@ -32,6 +32,7 @@ Rectangle {
                 font.pixelSize: Theme.titleSize
                 font.bold: true
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
         }
 

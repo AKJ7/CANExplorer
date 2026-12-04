@@ -57,14 +57,14 @@ Popup {
             Layout.margins: 14
             spacing: 10
 
-            ToolButton {
-                text: "←"
+            ChevronButton {
+                direction: "left"
                 enabled: root.controller && root.controller.can_go_back
                 onClicked: root.controller.back()
                 ToolTip.visible: hovered; ToolTip.text: qsTr("Back")
             }
-            ToolButton {
-                text: "→"
+            ChevronButton {
+                direction: "right"
                 enabled: root.controller && root.controller.can_go_forward
                 onClicked: root.controller.forward()
                 ToolTip.visible: hovered; ToolTip.text: qsTr("Forward")
@@ -76,6 +76,7 @@ Popup {
                 font.bold: true
                 elide: Text.ElideRight
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             TextField {
                 id: searchField
@@ -133,8 +134,8 @@ Popup {
                                 onClicked: { root.controller.navigate(modelData.path); searchField.text = "" }
                                 contentItem: ColumnLayout {
                                     spacing: 2
-                                    Label { text: modelData.title; color: Theme.text; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
-                                    Label { text: modelData.snippet; visible: text.length > 0; color: Theme.muted; font.pixelSize: 11; elide: Text.ElideRight; Layout.fillWidth: true }
+                                    Label { text: modelData.title; color: Theme.text; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
+                                    Label { text: modelData.snippet; visible: text.length > 0; color: Theme.muted; font.pixelSize: 11; elide: Text.ElideRight; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                                 }
                             }
                         }

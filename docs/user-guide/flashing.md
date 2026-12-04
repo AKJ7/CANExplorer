@@ -120,19 +120,19 @@ which is applied to each segment before its download. RequestDownload still anno
 
 !!! example "Try it without hardware"
     The [simulated ECU](diagnostics.md#simulated-ecu) (`UdsEcuSimulator` with `UdsServer` from
-    `can_explorer.core.simulation`) accepts downloads in the programming
+    `can_explorer.core.bench.simulation`) accepts downloads in the programming
     session and stores the data. `examples/flashing/firmware.hex` is an example firmware with two segments and
     `examples/flashing/simulator_key.py` the simulator's key algorithm for security access.
 
 ## In scripts
 
-`can_explorer.core.flashing` programs an ECU over UDS from a script, over the same ISO-TP transport as the
+`can_explorer.core.diagnostics.flashing` programs an ECU over UDS from a script, over the same ISO-TP transport as the
 [Diagnostics](diagnostics.md) client:
 
 ```python
-from can_explorer.core.flashing import FlashJob, FlashOptions, load_image
-from can_explorer.core.isotp_client import IsoTpClient
-from can_explorer.core.uds import UdsClient
+from can_explorer.core.diagnostics.flashing import FlashJob, FlashOptions, load_image
+from can_explorer.core.diagnostics.isotp_client import IsoTpClient
+from can_explorer.core.diagnostics.uds import UdsClient
 
 image = load_image('firmware.hex')  # Intel HEX, S-record or binary (binary needs base_address=…)
 job = FlashJob(image, FlashOptions())  # set security_level and compute_key for a secured ECU
@@ -144,7 +144,7 @@ With `FlashOptions(pre_programming=True)` or a preset (`load_sequence(path)` ret
 `FlashJob(image, options, sequence=steps)`), give the job a functional client for the steps to all ECUs:
 
 ```python
-from can_explorer.core.uds_functional import FunctionalUdsClient, obd_11bit
+from can_explorer.core.diagnostics.uds_functional import FunctionalUdsClient, obd_11bit
 
 with obd_11bit(session) as functional:
     await job.run(UdsClient(IsoTpClient(session, 0x7E0, 0x7E8)), FunctionalUdsClient(functional))

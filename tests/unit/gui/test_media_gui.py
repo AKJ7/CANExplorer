@@ -6,8 +6,8 @@ import can
 import pytest
 from PyQt6.QtCore import QObject, QSettings, QUrl, pyqtSignal
 
-from can_explorer.core.media_sync import MediaManifest, manifest_path
-from can_explorer.core.session import SessionState
+from can_explorer.core.logs.media_sync import MediaManifest, manifest_path
+from can_explorer.core.bus.session import SessionState
 from can_explorer.gui import media as media_module
 from can_explorer.gui.app_state import DEFAULT_TILE_URL, AppState
 from can_explorer.gui.connection_manager import ConnectionManager

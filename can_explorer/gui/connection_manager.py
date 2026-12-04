@@ -2,17 +2,25 @@ import asyncio
 import datetime
 import json
 import logging
+import math
 import time
 from collections import deque
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import can
-from PyQt6.QtCore import QObject, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
+from PyQt6.QtCore import QObject, QStandardPaths, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QGuiApplication
 
-from can_explorer.core.bushealth import BusHealth
-from can_explorer.core.channel_detection import (
+from can_explorer.core.bus.frame_batch import EXTENDED, FD, REMOTE
+from can_explorer.core.trace.trace_columns import UNLIMITED, split_budget
+from can_explorer.core.analysis.bushealth import BusHealth
+from can_explorer.core.trace.color_rules import ColorRules
+from can_explorer.core.analysis.cycle_check import expectations
+from can_explorer.core.analysis.math_channels import PREFIX as MATH_PREFIX
+from can_explorer.core.analysis.math_channels import MathChannels
+from can_explorer.core.trace.trace_view import signal_names, signal_values
+from can_explorer.core.interfaces.channel_detection import (
     DETECTION_TIMEOUT,
     ERROR,
     FOUND,
@@ -21,22 +29,22 @@ from can_explorer.core.channel_detection import (
     configs_of,
     detect_channels,
 )
-from can_explorer.core.database_io import WRITE_SUFFIXES, convert_database
-from can_explorer.core.decoding import DATABASE_SUFFIXES, FrameDecoder, open_signal_database
-from can_explorer.core.secoc_check import SecOcError
-from can_explorer.core.security_events import SecurityMonitor
-from can_explorer.core.diagnostic_description import DESCRIPTION_SUFFIXES
-from can_explorer.core.filters import MessageFilter
-from can_explorer.core.frames import parse_can_id, parse_hex_bytes
-from can_explorer.core.ldf import LdfDecoder
-from can_explorer.core.lin import DEFAULT_BAUDRATE, LIN_BAUDRATES, MAX_FRAME_ID
-from can_explorer.core.lin_schedule import LinScheduler
+from can_explorer.core.databases.database_io import WRITE_SUFFIXES, convert_database
+from can_explorer.core.databases.decoding import DATABASE_SUFFIXES, FrameDecoder, open_signal_database
+from can_explorer.core.security.secoc_check import SecOcError
+from can_explorer.core.security.security_events import SecurityMonitor
+from can_explorer.core.diagnostics.diagnostic_description import DESCRIPTION_SUFFIXES
+from can_explorer.core.trace.filters import MessageFilter
+from can_explorer.core.bus.frames import parse_can_id, parse_hex_bytes
+from can_explorer.core.lin.ldf import LdfDecoder
+from can_explorer.core.lin.lin import DEFAULT_BAUDRATE, LIN_BAUDRATES, MAX_FRAME_ID
+from can_explorer.core.lin.lin_schedule import LinScheduler
 from can_explorer.core.protocols import PROTOCOL_DECODERS, create_protocol_decoder
-from can_explorer.core.recording import Trigger, TriggeredRecorder
+from can_explorer.core.logs.recording import Trigger, TriggeredRecorder
 from can_explorer.core.reverse.fields import BitField
-from can_explorer.core.session import BusSession, SessionError, SessionState
-from can_explorer.core.log_formats import file_filters
-from can_explorer.core.sources import (
+from can_explorer.core.bus.session import BusSession, SessionError, SessionState
+from can_explorer.core.logs.log_formats import file_filters
+from can_explorer.core.bus.sources import (
     GMLAN_SINGLE_WIRE_BITRATE,
     GMLAN_SINGLE_WIRE_HIGH_SPEED,
     BusConfig,
@@ -60,6 +68,7 @@ from can_explorer.gui.flexray import FlexRayController
 from can_explorer.gui.physical_io import PhysicalIoController
 from can_explorer.gui.canopen import CanOpenController
 from can_explorer.gui.bushealth import BusHealthController
+from can_explorer.gui.dashboard import DashboardController
 from can_explorer.gui.diagnostics import DiagnosticsController
 from can_explorer.gui.flashing import FlashController
 from can_explorer.gui.obd import ObdController
@@ -131,6 +140,8 @@ class CanConnection(QObject):
     schedule_changed = pyqtSignal()
     error_occurred = pyqtSignal(str)
     recording_event = pyqtSignal(str)  # Trigger events of a triggered recording
+    cursor_changed = pyqtSignal()  # The time cursor shared by the views
+    alert_raised = pyqtSignal(str)  # A bus health alert fired
 
     def __init__(
         self,
@@ -140,14 +151,44 @@ class CanConnection(QObject):
         max_rows: int,
         refresh_interval_ms: int,
         parent: Optional[QObject] = None,
+        app_state: Optional[AppState] = None,
     ):
         super().__init__(parent)
         self._name = name
         self._protocol = protocol
         self.session = session
+        self._clock_anchor: Optional[tuple] = None  # (newest frame timestamp, time.perf_counter() when it was seen)
+        self._cursor_time = math.nan
+        self.math = MathChannels()  # Derived signals of the Signals view
         describe = session.decoder.full_description
-        self._trace = TraceModel(session.trace, lambda: self.session.start_time, describe, parent=self)
-        self._overview = OverviewModel(session.statistics, describe, parent=self)
+
+        def database():
+            return session.decoder.database
+
+        def names(frame):
+            return signal_names(session.decoder.database, frame.message)
+
+        def values(frame):
+            return signal_values(session.decoder.database, frame.message)
+
+        self._trace = TraceModel(
+            session.trace,
+            lambda: self.session.start_time,
+            describe,
+            parent=self,
+            signal_names=names,
+            signal_values=values,
+            database=database,
+        )
+        self._overview = OverviewModel(
+            session.statistics,
+            describe,
+            parent=self,
+            clock=self.session_now,
+            bitrates=lambda: getattr(session.source, 'bitrates', None),
+            signal_names=names,
+            signal_values=values,
+        )
         self._plot_view = PlotView(self, parent=self)
         self._trace_tools = TraceTools(self._trace, lambda: session.decoder.database, describe, parent=self)
         self._filter = MessageFilter()
@@ -160,9 +201,9 @@ class CanConnection(QObject):
         self._scheduler: Optional[LinScheduler] = None
         self._history: deque = deque(maxlen=HISTORY_SECONDS)
         self.health = BusHealth()  # Error frames, states and load over the last hour
-        session.add_message_listener(self.health.on_message)
+        session.add_batch_listener(self.health.on_batch)  # Error frames and the identifier before each
         self.security_monitor = SecurityMonitor(session.decoder)  # SecOC/E2E failures, unknown ids, refusals …
-        session.add_message_listener(self.security_monitor.on_message)
+        session.add_batch_listener(self.security_monitor.on_batch)
         self._diagnostics = DiagnosticsController(self, parent=self)
         self._obd = ObdController(self, parent=self)
         self._j1939 = J1939Controller(self, parent=self)
@@ -173,7 +214,9 @@ class CanConnection(QObject):
         self._gmlan = GmlanController(self, parent=self)
         self._tp20 = Tp20Controller(self, parent=self)
         self._j1850 = J1850Controller(self, parent=self)
-        self._bus_health = BusHealthController(self, parent=self)
+        self._bus_health = BusHealthController(self, parent=self, app_state=app_state)
+        self._bus_health.alert.connect(self.alert_raised)
+        self._dashboard = DashboardController(self, parent=self)
         self._reverse = ReverseController(self, parent=self)
         self._simulation = SimulationController(self, parent=self)
         self._restbus = RestbusController(self, parent=self)
@@ -312,17 +355,109 @@ class CanConnection(QObject):
     def error_frames(self) -> int:
         return self.session.bus_statistics.error_frames
 
+    @pyqtProperty(int, notify=bus_statistics_changed)
+    def dropped_frames(self) -> int:
+        """Frames lost before they were read (kernel receive buffer overflow on SocketCAN); 0 where unknown."""
+        return self.session.bus_statistics.dropped or 0
+
+    @pyqtProperty('QVariantMap', notify=bus_statistics_changed)
+    def trace_storage(self) -> Dict[str, Any]:
+        """Memory the trace takes and the frames per tier: rows, compressed in memory, on disk."""
+        storage = getattr(self.session.trace, 'storage', None)
+        if storage is None:
+            return {'memory_mb': -1.0, 'rows': 0, 'compressed': 0, 'disk': 0}
+        tiers = storage()
+        return {
+            'memory_mb': (tiers['hot_bytes'] + tiers['warm_bytes']) / (1024 * 1024),
+            'rows': tiers['hot_frames'],
+            'compressed': tiers['warm_frames'],
+            'disk': tiers['disk_frames'],
+        }
+
     @pyqtProperty(str, notify=bus_statistics_changed)
     def bus_state(self) -> str:
         return self.session.bus_state or ''
 
     def _sample_bus_statistics(self):
         snapshot = self.session.sample_bus_statistics()
-        self.health.sample(time.time(), snapshot.rx_rate, snapshot.tx_rate, snapshot.load, self.session.bus_state)
+        sample = self.health.sample(
+            time.time(), snapshot.rx_rate, snapshot.tx_rate, snapshot.load, self.session.bus_state
+        )
+        self._bus_health.on_sample(sample)  # Alerts fire also while the views are paused
         self._history.append(
             (snapshot.rx_rate, snapshot.tx_rate, -1.0 if snapshot.load is None else snapshot.load * 100)
         )
-        self.bus_statistics_changed.emit()
+        if not self._paused:  # Paused views keep showing the moment they were paused
+            self.bus_statistics_changed.emit()
+
+    # The frames' clock, the shared time cursor and click-through
+
+    def session_now(self) -> Optional[float]:
+        """The current time on the frames' clock: the newest frame's timestamp, moved on by the time since it arrived
+        while a live bus is open (so the age of silent identifiers grows when the bus goes quiet). None before the
+        first frame."""
+        anchor = self._clock_anchor
+        if anchor is None:
+            return None
+        newest, seen = anchor
+        if self.session.is_open and not self.is_replay:
+            return newest + (time.perf_counter() - seen)
+        return newest
+
+    @pyqtProperty(float, notify=cursor_changed)
+    def cursor_time(self) -> float:
+        """The time cursor shared by the views (a frame timestamp), NaN when not set."""
+        return self._cursor_time
+
+    @pyqtProperty(str, notify=cursor_changed)
+    def cursor_text(self) -> str:
+        """The cursor as seconds since the start of the session, '' when not set."""
+        if math.isnan(self._cursor_time):
+            return ''
+        start = self.session.start_time
+        return f'{self._cursor_time - (start or 0.0):.6f} s'
+
+    @pyqtSlot(float)
+    def set_cursor_time(self, timestamp: float):
+        """Move the shared cursor (from a trace row, a chart cursor or an error event)."""
+        if math.isfinite(timestamp) and timestamp != self._cursor_time:
+            self._cursor_time = timestamp
+            self.cursor_changed.emit()
+
+    @pyqtSlot()
+    def clear_cursor(self):
+        if not math.isnan(self._cursor_time):
+            self._cursor_time = math.nan
+            self.cursor_changed.emit()
+
+    @pyqtSlot(str, result=str)
+    def focus_identifier(self, identifier: str) -> str:
+        """Filter the views to one identifier (hex), e.g. clicked on the dashboard. Returns an error or ''."""
+        text = identifier.strip()
+        try:
+            int(text, 16)
+        except ValueError:
+            return f'Not an identifier: {identifier}'
+        self.set_filter(text)
+        return self._filter_error
+
+    def start_alert_recording(self) -> str:
+        """Start recording because an alert fired; returns a note for the alert's text."""
+        if self.session.recording:
+            return ' (already recording)'
+        documents = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DocumentsLocation)
+        directory = Path(documents or Path.home()) / 'CANExplorer'
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+        except OSError as e:
+            return f' (could not record: {e})'
+        path = directory / f'alert-{datetime.datetime.now():%Y%m%d-%H%M%S}.blf'
+        error = self.record(QUrl.fromLocalFile(str(path)), {})
+        return f' (could not record: {error})' if error else f' (recording to {path})'
+
+    @pyqtProperty(QObject, constant=True)
+    def dashboard(self) -> DashboardController:
+        return self._dashboard
 
     # Dashboard
 
@@ -347,18 +482,18 @@ class CanConnection(QObject):
     @pyqtProperty('QVariantList', notify=bus_statistics_changed)
     def traffic_breakdown(self) -> List[Dict[str, Any]]:
         """Frames by kind, for the dashboard's donut chart."""
-        counts: Dict[str, int] = {}
-        for entry in self.session.statistics.entries.values():
-            msg = entry.last.message
-            if self.is_lin:
-                kind = 'Headers' if msg.is_remote_frame else 'Responses'
-            elif msg.is_remote_frame:
-                kind = 'Remote'
-            elif msg.is_fd:
-                kind = 'CAN FD'
-            else:
-                kind = 'Extended' if msg.is_extended_id else 'Standard'
-            counts[kind] = counts.get(kind, 0) + entry.count
+        _, flags, frames, _ = self.session.statistics.columns()  # The last frame's flags of each identifier
+        remote = (flags & REMOTE) != 0
+        if self.is_lin:
+            kinds = {'Headers': remote, 'Responses': ~remote}
+        else:
+            fd = ~remote & ((flags & FD) != 0)
+            classic = ~remote & ~fd
+            extended = (flags & EXTENDED) != 0
+            kinds = {'Remote': remote, 'CAN FD': fd, 'Extended': classic & extended, 'Standard': classic & ~extended}
+        counts: Dict[str, int] = {kind: int(frames[mask].sum()) for kind, mask in kinds.items() if mask.any()}
+        if self.session.statistics.other_frames:
+            counts['Other identifiers'] = self.session.statistics.other_frames
         if self.session.bus_statistics.error_frames:
             counts['Error'] = self.session.bus_statistics.error_frames
         return [{'label': label, 'value': value} for label, value in sorted(counts.items(), key=lambda item: -item[1])]
@@ -366,7 +501,7 @@ class CanConnection(QObject):
     @pyqtProperty('QVariantList', notify=bus_statistics_changed)
     def top_identifiers(self) -> List[Dict[str, Any]]:
         """The most frequent identifiers with their share, cycle time and database name."""
-        entries = sorted(self.session.statistics.entries.values(), key=lambda entry: -entry.count)[:TOP_IDENTIFIERS]
+        entries = self.session.statistics.top(TOP_IDENTIFIERS)
         if not entries:
             return []
         maximum = entries[0].count
@@ -383,6 +518,7 @@ class CanConnection(QObject):
                     'count': entry.count,
                     'share': entry.count / maximum,
                     'cycle': '' if entry.cycle_time is None else f'{entry.cycle_time * 1000:.1f} ms',
+                    'bus_share': self._overview.bus_share(self.session.statistics.key(entry.last)) or 0.0,
                 }
             )
         return result
@@ -444,12 +580,16 @@ class CanConnection(QObject):
         self.recording_changed.emit()
 
     def _refresh(self):
-        self.session.trace.drain()  # The trace view follows the store itself
         added, changed = self.session.statistics.drain_changes()
+        if changed:
+            newest = self.session.statistics.newest_time
+            if newest is not None and (self._clock_anchor is None or newest != self._clock_anchor[0]):
+                self._clock_anchor = (newest, time.perf_counter())
         if not self._paused:
             self._trace.refresh()
             self._overview.refresh(added, changed)
-            if self.session.signals.drain_changed():
+            derived = bool(self.math.channels) and self.math.update(self.session.signals)
+            if self.session.signals.drain_changed() or derived:
                 self.signals_updated.emit()
         if self._frame_count != self.session.trace.total:
             self._frame_count = self.session.trace.total
@@ -466,6 +606,9 @@ class CanConnection(QObject):
     def clear(self):
         self._history.clear()
         self.session.clear()
+        self.math.reset()
+        self._clock_anchor = None
+        self.clear_cursor()
         self._reverse.clear()
         self._trace.rebuild()
         self._overview.rebuild()
@@ -480,10 +623,11 @@ class CanConnection(QObject):
             return
         self._paused = paused
         if not paused:
-            # Catch up with everything received while the view was frozen
+            # Catch up with everything received while the views were frozen
             self._trace.refresh()
             self._overview.rebuild()
             self.signals_updated.emit()
+            self.bus_statistics_changed.emit()
         self.paused_changed.emit()
 
     @pyqtSlot(str)
@@ -660,6 +804,7 @@ class CanConnection(QObject):
         self._restbus.database_changed()
         self._trace.refresh_descriptions()
         self._overview.refresh_descriptions()
+        self._overview.set_expectations(expectations(self.session.decoder.database))
         self.database_changed.emit()
         self.secoc_changed.emit()
         self.tracked_signals_changed.emit()
@@ -693,7 +838,10 @@ class CanConnection(QObject):
 
     @pyqtSlot(str)
     def untrack_key(self, key: str):
-        """Stop plotting a database signal ('Message.Signal') or a bit field ('1A0[16|8@1+]')."""
+        """Stop plotting a database signal ('Message.Signal'), a bit field ('1A0[16|8@1+]') or a math channel."""
+        if key.startswith(MATH_PREFIX):
+            self.math.remove(key.removeprefix(MATH_PREFIX))
+            self._plot_view.math_changed.emit()
         self.session.signals.untrack_key(key)
         self.tracked_signals_changed.emit()
 
@@ -772,7 +920,7 @@ class CanConnection(QObject):
 
     @pyqtProperty('QVariantList', notify=statistics_changed)
     def security_events(self) -> List[Dict[str, Any]]:
-        """The security events seen on the bus (core/security_events.py), most recent first."""
+        """The security events seen on the bus (core/security/security_events.py), most recent first."""
         return self.security_monitor.rows()
 
     @pyqtProperty('QVariantMap', notify=statistics_changed)
@@ -1346,18 +1494,22 @@ class ConnectionManager(QObject):
         decoder = FrameDecoder(protocol=create_protocol_decoder(protocol))
         self._security.attach(decoder)
         state = self._app_state
+        rows, compressed = split_budget(state.trace_memory_mb * 1024 * 1024)
+        history = state.trace_history
         session = BusSession(
             source,
             decoder,
-            buffer_size=state.max_trace_rows,
-            history_size=state.trace_history,
+            buffer_size=rows,
+            history_size=history or UNLIMITED,  # 0: as much as fits in memory, nothing on disk
             history_directory=Path(state.trace_directory),
-            columnar_trace=state.compact_trace,
+            memory_budget=compressed,
+            disk=history > 0,
         )
         connection = CanConnection(
-            name, session, protocol, state.max_trace_rows, state.refresh_interval_ms, parent=self
+            name, session, protocol, rows, state.refresh_interval_ms, parent=self, app_state=state
         )
         connection.trace.set_time_format(state.trace_time_format)
+        connection.trace.set_color_rules(ColorRules.from_list(state.color_rules))
         connection.error_occurred.connect(self.error_occurred)
         self._security.keys_changed.connect(connection.secoc_changed)
         self._connections.append(connection)
@@ -1474,7 +1626,9 @@ class ConnectionManager(QObject):
 
     def _apply_preferences(self):
         time_format = self._app_state.trace_time_format
+        rules = self._app_state.color_rules
         for connection in self._connections:
             connection.set_refresh_interval(self._app_state.refresh_interval_ms)
             connection.trace.set_time_format(time_format)
+            connection.trace.set_color_rules(ColorRules.from_list(rules))
         self._multi_bus.trace.set_time_format(time_format)

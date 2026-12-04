@@ -3,9 +3,9 @@ from typing import Any, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, QTimer, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.frames import format_hex, parse_hex_bytes
-from can_explorer.core.uds import UdsClient, UdsError, did_name, load_key_source, service_name
-from can_explorer.core import uds_fuzz, uds_scan
+from can_explorer.core.bus.frames import format_hex, parse_hex_bytes
+from can_explorer.core.diagnostics.uds import UdsClient, UdsError, did_name, load_key_source, service_name
+from can_explorer.core.diagnostics import uds_fuzz, uds_scan
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)

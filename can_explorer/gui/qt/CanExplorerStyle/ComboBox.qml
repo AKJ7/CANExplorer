@@ -1,10 +1,17 @@
 import QtQuick
 import QtQuick.Controls.impl
+import QtQuick.Layouts
 import QtQuick.Templates as T
 import CanExplorer
 
+// In a layout it keeps its natural width while there is room and shrinks (clipping its text) when the window gets
+// narrow. One that should stretch sets Layout.fillWidth and Layout.maximumWidth: Infinity.
 T.ComboBox {
     id: control
+
+    Layout.fillWidth: true
+    Layout.minimumWidth: Math.min(implicitWidth, 80)
+    Layout.maximumWidth: Layout.preferredWidth >= 0 ? Layout.preferredWidth : Math.ceil(implicitWidth)  // layouts round down
 
     implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
                             implicitContentWidth + leftPadding + rightPadding)
@@ -61,6 +68,7 @@ T.ComboBox {
         selectionColor: Theme.accent
         selectedTextColor: Theme.onAccent
         verticalAlignment: Text.AlignVCenter
+        clip: true  // a squeezed combo box cuts its text off instead of drawing it over the chevron
     }
 
     background: Rectangle {
@@ -77,7 +85,7 @@ T.ComboBox {
 
     popup: T.Popup {
         y: control.height + 4
-        width: control.width
+        width: Math.max(control.width, control.implicitWidth)  // a squeezed combo box still opens a readable list
         height: Math.min(contentItem.implicitHeight + topPadding + bottomPadding, control.Window.height - topMargin - bottomMargin)
         topMargin: 6
         bottomMargin: 6

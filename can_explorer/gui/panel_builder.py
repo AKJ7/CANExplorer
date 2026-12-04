@@ -1,4 +1,4 @@
-"""The visual panel builder of a connection's simulation (core/panel_builder.py does the work)."""
+"""The visual panel builder of a connection's simulation (core/app/panel_builder.py does the work)."""
 
 import dataclasses
 import tempfile
@@ -7,8 +7,8 @@ from typing import Any, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core import panel_builder
-from can_explorer.core.panel_builder import KINDS, PanelError, PanelLayout, Widget
+from can_explorer.core.app import panel_builder
+from can_explorer.core.app.panel_builder import KINDS, PanelError, PanelLayout, Widget
 
 GRID = 8  # Positions and sizes snap to this
 

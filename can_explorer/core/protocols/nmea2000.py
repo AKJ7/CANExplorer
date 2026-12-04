@@ -13,7 +13,7 @@ from typing import Callable, Dict, Optional, Tuple
 
 import can
 
-from can_explorer.core.frames import format_hex
+from can_explorer.core.bus.frames import format_hex
 from can_explorer.core.protocols.j1939 import J1939Id
 
 RAD_TO_DEG = 180.0 / math.pi

@@ -1,6 +1,21 @@
-<p align="center"><img src="docs/assets/logo-banner.png" alt="CANExplorer logo" width="360"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/AKJ7/CANExplorer/develop/docs/assets/logo-banner.png" alt="CANExplorer logo" width="360"></p>
 
 <h1 align="center">CANExplorer</h1>
+
+<p align="center">
+  <a href="https://github.com/AKJ7/CANExplorer/actions/workflows/build.yaml"><img src="https://github.com/AKJ7/CANExplorer/actions/workflows/build.yaml/badge.svg?branch=develop" alt="Build"></a>
+  <a href="https://github.com/AKJ7/CANExplorer/actions/workflows/docs.yaml"><img src="https://github.com/AKJ7/CANExplorer/actions/workflows/docs.yaml/badge.svg?branch=develop" alt="Docs"></a>
+  <a href="https://github.com/AKJ7/CANExplorer/releases/latest"><img src="https://img.shields.io/github/v/release/AKJ7/CANExplorer" alt="Latest release"></a>
+  <a href="https://pypi.org/project/canexplorer-full/"><img src="https://img.shields.io/pypi/v/canexplorer-full" alt="PyPI"></a>
+  <a href="https://github.com/AKJ7/CANExplorer/releases"><img src="https://img.shields.io/github/downloads/AKJ7/CANExplorer/total" alt="Downloads"></a>
+  <a href="https://snapcraft.io/canexplorer"><img src="https://snapcraft.io/canexplorer/badge.svg" alt="Snap"></a>
+  <br>
+  <img src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue" alt="Python 3.10–3.14">
+  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey" alt="Platforms">
+  <a href="https://github.com/AKJ7/CANExplorer/blob/develop/LICENSE.md"><img src="https://img.shields.io/github/license/AKJ7/CANExplorer" alt="License: MIT"></a>
+  <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Ruff"></a>
+  <a href="https://github.com/AKJ7/CANExplorer/stargazers"><img src="https://img.shields.io/github/stars/AKJ7/CANExplorer?style=flat" alt="Stars"></a>
+</p>
 
 <p align="center">
   CANBus monitoring for the modern man!<br><br>
@@ -12,17 +27,18 @@
   <a href="https://akj7.github.io/CANExplorer/">Documentation</a> ·
   <a href="https://akj7.github.io/CANExplorer/getting-started/quick-start/">Quick start</a> ·
   <a href="https://github.com/AKJ7/CANExplorer/releases">Downloads</a> ·
-  <a href="CHANGELOG.md">Changelog</a>
+  <a href="https://github.com/AKJ7/CANExplorer/blob/develop/CHANGELOG.md">Changelog</a>
 </p>
 
-![CANExplorer dashboard](docs/assets/screenshots/dashboard.png)
+![CANExplorer dashboard](https://raw.githubusercontent.com/AKJ7/CANExplorer/develop/docs/assets/screenshots/dashboard.png)
 
 ## Features
 
 **Monitoring and analysis**
 - Live view of any [python-can](https://python-can.readthedocs.io/) interface: SocketCAN, PCAN, Vector, Kvaser,
   gs_usb, slcan and other serial adapters, virtual buses; CAN FD with a separate data bitrate; channel detection
-- Dashboard with frame rates, bus load, error frames, bus activity, traffic breakdown and the busiest identifiers
+- Dashboard with frame rates, bus load, error frames, bus activity, traffic breakdown, the busiest identifiers and
+  pinned signal or identifier tiles (gauges, numbers, sparklines)
 - Trace and per-identifier overview (cycle times, changed bytes highlighted, sortable columns), display filters
   such as `100-1FF !123 ext rx fd`, search by text, data pattern or signal condition, and bookmarks
 - Millions of frames per session: older frames are paged to disk
@@ -272,4 +288,4 @@ Sponsorships pay for adapters to test against and time for new protocols and fea
 
 ## License
 
-MIT, as declared in [pyproject.toml](pyproject.toml).
+MIT, as declared in [pyproject.toml](https://github.com/AKJ7/CANExplorer/blob/develop/pyproject.toml).

@@ -1,0 +1,76 @@
+import io
+import sys
+
+import pytest
+
+from can_explorer.core.interfaces import interface_check
+from can_explorer.core.interfaces.interface_check import BUNDLED_PYTHON_CAN, LIBUSB, InterfaceCheck, check_interfaces
+
+
+def test_own_interfaces_are_the_registered_entry_points():
+    names = interface_check.own_interfaces()
+    assert {'gvret', 'elm327', 'panda', 'zlg', 'toomoss', 'rp1210', 'j1708'} <= set(names)
+    assert names == sorted(names)
+
+
+def test_every_own_interface_loads():
+    # The modules exist in the source tree; in a bundle this catches the ones the build left out (issue #30)
+    failed = [check.line() for check in map(interface_check._load, interface_check.own_interfaces()) if not check.ok]
+    assert failed == []
+
+
+def test_check_covers_own_and_bundled_interfaces_and_libusb():
+    loaded = []
+
+    def load(name):
+        loaded.append(name)
+        return InterfaceCheck(name, True)
+
+    checks = check_interfaces(load=load, libusb=lambda: InterfaceCheck(LIBUSB, True))
+    assert loaded == interface_check.own_interfaces() + list(BUNDLED_PYTHON_CAN)
+    assert [check.name for check in checks] == loaded + [LIBUSB]
+
+
+def test_a_missing_package_is_reported():
+    check = interface_check._load('no_such_interface')
+    assert not check.ok and 'no_such_interface' in check.detail
+    assert check.line().startswith('FAIL no_such_interface: ')
+
+
+def test_run_prints_and_fails_on_a_missing_interface(monkeypatch):
+    results = [InterfaceCheck('gvret', True, 'GvretBus'), InterfaceCheck('gs_usb', False, "No module named 'usb'")]
+    monkeypatch.setattr(interface_check, 'check_interfaces', lambda: results)
+    out = io.StringIO()
+    assert interface_check.run(out) == 1
+    assert out.getvalue().splitlines() == [
+        'ok   gvret: GvretBus',
+        "FAIL gs_usb: No module named 'usb'",
+        '1 of 2 loaded, FAILED',
+    ]
+    monkeypatch.setattr(interface_check, 'check_interfaces', lambda: results[:1])
+    assert interface_check.run(io.StringIO()) == 0
+
+
+def test_run_without_an_output_stream(monkeypatch):
+    # A windowed bundle has no sys.stdout unless its output is redirected: the exit code still tells
+    monkeypatch.setattr(interface_check, 'check_interfaces', lambda: [InterfaceCheck('gvret', True)])
+    monkeypatch.setattr(sys, 'stdout', None)
+    assert interface_check.run() == 0
+
+
+def test_libusb_check(monkeypatch):
+    monkeypatch.setattr(interface_check, 'libusb1_backend', lambda: None)
+    assert not interface_check._libusb().ok
+    lib = type('Lib', (), {'_name': '/bundle/libusb-1.0.dylib'})()
+    monkeypatch.setattr(interface_check, 'libusb1_backend', lambda: type('Backend', (), {'lib': lib})())
+    assert interface_check._libusb() == InterfaceCheck(LIBUSB, True, '/bundle/libusb-1.0.dylib')
+
+
+def test_the_command_line_option(monkeypatch):
+    main = pytest.importorskip('can_explorer.__main__')
+    monkeypatch.setattr(sys, 'argv', ['canexplorer', main.CHECK_INTERFACES_OPTION])
+    monkeypatch.setattr(interface_check, 'run', lambda: 7)
+    monkeypatch.setattr(main, 'run_app', lambda: pytest.fail('the application must not start'))
+    with pytest.raises(SystemExit) as exit_info:
+        main.main()
+    assert exit_info.value.code == 7

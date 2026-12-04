@@ -30,8 +30,8 @@ In [scripts](test-automation.md), `IsoTpClient` takes the address bytes as `tx_a
 simulated ECU (`UdsEcuSimulator`) as `request_address` and `response_address`:
 
 ```python
-from can_explorer.core.isotp_client import IsoTpClient
-from can_explorer.core.uds import UdsClient
+from can_explorer.core.diagnostics.isotp_client import IsoTpClient
+from can_explorer.core.diagnostics.uds import UdsClient
 
 client = UdsClient(IsoTpClient(session, 0x6F1, 0x612, tx_address=0x12, rx_address=0xF1))
 ```
@@ -206,7 +206,7 @@ in the **Authentication** section (**Method**); **Configuration** asks the ECU w
 The log shows each step, and a refusal with its reason, e.g. `certificateVerificationFailed-InvalidChainOfTrust`
 (0x52) for a certificate from an issuer the ECU does not trust, or `ownershipVerificationFailed` (0x58) for a proof
 the ECU cannot verify (a wrong key, or a different signature scheme). Test scripts authenticate with
-`await t.uds.authenticate(certificate, private_key, 'ecdsa-sha256')`; `can_explorer.core.uds_auth.credentials`
+`await t.uds.authenticate(certificate, private_key, 'ecdsa-sha256')`; `can_explorer.core.diagnostics.uds_auth.credentials`
 loads a certificate and key from the key store.
 
 Where this comes from: ISO 14229-1 is not freely available. The messages, sub-function numbers, return values and
@@ -234,7 +234,7 @@ white lists is part of the ECU's configuration.
 
 After an authentication by certificate exchange, the log lists the certificate's private extensions with their
 size (e.g. `certificate extensions 1.3.6.1.4.1.55555.1.1 (3 B)`): where an ECU may read the tester's rights from.
-In scripts, `can_explorer.core.uds_auth.access_rights(certificate, AccessOids(role=..., dids=...))` reads them, and
+In scripts, `can_explorer.core.diagnostics.uds_auth.access_rights(certificate, AccessOids(role=..., dids=...))` reads them, and
 `AccessRights.allows(request, service_role)` tells whether the ECU would allow a request.
 
 The simulated ECU (`UdsServer(service_roles={b'\x11': 0x02, ...})` with `AuthenticationServer(access_oids=...,
@@ -272,7 +272,7 @@ know, or a `certificateVerificationFailed-…` code. Scripts: `await t.uds.trans
 | Bidirectional | Use **verifyProofOfOwnershipBidirectional** (0x07): the tester sends a challenge too, and the ECU answers with its proof over it. It is checked with the shared key, the profile, or the public keys of the chosen *trusted certificates*; without any of them the log says it was not checked |
 
 Test scripts authenticate with `await t.uds.authenticate_challenge_response(prove)`, where `prove(challenge,
-algorithm_indicator)` returns the proof; `can_explorer.core.uds_auth.challenge_response_credentials` makes one from
+algorithm_indicator)` returns the proof; `can_explorer.core.diagnostics.uds_auth.challenge_response_credentials` makes one from
 a key store entry or a profile.
 
 What the proof is computed over is up to the vehicle manufacturer: ISO 14229-1 leaves the challenge's contents and
@@ -355,8 +355,8 @@ def decrypt(header, ciphertext: bytes) -> bytes: ...
 Requests are encrypted first, then signed. In scripts, wrap any transport:
 
 ```python
-from can_explorer.core.uds import UdsClient
-from can_explorer.core.uds_secured import MacProvider, SecuredOptions, SecuredTransport
+from can_explorer.core.diagnostics.uds import UdsClient
+from can_explorer.core.diagnostics.uds_secured import MacProvider, SecuredOptions, SecuredTransport
 
 secured = SecuredTransport(transport, MacProvider(key, 'aes-cmac', 8), SecuredOptions(signature_on_response=True))
 uds = UdsClient(secured)
@@ -392,12 +392,12 @@ So turning it into a key is up to the source of the authentication:
   [reference scheme](#the-reference-scheme) with the session key. The simulated ECU's session key information for it
   is a random 16-byte nonce.
 
-`context` (`can_explorer.core.uds_secured.SessionContext`) holds the method (`certificate` or
+`context` (`can_explorer.core.diagnostics.uds_secured.SessionContext`) holds the method (`certificate` or
 `challenge-response`), the communicationConfiguration, the session key information, both challenges, the algorithm
 indicator, the certificates, and the ephemeral public keys of the certificate exchange. In scripts:
 
 ```python
-from can_explorer.core.uds_secured import SecuredOptions, SecuredTransport, SessionContext, session_provider
+from can_explorer.core.diagnostics.uds_secured import SecuredOptions, SecuredTransport, SessionContext, session_provider
 
 result = await uds.authenticate_challenge_response(prove, communication_configuration=0x01)
 provider = session_provider(SessionContext.from_result(result), oem_session_provider)  # Or 'profile:<name>'
@@ -426,22 +426,22 @@ identifiers combined. Data of other types (structures, variable-length or multip
 
 ## More services in scripts
 
-`UdsClient` (`can_explorer.core.uds`) covers the rest of ISO 14229-1 for [test scripts](test-automation.md) and
+`UdsClient` (`can_explorer.core.diagnostics.uds`) covers the rest of ISO 14229-1 for [test scripts](test-automation.md) and
 your own code:
 
 | Service | Methods |
 |---|---|
-| ReadDTCInformation (0x19) | `read_dtc_information(sub, …)` for 0x01, 0x02, 0x03, 0x04, 0x06, 0x07, 0x0A, 0x14, 0x17, 0x18, 0x19, 0x42 and 0x55 (`can_explorer.core.uds_dtc`) |
+| ReadDTCInformation (0x19) | `read_dtc_information(sub, …)` for 0x01, 0x02, 0x03, 0x04, 0x06, 0x07, 0x0A, 0x14, 0x17, 0x18, 0x19, 0x42 and 0x55 (`can_explorer.core.diagnostics.uds_dtc`) |
 | ReadScalingDataByIdentifier (0x24) | `read_scaling_data_by_identifier(did)`: the data types and lengths of a DID |
 | CommunicationControl (0x28), ControlDTCSetting (0x85) | `communication_control(control, communication)`, `control_dtc_setting(on)` |
 | DynamicallyDefineDataIdentifier (0x2C) | `dynamically_define_by_identifier(dddid, [(did, position, size), …])`, `dynamically_define_by_memory_address(dddid, [(address, size), …])`, `clear_dynamically_defined()` |
-| ReadDataByPeriodicIdentifier (0x2A) | `read_data_by_periodic_identifier(mode, [pdid, …])`, with a `PeriodicDataReceiver` (`can_explorer.core.uds_periodic`) collecting the data, its counts and rates |
+| ReadDataByPeriodicIdentifier (0x2A) | `read_data_by_periodic_identifier(mode, [pdid, …])`, with a `PeriodicDataReceiver` (`can_explorer.core.diagnostics.uds_periodic`) collecting the data, its counts and rates |
 | RequestFileTransfer (0x38) | `write_file(path, data)`, `read_file(path)`, `read_directory(path)`, `delete_file(path)` |
-| ResponseOnEvent (0x86) | `response_on_event(event_type, …)`, with an `EventCollector` (`can_explorer.core.uds_events`) collecting the event-triggered responses |
+| ResponseOnEvent (0x86) | `response_on_event(event_type, …)`, with an `EventCollector` (`can_explorer.core.diagnostics.uds_events`) collecting the event-triggered responses |
 | LinkControl (0x87) | `link_control(control, mode=…, baudrate=…)` |
 
 ```python
-from can_explorer.core import uds_dtc, uds_events, uds_periodic
+from can_explorer.core.diagnostics import uds_dtc, uds_events, uds_periodic
 
 details = await uds.read_dtc_information(uds_dtc.REPORT_SNAPSHOT_BY_DTC, dtc=0x012345, description=description)
 print(details.describe())
@@ -473,10 +473,10 @@ ID, in single CAN frames usually sent on an identifier of their own (give it to 
 diagnostic response identifier with the service ID 0x6A in front (`listen_to(uds)`). A CAN frame has no data length,
 so the data includes the frame's padding unless `lengths` (or a diagnostic description) gives the DID's length.
 
-**Functional requests** (`can_explorer.core.uds_functional`) go to all ECUs at once and collect every answer:
+**Functional requests** (`can_explorer.core.diagnostics.uds_functional`) go to all ECUs at once and collect every answer:
 
 ```python
-from can_explorer.core.uds_functional import FunctionalUdsClient, obd_11bit
+from can_explorer.core.diagnostics.uds_functional import FunctionalUdsClient, obd_11bit
 
 with obd_11bit(session) as transport:  # 0x7DF; ECUs answer on 0x7E8-0x7EF (obd_29bit: 0x18DB33F1)
     everyone = FunctionalUdsClient(transport)
@@ -506,13 +506,13 @@ address over [DoIP](doip.md); the functional addresses are vehicle specific, so 
 
 ## Simulated ECU
 
-`can_explorer.core.simulation` contains a UDS server (sessions, DIDs, security access with the key *seed XOR 0xFF*,
+`can_explorer.core.bench.simulation` contains a UDS server (sessions, DIDs, security access with the key *seed XOR 0xFF*,
 DTCs with snapshot and extended data records, routines, downloads for [flashing](flashing.md), communication
 control, DTC setting, scaling data, dynamically defined and periodic DIDs, a small file system for RequestFileTransfer,
 ResponseOnEvent, link control, functional requests on 0x7DF, and Authentication by certificate exchange when given a
-`can_explorer.core.uds_auth.AuthenticationServer` with the trusted certificates and the DIDs it protects, and by
+`can_explorer.core.diagnostics.uds_auth.AuthenticationServer` with the trusted certificates and the DIDs it protects, and by
 challenge-response when given a `ChallengeResponseConfig`, e.g. `symmetric_challenge_response(key, 'aes-cmac')`,
-and SecuredDataTransmission when given a `can_explorer.core.uds_secured.SecuredServerConfig` with a provider and
+and SecuredDataTransmission when given a `can_explorer.core.diagnostics.uds_secured.SecuredServerConfig` with a provider and
 the DIDs that need it; with a `SessionKeyIssuer` for its AuthenticationServer it issues session keys for the
 communicationConfiguration 0x01, its own choice)
 reachable over ISO-TP (`UdsEcuSimulator`) or behind simulated LIN slaves (`LinSlaveSimulator`). The

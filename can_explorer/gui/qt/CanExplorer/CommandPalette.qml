@@ -107,6 +107,7 @@ Popup {
                         color: item.enabled ? Theme.text : Theme.muted
                         elide: Text.ElideRight
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                     }
                     Label {
                         text: item.modelData.shortcut || ""

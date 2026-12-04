@@ -12,7 +12,7 @@ The bundle is written to dist/CANExplorer (dist/CANExplorer.app on macOS). With 
 it is a single executable instead. With --archive it is also zipped to
 dist/CANExplorer-<version>-<platform>-<arch>[-<backend>].zip.
 
-With --j2534-bridge (Windows), the 32-bit J2534 bridge (can_explorer/core/j2534_bridge.py) is built with the given
+With --j2534-bridge (Windows), the 32-bit J2534 bridge (can_explorer/core/interfaces/j2534_bridge.py) is built with the given
 32-bit Python, which needs PyInstaller, and added to the bundle as j2534-bridge32/j2534-bridge32.exe. It runs the
 32-bit J2534 drivers that the 64-bit application cannot load.
 """
@@ -38,9 +38,9 @@ LAUNCHER = ROOT / 'packaging' / 'launcher.py'
 ICONS = ROOT / 'packaging' / 'icons'  # Generated from docs/assets/logo.png by tools/make_icons.py
 QML_DIR = ROOT / 'can_explorer' / 'gui' / 'qt'
 RESOURCES_DIR = ROOT / 'can_explorer' / 'resources'  # Desktop entry icons
-DOCS_DIR = ROOT / 'docs'  # Bundled for the in-app help (can_explorer.core.help)
+DOCS_DIR = ROOT / 'docs'  # Bundled for the in-app help (can_explorer.core.app.help)
 DOCS_TARGET = 'can_explorer/resources/help/docs'
-DISTRIBUTION = 'can-explorer'
+DISTRIBUTION = 'canexplorer-full'
 VERSION_MODULE = ROOT / 'can_explorer' / '_build_version.py'
 # Packages whose data files are read at runtime: the LDF grammar and the lark grammars it imports
 DATA_PACKAGES = ('ldfparser', 'lark')
@@ -57,10 +57,10 @@ DRIVER_MODULES = (
     'can.interfaces.usb2can',
 )
 # The libusb library of the pyusb-based interfaces (gs_usb, CANalyst-II, panda), from the `usb` extra: the package is
-# loaded by name in can_explorer/core/usb_backend.py, and its shared library is a data file
+# loaded by name in can_explorer/core/interfaces/usb_backend.py, and its shared library is a data file
 USB_PACKAGES = ('libusb_package',)
 # The J2534 bridge, a 32-bit program for 32-bit J2534 drivers (standard library only)
-J2534_BRIDGE = ROOT / 'can_explorer' / 'core' / 'j2534_bridge.py'
+J2534_BRIDGE = ROOT / 'can_explorer' / 'core' / 'interfaces' / 'j2534_bridge.py'
 J2534_BRIDGE_NAME = 'j2534-bridge32'
 
 

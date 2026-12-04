@@ -10,7 +10,7 @@ Dialog {
     anchors.centerIn: parent
     standardButtons: Dialog.Ok | Dialog.Cancel
     property url selectedFile
-    readonly property var speeds: [0.25, 0.5, 1.0, 2.0, 5.0, 10.0, 0.0]  // As core/playback.py SPEEDS
+    readonly property var speeds: [0.25, 0.5, 1.0, 2.0, 5.0, 10.0, 0.0]  // As core/logs/playback.py SPEEDS
 
     onAboutToShow: standardButton(Dialog.Ok).enabled = Qt.binding(() => dialog.selectedFile.toString().length > 0)
     onAccepted: connectionManager.open_log_file(selectedFile, protocolBox.currentText, speeds[speedBox.currentIndex])
@@ -36,6 +36,7 @@ Dialog {
             model: connectionManager.protocols
             Layout.columnSpan: 2
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
 
         Label { text: qsTr("Speed") }
@@ -46,6 +47,7 @@ Dialog {
             currentIndex: 2
             Layout.columnSpan: 2
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
             ToolTip.visible: hovered
             ToolTip.text: qsTr("Can be changed, and the replay paused, while it runs")
         }

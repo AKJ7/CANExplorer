@@ -6,7 +6,7 @@ from typing import Any, Dict, List, Optional
 
 from PyQt6.QtCore import QAbstractListModel, QModelIndex, QObject, Qt, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.database_editor import (
+from can_explorer.core.databases.database_editor import (
     BYTE_ORDERS,
     CAN_FD_LENGTHS,
     CAN_LENGTHS,
@@ -14,14 +14,14 @@ from can_explorer.core.database_editor import (
     EditError,
     format_choices,
 )
-from can_explorer.core.database_io import (
+from can_explorer.core.databases.database_io import (
     DEFAULT_WRITE_SUFFIX,
     READ_SUFFIXES,
     WRITE_SUFFIXES,
     DatabaseFormatError,
     output_suffix,
 )
-from can_explorer.core.ldf_editor import LIN_SPEEDS, LdfEditor
+from can_explorer.core.lin.ldf_editor import LIN_SPEEDS, LdfEditor
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)

@@ -74,7 +74,7 @@ and an ECU certificate signed by it (EC P-256 or P-384, Ed25519, or RSA; valid f
 certificate names the addresses you give, for TLS host name checks). They are added as *<name> CA* (trusted
 certificates), *<name> tester* and *<name> ECU* (certificates with their private keys), ready for
 [DoIP over TLS](#tls-for-doip) and [UDS Authentication](diagnostics.md#authentication-0x29); the CA's key is not kept.
-`can_explorer.core.test_pki.create_test_pki` does the same in scripts, and can write the certificates and keys as
+`can_explorer.core.security.test_pki.create_test_pki` does the same in scripts, and can write the certificates and keys as
 PEM files (for a DoIP entity or another tool). These certificates are for testing, not for vehicles.
 
 ## SecOC in the trace
@@ -201,11 +201,11 @@ tests only on ECUs and benches you are authorised to test.
 
 ### Securing PDUs in scripts
 
-`can_explorer.core.secoc_check` builds secured PDUs for scripts and simulations:
+`can_explorer.core.security.secoc_check` builds secured PDUs for scripts and simulations:
 
 ```python
-from can_explorer.core.decoding import DbcDecoder
-from can_explorer.core.secoc_check import SecOcVerifier, StaticSecOcKeys, secoc_config_of
+from can_explorer.core.databases.decoding import DbcDecoder
+from can_explorer.core.security.secoc_check import SecOcVerifier, StaticSecOcKeys, secoc_config_of
 
 database = DbcDecoder('system.arxml').database
 config = secoc_config_of(database.get_message_by_name('SecuredStatus'))
@@ -255,12 +255,12 @@ Add the Python file defining `compute_key(level, seed)` as a *Seed/key algorithm
 define `compute_key`, then kept encrypted in the key store (the algorithm and its constants are secrets). In the
 Diagnostics and GMLAN views, **From Security Manager** chooses it instead of a file; the store must be unlocked when
 it is used. The same button lists the security profiles that compute keys (`profile:<name>`). Scripts can load
-either with `can_explorer.core.uds.load_key_source('keystore:<name>')` or `load_key_source('profile:<name>')`.
+either with `can_explorer.core.diagnostics.uds.load_key_source('keystore:<name>')` or `load_key_source('profile:<name>')`.
 
 ### Seed/key algorithm recovery
 
 If you have captured seed/key pairs (from a trace or from the seed analysis) but not the algorithm,
-`can_explorer.core.seedkey_crack.crack()` tests a series of hypotheses against the pairs and reports
+`can_explorer.core.security.seedkey_crack.crack()` tests a series of hypotheses against the pairs and reports
 every algorithm that predicts held-back verification pairs correctly. The [MCP interface](mcp.md) exposes
 the same as the `crack_seed_key` tool.
 
@@ -306,7 +306,7 @@ first pair to recover the shortest LFSR, then verifies it against all other pair
 
 The **Crack seed/key** section of the Security Manager dialog lets you paste hex seed:key pairs (one per line,
 e.g. `AABBCCDD:11223344`), press **Crack** and see the matched algorithms and their parameters. This is the
-same analysis the `crack_seed_key` MCP tool and `can_explorer.core.seedkey_crack.crack()` perform.
+same analysis the `crack_seed_key` MCP tool and `can_explorer.core.security.seedkey_crack.crack()` perform.
 
 Manufacturer seed/key algorithms are proprietary. The tool tests hypotheses from captured pairs; it
 does not ship or guess algorithms and cannot recover transforms it has no hypothesis for.
@@ -353,7 +353,7 @@ class Profile:
         """The full MAC over the data to authenticate (instead of secoc_key: the key stays here)."""
 
     def freshness(self):
-        """A freshness value manager, as in core/secoc_check.py (e.g. TripResetFreshness), or None."""
+        """A freshness value manager, as in core/security/secoc_check.py (e.g. TripResetFreshness), or None."""
 
     def compute_key(self, level: int, seed: bytes) -> bytes | None:
         """UDS security access."""
@@ -379,7 +379,7 @@ profile = Profile()
 ```
 
 A method answering `None` has no answer for that request, and the next source is tried. Errors are raised as
-`can_explorer.core.security_profiles.SecurityProfileError` and shown as the reason. Installed packages can register
+`can_explorer.core.security.security_profiles.SecurityProfileError` and shown as the reason. Installed packages can register
 a profile factory in the entry point group `can_explorer.security_profiles`; those load at start and are not removed
 from the dialog.
 
@@ -410,7 +410,7 @@ The server answers this REST API (JSON bodies, bytes as hex); it implements the 
 
 Each request carries `Authorization: Bearer <token>` when a token is set. A server without `/auth/prove` makes
 challenge-response proofs with `/auth/sign`. Use `https://`; `http://` is accepted for local test servers only.
-`can_explorer.core.security_profiles.KeyServerProfile(name, url, token)` is the same client for scripts.
+`can_explorer.core.security.security_profiles.KeyServerProfile(name, url, token)` is the same client for scripts.
 
 ### Signing in with OAuth 2.0
 

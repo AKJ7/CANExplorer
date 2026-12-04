@@ -5,7 +5,7 @@ import pytest
 from PyQt6.QtCore import QObject, QUrl
 from PyQt6.QtQml import QQmlComponent, QQmlEngine
 
-from can_explorer.core import flexray, flexray_vector
+from can_explorer.core.flexray import flexray, flexray_vector
 from can_explorer.gui.flexray import FlexRayController
 from can_explorer.util.gui import get_res_path
 
@@ -58,7 +58,7 @@ def test_simulated_cluster_recorded_and_reopened(controller, qtbot, tmp_path):
 
 
 def test_vector_spy_through_the_controller(qapp, qtbot):
-    from tests.unit.core.test_flexray import FakeXl, spy_event
+    from tests.unit.core.flexray.test_flexray import FakeXl, spy_event
 
     library = FakeXl()
     controller = FlexRayController(vector_factory=lambda: flexray_vector.VectorFlexRaySpy(library))
@@ -111,7 +111,7 @@ def test_simulation_analysis_sending_and_plotting(controller, qtbot):
     assert sent and all(row['flags'].endswith('Tx') and 'EngineSpeed=1000' in row['info'] for row in sent)
     assert any(row['slot'] == 70 for row in controller.frames)
     series = controller.plot_view.tracker.series[key]
-    assert series.values and series.values[-1] == 1000
+    assert len(series.values) and series.values[-1] == 1000
     controller._refresh_analysis(force=True)
     analysis = controller.analysis
     assert analysis['described'] and analysis['timed'] and {c['channel'] for c in analysis['channels']} == {'A', 'B'}
@@ -123,7 +123,7 @@ def test_simulation_analysis_sending_and_plotting(controller, qtbot):
 
 
 def test_blf_and_asc_logs_open(controller, tmp_path):
-    from tests.unit.core.test_flexray_logs import ASC, _container, _object, _receive_ex, _status, blf_file
+    from tests.unit.core.flexray.test_flexray_logs import ASC, _container, _object, _receive_ex, _status, blf_file
 
     blf = tmp_path / 'drive.blf'
     blf.write_bytes(
@@ -144,10 +144,10 @@ def test_blf_and_asc_logs_open(controller, tmp_path):
 
 
 def test_interfaces_through_the_controller(qapp, qtbot, tmp_path):
-    from tests.unit.core.test_flexray import FakeXl
-    from tests.unit.core.test_flexray_interfaces import FakeXlNode, _fake_icsneopy
+    from tests.unit.core.flexray.test_flexray import FakeXl
+    from tests.unit.core.flexray.test_flexray_interfaces import FakeXlNode, _fake_icsneopy
 
-    from can_explorer.core.flexray_intrepid import IntrepidFlexRay
+    from can_explorer.core.flexray.flexray_intrepid import IntrepidFlexRay
 
     library = FakeXlNode()
     module, device = _fake_icsneopy()

@@ -24,7 +24,7 @@ Dialog {
 
     onAboutToShow: {
         clearPreview()
-        rowsBox.value = appState.max_trace_rows
+        memoryBox.value = appState.trace_memory_mb
         refreshBox.value = appState.refresh_interval_ms
         themeBox.select(appState.theme)
         systemLightBox.select(appState.system_light_theme)
@@ -32,14 +32,12 @@ Dialog {
         languageBox.currentIndex = Math.max(0, languageBox.model.findIndex(item => item.code === appState.language))
         historyBox.value = appState.trace_history
         directoryField.text = appState.trace_directory
-        compactTraceBox.checked = appState.compact_trace
         mapTilesBox.checked = appState.map_tiles
         tileUrlField.text = appState.map_tile_url
     }
     onAccepted: {
-        appState.set_preferences(rowsBox.value, refreshBox.value)
+        appState.set_preferences(memoryBox.value, refreshBox.value)
         appState.set_trace_history(historyBox.value, directoryField.text)
-        appState.set_compact_trace(compactTraceBox.checked)
         appState.set_map_tiles(mapTilesBox.checked, tileUrlField.text)
         appState.set_system_themes(systemLightBox.currentText, systemDarkBox.currentText)
         appState.set_theme(themeBox.currentText)
@@ -109,14 +107,17 @@ Dialog {
             ToolTip.text: qsTr("Applies at once to the whole interface; texts without a translation stay in English")
         }
 
-        Label { text: qsTr("Trace in memory (frames)") }
+        Label { text: qsTr("Trace memory (MB)") }
         SpinBox {
-            id: rowsBox
-            from: dialog.appState.min_trace_rows
-            to: dialog.appState.max_trace_rows_limit
-            stepSize: 10000
+            id: memoryBox
+            objectName: "memoryBox"
+            from: dialog.appState.min_trace_memory_mb
+            to: dialog.appState.max_trace_memory_mb
+            stepSize: 64
             editable: true
             Layout.preferredWidth: 180
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("Per connection: the newest frames as they are, older ones compressed")
         }
         Label { text: qsTr("Trace history (frames)") }
         SpinBox {
@@ -127,7 +128,7 @@ Dialog {
             editable: true
             Layout.preferredWidth: 180
             ToolTip.visible: hovered
-            ToolTip.text: qsTr("Frames kept in total; those beyond the memory limit go to temporary files on disk. 0: memory only.")
+            ToolTip.text: qsTr("Frames kept in total; those beyond the trace memory go to temporary files on disk. 0: memory only.")
         }
         Label { text: qsTr("Trace history directory") }
         TextField {
@@ -136,17 +137,8 @@ Dialog {
             ToolTip.visible: hovered
             ToolTip.text: qsTr("Where the temporary files go; a directory on disk, not in memory (often /tmp)")
         }
-        Label { text: qsTr("Trace storage") }
-        CheckBox {
-            id: compactTraceBox
-            objectName: "compactTraceBox"
-            text: qsTr("Compact (experimental)")
-            ToolTip.visible: hovered
-            ToolTip.text: qsTr("Keeps the frames in memory as compact columns: about a tenth of the memory, much faster filtering and shorter pauses on busy buses")
-        }
         Label {
-            text: qsTr("About %1 GB of disk at most. Trace settings apply to connections opened afterwards.")
-                .arg((Math.max(0, historyBox.value - rowsBox.value) * 160 / 1e9).toFixed(1))
+            text: qsTr("Frames go to disk only once the trace memory is full. Trace settings apply to connections opened afterwards.")
             font.italic: true
             wrapMode: Text.Wrap
             Layout.columnSpan: 2
@@ -187,7 +179,14 @@ Dialog {
 
         Label { text: qsTr("Updates") }
         RowLayout {
+            // A copy from the Microsoft Store is updated by the Store
+            Label {
+                visible: connectionManager.updates.store_managed
+                text: qsTr("Installed from the Microsoft Store: the Store installs updates.")
+                color: Theme.muted
+            }
             CheckBox {
+                visible: !connectionManager.updates.store_managed
                 text: qsTr("Check at start")
                 checked: connectionManager.updates.check_at_start
                 onToggled: connectionManager.updates.set_check_at_start(checked)
@@ -195,6 +194,7 @@ Dialog {
                 ToolTip.text: qsTr("Look for new releases on GitHub each time CANExplorer starts")
             }
             CheckBox {
+                visible: !connectionManager.updates.store_managed
                 text: qsTr("Pre-releases")
                 checked: connectionManager.updates.include_prereleases
                 onToggled: connectionManager.updates.set_include_prereleases(checked)
@@ -202,6 +202,7 @@ Dialog {
                 ToolTip.text: qsTr("Also offer release candidates and other pre-releases")
             }
             Button {
+                visible: !connectionManager.updates.store_managed
                 text: qsTr("Check now")
                 onClicked: {
                     dialog.close()

@@ -58,6 +58,7 @@ Dialog {
             currentIndex: dialog.connection.bus_replay.speeds.indexOf(1.0)
             Layout.columnSpan: 2
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
 
         Label { text: qsTr("Frames") }

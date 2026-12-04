@@ -17,97 +17,102 @@ ColumnLayout {
         spacing: 8
         Layout.fillWidth: true
 
-        Button {
-            text: qsTr("Open pcap…")
-            enabled: !eth.busy && !eth.capturing
-            onClicked: openDialog.open()
-        }
-        ComboBox {
-            id: ifaceBox
-            model: eth.interfaces
-            enabled: !eth.capturing && eth.interfaces.length > 0
-            visible: eth.interfaces.length > 0
-            Layout.preferredWidth: 140
-            ToolTip.visible: hovered
-            ToolTip.text: qsTr("Interface to capture live from (needs libpcap/Npcap and capture privileges)")
-        }
-        Button {
-            text: eth.capturing ? qsTr("Stop") : qsTr("Capture")
-            highlighted: eth.capturing
-            visible: eth.interfaces.length > 0
-            enabled: eth.capturing || ifaceBox.currentText.length > 0
-            onClicked: {
-                if (eth.capturing)
-                    eth.stop_capture()
-                else {
-                    const error = eth.start_capture(ifaceBox.currentText)
-                    if (error)
-                        statusLabel.show(error)
+        // The tools wrap onto another line when the window is narrow, rather than being shortened
+        Flow {
+            spacing: 8
+            Layout.fillWidth: true
+
+            Button {
+                text: qsTr("Open pcap…")
+                enabled: !eth.busy && !eth.capturing
+                onClicked: openDialog.open()
+            }
+            ComboBox {
+                id: ifaceBox
+                model: eth.interfaces
+                enabled: !eth.capturing && eth.interfaces.length > 0
+                visible: eth.interfaces.length > 0
+                width: 140
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Interface to capture live from (needs libpcap/Npcap and capture privileges)")
+            }
+            Button {
+                text: eth.capturing ? qsTr("Stop") : qsTr("Capture")
+                highlighted: eth.capturing
+                visible: eth.interfaces.length > 0
+                enabled: eth.capturing || ifaceBox.currentText.length > 0
+                onClicked: {
+                    if (eth.capturing)
+                        eth.stop_capture()
+                    else {
+                        const error = eth.start_capture(ifaceBox.currentText)
+                        if (error)
+                            statusLabel.show(error)
+                    }
                 }
             }
-        }
-        Button {
-            text: qsTr("Export…")
-            enabled: eth.count > 0 && !eth.capturing
-            onClicked: saveDialog.open()
-        }
-        Button {
-            text: qsTr("Export CAN log…")
-            enabled: eth.can_frame_count > 0 && !eth.capturing
-            ToolTip.visible: hovered
-            ToolTip.text: qsTr("Save the CAN frames tunnelled in AVTP ACF (TSCF/NTSCF) as a CAN log to replay in a connection")
-            onClicked: saveCanDialog.open()
-        }
-        Button {
-            text: qsTr("Clear")
-            enabled: eth.count > 0 && !eth.capturing
-            onClicked: eth.clear()
-        }
-        TextField {
-            id: filterField
-            placeholderText: qsTr("filter: SOME/IP, 192.168.0.10, 30509…")
-            text: eth.filter
-            onTextEdited: eth.set_filter(text)
-            Layout.preferredWidth: 220
-        }
-        TextField {
-            id: nmPortField
-            placeholderText: qsTr("UDP-NM port")
-            text: eth.nm_port > 0 ? eth.nm_port : ""
-            inputMethodHints: Qt.ImhDigitsOnly
-            validator: IntValidator { bottom: 0; top: 65535 }
-            onEditingFinished: eth.set_nm_port(parseInt(text) || 0)
-            Layout.preferredWidth: 110
-            ToolTip.visible: hovered
-            ToolTip.text: qsTr("UDP port carrying AUTOSAR UDP-NM (it has no standard port); set it to decode NM frames")
-        }
-        Button {
-            readonly property var counts: eth.security_event_counts
-            text: (counts.events || 0) > 0 ? qsTr("Security events (%1)").arg(counts.events) : qsTr("Security events")
-            onClicked: eventsDialog.open()
-            ToolTip.visible: hovered
-            ToolTip.text: qsTr("SOME/IP E2E failures, IPsec/MACsec integrity failures, TLS records that fail to decrypt, refused DoIP routing activations and security access, and SOME/IP services Service Discovery did not offer")
-        }
-        Button {
-            text: qsTr("SOME/IP E2E…")
-            ToolTip.visible: hovered
-            ToolTip.text: qsTr("E2E protections of SOME/IP methods and events, checked in the capture too (shared with the SOME/IP tool)")
-            onClicked: e2eDialog.open()
-        }
-        Button {
-            text: eth.tls_keylog ? qsTr("TLS key log ✕") : qsTr("TLS key log…")
-            onClicked: {
-                if (eth.tls_keylog)
-                    eth.load_tls_keylog("")
-                else
-                    keylogDialog.open()
+            Button {
+                text: qsTr("Export…")
+                enabled: eth.count > 0 && !eth.capturing
+                onClicked: saveDialog.open()
             }
-            ToolTip.visible: hovered
-            ToolTip.text: eth.tls_keylog
-                ? qsTr("Decrypting TLS with %1; click to stop").arg(eth.tls_keylog)
-                : qsTr("Decrypt TLS sessions (e.g. DoIP on port 3496) with a key log file in the SSLKEYLOGFILE format; the capture must include their handshakes")
+            Button {
+                text: qsTr("Export CAN log…")
+                enabled: eth.can_frame_count > 0 && !eth.capturing
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Save the CAN frames tunnelled in AVTP ACF (TSCF/NTSCF) as a CAN log to replay in a connection")
+                onClicked: saveCanDialog.open()
+            }
+            Button {
+                text: qsTr("Clear")
+                enabled: eth.count > 0 && !eth.capturing
+                onClicked: eth.clear()
+            }
+            TextField {
+                id: filterField
+                placeholderText: qsTr("filter: SOME/IP, 192.168.0.10, 30509…")
+                text: eth.filter
+                onTextEdited: eth.set_filter(text)
+                width: 220
+            }
+            TextField {
+                id: nmPortField
+                placeholderText: qsTr("UDP-NM port")
+                text: eth.nm_port > 0 ? eth.nm_port : ""
+                inputMethodHints: Qt.ImhDigitsOnly
+                validator: IntValidator { bottom: 0; top: 65535 }
+                onEditingFinished: eth.set_nm_port(parseInt(text) || 0)
+                width: 110
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("UDP port carrying AUTOSAR UDP-NM (it has no standard port); set it to decode NM frames")
+            }
+            Button {
+                readonly property var counts: eth.security_event_counts
+                text: (counts.events || 0) > 0 ? qsTr("Security events (%1)").arg(counts.events) : qsTr("Security events")
+                onClicked: eventsDialog.open()
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("SOME/IP E2E failures, IPsec/MACsec integrity failures, TLS records that fail to decrypt, refused DoIP routing activations and security access, and SOME/IP services Service Discovery did not offer")
+            }
+            Button {
+                text: qsTr("SOME/IP E2E…")
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("E2E protections of SOME/IP methods and events, checked in the capture too (shared with the SOME/IP tool)")
+                onClicked: e2eDialog.open()
+            }
+            Button {
+                text: eth.tls_keylog ? qsTr("TLS key log ✕") : qsTr("TLS key log…")
+                onClicked: {
+                    if (eth.tls_keylog)
+                        eth.load_tls_keylog("")
+                    else
+                        keylogDialog.open()
+                }
+                ToolTip.visible: hovered
+                ToolTip.text: eth.tls_keylog
+                    ? qsTr("Decrypting TLS with %1; click to stop").arg(eth.tls_keylog)
+                    : qsTr("Decrypt TLS sessions (e.g. DoIP on port 3496) with a key log file in the SSLKEYLOGFILE format; the capture must include their handshakes")
+            }
         }
-        Item { Layout.fillWidth: true }
         BusyIndicator { running: eth.busy; visible: running; Layout.preferredHeight: 28; Layout.preferredWidth: 28 }
         Pill {
             visible: eth.file_name.length > 0
@@ -139,6 +144,7 @@ ColumnLayout {
         text: eth.error || eth.status
         color: eth.error.length > 0 ? Theme.danger : Theme.muted
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
         Timer { id: statusTimer; interval: 5000; onTriggered: statusLabel.text = Qt.binding(() => eth.error || eth.status) }
         function show(message) { text = message; statusTimer.restart() }
     }
@@ -149,6 +155,7 @@ ColumnLayout {
         color: Theme.muted
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
     }
 
     // Protocol breakdown
@@ -193,6 +200,7 @@ ColumnLayout {
                 font.pixelSize: 12
                 Layout.columnSpan: 3
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
                 elide: Text.ElideRight
             }
 
@@ -220,6 +228,7 @@ ColumnLayout {
                 font.pixelSize: 12
                 Layout.columnSpan: 3
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
                 elide: Text.ElideRight
             }
         }
@@ -251,6 +260,7 @@ ColumnLayout {
                         font.pixelSize: 11
                         Layout.preferredWidth: index === 3 ? -1 : 70
                         Layout.fillWidth: index === 3
+                        Layout.maximumWidth: Infinity
                     }
                 }
             }
@@ -263,7 +273,7 @@ ColumnLayout {
                     Label { text: modelData.service; color: Theme.text; font.family: "monospace"; font.pixelSize: 12; Layout.preferredWidth: 70 }
                     Label { text: modelData.instance; color: Theme.text; font.family: "monospace"; font.pixelSize: 12; Layout.preferredWidth: 70 }
                     Label { text: modelData.version; color: Theme.text; font.pixelSize: 12; Layout.preferredWidth: 70 }
-                    Label { text: modelData.endpoints || "—"; color: Theme.text; font.family: "monospace"; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight }
+                    Label { text: modelData.endpoints || "—"; color: Theme.text; font.family: "monospace"; font.pixelSize: 12; Layout.fillWidth: true; Layout.maximumWidth: Infinity; elide: Text.ElideRight }
                     Label { text: String(modelData.offers); color: Theme.muted; font.pixelSize: 12; Layout.preferredWidth: 70 }
                 }
             }
@@ -296,6 +306,7 @@ ColumnLayout {
                         font.pixelSize: 11
                         Layout.preferredWidth: index === 0 ? 170 : 80
                         Layout.fillWidth: index === 1
+                        Layout.maximumWidth: Infinity
                     }
                 }
             }
@@ -306,7 +317,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 16
                     Label { text: modelData.stream; color: Theme.text; font.family: "monospace"; font.pixelSize: 12; Layout.preferredWidth: 170; elide: Text.ElideRight }
-                    Label { text: modelData.format; color: Theme.accent; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight }
+                    Label { text: modelData.format; color: Theme.accent; font.pixelSize: 12; Layout.fillWidth: true; Layout.maximumWidth: Infinity; elide: Text.ElideRight }
                     Label { text: modelData.packets; color: Theme.text; font.family: "monospace"; font.pixelSize: 12; Layout.preferredWidth: 80 }
                     Label { text: modelData.lost; color: modelData.lost > 0 ? Theme.danger : Theme.text; font.family: "monospace"; font.pixelSize: 12; Layout.preferredWidth: 80 }
                     Label { text: modelData.loss; color: modelData.lost > 0 ? Theme.danger : Theme.muted; font.family: "monospace"; font.pixelSize: 12; Layout.preferredWidth: 80 }
@@ -339,6 +350,7 @@ ColumnLayout {
                         font.pixelSize: 12
                         Layout.preferredWidth: [80, 170, 170, 90, 50, 0][index] || -1
                         Layout.fillWidth: index === 5
+                        Layout.maximumWidth: Infinity
                     }
                 }
             }
@@ -367,7 +379,7 @@ ColumnLayout {
                         Label { text: modelData.destination; font.family: "monospace"; font.pixelSize: 12; color: Theme.text; Layout.preferredWidth: 170; elide: Text.ElideRight }
                         Label { text: modelData.protocol; font.pixelSize: 12; color: Theme.accent; Layout.preferredWidth: 90; elide: Text.ElideRight }
                         Label { text: modelData.length; font.family: "monospace"; font.pixelSize: 12; color: Theme.muted; Layout.preferredWidth: 50 }
-                        Label { text: modelData.info; font.pixelSize: 12; color: Theme.text; elide: Text.ElideRight; Layout.fillWidth: true }
+                        Label { text: modelData.info; font.pixelSize: 12; color: Theme.text; elide: Text.ElideRight; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                     }
                 }
             }
@@ -389,6 +401,7 @@ ColumnLayout {
                             text: qsTr("Packet %1 details").arg(root.selectedNumber)
                             color: Theme.muted; font.bold: true; font.pixelSize: 12
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                         Button { text: qsTr("Close"); flat: true; onClicked: root.selectedNumber = 0 }
                     }
@@ -405,7 +418,7 @@ ColumnLayout {
                             spacing: 8
                             Item { Layout.preferredWidth: modelData.depth * 16 }
                             Label { text: modelData.label; color: Theme.accent; font.family: "monospace"; font.pixelSize: 12 }
-                            Label { text: modelData.value; color: Theme.text; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight }
+                            Label { text: modelData.value; color: Theme.text; font.pixelSize: 12; Layout.fillWidth: true; Layout.maximumWidth: Infinity; elide: Text.ElideRight }
                         }
                     }
                 }

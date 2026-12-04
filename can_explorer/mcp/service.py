@@ -11,20 +11,22 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import can
+import numpy as np
 
-from can_explorer.core.channel_detection import configs_of, detect_channels
-from can_explorer.core.database_editor import DatabaseEditor
-from can_explorer.core.database_io import DatabaseFormatError, WRITE_SUFFIXES
-from can_explorer.core.decoding import DbcDecoder, FrameDecoder, open_signal_database
-from can_explorer.core.frames import parse_hex_bytes
-from can_explorer.core.isotp_client import IsoTpClient
-from can_explorer.core.kwp2000_client import KwpClient, KwpError
-from can_explorer.core.coding import CodingError, CodingRecord, write_record
-from can_explorer.core.diagnostic_labels import LabelFile
-from can_explorer.core.measuring_blocks import MeasuringBlockError, read_measuring_block
-from can_explorer.core.obd import ECU_RESPONSE, FUNCTIONAL_REQUEST, ObdClient
+from can_explorer.core.bus.frame_batch import EXTENDED, FrameBatch, empty_batch
+from can_explorer.core.interfaces.channel_detection import configs_of, detect_channels
+from can_explorer.core.databases.database_editor import DatabaseEditor
+from can_explorer.core.databases.database_io import DatabaseFormatError, WRITE_SUFFIXES
+from can_explorer.core.databases.decoding import DbcDecoder, FrameDecoder, open_signal_database
+from can_explorer.core.bus.frames import parse_hex_bytes
+from can_explorer.core.diagnostics.isotp_client import IsoTpClient
+from can_explorer.core.diagnostics.kwp2000_client import KwpClient, KwpError
+from can_explorer.core.diagnostics.coding import CodingError, CodingRecord, write_record
+from can_explorer.core.diagnostics.diagnostic_labels import LabelFile
+from can_explorer.core.diagnostics.measuring_blocks import MeasuringBlockError, read_measuring_block
+from can_explorer.core.diagnostics.obd import ECU_RESPONSE, FUNCTIONAL_REQUEST, ObdClient
 from can_explorer.core.protocols import PROTOCOL_DECODERS, create_protocol_decoder
-from can_explorer.core.reverse.analysis import analyse, collect
+from can_explorer.core.reverse.analysis import analyse, collect, collect_batch
 from can_explorer.core.reverse.bitstats import BitStatistics
 from can_explorer.core.reverse.fields import BitField
 from can_explorer.core.reverse.markers import Marker, find_marker_changes
@@ -39,13 +41,13 @@ from can_explorer.core.reverse.reference import (
     reference_from_signal,
 )
 from can_explorer.core.reverse.related import signal_groups
-from can_explorer.core.secoc_check import KeyStoreSecOcKeys, SecOcVerifier
-from can_explorer.core.session import BusSession, SessionError
-from can_explorer.core.calibration_session import CalibrationSession, a2l_path
-from can_explorer.core.sources import BusConfig, LiveSource, MessageSource
-from can_explorer.core.tp20 import Tp20Client, Tp20Error
-from can_explorer.core.tp20_scan import SETUP_TIMEOUT, parse_addresses, scan_modules
-from can_explorer.core.uds import UdsClient, UdsError, load_key_source
+from can_explorer.core.security.secoc_check import KeyStoreSecOcKeys, SecOcVerifier
+from can_explorer.core.bus.session import BusSession, SessionError
+from can_explorer.core.calibration.calibration_session import CalibrationSession, a2l_path
+from can_explorer.core.bus.sources import BusConfig, LiveSource, MessageSource
+from can_explorer.core.diagnostics.tp20 import Tp20Client, Tp20Error
+from can_explorer.core.diagnostics.tp20_scan import SETUP_TIMEOUT, parse_addresses, scan_modules
+from can_explorer.core.diagnostics.uds import UdsClient, UdsError, load_key_source
 from can_explorer.sys.log_handler import get_logger
 
 DEFAULT_UDS_REQUEST = 0x7E0  # Physical request to the first ECU; OBD uses the functional 0x7DF
@@ -381,10 +383,43 @@ class CanService:
 
     # Frames
 
+    def _recent_indices(self, identifier: Optional[int], extended: Optional[bool], limit: int) -> Optional[List[int]]:
+        """Absolute indices of the newest `limit` frames (of one identifier) among the newest SCAN_FRAMES, found in
+        the trace's columns; None for a trace without them."""
+        trace = self.session.trace
+        columns = getattr(trace, 'columns', None)
+        if columns is None:
+            return None
+        start = max(trace.first, trace.total - SCAN_FRAMES)
+        _, ids, flags = columns(start, trace.total)
+        first = trace.total - len(ids)
+        if identifier is None:
+            rows = np.arange(len(ids))
+        else:
+            rows = np.flatnonzero((ids == identifier) & (((flags & EXTENDED) != 0) == bool(extended)))
+        return (rows[-limit:] + first).tolist()
+
+    def _recent_batch(self, identifier: Optional[int], extended: Optional[bool], limit: int) -> FrameBatch:
+        """The frames of `_recent` as a FrameBatch, read from the trace's columns (no message per frame)."""
+        if self.session is None:
+            return empty_batch()
+        trace = self.session.trace
+        if not hasattr(trace, 'batch'):
+            return FrameBatch.from_messages([frame.message for frame in self._recent(identifier, extended, limit)])
+        start = max(trace.first, trace.total - SCAN_FRAMES)
+        batch = trace.batch(start, trace.total)
+        if identifier is not None:
+            rows = np.flatnonzero((batch.id == identifier) & (((batch.flags & EXTENDED) != 0) == bool(extended)))
+            return batch.select(rows[-limit:])
+        return batch.slice(max(0, len(batch) - limit), len(batch))
+
     def _recent(self, identifier: Optional[int], extended: Optional[bool], limit: int) -> List[can.Message]:
         if self.session is None:
             return []
         trace = self.session.trace
+        indices = self._recent_indices(identifier, extended, limit)
+        if indices is not None:  # Only the frames returned are built
+            return [frame for frame in map(trace.get, indices) if frame is not None]
         start = max(trace.first, trace.total - SCAN_FRAMES)
         kept: deque = deque(maxlen=limit)
         for frame in trace.iter_from(start):
@@ -450,8 +485,8 @@ class CanService:
 
     def flexray_load_cluster(self, path: str, cluster: Optional[str] = None) -> Dict[str, Any]:
         """Load a FlexRay cluster description (FIBEX or ARXML) for the other flexray_* tools."""
-        from can_explorer.core.flexray import FlexRayError
-        from can_explorer.core.flexray_database import load_database
+        from can_explorer.core.flexray.flexray import FlexRayError
+        from can_explorer.core.flexray.flexray_database import load_database
 
         try:
             database = load_database(path, cluster)
@@ -513,7 +548,7 @@ class CanService:
     ) -> Dict[str, Any]:
         """The FlexRay frames (first `limit`, optionally of one slot or channel) and events of a pcap, BLF or ASC
         file, decoded with the loaded cluster description."""
-        from can_explorer.core.flexray import FlexRayError, read_log
+        from can_explorer.core.flexray.flexray import FlexRayError, read_log
 
         try:
             log = read_log(path)
@@ -537,8 +572,8 @@ class CanService:
 
     def flexray_analyze_log(self, path: str) -> Dict[str, Any]:
         """Check a log's frames against the loaded cluster's schedule and report the bus health."""
-        from can_explorer.core.flexray import FlexRayError, read_log
-        from can_explorer.core.flexray_analysis import analyse
+        from can_explorer.core.flexray.flexray import FlexRayError, read_log
+        from can_explorer.core.flexray.flexray_analysis import analyse
 
         try:
             log = read_log(path)
@@ -550,7 +585,7 @@ class CanService:
 
     def flexray_decode(self, slot: int, cycle: int, data: str, channel: str = 'A') -> Dict[str, Any]:
         """Decode a FlexRay payload of a slot and cycle with the loaded cluster description."""
-        from can_explorer.core.flexray import FlexRayError, FlexRayFrame
+        from can_explorer.core.flexray.flexray import FlexRayError, FlexRayFrame
 
         if self._flexray is None:
             raise ValueError('Load the FlexRay cluster description first (flexray_load_cluster)')
@@ -586,7 +621,7 @@ class CanService:
     def _secoc_verifier() -> Optional[SecOcVerifier]:
         """SecOC checks with the user's key store, unlocked with CANEXPLORER_KEYSTORE_PASSWORD (else secured PDUs
         are reported as not checked: the key store is locked)."""
-        from can_explorer.core.keystore import KeyStore, KeyStoreError
+        from can_explorer.core.security.keystore import KeyStore, KeyStoreError
 
         store = KeyStore()
         try:
@@ -648,8 +683,7 @@ class CanService:
         if self.session is None:
             return {'error': NOT_CONNECTED}
         key: Tuple[int, bool] = (_parse_id(identifier), bool(extended))
-        messages = self._recent(key[0], key[1], ANALYSIS_FRAMES)
-        frames = collect(frame.message for frame in messages)
+        frames = collect_batch(self._recent_batch(key[0], key[1], ANALYSIS_FRAMES))
         if key not in frames:
             return {'id': _id_text(*key), 'frames': 0, 'fields': [], 'note': 'No frames for this identifier'}
         result = analyse(frames[key], secoc=self._secured().get(key))
@@ -671,7 +705,7 @@ class CanService:
     def _analyses(self, identifier: Optional[Any], extended: bool) -> List[Any]:
         """Analyse the recent frames of one identifier, or of every identifier when none is given."""
         wanted = None if identifier is None else (_parse_id(identifier), bool(extended))
-        frames = collect(frame.message for frame in self._recent(*(wanted or (None, None)), ANALYSIS_FRAMES))
+        frames = collect_batch(self._recent_batch(*(wanted or (None, None)), ANALYSIS_FRAMES))
         if wanted is not None:
             return [analyse(frames[wanted], secoc=self._secured().get(wanted))] if wanted in frames else []
         return [analyse(frames[key], secoc=self._secured().get(key)) for key in frames]
@@ -944,8 +978,7 @@ class CanService:
         or lagged copy), found without a database."""
         if self.session is None:
             return {'error': NOT_CONNECTED}
-        messages = [frame.message for frame in self._recent(None, None, ANALYSIS_FRAMES)]
-        frames = collect(m for m in messages if not is_obd_identifier((m.arbitration_id, m.is_extended_id)))
+        frames = collect_batch(self._recent_batch(None, None, ANALYSIS_FRAMES), skip=is_obd_identifier)
         analyses = [analyse(idframes, secoc=self._secured().get(idframes.key)) for idframes in frames.values()]
         groups = signal_groups(frames, analyses, min_correlation=min_correlation, top=max(1, top))
         return {
@@ -1062,8 +1095,7 @@ class CanService:
         if self.session is None:
             return {'error': NOT_CONNECTED}
         key: Tuple[int, bool] = (_parse_id(identifier), bool(extended))
-        messages = self._recent(key[0], key[1], ANALYSIS_FRAMES)
-        frames = collect(frame.message for frame in messages)
+        frames = collect_batch(self._recent_batch(key[0], key[1], ANALYSIS_FRAMES))
         if key not in frames:
             return {'id': _id_text(*key), 'frames': 0, 'assessment': {}, 'note': 'No frames for this identifier'}
 
@@ -1266,7 +1298,7 @@ class CanService:
             return {'error': NOT_CONNECTED}
         if not self._markers:
             return {'error': 'No markers set; call mark() at the moments of an action first'}
-        frames = collect(frame.message for frame in self._recent(None, None, SCAN_FRAMES))
+        frames = collect_batch(self._recent_batch(None, None, SCAN_FRAMES))
         matches = find_marker_changes(frames, self._markers, before=before, after=after, top=max(1, top))
         return {
             'markers': len(self._markers),
@@ -1295,7 +1327,7 @@ class CanService:
         pairs: List[Dict[str, str]], level: int = 1, candidate_keys: Optional[List[str]] = None
     ) -> Dict[str, Any]:
         """Recover the seed/key algorithm from captured UDS 0x27 SecurityAccess pairs."""
-        from can_explorer.core.seedkey_crack import crack
+        from can_explorer.core.security.seedkey_crack import crack
 
         try:
             decoded = [(bytes.fromhex(p['seed']), bytes.fromhex(p['key'])) for p in pairs]
@@ -1585,7 +1617,7 @@ class CanService:
     @staticmethod
     def assess_seed_quality(seeds: List[str]) -> Dict[str, Any]:
         """Assess the quality of seeds from an ECU's 0x27 SecurityAccess."""
-        from can_explorer.core.seedkey_crack import assess_seed_quality
+        from can_explorer.core.security.seedkey_crack import assess_seed_quality
 
         try:
             decoded = [bytes.fromhex(s) for s in seeds]
@@ -1604,7 +1636,7 @@ class CanService:
     def oem_token_providers(self) -> Dict[str, Any]:
         """The registered OEM right-to-repair token providers: the legitimate path to diagnostic access through a
         vehicle security gateway. Lists each provider's name and OEM; returns no secrets."""
-        from can_explorer.core import oem_tokens
+        from can_explorer.core.diagnostics import oem_tokens
 
         registry = oem_tokens.registry()
         registry.load_entry_points()
@@ -1620,7 +1652,7 @@ class CanService:
         provider, using the shop login stored in the key store entry `credentials`. Returns the token's metadata
         only (its secret value is never returned); `gateway_unlock` reports whether the provider knows how to
         present it to that OEM's gateway."""
-        from can_explorer.core import oem_tokens
+        from can_explorer.core.diagnostics import oem_tokens
 
         registry = oem_tokens.registry()
         registry.load_entry_points()
@@ -2496,7 +2528,7 @@ class CanService:
         self, identifier: str, data: str, count: int = 10, interval: float = 0.1, extended: bool = False
     ) -> Dict[str, Any]:
         """Replay a captured frame on the bus and report whether a response appeared (send tier)."""
-        from can_explorer.core.active_security_test import replay_test
+        from can_explorer.core.security.active_security_test import replay_test
 
         self._require_send()
         if self.session is None:
@@ -2526,7 +2558,7 @@ class CanService:
         extended: bool = False,
     ) -> Dict[str, Any]:
         """Send frames with random MAC bytes and check if any are accepted (send tier)."""
-        from can_explorer.core.active_security_test import forgery_test
+        from can_explorer.core.security.active_security_test import forgery_test
 
         self._require_send()
         if self.session is None:
@@ -2557,7 +2589,7 @@ class CanService:
         interval: float = 0.5,
     ) -> Dict[str, Any]:
         """Test for functional addressing bypass (send tier)."""
-        from can_explorer.core.active_security_test import functional_bypass_test
+        from can_explorer.core.security.active_security_test import functional_bypass_test
 
         self._require_send()
         if self.session is None:
@@ -2595,7 +2627,7 @@ class CanService:
         max_delay_ms: float = 50.0,
     ) -> Dict[str, Any]:
         """Test for session race conditions (send tier)."""
-        from can_explorer.core.active_security_test import session_race_test
+        from can_explorer.core.security.active_security_test import session_race_test
 
         self._require_send()
         if self.session is None:
@@ -2628,7 +2660,7 @@ class CanService:
         probe_interval_ms: float = 50.0,
     ) -> Dict[str, Any]:
         """Test for ECU reset bypass (send tier)."""
-        from can_explorer.core.active_security_test import reset_bypass_test
+        from can_explorer.core.security.active_security_test import reset_bypass_test
 
         self._require_send()
         if self.session is None:
@@ -2666,7 +2698,7 @@ class CanService:
         duration_per_rate: float = 2.0,
     ) -> Dict[str, Any]:
         """Test gateway DoS resilience (send tier)."""
-        from can_explorer.core.active_security_test import dos_resilience_test
+        from can_explorer.core.security.active_security_test import dos_resilience_test
 
         self._require_send()
         if self.session is None:
@@ -2819,7 +2851,7 @@ class CanService:
         scheme, a MAC over the message, truncated to `signature_length` when not 0) or a Python provider file with the
         manufacturer's scheme; '' sends unsigned and unencrypted. The anti-replay counter continues per request id
         unless `counter` is given. Active: requires --allow-control."""
-        from can_explorer.core import uds_secured
+        from can_explorer.core.diagnostics import uds_secured
 
         bytes_payload = parse_hex_bytes(payload)
         source = str(key or '')
@@ -2862,7 +2894,7 @@ class CanService:
     def _auth_store():
         """The key store for authentication credentials: the application's (the GUI's, when attached), unlocked
         from CANEXPLORER_KEYSTORE_PASSWORD if still locked."""
-        from can_explorer.core import keystore
+        from can_explorer.core.security import keystore
 
         store = keystore.default_store()
         if not store.unlocked:
@@ -2891,7 +2923,8 @@ class CanService:
         OID; `additional` hex) or 'configuration' (authenticationConfiguration only). `trusted`: a
         trusted-certificates entry checking the ECU (bidirectional). A session key asked for with
         `communication_configuration` is kept for uds_secured_request(key='session'). Active: --allow-control."""
-        from can_explorer.core import audit, uds_auth, uds_secured
+        from can_explorer.core.security import audit
+        from can_explorer.core.diagnostics import uds_auth, uds_secured
 
         method = str(method or 'certificate').lower()
         store = self._auth_store()
@@ -2975,7 +3008,7 @@ class CanService:
 
     async def uds_deauthenticate(self, request: Any = DEFAULT_UDS_REQUEST, response: Any = ECU_RESPONSE):
         """deAuthenticate (0x29 0x00): ends the authentication and forgets its session key. Active."""
-        from can_explorer.core import uds_auth
+        from can_explorer.core.diagnostics import uds_auth
 
         request_id = _parse_id(request)
 
@@ -2990,7 +3023,7 @@ class CanService:
     ) -> Dict[str, Any]:
         """transmitCertificate (0x29 0x04): send a general-purpose certificate (a key store certificate entry or a
         PEM/DER file) for a certificateEvaluationId (manufacturer specific). Active: --allow-control."""
-        from can_explorer.core import uds_auth
+        from can_explorer.core.diagnostics import uds_auth
 
         try:
             certificate_value = uds_auth.certificate_to_transmit(self._auth_store(), str(certificate))
@@ -3042,7 +3075,7 @@ class CanService:
     ) -> Dict[str, Any]:
         """A DTC's snapshot (freeze frame) and extended data records (0x19 0x04 and 0x06, all records). Records whose
         lengths the response does not give are returned undecoded (hex) instead of split at a guess."""
-        from can_explorer.core import uds_dtc
+        from can_explorer.core.diagnostics import uds_dtc
 
         try:
             code = int(str(dtc).strip().removeprefix('0x').removeprefix('0X'), 16) if isinstance(dtc, str) else int(dtc)
@@ -3082,7 +3115,7 @@ class CanService:
 
     async def uds_find_ecus(self, extended: bool = False, timeout: float = 0.5) -> Dict[str, Any]:
         """The ECUs answering a functional TesterPresent: 0x7DF (11-bit), or 0x18DB33F1 with `extended`."""
-        from can_explorer.core import uds_functional
+        from can_explorer.core.diagnostics import uds_functional
 
         self._require_diagnostics()
         if self.session is None:
@@ -3108,7 +3141,7 @@ class CanService:
     ) -> Dict[str, Any]:
         """Request a J1939 parameter group (PGN 59904) and return the answers, reassembled and decoded where known.
         The tool answers transport sessions to its address, so replies longer than 8 bytes arrive too."""
-        from can_explorer.core.j1939_tools import PGN_DM3, PGN_DM11, parse_pgn, pgn_label, request_pgn
+        from can_explorer.core.networks.j1939_tools import PGN_DM3, PGN_DM11, parse_pgn, pgn_label, request_pgn
         from can_explorer.core.protocols.j1939 import J1939Decoder
 
         number = pgn if isinstance(pgn, int) else parse_pgn(str(pgn))
@@ -3138,7 +3171,7 @@ class CanService:
     ) -> Dict[str, Any]:
         """Send a J1939 parameter group: a single frame up to 8 bytes, BAM to all nodes, RTS/CTS or (over 1785
         bytes) ETP to one node."""
-        from can_explorer.core.j1939_tools import TP_MAX, J1939Sender, is_pdu1, parse_pgn
+        from can_explorer.core.networks.j1939_tools import TP_MAX, J1939Sender, is_pdu1, parse_pgn
 
         self._require_send()
         if self.session is None:

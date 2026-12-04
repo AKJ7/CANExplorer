@@ -1113,7 +1113,7 @@ class GatewaySecurityController(_Tool):
             detect_bus_segments,
             map_gateway,
         )
-        from can_explorer.core.seedkey_crack import assess_seed_quality, crack
+        from can_explorer.core.security.seedkey_crack import assess_seed_quality, crack
 
         self._status = 'Reading the trace…'
         self._rows = []
@@ -1450,7 +1450,7 @@ class GatewaySecurityController(_Tool):
             self._start(self._crack_all())
 
     async def _crack_all(self) -> None:
-        from can_explorer.core.seedkey_crack import crack
+        from can_explorer.core.security.seedkey_crack import crack
 
         self._status = 'Cracking seed/key algorithms…'
         self.changed.emit()

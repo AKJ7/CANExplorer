@@ -8,16 +8,16 @@ import pytest
 from PyQt6.QtCore import QUrl
 from PyQt6.QtGui import QColor, QImage, QPainter
 
-from can_explorer.core.simulation import (
+from can_explorer.core.bench.simulation import (
     GmlanEcuSimulator,
     LinSlaveSimulator,
     UdsEcuSimulator,
     UdsServer,
 )
-from can_explorer.core import channel_detection
-from can_explorer.core.channel_detection import ERROR, FOUND, BackendProbe, configs_of
-from can_explorer.core.session import BusSession
-from can_explorer.core.sources import BusConfig, LiveSource
+from can_explorer.core.interfaces import channel_detection
+from can_explorer.core.interfaces.channel_detection import ERROR, FOUND, BackendProbe, configs_of
+from can_explorer.core.bus.session import BusSession
+from can_explorer.core.bus.sources import BusConfig, LiveSource
 from can_explorer.gui.connection_manager import ConnectionManager
 from can_explorer.gui.signal_plot import SignalPlot
 
@@ -112,6 +112,13 @@ async def test_plot_view(manager, channel, data_dir, tmp_path):
     assert view.separate_scales(0)  # Different units
     view.move_to_chart('EngineData.CoolantTemp', -1)
     assert len(view.charts) == 2
+    # Settings stay with their chart when charts are merged and split (the indices shift)
+    view.set_xy(1, True)
+    view.move_to_chart('EngineData.EngineSpeed', 1)
+    assert view.charts == [['EngineData.CoolantTemp', 'EngineData.EngineSpeed']] and view.xy(0)
+    view.move_to_chart('EngineData.EngineSpeed', -1)
+    assert view.charts == [['EngineData.CoolantTemp'], ['EngineData.EngineSpeed']] and view.xy(0) and not view.xy(1)
+    view.set_xy(0, False)
 
     # Values at known times: speed i * 64 rpm (raw i * 64, factor 0.25) at 10 + i * 0.1 s
     series = connection.session.signals
@@ -162,6 +169,7 @@ async def test_plot_view(manager, channel, data_dir, tmp_path):
     plot.setWidth(500)
     plot.setHeight(200)
     assert plot.time_at(70) == pytest.approx(view.time_range()[0])
+    assert plot.time_at(500 - 12 - 60) == pytest.approx(view.time_range()[1])  # The second axis at the right
     assert plot.seconds_per_pixel() > 0
     image = QImage(500, 200, QImage.Format.Format_ARGB32)
     image.fill(0)
@@ -171,6 +179,10 @@ async def test_plot_view(manager, channel, data_dir, tmp_path):
     colours = [QColor(image.pixel(x, y)) for x in range(500) for y in range(200)]
     assert sum(1 for colour in colours if colour.red() > 200 and colour.green() < 100) > 30
     assert sum(1 for colour in colours if colour.green() > 200 and colour.red() < 100) > 30
+    right_axis = [QColor(image.pixel(x, y)) for x in range(429, 500) for y in range(200)]
+    assert sum(1 for colour in right_axis if colour.green() > 200 and colour.red() < 100) > 100  # In its colour
+    plot.keys = ['EngineData.EngineSpeed', 'EngineData.CoolantTemp', 'EngineData.EngineSpeed']
+    assert plot.time_at(70 + 60) == pytest.approx(view.time_range()[0])  # A third axis at the left
 
     view.clear_cursors()
     view.follow_live()
@@ -266,7 +278,7 @@ async def test_diagnostics_against_simulated_ecu(manager, channel, tmp_path):
 
 
 async def test_obd_against_simulated_ecu(manager, channel):
-    from can_explorer.core.obd import ECU_RESPONSE, FUNCTIONAL_REQUEST, ObdServer
+    from can_explorer.core.diagnostics.obd import ECU_RESPONSE, FUNCTIONAL_REQUEST, ObdServer
 
     connection = open_connection(manager, channel)
     ecu_session = BusSession(LiveSource(BusConfig('virtual', channel)))
@@ -586,7 +598,14 @@ def test_database_file_filters(manager):
 
 
 async def test_j1939_page(manager, channel, data_dir):
-    from can_explorer.core.j1939_tools import PGN_ADDRESS_CLAIMED, PGN_DM1, Dtc, J1939Name, build_can_id, encode_dm
+    from can_explorer.core.networks.j1939_tools import (
+        PGN_ADDRESS_CLAIMED,
+        PGN_DM1,
+        Dtc,
+        J1939Name,
+        build_can_id,
+        encode_dm,
+    )
 
     connection = open_connection(manager, channel, protocol='J1939')
     connection.load_database(QUrl.fromLocalFile(str(data_dir / 'example.dbc')))
@@ -654,7 +673,7 @@ async def test_j1939_page(manager, channel, data_dir):
 async def test_canopen_page(manager, channel):
     from pathlib import Path
 
-    from can_explorer.core.canopen_tools import CanOpenNodeSimulator, ObjectDictionary
+    from can_explorer.core.networks.canopen_tools import CanOpenNodeSimulator, ObjectDictionary
 
     eds = Path(__file__).parents[3] / 'examples' / 'canopen' / 'io_module.eds'
     connection = open_connection(manager, channel, protocol='CANopen')
@@ -718,7 +737,7 @@ async def test_canopen_page(manager, channel):
 async def test_flashing(manager, channel, tmp_path, monkeypatch):
     from pathlib import Path
 
-    from can_explorer.core.flashing import load_image
+    from can_explorer.core.diagnostics.flashing import load_image
 
     connection = open_connection(manager, channel)
     flashing = connection.flashing
@@ -926,7 +945,7 @@ async def test_multi_bus_trace(manager):
 
 
 async def test_bus_health(manager, channel):
-    from can_explorer.core.bushealth import ERR_BUSOFF, ERR_CNT, ERR_CRTL
+    from can_explorer.core.analysis.bushealth import ERR_BUSOFF, ERR_CNT, ERR_CRTL
 
     connection = open_connection(manager, channel)
     health = connection.bus_health

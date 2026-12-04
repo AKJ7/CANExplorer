@@ -9,8 +9,8 @@ a multi-bus database becomes its own CAN cluster).
 import argparse
 import sys
 
-from can_explorer.core.database_io import READ_SUFFIXES, WRITE_SUFFIXES, DatabaseFormatError, convert_database
-from can_explorer.core.dbf import DbfError
+from can_explorer.core.databases.database_io import READ_SUFFIXES, WRITE_SUFFIXES, DatabaseFormatError, convert_database
+from can_explorer.core.databases.dbf import DbfError
 
 
 def main(argv=None) -> int:

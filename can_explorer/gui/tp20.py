@@ -3,7 +3,7 @@ once or live), coding records edited field by field, security access and raw req
 
 The channel is opened once and kept: TP 2.0 channel tests keep the channel open and `KwpKeepAlive` the diagnostic
 session. Module names, measuring-block scaling and coding records come from a label file the user loads
-(`core/diagnostic_labels.py`); none is built in. All logic lives in `core/` (`tp20`, `tp20_scan`, `kwp2000_client`,
+(`core/diagnostics/diagnostic_labels.py`); none is built in. All logic lives in `core/` (`tp20`, `tp20_scan`, `kwp2000_client`,
 `measuring_blocks`, `coding`); this controller only runs it and keeps what the view shows.
 """
 
@@ -12,15 +12,15 @@ from typing import Any, Awaitable, Callable, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.coding import CodingError, CodingRecord, field_changes, write_record
-from can_explorer.core.diagnostic_labels import LabelError, LabelFile
-from can_explorer.core.frames import format_hex, parse_hex_bytes
-from can_explorer.core.kwp2000_client import KEEP_ALIVE_INTERVAL, KwpClient, KwpError, KwpKeepAlive
-from can_explorer.core.measuring_blocks import MeasuringBlock, MeasuringBlockError, read_measuring_block
+from can_explorer.core.diagnostics.coding import CodingError, CodingRecord, field_changes, write_record
+from can_explorer.core.diagnostics.diagnostic_labels import LabelError, LabelFile
+from can_explorer.core.bus.frames import format_hex, parse_hex_bytes
+from can_explorer.core.diagnostics.kwp2000_client import KEEP_ALIVE_INTERVAL, KwpClient, KwpError, KwpKeepAlive
+from can_explorer.core.diagnostics.measuring_blocks import MeasuringBlock, MeasuringBlockError, read_measuring_block
 from can_explorer.core.protocols.kwp2000 import describe_payload
-from can_explorer.core.tp20 import Tp20Client, Tp20Error
-from can_explorer.core.tp20_scan import parse_addresses, scan_modules
-from can_explorer.core.uds import UdsError, load_key_source
+from can_explorer.core.diagnostics.tp20 import Tp20Client, Tp20Error
+from can_explorer.core.diagnostics.tp20_scan import parse_addresses, scan_modules
+from can_explorer.core.diagnostics.uds import UdsError, load_key_source
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)

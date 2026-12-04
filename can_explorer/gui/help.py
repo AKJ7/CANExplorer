@@ -1,11 +1,11 @@
-"""The in-app help controller for QML: serves the documentation pages (see can_explorer.core.help) to a help panel,
+"""The in-app help controller for QML: serves the documentation pages (see can_explorer.core.app.help) to a help panel,
 tracks the current page with back/forward history, and opens the page for a given tool or view on request."""
 
 from typing import Any, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core import help as docs
+from can_explorer.core.app import help as docs
 
 
 class HelpController(QObject):

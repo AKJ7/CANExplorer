@@ -4,9 +4,9 @@ import uuid
 import pytest
 from PyQt6.QtCore import QCoreApplication, QEvent
 
-from can_explorer.core.session import BusSession
-from can_explorer.core.simulation import UdsEcuSimulator, UdsServer
-from can_explorer.core.sources import BusConfig, LiveSource
+from can_explorer.core.bus.session import BusSession
+from can_explorer.core.bench.simulation import UdsEcuSimulator, UdsServer
+from can_explorer.core.bus.sources import BusConfig, LiveSource
 from can_explorer.gui.application_metadata import ApplicationMetadata
 from can_explorer.gui.connection_manager import ConnectionManager
 from can_explorer.gui.help import HelpController

@@ -31,6 +31,7 @@ ComboBox {
                 color: themeItem.highlighted ? Theme.accent : Theme.text
                 elide: Text.ElideRight
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             ThemeSwatches { themeName: themeItem.modelData }
         }

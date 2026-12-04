@@ -4,7 +4,7 @@ import QtQuick.Layouts 1.15
 import CanExplorer 1.0
 
 // The visual panel builder: drag widgets onto the panel, bind them to signals and variables, and save an ordinary
-// QML panel (core/panel_builder.py writes it). The preview runs it with the simulation's live panel object.
+// QML panel (core/app/panel_builder.py writes it). The preview runs it with the simulation's live panel object.
 Dialog {
     id: dialog
     required property var connection
@@ -351,6 +351,7 @@ Dialog {
                         color: dialog.hasWidget ? Theme.text : Theme.muted
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                     }
                     GridLayout {
                         visible: dialog.hasWidget
@@ -428,9 +429,9 @@ Dialog {
                                     ToolTip.text: qsTr("A signal of the connection's database (signal:Message.Signal) or a shared variable (variable:name)")
                                 }
                                 Button {
-                                    text: "▾"
                                     leftPadding: 10
                                     rightPadding: 10
+                                    contentItem: Item { implicitWidth: 14; implicitHeight: 14; Chevron { anchors.centerIn: parent; color: Theme.text } }
                                     enabled: choices.model.length > 0
                                     ToolTip.visible: hovered
                                     ToolTip.text: qsTr("Choose from the database's signals and the variables")
@@ -456,6 +457,7 @@ Dialog {
                                 model: field.modelData.type === "color" ? dialog.builder.lamp_colors : dialog.builder.actions
                                 currentIndex: Math.max(0, model.indexOf(field.current))
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                                 onActivated: field.commit(currentText)
                             }
                         }
@@ -466,8 +468,20 @@ Dialog {
                         spacing: 6
                         Layout.fillWidth: true
                         Button { text: qsTr("Duplicate"); onClicked: dialog.builder.duplicate(dialog.builder.selected) }
-                        Button { text: "↑"; implicitWidth: 40; onClicked: dialog.builder.raise_widget(dialog.builder.selected, 1); ToolTip.visible: hovered; ToolTip.text: qsTr("Bring forward") }
-                        Button { text: "↓"; implicitWidth: 40; onClicked: dialog.builder.raise_widget(dialog.builder.selected, -1); ToolTip.visible: hovered; ToolTip.text: qsTr("Send backward") }
+                        Button {
+                            implicitWidth: 40
+                            contentItem: Item { Chevron { anchors.centerIn: parent; rotation: 180; color: Theme.text } }
+                            onClicked: dialog.builder.raise_widget(dialog.builder.selected, 1)
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Bring forward")
+                        }
+                        Button {
+                            implicitWidth: 40
+                            contentItem: Item { Chevron { anchors.centerIn: parent; color: Theme.text } }
+                            onClicked: dialog.builder.raise_widget(dialog.builder.selected, -1)
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Send backward")
+                        }
                         Button { text: qsTr("Delete"); onClicked: dialog.builder.remove(dialog.builder.selected) }
                     }
 
@@ -497,6 +511,7 @@ Dialog {
             visible: text.length > 0
             wrapMode: Text.Wrap
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
     }
 

@@ -108,7 +108,7 @@ async def test_bit_field_plot_and_database(manager, channel, peer, data_dir):
     assert tools.plot_field() == ''
     key = '100[23|16@0+]'
     assert connection.tracked_signals == [key]
-    assert connection.session.signals.series[key].values == [250.0, 500.0, 750.0]
+    assert connection.session.signals.series[key].values.tolist() == [250.0, 500.0, 750.0]
     connection.load_database(QUrl.fromLocalFile(str(data_dir / 'example.dbc')))
     connection.unload_database()  # Fields stay plotted without a database
     assert connection.tracked_signals == [key]
@@ -186,7 +186,7 @@ async def finished(tool):
 
 async def replay(manager, data_dir, tmp_path, seed=0):
     """A replay connection with synthetic traffic of reverse.dbc (checksum, counter, multiplexed cells, …)."""
-    from can_explorer.core.decoding import open_signal_database
+    from can_explorer.core.databases.decoding import open_signal_database
     from can_explorer.core.reverse.synthetic import Behaviour, generate
 
     def full(period):  # Different periods, so the signals do not correlate
@@ -234,7 +234,7 @@ async def test_automatic_analysis(manager, data_dir, tmp_path):
     assert reverse.plot_field() == ''
     key = '600[8|16@1+] if 600[0|2@1+]=1'
     assert key in connection.tracked_signals
-    values = connection.session.signals.series[key].values
+    values = connection.session.signals.series[key].values.tolist()
     assert values and max(abs(b - a) for a, b in zip(values, values[1:], strict=False)) < 5000  # One cell only
     reverse.clear_multiplexer()
     assert reverse.field_multiplexer == '' and reverse.signal_definition['comment'] == ''
@@ -655,8 +655,13 @@ async def test_plot_interval_and_bytes_from_the_reverse_view(manager, channel, p
 
     assert tools.plot_bytes() == ''
     assert connection.tracked_signals == ['Δt 100', '100[0|8@1+]', '100[8|8@1+]']
-    assert connection.session.signals.series['100[0|8@1+]'].values == [0, 1, 2, 3]  # Byte 0 counts
-    assert connection.session.signals.series['100[8|8@1+]'].values == [0xAA, 0xAA, 0xAA, 0xAA]  # Byte 1 constant
+    assert connection.session.signals.series['100[0|8@1+]'].values.tolist() == [0, 1, 2, 3]  # Byte 0 counts
+    assert connection.session.signals.series['100[8|8@1+]'].values.tolist() == [
+        0xAA,
+        0xAA,
+        0xAA,
+        0xAA,
+    ]  # Byte 1 constant
     tools.set_visible(False)
 
 

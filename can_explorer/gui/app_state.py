@@ -5,7 +5,9 @@ from typing import Any, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, QSettings, QStandardPaths, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.timestamps import DEFAULT_TIME_FORMAT, normalize_time_format
+from can_explorer.core.analysis.alerts import AlertMonitor
+from can_explorer.core.trace.color_rules import ColorRules
+from can_explorer.core.trace.timestamps import DEFAULT_TIME_FORMAT, normalize_time_format
 from can_explorer.sys.log_handler import get_logger
 
 DEFAULT_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
@@ -69,11 +71,11 @@ DEFAULT_SYSTEM_DARK_THEME = 'Dark'
 # is unlocked by the seven havens easter egg in the About dialog (see awaken_spirit).
 SECRET_THEMES = ('Spirit',)
 DEFAULT_THEME = 'Dark'
-DEFAULT_MAX_TRACE_ROWS = 100_000
+DEFAULT_TRACE_MEMORY_MB = 256  # Per connection: the newest frames as rows, older ones compressed (trace_columns.py)
 DEFAULT_REFRESH_INTERVAL_MS = 33
-TRACE_ROWS_RANGE = (1_000, 2_000_000)
+TRACE_MEMORY_RANGE = (16, 16_384)
 REFRESH_INTERVAL_RANGE = (16, 1_000)
-# Frames of the trace kept in total, the older ones on disk (0: only the frames in memory)
+# Frames of the trace kept in total, those beyond the memory on disk (0: only what fits in memory)
 DEFAULT_TRACE_HISTORY = 5_000_000
 TRACE_HISTORY_RANGE = (0, 50_000_000)
 # Width of the sidebar in pixels; the default must match Theme.sidebarWidth
@@ -184,20 +186,21 @@ class AppState(QObject):
         return min(max(value, bounds[0]), bounds[1])
 
     @pyqtProperty(int, notify=preferences_changed)
-    def max_trace_rows(self) -> int:
-        return self._int('preferences/max_trace_rows', DEFAULT_MAX_TRACE_ROWS, TRACE_ROWS_RANGE)
+    def trace_memory_mb(self) -> int:
+        """Memory for the trace of each connection, in MB."""
+        return self._int('preferences/trace_memory_mb', DEFAULT_TRACE_MEMORY_MB, TRACE_MEMORY_RANGE)
 
     @pyqtProperty(int, notify=preferences_changed)
     def refresh_interval_ms(self) -> int:
         return self._int('preferences/refresh_interval_ms', DEFAULT_REFRESH_INTERVAL_MS, REFRESH_INTERVAL_RANGE)
 
     @pyqtProperty(int, constant=True)
-    def min_trace_rows(self) -> int:
-        return TRACE_ROWS_RANGE[0]
+    def min_trace_memory_mb(self) -> int:
+        return TRACE_MEMORY_RANGE[0]
 
     @pyqtProperty(int, constant=True)
-    def max_trace_rows_limit(self) -> int:
-        return TRACE_ROWS_RANGE[1]
+    def max_trace_memory_mb(self) -> int:
+        return TRACE_MEMORY_RANGE[1]
 
     @pyqtProperty(int, notify=preferences_changed)
     def trace_history(self) -> int:
@@ -228,22 +231,11 @@ class AppState(QObject):
         self._settings.sync()
         self.preferences_changed.emit()
 
-    @pyqtProperty(bool, notify=preferences_changed)
-    def compact_trace(self) -> bool:
-        """Keep the trace in memory as columns instead of one object per frame (core/trace_columns.py)."""
-        return str(self._settings.value('preferences/compact_trace', 'false')).lower() == 'true'
-
-    @pyqtSlot(bool)
-    def set_compact_trace(self, enabled: bool) -> None:
-        self._settings.setValue('preferences/compact_trace', 'true' if enabled else 'false')
-        self._settings.sync()
-        self.preferences_changed.emit()
-
     @pyqtSlot(int, int)
-    def set_preferences(self, max_trace_rows: int, refresh_interval_ms: int) -> None:
-        rows = min(max(max_trace_rows, TRACE_ROWS_RANGE[0]), TRACE_ROWS_RANGE[1])
+    def set_preferences(self, trace_memory_mb: int, refresh_interval_ms: int) -> None:
+        memory = min(max(trace_memory_mb, TRACE_MEMORY_RANGE[0]), TRACE_MEMORY_RANGE[1])
         interval = min(max(refresh_interval_ms, REFRESH_INTERVAL_RANGE[0]), REFRESH_INTERVAL_RANGE[1])
-        self._settings.setValue('preferences/max_trace_rows', rows)
+        self._settings.setValue('preferences/trace_memory_mb', memory)
         self._settings.setValue('preferences/refresh_interval_ms', interval)
         self._settings.sync()
         self.preferences_changed.emit()
@@ -261,6 +253,56 @@ class AppState(QObject):
         self._settings.setValue('preferences/trace_time_format', time_format)
         self._settings.sync()
         self.preferences_changed.emit()
+
+    # Trace colour rules, hidden table columns and bus health alerts (JSON in the settings)
+
+    def _json(self, key: str, default: Any) -> Any:
+        try:
+            return json.loads(str(self._settings.value(key, '') or 'null')) or default
+        except ValueError:
+            return default
+
+    def _store_json(self, key: str, value: Any) -> None:
+        self._settings.setValue(key, json.dumps(value))
+        self._settings.sync()
+        self.preferences_changed.emit()
+
+    @pyqtProperty('QVariantList', notify=preferences_changed)
+    def color_rules(self) -> List[Dict[str, Any]]:
+        """The trace's colour rules: {condition, color, enabled, error} (see core/trace/color_rules.py)."""
+        rules = ColorRules.from_list(self._json('trace/color_rules', []))
+        return [{**rule.to_dict(), 'error': rule.error} for rule in rules.rules]
+
+    @pyqtSlot('QVariantList')
+    def set_color_rules(self, rules: List[Dict[str, Any]]) -> None:
+        self._store_json('trace/color_rules', ColorRules.from_list([dict(rule) for rule in rules]).to_list())
+
+    @pyqtProperty('QVariantMap', notify=preferences_changed)
+    def hidden_columns(self) -> Dict[str, List[int]]:
+        """Columns hidden with the column chooser, by table ('trace', 'overview'): their indices."""
+        value = self._json('tables/hidden_columns', {})
+        if not isinstance(value, dict):
+            return {}
+        return {
+            str(table): sorted({int(column) for column in columns if isinstance(column, int) and column >= 0})
+            for table, columns in value.items()
+            if isinstance(columns, list)
+        }
+
+    @pyqtSlot(str, 'QVariantList')
+    def set_hidden_columns(self, table: str, columns: List[int]) -> None:
+        hidden = self.hidden_columns
+        hidden[table] = sorted({int(column) for column in columns})
+        self._store_json('tables/hidden_columns', hidden)
+
+    @pyqtProperty('QVariantList', notify=preferences_changed)
+    def alert_rules(self) -> List[Dict[str, Any]]:
+        """Bus health alerts: {kind, threshold, state, action, enabled} (see core/analysis/alerts.py)."""
+        return AlertMonitor.from_list(self._json('health/alert_rules', [])).to_list()
+
+    @pyqtSlot('QVariantList')
+    def set_alert_rules(self, rules: List[Dict[str, Any]]) -> None:
+        self._store_json('health/alert_rules', AlertMonitor.from_list([dict(rule) for rule in rules]).to_list())
 
     # Map tiles of the GPS map: off until enabled, since showing a map sends its area to the tile server
 

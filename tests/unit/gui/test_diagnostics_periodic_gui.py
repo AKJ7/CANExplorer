@@ -4,9 +4,9 @@ import uuid
 import pytest
 from PyQt6.QtCore import QCoreApplication, QEvent
 
-from can_explorer.core.session import BusSession
-from can_explorer.core.simulation import UdsEcuSimulator, UdsServer
-from can_explorer.core.sources import BusConfig, LiveSource
+from can_explorer.core.bus.session import BusSession
+from can_explorer.core.bench.simulation import UdsEcuSimulator, UdsServer
+from can_explorer.core.bus.sources import BusConfig, LiveSource
 from can_explorer.gui.application_metadata import ApplicationMetadata
 from can_explorer.gui.connection_manager import ConnectionManager
 from can_explorer.gui.help import HelpController
@@ -182,8 +182,8 @@ async def test_unsolicited_answers_during_requests_reach_the_history(manager, ch
         assert [e['response'] for e in unsolicited] == ['62 01 00 0B B8']
         assert diagnostics.set_listening(True) == '' and diagnostics.set_listening(True) == ''
         # Flashing and scans get a transport of the shared receiver while listening
-        from can_explorer.core.uds import UdsClient
-        from can_explorer.core.uds_shared import SharedTransport
+        from can_explorer.core.diagnostics.uds import UdsClient
+        from can_explorer.core.diagnostics.uds_shared import SharedTransport
 
         transport = diagnostics.create_transport()
         assert isinstance(transport, SharedTransport)

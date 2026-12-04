@@ -1,6 +1,6 @@
 [project]
-name = "can-explorer"
-version = "1.11.1"
+name = "canexplorer-full"
+version = "1.12.0"
 description = "Monitor, analyse, diagnose, simulate and test CAN, CAN FD and LIN buses"
 authors = [{ name = "AKJ7", email = "akj123429@gmail.com" }]
 license = "MIT"
@@ -63,35 +63,35 @@ can-mcp = "can_explorer.mcp.__main__:main"
 
 [project.entry-points."can.interface"]
 # Remote buses shared with can-server, usable as python-can interface "canexplorer_remote" (class RemoteBus)
-canexplorer_remote = "can_explorer.core.remote:RemoteBus"
+canexplorer_remote = "can_explorer.core.interfaces.remote:RemoteBus"
 # GVRET devices (SavvyCAN protocol: ESP32RET, Macchina M2, CANDue), usable as python-can interface "gvret"
-gvret = "can_explorer.core.gvret:GvretBus"
+gvret = "can_explorer.core.interfaces.gvret:GvretBus"
 # comma.ai panda (original WiFi panda) CAN stream over UDP, receive only, usable as python-can interface "panda_udp"
-panda_udp = "can_explorer.core.panda_udp:PandaUdpBus"
+panda_udp = "can_explorer.core.interfaces.panda_udp:PandaUdpBus"
 # comma.ai pandas on USB (red panda, comma three/3X/four), CAN and CAN FD, usable as python-can interface "panda"
-panda = "can_explorer.core.panda_usb:PandaBus"
+panda = "can_explorer.core.interfaces.panda_usb:PandaBus"
 # PEAK PLIN-USB and PCAN-USB Pro LIN channels (PLIN-API, Windows), usable as python-can interface "plin"
-plin = "can_explorer.core.plin:PlinBus"
+plin = "can_explorer.core.interfaces.plin:PlinBus"
 # Kvaser LIN Leaf (LINlib, Windows and Linux), usable as python-can interface "kvaser_lin"
-kvaser_lin = "can_explorer.core.kvaser_lin:KvaserLinBus"
+kvaser_lin = "can_explorer.core.interfaces.kvaser_lin:KvaserLinBus"
 # LIN channels of Vector interfaces (XL Driver Library, Windows), usable as python-can interface "vector_lin"
-vector_lin = "can_explorer.core.vector_lin:VectorLinBus"
+vector_lin = "can_explorer.core.interfaces.vector_lin:VectorLinBus"
 # ELM327 and OBDLink OBD adapters (USB, Bluetooth, WiFi), usable as python-can interface "elm327"
-elm327 = "can_explorer.core.elm327:Elm327Bus"
+elm327 = "can_explorer.core.interfaces.elm327:Elm327Bus"
 # GM Class 2 / SAE J1850 VPW through an ELM327 adapter, usable as python-can interface "elm327_vpw"
-elm327_vpw = "can_explorer.core.elm327_vpw:Elm327VpwBus"
+elm327_vpw = "can_explorer.core.interfaces.elm327_vpw:Elm327VpwBus"
 # K-Line (ISO 9141-2 / ISO 14230 KWP) through an ELM327 adapter, usable as python-can interface "elm327_kline"
-elm327_kline = "can_explorer.core.elm327_kline:Elm327KLineBus"
+elm327_kline = "can_explorer.core.interfaces.elm327_kline:Elm327KLineBus"
 # SAE J1708 serial bus (RS-485) of older heavy trucks, usable as python-can interface "j1708"
-j1708 = "can_explorer.core.j1708:J1708Bus"
+j1708 = "can_explorer.core.interfaces.j1708:J1708Bus"
 # J2534 pass-thru devices (SAE J2534-1 04.04 drivers), usable as python-can interface "j2534"
-j2534 = "can_explorer.core.j2534:J2534Bus"
+j2534 = "can_explorer.core.interfaces.j2534:J2534Bus"
 # TMC RP1210 heavy-duty adapters (Nexiq, DG DPA, Noregon, …), usable as python-can interface "rp1210"
-rp1210 = "can_explorer.core.rp1210:Rp1210Bus"
+rp1210 = "can_explorer.core.interfaces.rp1210:Rp1210Bus"
 # ZLG USBCAN and USBCANFD interfaces (zlgcan.dll, Windows), usable as python-can interface "zlg" — experimental
-zlg = "can_explorer.core.zlg:ZlgBus"
+zlg = "can_explorer.core.interfaces.zlg:ZlgBus"
 # Toomoss USB2CAN and USB2CANFD adapters (USB2XXX library), usable as python-can interface "toomoss" — experimental
-toomoss = "can_explorer.core.toomoss:ToomossBus"
+toomoss = "can_explorer.core.interfaces.toomoss:ToomossBus"
 
 [project.optional-dependencies]
 mf4 = [
@@ -178,10 +178,25 @@ faulthandler_timeout = 120
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+# The source distribution on PyPI: the packages, the tests and the docs (the wheel bundles them as the offline help)
+# only, not the packaging, CI and editor files of the repository
+[tool.hatch.build.targets.sdist]
+include = [
+    "/can_explorer",
+    "/can_server",
+    "/tests",
+    "/docs",
+    "/mkdocs.yml",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE.md",
+    "/uv.lock",
+]
+
 [tool.hatch.build.targets.wheel]
 packages = ["can_explorer", "can_server"]
 
-# Ship the documentation inside the package so the in-app help (can_explorer.core.help) can read it.
+# Ship the documentation inside the package so the in-app help (can_explorer.core.app.help) can read it.
 [tool.hatch.build.targets.wheel.force-include]
 "docs" = "can_explorer/resources/help/docs"
 

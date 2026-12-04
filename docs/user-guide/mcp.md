@@ -511,6 +511,30 @@ These use the same engine as the [Reverse engineering](reverse-engineering.md) v
 | `correlate` | `signal` *or* `csv_path` + `column` *or* `times` + `values` | Rank fields by how well they follow a reference, with fitted factor, offset and lag |
 | `promote_to_dbc` | `path`, `identifier` *or* `fields`, `min_confidence` | Write found fields, or the specs you give, to a DBC |
 
+### Gateway and security analysis *(read-only)*
+
+These analyse captured traffic, or write plans that the agent carries out with `uds_request`; they never send
+anything themselves. The other security tools (`map_gateway`, `access_matrix`, `crack_seed_key`, the SecOC and E2E
+assessments, reports, …) are described with their views in [Reverse engineering](reverse-engineering.md).
+
+| Tool | Main arguments | What it does |
+|---|---|---|
+| `analyse_gateway_auth` | — | Which services are locked behind SecurityAccess (0x27) or Authentication (0x29), at which level and in which session |
+| `analyse_gateway_filtering` | — | Filtering weaknesses: unfiltered diagnostic identifiers, session fallback, timing windows after session changes, functional addressing bypass |
+| `analyse_doip_gateway` | — | DoIP (ISO 13400) activation lines, vehicle identification, routing activations and access control |
+| `infer_filter_rules` | — | Per-ECU, per-session allow/deny rules for services, DIDs and routines, payload-length filtering and rate limits |
+| `infer_routing_table` / `detect_rewriting` | captures of both bus segments | Which requests the gateway forwards, blocks or rewrites (identifier mapping, truncation, changed bytes) |
+| `auth_state_machine` / `extract_unlock_sequence` | `ecu_id` | The order of session changes, security levels, TesterPresent and timing an ECU needs; the exact unlock sequence seen |
+| `discover_unlock_chains` | — | Unlocks that need several sessions and security levels in a specific order |
+| `identify_ecu` | `ecu_id` | An identity card from the standard identification DIDs (F186–F195) and the NRC fingerprint |
+| `detect_timing_side_channel` | `ecu_id` | Whether the key check takes measurably different times depending on the key bytes (not constant-time) |
+| `differential_analysis` | `captures` | What changed between captures (e.g. locked and unlocked), and whether it follows authentication events |
+| `assess_fd_security` | `payloads` | MAC, freshness and byte-range heuristics for CAN FD payloads up to 64 bytes |
+| `gateway_compliance_report` | — | The findings with UN R155 / ISO/SAE 21434 classification, severity and remediation |
+| `plan_probing` | `priority` | Which services to try next, from the access matrix |
+| `enumerate_plan` | — | A minimal request sequence reaching every service, DID and routine, respecting session and security dependencies |
+| `brute_plan` / `scan_plan_non_standard` | — | Plans to try OEM sessions (0x40–0x5F) and non-standard security levels, or diagnostic identifiers outside 0x700–0x7FF |
+
 ### FlexRay and XCP files *(read-only)*
 
 | Tool | Main arguments | What it does |

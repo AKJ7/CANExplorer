@@ -58,6 +58,7 @@ Card {
             wrapMode: Text.Wrap
             verticalAlignment: Text.AlignTop
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
             Layout.fillHeight: true  // Takes the list's place, so the rows stay at the top
         }
 
@@ -78,7 +79,7 @@ Card {
                 Label { text: qsTr("ID"); color: Theme.muted; font.pixelSize: 12; Layout.preferredWidth: 90 }
                 Label { text: qsTr("Count"); color: Theme.muted; font.pixelSize: 12; Layout.preferredWidth: 60 }
                 Label { text: qsTr("Last (s)"); color: Theme.muted; font.pixelSize: 12; Layout.preferredWidth: 80 }
-                Label { text: qsTr("Detail"); color: Theme.muted; font.pixelSize: 12; Layout.fillWidth: true }
+                Label { text: qsTr("Detail"); color: Theme.muted; font.pixelSize: 12; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
             }
             delegate: RowLayout {
                 required property var modelData
@@ -102,6 +103,7 @@ Card {
                     font.pixelSize: 12
                     elide: Text.ElideRight
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                     ToolTip.visible: detailHover.hovered && truncated
                     ToolTip.text: modelData.detail
                     HoverHandler { id: detailHover }

@@ -6,7 +6,7 @@ from PyQt6.QtCore import QCoreApplication, QObject, QStandardPaths, QTimer, QUrl
 from PyQt6.QtGui import QDesktopServices
 
 from can_explorer.__version__ import __version__
-from can_explorer.core import updates
+from can_explorer.core.app import updates
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)
@@ -33,7 +33,8 @@ class UpdateController(QObject):
         self._current = current
         self._kind = updates.installation_kind()
         self._release: Optional[updates.Release] = None
-        self._state = 'idle'  # idle, checking, available, current, downloading, installing, error
+        # idle, checking, available, current, downloading, installing, error; store: the Microsoft Store updates this copy
+        self._state = 'idle'
         self._error = ''
         self._done = self._total = 0
         self._cancel = False
@@ -53,6 +54,11 @@ class UpdateController(QObject):
         self._settings.setValue(f'updates/{key}', value)
         self._settings.sync()
         self.changed.emit()
+
+    @pyqtProperty(bool, constant=True)
+    def store_managed(self) -> bool:
+        """Installed from the Microsoft Store: the Store installs updates, the application never looks for them."""
+        return self._kind == updates.MICROSOFT_STORE
 
     @pyqtProperty(bool, notify=changed)
     def check_at_start(self) -> bool:
@@ -115,6 +121,8 @@ class UpdateController(QObject):
             return 'Running from source: update with git pull and uv sync.'
         if self._kind == updates.PORTABLE:
             return 'This copy was unpacked from an archive: download the new version from the release page.'
+        if self._kind == updates.MICROSOFT_STORE:
+            return 'Installed from the Microsoft Store: the Store installs updates.'
         if self._kind == updates.SNAP:
             return 'Installed as a snap: snapd installs updates automatically (or run: snap refresh canexplorer).'
         if self._kind == updates.DEB:
@@ -141,7 +149,7 @@ class UpdateController(QObject):
 
     def check_at_startup(self) -> None:
         """Look for a newer release a few seconds after the window opens, unless the check is turned off."""
-        if not self.check_at_start:
+        if not self.check_at_start or self.store_managed:
             return
         QTimer.singleShot(STARTUP_DELAY_MS, lambda: asyncio.ensure_future(self._check(automatic=True)))
 
@@ -149,6 +157,9 @@ class UpdateController(QObject):
     def check(self):
         """Check now; the result is shown by `state` (also when the version was skipped)."""
         if self._state in ('checking', 'downloading', 'installing'):
+            return
+        if self.store_managed:
+            self._set_state('store')
             return
         asyncio.ensure_future(self._check(automatic=False))
 

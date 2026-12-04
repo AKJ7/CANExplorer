@@ -94,6 +94,7 @@ ColumnLayout {
         color: Theme.muted
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
         Layout.leftMargin: 4
     }
 
@@ -103,6 +104,7 @@ ColumnLayout {
         visible: text.length > 0
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
         Layout.leftMargin: 4
     }
 
@@ -123,6 +125,7 @@ ColumnLayout {
                 wrapMode: Text.Wrap
                 padding: 4
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             ListView {
                 id: slaveList
@@ -158,6 +161,7 @@ ColumnLayout {
                             elide: Text.ElideRight
                             opacity: slaveItem.modelData.coe ? 1 : 0.6
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                         Pill {
                             visible: slaveItem.modelData.emcy_count > 0
@@ -233,6 +237,7 @@ ColumnLayout {
                             color: Theme.muted
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                         Button {
                             text: qsTr("Read from slave")
@@ -286,6 +291,7 @@ ColumnLayout {
                                     text: objectItem.modelData.name
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
+                                    Layout.maximumWidth: Infinity
                                 }
                                 Label {
                                     text: objectItem.modelData.type
@@ -382,6 +388,7 @@ ColumnLayout {
                                   : qsTr("Read the PDO assignment (0x1C12, 0x1C13) and mapping from the slave.")
                             color: Theme.muted
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             wrapMode: Text.Wrap
                         }
                         Button {
@@ -441,6 +448,7 @@ ColumnLayout {
                                             text: modelData.name
                                             elide: Text.ElideRight
                                             Layout.fillWidth: true
+                                            Layout.maximumWidth: Infinity
                                         }
                                         Label {
                                             text: qsTr("%1 bit").arg(modelData.bits)

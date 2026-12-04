@@ -14,7 +14,7 @@ FRAME is `[timestamp, arbitration_id, flags, data_hex, dlc]` (see `encode_frame`
 
 With MQTT configured, every bus is opened when the server starts and kept open, and an MQTT bridge publishes its
 signals (decoded with the bus's database) and optionally its frames, and sends the frames requested over MQTT
-(see can_explorer.core.mqtt).
+(see can_explorer.core.bench.mqtt).
 """
 
 import asyncio
@@ -31,9 +31,9 @@ from typing import Any, Callable, Dict, List, Optional, Set
 import can
 from aiohttp import WSMsgType, web
 
-from can_explorer.core.decoding import open_signal_database
-from can_explorer.core.mqtt import MqttBridge, MqttSettings
-from can_explorer.core.remote import PROTOCOL_VERSION, RX, decode_frame, encode_frame
+from can_explorer.core.databases.decoding import open_signal_database
+from can_explorer.core.bench.mqtt import MqttBridge, MqttSettings
+from can_explorer.core.interfaces.remote import PROTOCOL_VERSION, RX, decode_frame, encode_frame
 
 logger = logging.getLogger(__name__)
 

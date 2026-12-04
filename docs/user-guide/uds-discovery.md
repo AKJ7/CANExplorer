@@ -76,13 +76,13 @@ The table keeps up to 2000 found items; narrow the range if a scan finds more.
 
 ## In scripts
 
-`can_explorer.core.uds_scan` runs the same scans over any UDS transport from [test scripts](test-automation.md), as
+`can_explorer.core.diagnostics.uds_scan` runs the same scans over any UDS transport from [test scripts](test-automation.md), as
 async iterators of `ScanResult`:
 
 ```python
-from can_explorer.core.isotp_client import IsoTpClient
-from can_explorer.core.uds import UdsClient
-from can_explorer.core.uds_scan import scan_services, scan_data_identifiers
+from can_explorer.core.diagnostics.isotp_client import IsoTpClient
+from can_explorer.core.diagnostics.uds import UdsClient
+from can_explorer.core.diagnostics.uds_scan import scan_services, scan_data_identifiers
 
 client = UdsClient(IsoTpClient(session, 0x7E0, 0x7E8), timeout=0.2)
 

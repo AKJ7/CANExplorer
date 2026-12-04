@@ -32,6 +32,7 @@ Sidebar 1.0 Sidebar.qml
 TopBar 1.0 TopBar.qml
 AppMenu 1.0 AppMenu.qml
 Chevron 1.0 Chevron.qml
+ChevronButton 1.0 ChevronButton.qml
 CommandPalette 1.0 CommandPalette.qml
 HelpView 1.0 HelpView.qml
 UpdateDialog 1.0 UpdateDialog.qml
@@ -85,3 +86,5 @@ SecOcReversePanel 1.0 SecOcReversePanel.qml
 SecurityDashboard 1.0 SecurityDashboard.qml
 singleton Theme 1.0 Theme.qml
 FileChooser 1.0 FileChooser.qml
+ColorRulesDialog 1.0 ColorRulesDialog.qml
+Gauge 1.0 Gauge.qml

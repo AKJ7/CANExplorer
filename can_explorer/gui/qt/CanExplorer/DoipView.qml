@@ -152,6 +152,7 @@ ColumnLayout {
         visible: text.length > 0
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
         Layout.leftMargin: 4
     }
 
@@ -211,6 +212,7 @@ ColumnLayout {
                             font.bold: true
                             elide: Text.ElideRight
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                         Label {
                             visible: !entityItem.modelData.simulated
@@ -219,6 +221,7 @@ ColumnLayout {
                             font.pixelSize: 11
                             elide: Text.ElideRight
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                         Label {
                             visible: entityItem.modelData.further_action.length > 0
@@ -227,6 +230,7 @@ ColumnLayout {
                             font.pixelSize: 11
                             elide: Text.ElideRight
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                     }
                 }

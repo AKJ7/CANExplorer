@@ -105,7 +105,7 @@ async def test_reverse_engineering_page_renders_without_warnings(window, qapp, q
     from PyQt6.QtCore import QObject, QUrl
     from PyQt6.QtQuick import QQuickWindow
 
-    from can_explorer.core.decoding import open_signal_database
+    from can_explorer.core.databases.decoding import open_signal_database
     from can_explorer.core.reverse.synthetic import generate
 
     engine, manager, warnings = window
@@ -775,7 +775,14 @@ def test_j1939_page_renders_without_warnings(window, qtbot):
     from PyQt6 import sip
     from PyQt6.QtQuick import QQuickWindow
 
-    from can_explorer.core.j1939_tools import PGN_ADDRESS_CLAIMED, PGN_DM1, Dtc, J1939Name, build_can_id, encode_dm
+    from can_explorer.core.networks.j1939_tools import (
+        PGN_ADDRESS_CLAIMED,
+        PGN_DM1,
+        Dtc,
+        J1939Name,
+        build_can_id,
+        encode_dm,
+    )
 
     engine, manager, warnings = window
     manager.add_connection(
@@ -859,8 +866,8 @@ def test_compare_tool_renders_without_warnings(window, qtbot, data_dir):
     from PyQt6 import sip
     from PyQt6.QtQuick import QQuickWindow
 
-    from can_explorer.core.compare import compare, read_recording
-    from can_explorer.core.decoding import open_signal_database
+    from can_explorer.core.logs.compare import compare, read_recording
+    from can_explorer.core.databases.decoding import open_signal_database
 
     engine, manager, warnings = window
     controller = manager.compare
@@ -995,7 +1002,7 @@ def test_bus_health_page_renders_without_warnings(window, qtbot):
     from PyQt6 import sip
     from PyQt6.QtQuick import QQuickWindow
 
-    from can_explorer.core.bushealth import ERR_BUSOFF, ERR_CNT, ERR_CRTL
+    from can_explorer.core.analysis.bushealth import ERR_BUSOFF, ERR_CNT, ERR_CRTL
 
     engine, manager, warnings = window
     manager.add_connection({'name': 'Bus', 'interface': 'VirtualBus', 'channel': f'qml-{uuid.uuid4().hex}'})
@@ -1391,7 +1398,7 @@ def test_update_dialog_renders_without_warnings(window, qtbot):
     from PyQt6 import sip
     from PyQt6.QtQuick import QQuickWindow
 
-    from can_explorer.core import updates
+    from can_explorer.core.app import updates
 
     engine, manager, warnings = window
     controller = manager.updates
@@ -1839,4 +1846,87 @@ async def test_restbus_page_with_expanded_messages_renders_without_warnings(wind
     restbus.set_raw_values(False)
     restbus.stop()
     qtbot.wait(30)
+    assert warnings == []
+
+
+async def test_monitoring_features_render_without_warnings(window, qapp, tmp_path, data_dir):
+    """The overview's cycle quality, missing messages, baseline and signal rows; the trace's colour rules, signal
+    rows and time modes; pinned dashboard tiles; the bus health breakdown and alerts; math channels,
+    limits and X–Y charts in Signals; the shared cursor."""
+    import asyncio
+
+    import can
+    from PyQt6 import sip
+    from PyQt6.QtCore import QUrl
+    from PyQt6.QtQuick import QQuickWindow
+
+    from can_explorer.core.analysis.bushealth import ERR_PROT
+
+    engine, manager, warnings = window
+    view = sip.cast(engine.rootObjects()[0], QQuickWindow)
+    view.resize(1300, 850)
+
+    async def settle(steps=10):
+        for _ in range(steps):
+            await asyncio.sleep(0.01)
+            qapp.processEvents()
+
+    path = tmp_path / 'monitoring.asc'
+    with can.Logger(path) as logger:
+        for i in range(300):
+            data = bytes([0x10, i % 256, 0x40, 0x1F, 0, 0, 0, 0])
+            logger.on_message_received(
+                can.Message(arbitration_id=0x100, is_extended_id=False, data=data, timestamp=i * 0.01)
+            )
+            logger.on_message_received(
+                can.Message(
+                    arbitration_id=0x7E8, is_extended_id=False, data=[3, 0x7F, 0x22, 0x31], timestamp=i * 0.01 + 0.005
+                )
+            )
+            if i % 100 == 50:
+                logger.on_message_received(
+                    can.Message(
+                        arbitration_id=ERR_PROT,
+                        is_error_frame=True,
+                        data=[0, 0, 0x04, 0x0A],
+                        timestamp=i * 0.01 + 0.006,
+                    )
+                )
+    manager.app_state.set_color_rules([{'condition': 'data[1] == 0x7F', 'color': '#e74c3c'}])
+    manager.app_state.set_alert_rules([{'kind': 'error_rate', 'threshold': 0}])
+    manager.open_log_file(QUrl.fromLocalFile(str(path)), 'Raw', 0.0)
+    connection = manager.connections[-1]
+    await wait_until(lambda: connection.session.trace.total == 903, pump=qapp.processEvents)
+    connection.load_database(QUrl.fromLocalFile(str(data_dir / 'example.dbc')))
+    await settle()
+    stack = [view.contentItem()]
+    while not stack[-1].metaObject().className().startswith('ConnectionView'):
+        item = stack.pop()
+        stack.extend(item.childItems())
+    connection_view = stack[-1]
+
+    connection.overview.set_baseline()
+    connection.overview.toggle_expanded(0)
+    connection.trace.toggle_expanded(0)
+    connection.trace.set_time_format('delta_id')
+    connection.set_cursor_time(connection.trace.timestamp_of_row(10))
+    connection._sample_bus_statistics()
+    assert connection.dashboard.pin_signal('EngineData.EngineSpeed', 'gauge') == ''
+    assert connection.dashboard.pin_identifier('7E8', 'sparkline') == ''
+    assert connection.plot_view.add_math_channel('rpm_k', 'EngineData.EngineSpeed / 1000', 'krpm') == ''
+    connection.track_signal('EngineData', 'CoolantTemp', 'degC')
+    assert connection.plot_view.set_limits('EngineData.EngineSpeed', '0', '1000') == ''
+    connection.plot_view.move_to_chart('EngineData.CoolantTemp', 0)
+    connection.plot_view.set_xy(0, True)
+    for page in ('overview', 'trace', 'dashboard', 'health', 'signals'):
+        connection_view.setProperty('page', page)
+        await settle(5)
+    # ASC logs keep error frames without the SocketCAN classes
+    assert connection.bus_health.error_types == [{'type': 'unspecified', 'name': 'Type not reported', 'count': 3}]
+    assert connection.bus_health.preceding_ids[0]['id'] == '7E8'
+    assert connection.bus_health.last_alert  # The error rate alert fired
+    assert connection.cursor_text
+    connection.set_paused(True)
+    connection.set_paused(False)
+    await settle()
     assert warnings == []

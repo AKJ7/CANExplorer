@@ -56,6 +56,7 @@ ColumnLayout {
             color: Theme.muted
             elide: Text.ElideRight
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
         Button {
             text: qsTr("Reset counters")
@@ -151,6 +152,7 @@ ColumnLayout {
         visible: text.length > 0
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
         Layout.leftMargin: 4
     }
 
@@ -159,6 +161,7 @@ ColumnLayout {
         text: qsTr("Open at least two connections to forward frames between them.")
         color: Theme.muted
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
         Layout.leftMargin: 4
     }
 
@@ -177,7 +180,7 @@ ColumnLayout {
                 Layout.margins: 8
                 spacing: 10
                 Label { text: qsTr("On"); color: Theme.muted; Layout.preferredWidth: 40 }
-                Label { text: qsTr("Rule"); color: Theme.muted; Layout.fillWidth: true }
+                Label { text: qsTr("Rule"); color: Theme.muted; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                 Label { text: qsTr("Filter"); color: Theme.muted; Layout.preferredWidth: 120 }
                 Label { text: qsTr("Rewrite"); color: Theme.muted; Layout.preferredWidth: 100 }
                 Label { text: qsTr("Rate"); color: Theme.muted; Layout.preferredWidth: 60 }

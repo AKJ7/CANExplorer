@@ -45,11 +45,11 @@ ONLY = set()
 if '--only' in sys.argv:
     ONLY = set(sys.argv[sys.argv.index('--only') + 1].split(','))
 
-from can_explorer.core.bushealth import ERR_BUSOFF, ERR_CNT, ERR_CRTL, ERR_PROT, ERR_RESTARTED  # noqa: E402
+from can_explorer.core.analysis.bushealth import ERR_BUSOFF, ERR_CNT, ERR_CRTL, ERR_PROT, ERR_RESTARTED  # noqa: E402
 from can_explorer.__version__ import __version__  # noqa: E402
-from can_explorer.core import updates  # noqa: E402
-from can_explorer.core.canopen_tools import CanOpenNodeSimulator, ObjectDictionary  # noqa: E402
-from can_explorer.core.j1939_tools import (  # noqa: E402
+from can_explorer.core.app import updates  # noqa: E402
+from can_explorer.core.networks.canopen_tools import CanOpenNodeSimulator, ObjectDictionary  # noqa: E402
+from can_explorer.core.networks.j1939_tools import (  # noqa: E402
     PGN_ADDRESS_CLAIMED,
     PGN_DM1,
     PGN_DM2,
@@ -59,9 +59,9 @@ from can_explorer.core.j1939_tools import (  # noqa: E402
     encode_dm,
 )
 from can_explorer.core.reverse.markers import Marker  # noqa: E402
-from can_explorer.core.session import BusSession  # noqa: E402
-from can_explorer.core.simulation import LinSlaveSimulator, UdsEcuSimulator, UdsServer  # noqa: E402
-from can_explorer.core.sources import BusConfig, LiveSource  # noqa: E402
+from can_explorer.core.bus.session import BusSession  # noqa: E402
+from can_explorer.core.bench.simulation import LinSlaveSimulator, UdsEcuSimulator, UdsServer  # noqa: E402
+from can_explorer.core.bus.sources import BusConfig, LiveSource  # noqa: E402
 from can_explorer.main_application import MainApplication  # noqa: E402
 from can_explorer.sys.environment import sanitize_snap_environment  # noqa: E402
 
@@ -191,7 +191,7 @@ async def obd_scenario():
     """The OBD-II page reading live values, the VIN and trouble codes from a simulated OBD-II ECU (no vehicle)."""
     import uuid as _uuid
 
-    from can_explorer.core.obd import ECU_RESPONSE, FUNCTIONAL_REQUEST, ObdServer
+    from can_explorer.core.diagnostics.obd import ECU_RESPONSE, FUNCTIONAL_REQUEST, ObdServer
 
     channel = f'docs-obd-{_uuid.uuid4().hex[:6]}'
     manager.add_connection({'name': 'Vehicle OBD-II', 'interface': 'VirtualBus', 'channel': channel})
@@ -308,7 +308,7 @@ async def doip_scenario():
 async def reverse_engineering_scenario():
     """A minute of traffic of an unknown vehicle (synthetic, from tests/data/reverse.dbc): the door switch toggles
     after a notch and is marked each time, a GPS log gives the vehicle speed."""
-    from can_explorer.core.decoding import open_signal_database
+    from can_explorer.core.databases.decoding import open_signal_database
     from can_explorer.core.reverse.synthetic import Behaviour, generate
 
     def full(period):
@@ -450,7 +450,7 @@ async def xcp_scenario():
     """The XCP/CCP page reading an ECU's measurements and calibration values from its A2L (simulated XCP slave)."""
     import uuid as _uuid
 
-    from can_explorer.core.xcp_slave import XcpSlaveSimulator, example_memory
+    from can_explorer.core.calibration.xcp_slave import XcpSlaveSimulator, example_memory
 
     channel = f'xcp-{_uuid.uuid4().hex}'
     manager.add_connection({'name': 'Powertrain ECU', 'interface': 'VirtualBus', 'channel': channel})
@@ -481,7 +481,7 @@ async def gmlan_scenario():
     """The GMLAN page reading a GM ECU's identifiers and trouble codes over a single-wire bus (simulated ECU)."""
     import uuid as _uuid
 
-    from can_explorer.core.simulation import GmlanEcuSimulator
+    from can_explorer.core.bench.simulation import GmlanEcuSimulator
 
     channel = f'gmlan-{_uuid.uuid4().hex}'
     manager.add_connection(
@@ -792,7 +792,7 @@ async def security_manager_scenario():
 
 async def xcp_flash_shot(xcp):
     """The XCP page's Flash programming section after programming an image into the simulated slave's flash."""
-    from can_explorer.core.flashing import FlashImage, Segment, intel_hex_text
+    from can_explorer.core.diagnostics.flashing import FlashImage, Segment, intel_hex_text
 
     with tempfile.TemporaryDirectory() as directory:
         firmware = Path(directory) / 'application.hex'
@@ -830,7 +830,7 @@ def _section(view, title: str):
 
 async def authentication_scenario(connection, ecu):
     """The Diagnostics view's Authentication section after a bidirectional challenge-response."""
-    from can_explorer.core import uds_auth
+    from can_explorer.core.diagnostics import uds_auth
 
     ecu.server.authentication = uds_auth.AuthenticationServer(
         [], challenge_response=uds_auth.symmetric_challenge_response(BENCH_KEY, 'aes-cmac')

@@ -5,8 +5,8 @@ from typing import Any, Awaitable, Callable, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.frames import format_hex, parse_can_id, parse_hex_bytes
-from can_explorer.core.gmlan import (
+from can_explorer.core.bus.frames import format_hex, parse_can_id, parse_hex_bytes
+from can_explorer.core.diagnostics.gmlan import (
     DEFAULT_REQUEST_ID,
     DEFAULT_RESPONSE_ID,
     DIAGNOSTIC_OPERATIONS,
@@ -16,8 +16,8 @@ from can_explorer.core.gmlan import (
     GmlanKeepAlive,
     describe_request,
 )
-from can_explorer.core.isotp_client import IsoTpClient
-from can_explorer.core.uds import KEYSTORE_PREFIX, load_key_source
+from can_explorer.core.diagnostics.isotp_client import IsoTpClient
+from can_explorer.core.diagnostics.uds import KEYSTORE_PREFIX, load_key_source
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)

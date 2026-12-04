@@ -226,6 +226,7 @@ ColumnLayout {
                 color: Theme.text
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             ToolButton {
                 text: "✕"
@@ -269,12 +270,14 @@ ColumnLayout {
                             model: root.xcp.protocols
                             enabled: !root.connected
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                         ComboBox {
                             id: transportBox
                             model: root.protocol === "CCP" ? ["CAN"] : root.xcp.transports
                             enabled: !root.connected && root.protocol === "XCP"
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             ToolTip.visible: hovered
                             ToolTip.text: qsTr("XCP on CAN, CAN FD, or Ethernet (UDP or TCP); CCP runs on CAN")
                         }
@@ -339,6 +342,7 @@ ColumnLayout {
                             model: [qsTr("Intel"), qsTr("Motorola")]
                             currentIndex: 1
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             ToolTip.visible: hovered
                             ToolTip.text: qsTr("Byte order of the ECU's addresses and values (XCP reports its own)")
                         }
@@ -351,6 +355,7 @@ ColumnLayout {
                     }
                     Button {
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                         text: root.connected ? qsTr("Disconnect") : qsTr("Connect")
                         highlighted: !root.connected
                         enabled: (root.connected || root.connection.connected || root.ethernet) && !root.xcp.busy
@@ -366,6 +371,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                         Button {
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             text: root.xcp.a2l_file ? qsTr("Unload A2L") : qsTr("Load A2L…")
                             ToolTip.visible: hovered
                             ToolTip.text: qsTr("The A2L file describes the ECU's measurements and calibration values")
@@ -373,6 +379,7 @@ ColumnLayout {
                         }
                         Button {
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             text: qsTr("Settings from A2L")
                             enabled: root.xcp.a2l_file.length > 0 && !root.connected
                             ToolTip.visible: hovered
@@ -421,6 +428,7 @@ ColumnLayout {
 
                     Label {
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                         wrapMode: Text.WordWrap
                         color: Theme.muted
                         font.pixelSize: 12
@@ -432,6 +440,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                         Button {
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             text: qsTr("Python file…")
                             ToolTip.visible: hovered
                             ToolTip.text: qsTr("A Python file defining compute_key(level, seed) -> bytes; level is the resource to unlock (XCP: 1 CAL/PAG, 4 DAQ, 16 PGM; CCP: 1 CAL, 2 DAQ, 64 PGM)")
@@ -439,11 +448,13 @@ ColumnLayout {
                         }
                         SeedKeyButton {
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             onChosen: source => root.xcp.set_key_source(source)
                         }
                     }
                     Button {
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                         text: qsTr("Unlock all")
                         enabled: root.ready && root.xcp.key_source.length > 0
                         onClicked: root.report(root.xcp.unlock())
@@ -469,6 +480,7 @@ ColumnLayout {
                     }
                     Label {
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                         wrapMode: Text.WordWrap
                         color: Theme.muted
                         font.pixelSize: 12
@@ -479,6 +491,7 @@ ColumnLayout {
                     }
                     Button {
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                         text: root.xcp.daq_running ? qsTr("Stop DAQ") : qsTr("Start DAQ")
                         highlighted: root.xcp.daq_running
                         enabled: root.ready && (root.xcp.daq_running || root.daqCount > 0 || root.stimCount > 0)
@@ -515,6 +528,7 @@ ColumnLayout {
                     }
                     Button {
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                         visible: root.protocol === "XCP"
                         text: qsTr("Restore working page from reference")
                         enabled: root.ready
@@ -539,6 +553,7 @@ ColumnLayout {
                         }
                         Label {
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             text: root.xcp.flash_file ? root.fileName(root.xcp.flash_file) : qsTr("No file")
                             color: root.xcp.flash_file ? Theme.text : Theme.muted
                             elide: Text.ElideMiddle
@@ -546,6 +561,7 @@ ColumnLayout {
                     }
                     Label {
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                         visible: root.xcp.flash_image.length > 0
                         text: root.xcp.flash_image
                         wrapMode: Text.WrapAnywhere
@@ -559,6 +575,7 @@ ColumnLayout {
                         ComboBox {
                             id: eraseBox
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             readonly property var labels: ({
                                 "sectors": qsTr("Sectors touched"),
                                 "segments": qsTr("Image ranges only"),
@@ -605,6 +622,7 @@ ColumnLayout {
                             FieldLabel { text: qsTr("Flash kernel") }
                             Label {
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                                 text: root.xcp.kernel_file ? root.fileName(root.xcp.kernel_file) : qsTr("None")
                                 color: root.xcp.kernel_file ? Theme.text : Theme.muted
                                 elide: Text.ElideMiddle
@@ -642,6 +660,7 @@ ColumnLayout {
                             FieldLabel { text: qsTr("Encoder") }
                             Label {
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                                 text: root.xcp.encoder_file ? root.fileName(root.xcp.encoder_file) : qsTr("None: the file is sent as it is")
                                 color: root.xcp.encoder_file ? Theme.text : Theme.muted
                                 elide: Text.ElideMiddle
@@ -663,6 +682,7 @@ ColumnLayout {
                             ComboBox {
                                 id: ecuCheckBox
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                                 readonly property var labels: ({
                                     "none": qsTr("None"),
                                     "internal": qsTr("The ECU's own"),
@@ -697,6 +717,7 @@ ColumnLayout {
                     }
                     Button {
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                         text: qsTr("Program")
                         highlighted: true
                         enabled: root.ready && root.xcp.can_program && root.xcp.flash_file.length > 0 && !root.xcp.daq_running
@@ -738,6 +759,7 @@ ColumnLayout {
                             }
                             Label {
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                                 text: modelData.detail ? modelData.name + " · " + modelData.detail : modelData.name
                                 color: modelData.status === "failed" ? Theme.danger
                                     : modelData.status === "pending" || modelData.status === "skipped" ? Theme.muted : Theme.text
@@ -780,6 +802,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                         Button {
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             text: qsTr("Read")
                             enabled: root.ready
                             ToolTip.visible: hovered
@@ -788,6 +811,7 @@ ColumnLayout {
                         }
                         Button {
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             text: qsTr("Checksum")
                             enabled: root.ready
                             ToolTip.visible: hovered
@@ -818,6 +842,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                         Button {
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             text: qsTr("Save…")
                             enabled: root.ready && root.xcp.a2l_file.length > 0
                             ToolTip.visible: hovered
@@ -826,6 +851,7 @@ ColumnLayout {
                         }
                         Button {
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             text: qsTr("Compare…")
                             ToolTip.visible: hovered
                             ToolTip.text: qsTr("Load a dataset (JSON or DCM) and compare it with the ECU")
@@ -835,6 +861,7 @@ ColumnLayout {
                     Label {
                         visible: root.xcp.dataset_file.length > 0
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                         elide: Text.ElideMiddle
                         font.pixelSize: 12
                         color: root.xcp.differences.length ? Theme.warning : Theme.success
@@ -851,6 +878,7 @@ ColumnLayout {
                             Label { text: modelData.name; font.bold: true; font.pixelSize: 12 }
                             Label {
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                                 text: qsTr("file %1  ·  ECU %2").arg(modelData.file).arg(modelData.ecu)
                                 font.family: "monospace"
                                 font.pixelSize: 11
@@ -861,6 +889,7 @@ ColumnLayout {
                     }
                     Button {
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                         visible: root.xcp.dataset_file.length > 0
                         text: qsTr("Write dataset to the ECU")
                         enabled: root.ready && root.xcp.differences.length > 0
@@ -1007,6 +1036,7 @@ ColumnLayout {
                                         font.pixelSize: 11
                                         elide: Text.ElideRight
                                         Layout.fillWidth: true
+                                        Layout.maximumWidth: Infinity
                                         ToolTip.visible: descriptionHover.hovered && (root.compact || truncated)
                                         ToolTip.text: row.modelData.description
                                         HoverHandler { id: descriptionHover }
@@ -1033,6 +1063,7 @@ ColumnLayout {
                                     spacing: 0
                                     Label {
                                         Layout.fillWidth: true
+                                        Layout.maximumWidth: Infinity
                                         text: row.modelData.type
                                         color: Theme.muted
                                         font.pixelSize: 11
@@ -1040,6 +1071,7 @@ ColumnLayout {
                                     }
                                     Label {
                                         Layout.fillWidth: true
+                                        Layout.maximumWidth: Infinity
                                         text: row.modelData.address
                                         color: Theme.muted
                                         font.family: "monospace"
@@ -1122,6 +1154,7 @@ ColumnLayout {
                     Label {
                         visible: root.xcp.variables.length > 0 && root.shownVariables.length === 0
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                         padding: 16
                         horizontalAlignment: Text.AlignHCenter
                         color: Theme.muted
@@ -1322,10 +1355,12 @@ ColumnLayout {
                 text: editorPopup.editor.description || ""
                 color: Theme.muted
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
                 elide: Text.ElideRight
             }
             Label {
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
                 color: Theme.muted
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap

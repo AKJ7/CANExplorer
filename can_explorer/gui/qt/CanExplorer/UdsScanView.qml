@@ -255,6 +255,7 @@ ColumnLayout {
         color: Theme.muted
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
         Layout.leftMargin: 4
         Layout.rightMargin: 4
     }
@@ -265,6 +266,7 @@ ColumnLayout {
         color: root.scan.state === "failed" ? Theme.danger : Theme.success
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
         Layout.leftMargin: 4
     }
 
@@ -274,6 +276,7 @@ ColumnLayout {
         visible: text.length > 0
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
         Layout.leftMargin: 4
     }
 
@@ -350,6 +353,7 @@ ColumnLayout {
                             color: Theme.muted
                             elide: Text.ElideRight
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                     }
                 }
@@ -361,6 +365,7 @@ ColumnLayout {
                 color: Theme.warning
                 padding: 6
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             Label {
                 visible: root.scan.found === 0 && !root.scan.running && root.scan.state === "done"

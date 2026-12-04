@@ -3,9 +3,9 @@ import uuid
 import pytest
 from PyQt6.QtCore import QObject, pyqtSignal
 
-from can_explorer.core.decoding import DbcDecoder, FrameDecoder
-from can_explorer.core.session import BusSession
-from can_explorer.core.sources import BusConfig, LiveSource
+from can_explorer.core.databases.decoding import DbcDecoder, FrameDecoder
+from can_explorer.core.bus.session import BusSession
+from can_explorer.core.bus.sources import BusConfig, LiveSource
 from can_explorer.gui.restbus import RestbusController
 
 DBC = """

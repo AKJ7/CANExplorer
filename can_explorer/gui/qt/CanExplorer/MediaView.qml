@@ -65,6 +65,7 @@ ColumnLayout {
                 color: root.media.camera_recording ? Theme.text : Theme.muted
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             VideoOutput {
                 id: cameraPreview
@@ -168,6 +169,7 @@ ColumnLayout {
                     color: root.media.track_error ? Theme.danger : Theme.muted
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                     Layout.fillHeight: true
                     verticalAlignment: Text.AlignVCenter
                     horizontalAlignment: Text.AlignHCenter
@@ -215,6 +217,7 @@ ColumnLayout {
         color: Theme.danger
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
     }
 
     // Keeps the video in step with the replay: plays at the replay speed and seeks when it drifts

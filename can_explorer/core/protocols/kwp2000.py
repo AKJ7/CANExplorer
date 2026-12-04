@@ -10,7 +10,7 @@ from typing import Optional
 
 import can
 
-from can_explorer.core.frames import format_hex
+from can_explorer.core.bus.frames import format_hex
 
 NEGATIVE_RESPONSE = 0x7F
 

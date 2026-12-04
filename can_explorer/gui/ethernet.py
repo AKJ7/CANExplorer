@@ -1,5 +1,5 @@
 """The Ethernet capture tool for QML: open a pcap file (or capture live, cross-platform via libpcap/Npcap) and show
-the decoded packets (see can_explorer.core.ethernet). Not tied to a CAN connection — it is a standalone network
+the decoded packets (see can_explorer.core.ethernet.ethernet). Not tied to a CAN connection — it is a standalone network
 tool."""
 
 import asyncio
@@ -11,9 +11,10 @@ from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Union
 import can
 from PyQt6.QtCore import QObject, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core import ethernet, gptp, log_formats, pcap_live
-from can_explorer.core.security_events import EthernetSecurityMonitor
-from can_explorer.core.tls_decrypt import KeyLog, KeyLogError, TlsDecryptor
+from can_explorer.core.ethernet import ethernet, gptp, pcap_live
+from can_explorer.core.logs import log_formats
+from can_explorer.core.security.security_events import EthernetSecurityMonitor
+from can_explorer.core.security.tls_decrypt import KeyLog, KeyLogError, TlsDecryptor
 from can_explorer.sys.log_handler import get_logger
 
 if TYPE_CHECKING:
@@ -66,7 +67,7 @@ class LiveCapture:
 
 
 class PcapLiveCapture:
-    """Cross-platform live capture through libpcap/Npcap (can_explorer.core.pcap_live). The capture runs on a
+    """Cross-platform live capture through libpcap/Npcap (can_explorer.core.ethernet.pcap_live). The capture runs on a
     background thread; frames are handed back to the asyncio loop with call_soon_threadsafe."""
 
     def __init__(self, interface: str, on_packet: Callable[[float, bytes], None]):

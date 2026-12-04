@@ -58,6 +58,7 @@ ColumnLayout {
             color: Theme.muted
             elide: Text.ElideRight
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
     }
 
@@ -241,6 +242,7 @@ ColumnLayout {
         font.bold: true
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
         Layout.leftMargin: 4
     }
 
@@ -274,6 +276,7 @@ ColumnLayout {
                 color: modelData.status === "failed" ? Theme.danger : Theme.muted
                 elide: Text.ElideRight
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
         }
     }

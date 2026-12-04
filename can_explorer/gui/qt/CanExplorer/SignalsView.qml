@@ -28,6 +28,7 @@ SplitView {
             padding: 4
             wrapMode: Text.Wrap
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
         TextField {
             id: signalFilter
@@ -53,6 +54,40 @@ SplitView {
                     : root.connection.untrack_signal(modelData.message, modelData.signal)
             }
         }
+
+        // Math channels: signals derived from others with an expression
+        RowLayout {
+            Layout.fillWidth: true
+            Label { text: qsTr("Math channels"); font.bold: true; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
+            Button {
+                text: qsTr("Add…")
+                flat: true
+                onClicked: { mathDialog.edit("", "", ""); mathDialog.open() }
+            }
+        }
+        Repeater {
+            model: root.view.math_channels
+            RowLayout {
+                required property var modelData
+                spacing: 4
+                Layout.fillWidth: true
+                Label {
+                    text: `${modelData.name} = ${modelData.expression}` + (modelData.unit ? ` [${modelData.unit}]` : "")
+                    elide: Text.ElideRight
+                    font.pixelSize: 12
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
+                    ToolTip.visible: mathHover.hovered
+                    ToolTip.text: text
+                    HoverHandler { id: mathHover }
+                }
+                ToolButton {
+                    text: "✎"
+                    onClicked: { mathDialog.edit(modelData.name, modelData.expression, modelData.unit); mathDialog.open() }
+                }
+                ToolButton { text: "✕"; onClicked: root.view.remove_math_channel(modelData.name) }
+            }
+        }
     }
 
     ColumnLayout {
@@ -60,12 +95,13 @@ SplitView {
         spacing: 8
         clip: true
 
-        // Time axis and tools
-        RowLayout {
+        // Time axis and tools; they wrap onto another line when the window is narrow, rather than being shortened
+        Flow {
             spacing: 8
+            Layout.fillWidth: true
             Layout.leftMargin: 4
             Layout.rightMargin: 4
-            Label { text: qsTr("Live window") }
+            Label { text: qsTr("Live window"); height: windowBox.height; verticalAlignment: Text.AlignVCenter }
             ComboBox {
                 id: windowBox
                 model: root.view.windows
@@ -91,14 +127,27 @@ SplitView {
                 text: root.view.range_text
                 color: Theme.muted
                 font.pixelSize: 12
-                elide: Text.ElideRight
-                Layout.fillWidth: true
-                Layout.minimumWidth: 0
+                height: windowBox.height
+                verticalAlignment: Text.AlignVCenter
             }
             Button {
                 text: qsTr("Clear cursors")
                 visible: root.view.has_cursors
                 onClicked: root.view.clear_cursors()
+            }
+            Button {
+                text: root.view.has_overlay ? qsTr("● Overlay") : qsTr("Overlay log…")
+                highlighted: root.view.has_overlay
+                enabled: root.connection.tracked_signals.length > 0
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Draw the plotted signals of a recorded log over the live data, aligned on a trigger")
+                onClicked: root.view.has_overlay ? overlayMenu.popup() : overlayDialog.open()
+                Menu {
+                    id: overlayMenu
+                    MenuItem { text: qsTr("Align again"); onTriggered: root.view.realign_overlay() }
+                    MenuItem { text: qsTr("Load another log…"); onTriggered: overlayDialog.open() }
+                    MenuItem { text: qsTr("Remove the overlay"); onTriggered: root.view.clear_overlay() }
+                }
             }
             Button {
                 text: qsTr("Export CSV…")
@@ -112,6 +161,15 @@ SplitView {
             text: root.status
             color: Theme.muted
             Layout.leftMargin: 4
+        }
+        Label {
+            visible: root.view.overlay_status.length > 0
+            text: root.view.overlay_status
+            color: Theme.muted
+            elide: Text.ElideRight
+            Layout.leftMargin: 4
+            Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
 
         ScrollView {
@@ -174,7 +232,7 @@ SplitView {
                                                 elide: Text.ElideRight
                                                 Layout.maximumWidth: 260
                                             }
-                                            Label { text: "▾"; color: Theme.muted; font.pixelSize: 10 }
+                                            Chevron { width: 12; height: 12; color: Theme.muted }
                                         }
                                         onClicked: chipMenu.popup()
                                         Menu {
@@ -199,6 +257,16 @@ SplitView {
                                             }
                                             MenuSeparator {}
                                             MenuItem {
+                                                text: qsTr("Limits and alarm…")
+                                                onTriggered: { limitsDialog.edit(chip.modelData); limitsDialog.open() }
+                                            }
+                                            MenuItem {
+                                                text: qsTr("Pin to the dashboard")
+                                                onTriggered: root.status = root.connection.dashboard.pin_signal(chip.modelData, "sparkline")
+                                                    || qsTr("Pinned %1 to the dashboard").arg(chip.modelData)
+                                            }
+                                            MenuSeparator {}
+                                            MenuItem {
                                                 text: qsTr("Stop plotting")
                                                 onTriggered: root.connection.untrack_key(chip.modelData)
                                             }
@@ -208,6 +276,14 @@ SplitView {
                                 Item { Layout.fillWidth: true }
                                 CheckBox {
                                     visible: chart.modelData.length > 1
+                                    text: qsTr("X–Y")
+                                    checked: plot.xy
+                                    onToggled: root.view.set_xy(chart.index, checked)
+                                    ToolTip.visible: hovered
+                                    ToolTip.text: qsTr("Plot the other signals against the first one (e.g. torque against speed)")
+                                }
+                                CheckBox {
+                                    visible: chart.modelData.length > 1 && !plot.xy
                                     text: qsTr("Separate scales")
                                     checked: plot.separate_scales
                                     onToggled: root.view.set_separate_scales(chart.index, checked)
@@ -221,19 +297,23 @@ SplitView {
                                 view: root.view
                                 keys: chart.modelData
                                 separate_scales: root.view.charts && root.view.separate_scales(chart.index)
+                                xy: root.view.charts && root.view.xy(chart.index)
                                 palette: root.colors
                                 text_color: Theme.muted
                                 grid_color: Theme.border
                                 cursor_color: Theme.warning
+                                alarm_color: Theme.danger
 
                                 // Wheel: zoom around the mouse; drag: pan; click: cursor 1, Shift+click or right
                                 // click: cursor 2; double click: back to live
                                 WheelHandler {
+                                    enabled: !plot.xy
                                     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                                     onWheel: event => root.view.zoom(event.angleDelta.y > 0 ? 0.8 : 1.25, plot.time_at(point.position.x))
                                 }
                                 DragHandler {
                                     id: panHandler
+                                    enabled: !plot.xy
                                     target: null
                                     property real lastX: 0
                                     onActiveChanged: lastX = centroid.position.x
@@ -246,6 +326,7 @@ SplitView {
                                     }
                                 }
                                 TapHandler {
+                                    enabled: !plot.xy
                                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                                     onTapped: (eventPoint, button) => root.view.set_cursor(
                                         button === Qt.RightButton || (point.modifiers & Qt.ShiftModifier) ? 1 : 0,
@@ -283,18 +364,19 @@ SplitView {
                 font.pixelSize: 12
                 elide: Text.ElideRight
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
 
             GridLayout {
                 Layout.fillWidth: true
-                columns: 8
+                columns: 9
                 columnSpacing: 16
                 rowSpacing: 2
 
                 Repeater {
                     model: [qsTr("Signal"), "C1", "C2", qsTr("Δ (C2 − C1)"),
                             root.view.cursor_times.delta ? qsTr("Min (C1–C2)") : qsTr("Min (visible)"),
-                            qsTr("Max"), qsTr("Mean"), qsTr("Values")]
+                            qsTr("Max"), qsTr("Mean"), qsTr("Values"), qsTr("Limits")]
                     Label {
                         required property string modelData
                         text: modelData
@@ -312,18 +394,22 @@ SplitView {
                             modelData.key + (modelData.unit ? ` [${modelData.unit}]` : ""),
                             root.format(modelData.c1), root.format(modelData.c2), root.format(modelData.delta),
                             root.format(modelData.minimum), root.format(modelData.maximum), root.format(modelData.mean),
-                            String(modelData.count)
+                            String(modelData.count),
+                            modelData.alarm ? qsTr("⚠ outside") + (modelData.violations ? ` (${modelData.violations}×)` : "")
+                                : modelData.violations ? qsTr("%1× outside").arg(modelData.violations) : ""
                         ]
                         Label {
                             required property string modelData
                             required property int index
                             text: modelData
-                            color: index === 0 ? root.colors[readoutRow.modelData.color % root.colors.length] : Theme.text
+                            color: index === 0 ? root.colors[readoutRow.modelData.color % root.colors.length]
+                                 : index === 8 ? Theme.danger : Theme.text
                             font.family: index === 0 ? Qt.application.font.family : "monospace"
                             font.pixelSize: 12
                             horizontalAlignment: index === 0 ? Text.AlignLeft : Text.AlignRight
                             elide: index === 0 ? Text.ElideRight : Text.ElideNone
                             Layout.fillWidth: index === 0
+                            Layout.maximumWidth: Infinity
                             Layout.minimumWidth: index === 0 ? 60 : implicitWidth
                         }
                     }
@@ -331,6 +417,163 @@ SplitView {
             }
             }
         }
+    }
+
+    // A math channel: name = expression
+    Dialog {
+        id: mathDialog
+        title: qsTr("Math channel")
+        modal: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(480, Overlay.overlay.width - 48)
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        property string error: ""
+        function edit(name, expression, unit) {
+            nameField.text = name
+            expressionField.text = expression
+            unitField.text = unit
+            error = ""
+        }
+        onAccepted: {
+            error = root.view.add_math_channel(nameField.text, expressionField.text, unitField.text)
+            if (error)
+                Qt.callLater(mathDialog.open)
+        }
+        ColumnLayout {
+            spacing: 8
+            width: mathDialog.availableWidth
+            GridLayout {
+                columns: 2
+                columnSpacing: 12
+                Label { text: qsTr("Name") }
+                TextField { id: nameField; placeholderText: qsTr("e.g. speed_kmh"); Layout.fillWidth: true }
+                Label { text: qsTr("Expression") }
+                TextField { id: expressionField; placeholderText: qsTr("e.g. EngineData.EngineSpeed * 0.12"); Layout.fillWidth: true }
+                Label { text: qsTr("Unit") }
+                TextField { id: unitField; Layout.fillWidth: true }
+            }
+            Label {
+                text: qsTr("Signals as Message.Signal, or sig(\"1A0[16|8@1+]\") for bit fields; other math channels by name. "
+                           + "+ − * / ** and comparisons; abs, sqrt, exp, log, sin, cos, min(a, b), max(a, b), "
+                           + "clip(x, low, high), where(condition, a, b); der(x) derivative per second, integ(x) integral, "
+                           + "lowpass(x, seconds), avg(x, samples).")
+                wrapMode: Text.Wrap
+                color: Theme.muted
+                font.pixelSize: 12
+                Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
+            }
+            Label {
+                visible: mathDialog.error.length > 0
+                text: mathDialog.error
+                color: Theme.danger
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
+            }
+        }
+    }
+
+    // Limit lines of a signal: out-of-range spans are shaded, the readout shows an alarm
+    Dialog {
+        id: limitsDialog
+        title: qsTr("Limits of %1").arg(key)
+        modal: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(340, Overlay.overlay.width - 48)
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        property string key: ""
+        property var limits: ({})
+        property string error: ""
+        function edit(signalKey) {
+            key = signalKey
+            limits = root.view.limits(signalKey)
+            lowField.text = String(limits.low)
+            highField.text = String(limits.high)
+            error = ""
+        }
+        onAccepted: {
+            error = root.view.set_limits(key, lowField.text, highField.text)
+            if (error)
+                Qt.callLater(limitsDialog.open)
+        }
+        ColumnLayout {
+            spacing: 8
+            width: limitsDialog.availableWidth
+            GridLayout {
+                columns: 2
+                columnSpacing: 12
+                Label { text: qsTr("Low") }
+                TextField { id: lowField; placeholderText: qsTr("none"); Layout.fillWidth: true }
+                Label { text: qsTr("High") }
+                TextField { id: highField; placeholderText: qsTr("none"); Layout.fillWidth: true }
+            }
+            Button {
+                visible: String(limitsDialog.limits.database_low) !== "" || String(limitsDialog.limits.database_high) !== ""
+                text: qsTr("Use the database range (%1 … %2)").arg(limitsDialog.limits.database_low).arg(limitsDialog.limits.database_high)
+                onClicked: {
+                    lowField.text = String(limitsDialog.limits.database_low)
+                    highField.text = String(limitsDialog.limits.database_high)
+                }
+            }
+            Button {
+                text: qsTr("No limits")
+                onClicked: { lowField.text = ""; highField.text = "" }
+            }
+            Label {
+                visible: limitsDialog.error.length > 0
+                text: limitsDialog.error
+                color: Theme.danger
+            }
+        }
+    }
+
+    // Overlay of a recorded log
+    Dialog {
+        id: overlayDialog
+        title: qsTr("Overlay a recorded log")
+        modal: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(460, Overlay.overlay.width - 48)
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        onAccepted: if (overlayFile.text) root.view.load_overlay(overlayFile.text, triggerField.text)
+        ColumnLayout {
+            spacing: 8
+            width: overlayDialog.availableWidth
+            RowLayout {
+                Layout.fillWidth: true
+                TextField {
+                    id: overlayFile
+                    placeholderText: qsTr("Log file")
+                    readOnly: true
+                    Layout.fillWidth: true
+                }
+                Button { text: qsTr("Browse…"); onClicked: overlayChooser.open() }
+            }
+            TextField {
+                id: triggerField
+                placeholderText: qsTr("Trigger (optional), e.g. 7E8 data[1] == 0x50 or EngineData.EngineSpeed > 3000")
+                Layout.fillWidth: true
+            }
+            Label {
+                text: qsTr("The log's first frame matching the trigger is placed on the newest matching frame of the live trace; "
+                           + "without a trigger, or before it happened live, the log starts at the start of the session. "
+                           + "Align again from the Overlay menu once the trigger happened.")
+                wrapMode: Text.Wrap
+                color: Theme.muted
+                font.pixelSize: 12
+                Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
+            }
+        }
+    }
+
+    FileChooser {
+        id: overlayChooser
+        title: qsTr("Log file to overlay")
+        fileMode: FileChooser.OpenFile
+        nameFilters: connectionManager.log_file_filters
+        onAccepted: overlayFile.text = selectedFile
     }
 
     FileChooser {

@@ -10,7 +10,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import can
 
-from can_explorer.core.session import BusSession, SessionError
+from can_explorer.core.bus.session import BusSession, SessionError
 from can_explorer.scripting.api import MessageBuffer, Node, ReceivedMessage, ScriptError
 from can_explorer.sys.log_handler import get_logger
 

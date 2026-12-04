@@ -10,10 +10,10 @@ from typing import Any, Deque, Dict, List, Optional, Tuple
 
 from PyQt6.QtCore import QObject, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core import flexray
-from can_explorer.core.flexray import FlexRayError, FlexRayEvent, FlexRayFrame
-from can_explorer.core.flexray_analysis import FlexRayAnalyzer, SignalRecorder
-from can_explorer.core.flexray_database import ClusterSimulator, FlexRayDatabase, encode_frame, load_database
+from can_explorer.core.flexray import flexray
+from can_explorer.core.flexray.flexray import FlexRayError, FlexRayEvent, FlexRayFrame
+from can_explorer.core.flexray.flexray_analysis import FlexRayAnalyzer, SignalRecorder
+from can_explorer.core.flexray.flexray_database import ClusterSimulator, FlexRayDatabase, encode_frame, load_database
 from can_explorer.gui.plot_view import PlotView
 from can_explorer.sys.log_handler import get_logger
 
@@ -271,7 +271,7 @@ class FlexRayController(QObject):
 
     @pyqtProperty('QVariantMap', notify=analysis_changed)
     def analysis(self) -> Dict[str, Any]:
-        """The schedule and health check of the frames held (see core/flexray_analysis.py), for QML."""
+        """The schedule and health check of the frames held (see core/flexray/flexray_analysis.py), for QML."""
         report = self._analysis
 
         def ms(value):
@@ -463,14 +463,14 @@ class FlexRayController(QObject):
     def _open_vector(self, mode: str = 'spy'):
         if self._vector_factory is not None:
             return self._vector_factory() if mode == 'spy' else self._vector_factory(mode)
-        from can_explorer.core.flexray_vector import VectorFlexRayNode, VectorFlexRaySpy
+        from can_explorer.core.flexray.flexray_vector import VectorFlexRayNode, VectorFlexRaySpy
 
         return VectorFlexRaySpy() if mode == 'spy' else VectorFlexRayNode()
 
     def _open_intrepid(self):
         if self._intrepid_factory is not None:
             return self._intrepid_factory()
-        from can_explorer.core.flexray_intrepid import IntrepidFlexRay
+        from can_explorer.core.flexray.flexray_intrepid import IntrepidFlexRay
 
         return IntrepidFlexRay()
 
@@ -558,7 +558,7 @@ class FlexRayController(QObject):
         return ''
 
     def _start_vector_interface(self, entry: dict, mode: str, coldstart: bool, config: QUrl) -> None:
-        from can_explorer.core.flexray_vector import load_config_file
+        from can_explorer.core.flexray.flexray_vector import load_config_file
 
         if mode != 'node':
             self._interface = self._open_vector()
@@ -599,7 +599,7 @@ class FlexRayController(QObject):
     def _start_intrepid_interface(self, entry: dict, mode: str, ecu: str, coldstart: bool) -> None:
         configuration = None
         if mode == 'node':
-            from can_explorer.core.flexray_intrepid import node_configuration
+            from can_explorer.core.flexray.flexray_intrepid import node_configuration
 
             if self._database is None or not ecu:
                 raise FlexRayError('Taking part in the cluster needs the description and the ECU to be')

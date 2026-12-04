@@ -18,7 +18,7 @@ database** in the toolbar of a connection, which opens the database the connecti
 | AUTOSAR ARXML (`.arxml`) | ✓ | Save as a new file (see below) |
 | LIN description file (`.ldf`) | ✓ | ✓ (see [LIN databases](#lin-databases)) |
 
-**New ▾** creates an empty CAN or LIN database. CANdelaStudio diagnostic descriptions (CDD) cannot be edited.
+The **New** menu creates an empty CAN or LIN database. CANdelaStudio diagnostic descriptions (CDD) cannot be edited.
 
 **Save** writes back to the opened file; **Save as…** writes another file, in the format of its extension, which
 also converts the database. An opened ARXML system description is not overwritten, as it usually holds more than
@@ -65,7 +65,7 @@ under each of them, and the messages without a sender come last, under *No sende
 signals are grouped by the publisher of the signals.
 
 Nodes start unfolded and messages folded, so even a large database opens as a short list. Click a node, or the
-**▸** of a message (or double-click the message), to unfold or fold it; ++left++ and ++right++ fold and unfold the
+chevron of a message (or double-click the message), to unfold or fold it; ++left++ and ++right++ fold and unfold the
 focused row. **⊞** and **⊟** unfold and fold everything. Clicking a message or a signal selects it for editing.
 
 The search field filters the tree too: a node, message or identifier that matches keeps all that is under it, and a

@@ -96,6 +96,7 @@ Card {
                 font.bold: true
                 elide: Text.ElideMiddle
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             RowLayout {
                 spacing: 8
@@ -190,6 +191,7 @@ Card {
         font.pixelSize: 12
         elide: Text.ElideRight
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
     }
     }
 
@@ -218,6 +220,7 @@ Card {
                 color: Theme.muted
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             Repeater {
                 model: root.playback.breakpoint_rows
@@ -229,7 +232,7 @@ Card {
                         checked: modelData.enabled
                         onToggled: root.playback.set_breakpoint_enabled(index, checked)
                     }
-                    Label { text: modelData.label; elide: Text.ElideRight; Layout.fillWidth: true }
+                    Label { text: modelData.label; elide: Text.ElideRight; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                     Label {
                         text: modelData.skip > 0 ? qsTr("%1 hits (passes %2)").arg(modelData.hits).arg(modelData.skip)
                                                  : qsTr("%1 hits").arg(modelData.hits)
@@ -304,6 +307,7 @@ Card {
                 color: text.startsWith("Added") ? Theme.muted : Theme.danger
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             RowLayout {
                 Layout.fillWidth: true

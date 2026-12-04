@@ -130,6 +130,7 @@ ColumnLayout {
                                 color: nodeItem.modelData.claimed ? Theme.text : Theme.muted
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                             }
                             Label {
                                 text: (nodeItem.modelData.claimed
@@ -139,6 +140,7 @@ ColumnLayout {
                                 font.pixelSize: 11
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                             }
                         }
                         Repeater {
@@ -194,6 +196,7 @@ ColumnLayout {
                         color: Theme.muted
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                     }
                     GridLayout {
                         visible: !!root.details.claimed
@@ -264,6 +267,7 @@ ColumnLayout {
                                     text: `SPN ${modelData.spn}${modelData.name ? " " + modelData.name : ""} · FMI ${modelData.fmi} ${modelData.fmi_text} · ${modelData.occurrences}×`
                                     wrapMode: Text.Wrap
                                     Layout.fillWidth: true
+                                    Layout.maximumWidth: Infinity
                                 }
                             }
                         }
@@ -275,7 +279,7 @@ ColumnLayout {
                         RowLayout {
                             required property var modelData
                             Layout.fillWidth: true
-                            Label { text: modelData.label; font.family: "monospace"; Layout.fillWidth: true; elide: Text.ElideRight }
+                            Label { text: modelData.label; font.family: "monospace"; Layout.fillWidth: true; Layout.maximumWidth: Infinity; elide: Text.ElideRight }
                             Label { text: String(modelData.count); color: Theme.muted }
                         }
                     }

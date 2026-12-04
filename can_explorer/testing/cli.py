@@ -14,9 +14,9 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
-from can_explorer.core.decoding import open_signal_database
-from can_explorer.core.session import BusSession, SessionState
-from can_explorer.core.sources import BusConfig, LiveSource
+from can_explorer.core.databases.decoding import open_signal_database
+from can_explorer.core.bus.session import BusSession, SessionState
+from can_explorer.core.bus.sources import BusConfig, LiveSource
 from can_explorer.scripting import ScriptRuntime
 from can_explorer.testing.api import Verdict
 from can_explorer.testing.report import to_markdown, write_report

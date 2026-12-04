@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any, Callable, Iterable, List, Optional, Union
 
 import can
 
-from can_explorer.core.secoc_check import SecOcError
+from can_explorer.core.security.secoc_check import SecOcError
 from can_explorer.scripting.api import MessageBuffer, ReceivedMessage, ScriptError
 
 if TYPE_CHECKING:
@@ -361,7 +361,7 @@ class TestContext:
 
     def send_secoc_attack(self, message: Union[str, MessageBuffer], attack: str, **signals: Any) -> bytes:
         """Send a manipulated frame of a SecOC secured PDU that the receiving ECU must reject, for security tests
-        on a bench you are authorised to test. `attack` is one of `can_explorer.core.secoc_check.ATTACKS`:
+        on a bench you are authorised to test. `attack` is one of `can_explorer.core.security.secoc_check.ATTACKS`:
         'replay' (a frame sent before, again), 'stale_freshness' (a valid MAC over a used freshness value),
         'wrong_mac' or 'payload_bitflip'. Replay and stale freshness need a secured frame of the PDU sent first.
         Returns the data sent; check the ECU's reaction yourself, e.g. with `expect_no_message`."""
@@ -499,7 +499,7 @@ class TestContext:
 
     @property
     def uds(self):
-        """UDS client (`can_explorer.core.uds.UdsClient`) on the module's `uds_request_id`/`uds_response_id`.
+        """UDS client (`can_explorer.core.diagnostics.uds.UdsClient`) on the module's `uds_request_id`/`uds_response_id`.
 
         Examples:
             ```python

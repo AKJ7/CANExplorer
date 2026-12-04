@@ -6,7 +6,7 @@ import can
 from PyQt6.QtCore import QObject, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 from PyQt6.QtQml import qmlEngine
 
-from can_explorer.core.frames import parse_can_id, parse_hex_bytes
+from can_explorer.core.bus.frames import parse_can_id, parse_hex_bytes
 from can_explorer.scripting import ScriptError, ScriptRuntime
 from can_explorer.sys.log_handler import get_logger
 

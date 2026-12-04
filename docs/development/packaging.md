@@ -79,13 +79,53 @@ uv run python packaging/installer.py --formats deb    # Only some
 | Platform | Format | Tool |
 |---|---|---|
 | Windows | `CANExplorer-<version>-windows-x86_64-setup.exe`: Inno Setup installer for the current user or all users, with start menu entry, optional desktop icon and uninstaller, in English or German | [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`choco install innosetup`) |
+| Windows | `dist/store/….msix`: the [Microsoft Store](#microsoft-store) package, unsigned | `makeappx` of the Windows SDK |
 | Linux | `….AppImage`: runs on any distribution with glibc 2.35 or newer | `appimagetool`, downloaded to `build/` when not installed |
 | Linux | `….deb`: installs to `/opt/canexplorer` with `/usr/bin/canexplorer`, a menu entry and icons | `dpkg-deb` |
 | macOS | `….dmg`: the app and a link to *Applications* to drag it to | `hdiutil` |
 
 The Windows installer keeps a fixed `AppId`, so a new version installs over the previous one. The installers are
 not code signed; signing needs certificates (an Authenticode certificate for Windows, an Apple Developer ID with
-notarization for macOS), which can be added to the release workflow as secrets.
+notarization for macOS), which can be added to the release workflow as secrets. The Microsoft Store package needs
+none: the Store signs it.
+
+## Microsoft Store
+
+`packaging/installer.py --formats msix` (part of the default formats on Windows) packs the bundle into an MSIX
+package in `dist/store`, not `dist/installers`: it is not signed, because the Store signs packages itself when it
+publishes them, so the project needs no code signing certificate for the Store. An unsigned package cannot be
+installed outside the Store, and it is not attached to GitHub releases.
+
+The package is a full-trust desktop application (`runFullTrust`) of the unchanged bundle, for Windows 10 1809 and
+later, with the command line alias `canexplorer.exe` (e.g. `canexplorer --check-interfaces` in a terminal). Its
+version is the application's with a fourth number 0, as the Store requires (`1.12.0` → `1.12.0.0`); its images are
+scaled from the application icon. The identity comes from Partner Center (*Product identity*), through
+`MSIX_IDENTITY_NAME` (`Package/Identity/Name`), `MSIX_PUBLISHER` (`Package/Identity/Publisher`, `CN=…`) and
+`MSIX_PUBLISHER_DISPLAY_NAME`; without them it gets placeholders (`AKJ7.CANExplorer`, `CN=AKJ7`).
+
+A copy installed from the Store runs inside its package (detected with `GetCurrentPackageFullName`): it never looks
+for updates on GitHub, as the Store installs them ([Updates](../user-guide/updates.md#microsoft-store)).
+
+The release workflow builds the package with the Windows installers, then signs a copy with a throwaway certificate
+of the same publisher, installs it and runs `canexplorer --check-interfaces` through the alias; that copy is never
+uploaded. The package itself is stored as the artifact `canexplorer-msix-<version>`. For stable `v*` tags, the job
+*Submit to the Microsoft Store* hands it to Partner Center with the
+[Microsoft Store CLI](https://learn.microsoft.com/windows/apps/publish/msstore-dev-cli/overview) (`msstore publish`):
+a new submission from the last published one, with this package, committed for certification. Pre-releases are not
+submitted. The job is skipped until Partner Center is set up, once:
+
+1. Reserve the name in Partner Center and publish the first version by hand: upload the package of a release
+   (from its `canexplorer-msix-<version>` artifact), fill in the Store listing and the age rating. The CLI only
+   updates an app that is already live.
+2. Repository variables (*Settings → Secrets and variables → Actions → Variables*), from Partner Center → *Product
+   identity*: `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`, `MSIX_PUBLISHER_DISPLAY_NAME`, and `MSSTORE_PRODUCT_ID` (the
+   Store ID, such as `9NXXXXXXXXXX`).
+3. An application in Microsoft Entra ID, added in Partner Center under *User management → Microsoft Entra
+   applications* with the *Manager* role, and its credentials as repository secrets: `AZURE_AD_TENANT_ID`,
+   `SELLER_ID`, `AZURE_AD_APPLICATION_CLIENT_ID` and `AZURE_AD_APPLICATION_SECRET`.
+
+Automated submissions work for free apps only. Each one still goes through the Store's certification before it is
+published; `msstore publish` replaces a draft submission pending in Partner Center.
 
 ## Icons
 

@@ -141,6 +141,7 @@ Rectangle {
                 horizontalAlignment: Text.AlignHCenter
                 Layout.preferredWidth: root.collapsed ? -1 : 20
                 Layout.fillWidth: root.collapsed
+                Layout.maximumWidth: Infinity
                 Layout.leftMargin: root.collapsed ? 0 : 8
             }
             Label {
@@ -150,6 +151,7 @@ Rectangle {
                 font.bold: item.active
                 elide: Text.ElideRight
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             StatusDot {
                 visible: !root.collapsed && item.status !== ""
@@ -193,6 +195,7 @@ Rectangle {
                 font.bold: true
                 elide: Text.ElideRight
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
         }
 

@@ -50,11 +50,11 @@ reports that it stopped answering and closes it.
 
 ## In scripts
 
-`can_explorer.core.physical_io` opens the same devices from [test scripts](test-automation.md) and simulations,
+`can_explorer.core.bench.physical_io` opens the same devices from [test scripts](test-automation.md) and simulations,
 e.g. to switch the ignition before a test:
 
 ```python
-from can_explorer.core.physical_io import LineConfig, list_devices, open_device
+from can_explorer.core.bench.physical_io import LineConfig, list_devices, open_device
 
 print(list_devices())  # [('aio:0042', 'aio_usb I/O adapter 0042'), ('simulated', …)]
 io = open_device('aio:0042')

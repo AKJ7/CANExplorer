@@ -14,8 +14,8 @@ from typing import Optional, Tuple
 
 import can
 
-from can_explorer.core import ccp as ccp_protocol
-from can_explorer.core import xcp_protocol as x
+from can_explorer.core.calibration import ccp as ccp_protocol
+from can_explorer.core.calibration import xcp_protocol as x
 
 
 def _hex(data: bytes) -> str:

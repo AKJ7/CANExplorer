@@ -1,6 +1,6 @@
 from typing import Callable, Dict, Optional
 
-from can_explorer.core.decoding import ProtocolDecoder
+from can_explorer.core.databases.decoding import ProtocolDecoder
 from can_explorer.core.protocols.canopen import CanOpenDecoder
 from can_explorer.core.protocols.isotp import IsoTpDecoder, IsoTpExtendedDecoder
 from can_explorer.core.protocols.j1587 import J1587Decoder
@@ -11,9 +11,9 @@ from can_explorer.core.protocols.nm import NmDecoder
 from can_explorer.core.protocols.nmea2000 import NmeaDecoder
 from can_explorer.core.protocols.tp20 import Tp20Decoder
 from can_explorer.core.protocols.xcp import CcpDecoder, XcpDecoder
-from can_explorer.core.lin import LinDecoder
-from can_explorer.core.secoc import SecOcDecoder
-from can_explorer.core.uds import UdsDecoder, UdsExtendedDecoder
+from can_explorer.core.lin.lin import LinDecoder
+from can_explorer.core.security.secoc import SecOcDecoder
+from can_explorer.core.diagnostics.uds import UdsDecoder, UdsExtendedDecoder
 
 PROTOCOL_DECODERS: Dict[str, Optional[Callable[[], ProtocolDecoder]]] = {
     'Raw': None,

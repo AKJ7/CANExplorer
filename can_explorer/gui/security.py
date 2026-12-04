@@ -15,13 +15,14 @@ from typing import Any, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, QSettings, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core import audit, keychain, keystore, oauth, oem_tokens, security_profiles, test_pki
-from can_explorer.core.audit import AuditLog
-from can_explorer.core.decoding import FrameDecoder
-from can_explorer.core.keystore import KeyStore, KeyStoreError, parse_hex
-from can_explorer.core.packet_decryption import PacketDecryptor
-from can_explorer.core.pkcs11 import Pkcs11Profile
-from can_explorer.core.secoc_check import (
+from can_explorer.core.security import audit, keychain, keystore, oauth, security_profiles, test_pki
+from can_explorer.core.diagnostics import oem_tokens
+from can_explorer.core.security.audit import AuditLog
+from can_explorer.core.databases.decoding import FrameDecoder
+from can_explorer.core.security.keystore import KeyStore, KeyStoreError, parse_hex
+from can_explorer.core.security.packet_decryption import PacketDecryptor
+from can_explorer.core.security.pkcs11 import Pkcs11Profile
+from can_explorer.core.security.secoc_check import (
     ALGORITHMS,
     ChainedSecOcKeys,
     CounterFreshness,
@@ -33,7 +34,7 @@ from can_explorer.core.secoc_check import (
     TripResetFreshness,
     load_freshness_script,
 )
-from can_explorer.core.tls import client_context
+from can_explorer.core.security.tls import client_context
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)
@@ -490,7 +491,7 @@ class SecurityController(QObject):
         """Parse hex pairs and run the crack analysis. Returns JSON results."""
         import json as _json
 
-        from can_explorer.core.seedkey_crack import crack
+        from can_explorer.core.security.seedkey_crack import crack
 
         lines = [line.strip() for line in pairs_text.strip().splitlines() if line.strip()]
         pairs = []

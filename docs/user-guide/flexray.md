@@ -157,9 +157,9 @@ type, which Wireshark opens and dissects; **Save…** writes the frames held now
 ## In scripts
 
 ```python
-from can_explorer.core.flexray import read_log
-from can_explorer.core.flexray_analysis import analyse
-from can_explorer.core.flexray_database import load_database
+from can_explorer.core.flexray.flexray import read_log
+from can_explorer.core.flexray.flexray_analysis import analyse
+from can_explorer.core.flexray.flexray_database import load_database
 
 cluster = load_database('chassis.arxml')  # Or a FIBEX file; load_database(path, 'Body') for another cluster
 log = read_log('drive.blf')  # pcap/pcapng, BLF or ASC: log.frames, log.events
@@ -170,7 +170,7 @@ for frame in log.frames:
 report = analyse(log.frames, cluster, log.events)  # Missing, mistimed, … frames and the bus health
 ```
 
-`can_explorer.core.flexray.write_capture(path, frames)` writes frames (`FlexRayFrame`) as pcap;
+`can_explorer.core.flexray.flexray.write_capture(path, frames)` writes frames (`FlexRayFrame`) as pcap;
 `flexray_database.encode_frame(definition, values)` encodes a frame's payload. The [MCP server](mcp.md) offers the
 same on files: `flexray_load_cluster`, `flexray_read_log`, `flexray_analyze_log` and `flexray_decode`.
 

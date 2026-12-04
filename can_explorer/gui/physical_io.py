@@ -3,7 +3,7 @@ from typing import Any, Awaitable, Callable, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, QTimer, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.physical_io import (
+from can_explorer.core.bench.physical_io import (
     PULLS,
     IoBackend,
     LineConfig,

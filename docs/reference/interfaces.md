@@ -23,7 +23,7 @@ the first column. Install the vendor's driver or library for your adapter first;
 | *NeousysBus* | `neousys` | CAN ports of Neousys industrial computers | Windows, Linux | Neousys WDT_DIO library | – |
 | *CANalystIIBus* | `canalystii` | Chuangxin Technology CANalyst-II (and compatible) | Windows, Linux, macOS | libusb and the Python package `canalystii` ² | – |
 | *CantactBus* | `cantact` | CANtact, CANable with candleLight firmware | Windows, Linux, macOS | The Python package `cantact` ¹ | – |
-| *GsUsbBus* | `gs_usb` | Adapters with gs_usb / candleLight firmware (CANable, candleLight, CANtact …) without a kernel driver | Windows, macOS, Linux | libusb (WinUSB on Windows) and the Python package `gs_usb` ²; on Linux the kernel driver and *SocketcanBus* are simpler | – |
+| *GsUsbBus* | `gs_usb` | Adapters with gs_usb / candleLight firmware (CANable, candleLight, CANtact …) without a kernel driver; channel: the device number (empty or `0` for the first adapter) or the USB bus and address (`1:5`) | Windows, macOS, Linux | libusb (WinUSB on Windows) and the Python package `gs_usb` ²; on Linux the kernel driver and *SocketcanBus* are simpler | – |
 | *slcanBus* | `slcan` | Lawicel CANUSB, CANable with slcan firmware, USBtin, … (serial adapters with the slcan protocol) | Windows, Linux, macOS | None: a serial port (`COM3`, `/dev/ttyACM0`); FD-capable slcan firmware also takes a data bitrate | ✓ |
 | *GvretBus* | `gvret` | Devices with SavvyCAN's GVRET protocol: ESP32RET boards, Macchina M2 (M2RET), CANDue (GVRET firmware) | Windows, Linux, macOS | None: a serial port, with `@1` for the device's second bus (`COM5@1`), or `socket://IP:23` for ESP32RET on WiFi (see [below](#gvret-devices)) | – |
 | *PandaBus* | `panda` | comma.ai pandas on USB: red panda, and the panda of comma three/3X and comma four (see [below](#commaai-panda-on-usb)); **experimental** | Windows, Linux, macOS | pyusb and libusb ² (WinUSB on Windows) | ✓ |
@@ -448,3 +448,16 @@ opens with *SocketcanBus*. Among the drivers in the kernel:
 | `vcan`, `vxcan` | Virtual buses on one computer, and between network namespaces |
 
 Which drivers a distribution includes varies; `ip -details link show can0` shows the driver of an interface.
+
+### Busy SocketCAN buses
+
+CANExplorer reads SocketCAN interfaces straight into compact columns, without python-can's per-frame message
+objects; on a laptop no frames are lost up to 200 000 frames/s ([measurements](../development/building.md#results)).
+It asks the kernel for an 8 MB receive buffer per connection, so short pauses of the application do not lose
+frames. Without root the kernel grants at most `net.core.rmem_max` (often 208 KB or 4 MB); to allow the full size:
+
+```bash
+sudo sysctl -w net.core.rmem_max=8388608    # add net.core.rmem_max=8388608 to /etc/sysctl.d/ to keep it
+```
+
+Frames the kernel still had to drop are counted: the status bar shows *N frames lost* when there are any.

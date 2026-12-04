@@ -820,7 +820,7 @@ def correlate_ecu_seeds(
 
     *seed_key_pairs*: mapping of request ID to captured (seed, key) pairs.
     """
-    from can_explorer.core.seedkey_crack import COMMON_KEYS, crack
+    from can_explorer.core.security.seedkey_crack import COMMON_KEYS, crack
 
     correlations: List[CrossEcuCorrelation] = []
     ecu_ids = sorted(seed_key_pairs.keys())

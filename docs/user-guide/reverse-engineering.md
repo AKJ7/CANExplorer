@@ -56,7 +56,7 @@ the byte values and the bit field value show the payload **at that moment**, and
 fade — so you can watch the data flow and catch exactly when and how bits move.
 
 - **Play / pause** runs the capture at its recorded pace; **Speed** scales it from 0.1× to 10×.
-- **«** and **»** step one frame back or forward; the slider and the `frame N / M` readout show where you are.
+- The left and right chevron buttons step one frame back or forward; the slider and the `frame N / M` readout show where you are.
 - Scrub to the instant something happened and read off which bits and bytes changed into it.
 
 Leave replay (toggle **Replay** off, or select another identifier) to return the grid to the live, latest frame.

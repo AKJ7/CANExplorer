@@ -4,9 +4,9 @@ import struct
 import pytest
 from PyQt6.QtCore import QSettings, QUrl
 
-from can_explorer.core import someip
-from can_explorer.core.ethernet import RawPacket, write_pcap
-from can_explorer.core.someip_e2e import SomeIpE2eConfig, protected_data
+from can_explorer.core.ethernet import someip
+from can_explorer.core.ethernet.ethernet import RawPacket, write_pcap
+from can_explorer.core.ethernet.someip_e2e import SomeIpE2eConfig, protected_data
 from can_explorer.gui.ethernet import EthernetController
 from can_explorer.gui.someip import SomeIpController
 

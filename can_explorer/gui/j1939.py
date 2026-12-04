@@ -4,8 +4,8 @@ from typing import Any, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, QTimer, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.frames import parse_hex_bytes
-from can_explorer.core.j1939_tools import (
+from can_explorer.core.bus.frames import parse_hex_bytes
+from can_explorer.core.networks.j1939_tools import (
     GLOBAL_ADDRESS,
     INDUSTRY_GROUPS,
     PGN_ADDRESS_CLAIMED,

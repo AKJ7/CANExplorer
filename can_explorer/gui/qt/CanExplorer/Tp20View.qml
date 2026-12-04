@@ -60,6 +60,7 @@ ColumnLayout {
             color: Theme.muted
             elide: Text.ElideRight
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
         Button {
             text: root.tp20.labels_name ? qsTr("Labels: %1").arg(root.tp20.labels_name) : qsTr("Load labels…")
@@ -83,6 +84,7 @@ ColumnLayout {
         color: Theme.danger
         wrapMode: Text.WrapAnywhere
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
         Layout.leftMargin: 4
     }
     Label {
@@ -91,6 +93,7 @@ ColumnLayout {
         color: Theme.warning
         wrapMode: Text.WrapAnywhere
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
         Layout.leftMargin: 4
     }
 
@@ -145,6 +148,7 @@ ColumnLayout {
                     text: root.tp20.scan_progress
                     color: Theme.muted
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                     elide: Text.ElideRight
                 }
             }
@@ -153,6 +157,7 @@ ColumnLayout {
                 color: Theme.muted
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
                 Layout.leftMargin: 4
             }
             ListView {
@@ -230,6 +235,7 @@ ColumnLayout {
                             color: modelData.error ? Theme.danger : Theme.text
                             font.family: "monospace"
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             elide: Text.ElideRight
                         }
                     }
@@ -283,6 +289,7 @@ ColumnLayout {
                     color: Theme.muted
                     elide: Text.ElideRight
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                 }
             }
             ListView {
@@ -383,6 +390,7 @@ ColumnLayout {
                 color: root.tp20.coding_status.indexOf("did not keep") >= 0 ? Theme.danger : Theme.success
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
                 Layout.leftMargin: 4
             }
         }
@@ -459,6 +467,7 @@ ColumnLayout {
                             font.family: "monospace"
                             wrapMode: Text.WrapAnywhere
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                         Label {
                             text: (modelData.response ? `← ${modelData.response}   ` : "") + modelData.description
@@ -466,6 +475,7 @@ ColumnLayout {
                             color: modelData.positive ? Theme.success : Theme.danger
                             wrapMode: Text.WrapAnywhere
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                     }
                 }
@@ -486,6 +496,7 @@ ColumnLayout {
                 text: qsTr("This changes the configuration of module 0x%1. The current record is read first and kept as the backup.").arg(root.tp20.module)
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             Repeater {
                 model: root.tp20.coding_changes
@@ -495,6 +506,7 @@ ColumnLayout {
                     font.family: "monospace"
                     wrapMode: Text.WrapAnywhere
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                 }
             }
         }

@@ -4,10 +4,10 @@ import can
 from PyQt6.QtCore import QItemSelectionModel, Qt
 from PyQt6.QtGui import QGuiApplication
 
-from can_explorer.core.filters import MessageFilter
-from can_explorer.core.frames import Frame
-from can_explorer.core.store import IdStatistics
-from can_explorer.core.trace_store import TraceStore
+from can_explorer.core.trace.filters import MessageFilter
+from can_explorer.core.bus.frames import Frame
+from can_explorer.core.trace.store import IdStatistics
+from can_explorer.core.trace.trace_store import TraceStore
 from can_explorer.gui.models import BOOKMARK_ROLE, RICH_TEXT_ROLE, OverviewModel, TraceModel
 
 
@@ -55,7 +55,7 @@ def test_trace_model_filter(qapp):
 
 
 def test_trace_model_pages_through_frames_on_disk(qapp, tmp_path):
-    from can_explorer.core.trace_store import SPILL_CHUNK
+    from can_explorer.core.trace.trace_store import SPILL_CHUNK
 
     count = 3 * SPILL_CHUNK
     store = store_with(
@@ -118,9 +118,9 @@ def test_overview_model_highlights_changes(qapp):
     model.refresh(*statistics.drain_changes())
     assert cell(model, 1, 3) == '2'
     assert cell(model, 1, 4) == '100.0'
-    assert cell(model, 1, 6) == '01 <b>03</b>'
-    assert cell(model, 1, 6, RICH_TEXT_ROLE) is True
-    assert cell(model, 1, 7, RICH_TEXT_ROLE) is False
+    assert cell(model, 1, 13) == '01 <b>03</b>'
+    assert cell(model, 1, 13, RICH_TEXT_ROLE) is True
+    assert cell(model, 1, 14, RICH_TEXT_ROLE) is False
 
 
 def test_select_rows_selects_a_range(qapp):
@@ -195,7 +195,7 @@ def test_overview_fade_mode(qapp):
     model.highlight_color = '#ff0000'
     model.text_color = '#202020'
     clock = {'now': 100.0}
-    model._clock = lambda: clock['now']  # Deterministic clock for the fade ages
+    model._fade_clock = lambda: clock['now']  # Deterministic clock for the fade ages
 
     statistics.update(frame(0x100, b'\x01\x02', timestamp=1.0))
     model.refresh(*statistics.drain_changes())
@@ -205,23 +205,23 @@ def test_overview_fade_mode(qapp):
     # Byte 1 changes 0x02 -> 0x03 at t=100; byte 0 stays 0x01.
     statistics.update(frame(0x100, b'\x01\x03', timestamp=1.1))
     model.refresh(*statistics.drain_changes())
-    fresh = cell(model, 0, 6)
+    fresh = cell(model, 0, 13)
     assert fresh.startswith('01 ') and '<b>03</b>' in fresh  # stable byte plain, changed byte glowing+bold
-    assert cell(model, 0, 6, RICH_TEXT_ROLE) is True
+    assert cell(model, 0, 13, RICH_TEXT_ROLE) is True
 
     # Half a window later the changed byte has cooled past bold but is still coloured.
     clock['now'] = 100.0 + model._fade_window * 0.75
-    midway = cell(model, 0, 6)
+    midway = cell(model, 0, 13)
     assert '<b>' not in midway and '<font' in midway
 
     # After the full window, everything is plain again.
     clock['now'] = 100.0 + model._fade_window + 0.1
-    assert cell(model, 0, 6) == '01 03'
+    assert cell(model, 0, 13) == '01 03'
 
     # Turning fade off reverts to the instant "differs from previous frame" highlight (byte 1 still differs).
     model.set_fade(False)
     assert not model.fade
-    assert cell(model, 0, 6) == '01 <font color="#ff0000"><b>03</b></font>'
+    assert cell(model, 0, 13) == '01 <font color="#ff0000"><b>03</b></font>'
 
 
 def test_overview_highlight_color(qapp):
@@ -233,8 +233,8 @@ def test_overview_highlight_color(qapp):
     changes = []
     model.dataChanged.connect(lambda top, bottom: changes.append((top.column(), bottom.column())))
     model.highlight_color = '#f39c12'
-    assert changes == [(6, 6)]
-    assert cell(model, 0, 6) == '01 <font color="#f39c12"><b>03</b></font>'
+    assert changes == [(13, 13)]
+    assert cell(model, 0, 13) == '01 <font color="#f39c12"><b>03</b></font>'
 
 
 def test_overview_sorting(qapp):
@@ -271,7 +271,7 @@ def test_overview_sorting(qapp):
     assert ids() == ['100', '200', '300'] and model.headerData(4, Qt.Orientation.Horizontal) == 'Cycle [ms]'
 
     # New identifiers are inserted in the sort order
-    model.sort_by(6)
+    model.sort_by(13)
     statistics.update(frame(0x050, b'\x02', timestamp=9.0))
     model.refresh(*statistics.drain_changes())
     assert ids() == ['100', '050', '200', '300']
@@ -308,3 +308,167 @@ def test_trace_model_delta_follows_the_filter(qapp):
     model.set_time_format('delta')
     model.set_filter(MessageFilter.parse('100'))
     assert [cell(model, row, 0) for row in range(2)] == ['0.000000', '3.000000']
+
+
+def test_overview_shows_frames_beyond_the_identifier_limit_in_one_row(qapp):
+    statistics = IdStatistics(max_identifiers=2)
+    model = OverviewModel(statistics)
+    for can_id in (0x100, 0x200):
+        statistics.update(frame(can_id, b'\x01', timestamp=1.0))
+    model.refresh(*statistics.drain_changes())
+    assert model.rowCount() == 2
+    statistics.update(frame(0x300, b'\x01', timestamp=1.1))
+    model.refresh(*statistics.drain_changes())
+    assert model.rowCount() == 3 and cell(model, 2, 0) == 'Other' and cell(model, 2, 3) == '1'
+    assert 'first 2' in cell(model, 2, 14)
+    statistics.update(frame(0x400, b'\x01', timestamp=1.2))
+    model.refresh(*statistics.drain_changes())
+    assert model.rowCount() == 3 and cell(model, 2, 3) == '2'
+    model.sort_by(3)  # By count: the other row stays last
+    assert cell(model, 2, 0) == 'Other' and model.plain(2, 13) == ''
+
+
+def test_trace_delta_to_the_identifier_and_to_a_bookmark(qapp):
+    store = store_with(
+        [
+            frame(0x100, timestamp=1.0),
+            frame(0x200, timestamp=1.5),
+            frame(0x100, timestamp=2.25),
+            frame(0x7E8, timestamp=3.0),
+        ]
+    )
+    model = TraceModel(store, lambda: 0.0)
+    model.rebuild()
+    model.set_time_format('delta_id')
+    assert [cell(model, row, 0) for row in range(4)] == ['', '', '1.250000', '']
+    model.set_time_format('delta_bookmark')
+    assert [cell(model, row, 0) for row in range(4)] == ['', '', '', '']
+    selection = QItemSelectionModel(model)
+    model.select_rows(selection, 1, 1)
+    changed = []
+    model.dataChanged.connect(lambda first, last, roles=(): changed.append(first.column()))
+    model.toggle_bookmarks(selection)  # The request; the response is two frames later
+    assert 0 in changed  # The time column follows the bookmarks
+    assert [cell(model, row, 0) for row in range(4)] == ['', '0.000000', '0.750000', '1.500000']
+
+
+def test_trace_rows_expand_into_signals(qapp):
+    from can_explorer.gui.models import EXPAND_CHILD, EXPAND_COLLAPSED, EXPAND_EXPANDED, EXPAND_NONE, EXPAND_ROLE
+
+    store = store_with(
+        [frame(0x100, b'\x01', timestamp=1.0), frame(0x200, timestamp=2.0), frame(0x100, b'\x02', timestamp=3.0)]
+    )
+    names = lambda f: ['A', 'B'] if f.message.arbitration_id == 0x100 else []  # noqa: E731
+    values = lambda f: {'A': str(f.message.data[0]), 'B': 'x'}  # noqa: E731
+
+    class Database:
+        def message_definition(self, msg):
+            return object() if msg.arbitration_id == 0x100 else None
+
+    model = TraceModel(store, lambda: 0.0, signal_names=names, signal_values=values, database=Database)
+    model.rebuild()
+    assert [cell(model, row, 0, EXPAND_ROLE) for row in range(3)] == [EXPAND_COLLAPSED, EXPAND_NONE, EXPAND_COLLAPSED]
+    model.toggle_expanded(2)
+    model.toggle_expanded(0)
+    assert model.rowCount() == 7
+    assert [cell(model, row, 5) for row in range(7)][1:3] == ['  ↳ A', '  ↳ B']
+    assert cell(model, 2, 6) == 'x' and cell(model, 6, 6) == 'x' and cell(model, 5, 6) == '2'
+    assert cell(model, 0, 0, EXPAND_ROLE) == EXPAND_EXPANDED and cell(model, 1, 0, EXPAND_ROLE) == EXPAND_CHILD
+    assert model.absolute_index(2) == 0 and model.row_of(1) == 3 and model.row_of(2) == 4
+    selection = QItemSelectionModel(model)
+    model.select_rows(selection, 0, 2)  # A frame and its child rows: the frame once
+    assert [f.message.timestamp for f in model.selected_frames(selection)] == [1.0]
+    # Frames dropped from the store take their child rows with them
+    removed = []
+    model.rowsRemoved.connect(lambda parent, first, last: removed.append((first, last)))
+    small = store_with([frame(0x100, b'\x01', timestamp=1.0), frame(0x200, timestamp=2.0)], memory=3)
+    model = TraceModel(small, lambda: 0.0, signal_names=names, signal_values=values, database=Database)
+    model.rebuild()
+    model.toggle_expanded(0)
+    model.rowsRemoved.connect(lambda parent, first, last: removed.append((first, last)))
+    for timestamp in (3.0, 4.0):
+        small.append(frame(0x300, timestamp=timestamp))
+    model.refresh()
+    assert removed == [(0, 2)] and model.rowCount() == 3 and cell(model, 0, 3) == '200'
+
+
+def test_trace_colour_rules_and_time_lookup(qapp):
+    from can_explorer.core.trace.color_rules import ColorRules
+    from can_explorer.gui.models import ROW_COLOR_ROLE
+
+    store = store_with([frame(0x7E8, b'\x03\x7f\x22', timestamp=1.0), frame(0x7E8, b'\x02\x50', timestamp=2.0)])
+    model = TraceModel(store, lambda: 0.0)
+    model.rebuild()
+    assert cell(model, 0, 0, ROW_COLOR_ROLE) == ''
+    model.set_color_rules(ColorRules.from_list([{'condition': 'data[1] == 0x7F', 'color': '#ff0000'}]))
+    assert cell(model, 0, 3, ROW_COLOR_ROLE) == '#ff0000' and cell(model, 1, 3, ROW_COLOR_ROLE) == ''
+    assert model.row_at_time(1.5) == 0 and model.row_at_time(9.0) == 1 and model.timestamp_of_row(1) == 2.0
+
+
+def test_overview_cycle_quality_and_database_expectations(qapp):
+    from can_explorer.core.analysis.cycle_check import Expectation
+    from can_explorer.gui.models import BADGE_ROLE, CELL_COLOR_ROLE, MUTED_ROLE
+
+    statistics = IdStatistics()
+    now = {'time': 1.0}
+    model = OverviewModel(statistics, clock=lambda: now['time'])
+    for timestamp in (0.0, 0.010, 0.025):
+        statistics.update(frame(0x100, b'\x01', timestamp=timestamp))
+    statistics.update(frame(0x200, b'\x01', timestamp=0.5))
+    model.set_expectations(
+        {
+            (0x100, False): Expectation(0x100, False, 'Engine', 0.010, ('ECU',)),
+            (0x300, False): Expectation(0x300, False, 'Brakes', 0.100, ('ABS',)),
+        }
+    )
+    assert [cell(model, row, 0) for row in range(model.rowCount())] == ['100', '200', '300']
+    O = OverviewModel  # noqa: N806
+    assert [cell(model, 0, column) for column in (O.CYCLE, O.MIN, O.MAX, O.JITTER, O.EXPECTED)] == [
+        '15.0',
+        '10.0',
+        '15.0',
+        '2.5',
+        '10',
+    ]
+    assert cell(model, 0, O.STATUS) == 'MISSING' and cell(model, 0, O.STATUS, CELL_COLOR_ROLE) == 'danger'  # 975 ms ago
+    now['time'] = 0.03
+    assert cell(model, 0, O.STATUS) == 'LATE' and cell(model, 0, O.AGE) == '0.0'
+    assert cell(model, 2, O.STATUS) == 'MISSING' and cell(model, 2, O.INFO_COLUMN) == 'Brakes: never seen'
+    assert cell(model, 2, 0, MUTED_ROLE) is True and cell(model, 0, 0, MUTED_ROLE) is False
+    now['time'] = 5.0
+    assert cell(model, 1, 0, MUTED_ROLE) is True  # 0x200: silent
+    model.set_show_missing(False)
+    assert model.rowCount() == 2
+    # Bus share: three frames of 0x100 and one of 0x200, all the same length
+    assert cell(model, 0, O.SHARE) == '75.0' and cell(model, 1, O.SHARE) == '25.0'
+    # Baseline: identifiers first seen afterwards get a badge
+    model.set_baseline()
+    statistics.update(frame(0x400, b'\x01', timestamp=6.0))
+    model.refresh(*statistics.drain_changes())
+    assert [cell(model, row, 0, BADGE_ROLE) for row in range(3)] == ['', '', 'NEW']
+    assert model.new_keys() == [(0x400, False, True)] and model.row_of_identifier(0x400, False) == 2
+
+
+def test_overview_rows_expand_into_signals(qapp):
+    statistics = IdStatistics()
+    model = OverviewModel(
+        statistics,
+        signal_names=lambda f: ['Speed', 'Gear'] if f.message.arbitration_id == 0x100 else [],
+        signal_values=lambda f: {'Speed': f'{f.message.data[0]} km/h', 'Gear': 'Second'},
+    )
+    statistics.update(frame(0x100, b'\x05'))
+    statistics.update(frame(0x200, b'\x01'))
+    model.refresh(*statistics.drain_changes())
+    model.toggle_expanded(0)
+    assert model.rowCount() == 4 and cell(model, 2, OverviewModel.DATA_COLUMN) == '  ↳ Gear'
+    assert cell(model, 1, OverviewModel.INFO_COLUMN) == '5 km/h' and cell(model, 3, 0) == '200'
+    statistics.update(frame(0x100, b'\x07', timestamp=11.0))
+    changes = []
+    model.dataChanged.connect(lambda top, bottom: changes.append((top.row(), bottom.row())))
+    model.refresh(*statistics.drain_changes())
+    assert changes == [(0, 2)] and cell(model, 1, OverviewModel.INFO_COLUMN) == '7 km/h'
+    model.sort_by(0)
+    model.sort_by(0)  # Descending: the child rows move with their identifier
+    assert [cell(model, row, 0) for row in range(4)] == ['200', '100', '', '']
+    model.toggle_expanded(1)
+    assert model.rowCount() == 2

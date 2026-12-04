@@ -46,6 +46,7 @@ ColumnLayout {
             color: Theme.muted
             elide: Text.ElideRight
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
     }
 
@@ -55,6 +56,7 @@ ColumnLayout {
         font.pixelSize: 12
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
     }
 
     ReverseResults {

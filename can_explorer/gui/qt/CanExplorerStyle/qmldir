@@ -2,6 +2,7 @@ module CanExplorerStyle
 import QtQuick.Controls.Fusion
 
 Button 1.0 Button.qml
+Label 1.0 Label.qml
 ToolButton 1.0 ToolButton.qml
 CheckBox 1.0 CheckBox.qml
 RadioButton 1.0 RadioButton.qml

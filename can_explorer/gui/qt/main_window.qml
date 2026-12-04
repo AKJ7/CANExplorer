@@ -500,6 +500,8 @@ ApplicationWindow {
                         }
                         if (connection.error_frames > 0)
                             parts.push(qsTr("%1 error frames").arg(connection.error_frames))
+                        if (connection.dropped_frames > 0)
+                            parts.push(qsTr("%1 frames lost").arg(connection.dropped_frames))
                         if (connection.protocol !== "Raw")
                             parts.push(connection.protocol)
                         if (connection.database_file)

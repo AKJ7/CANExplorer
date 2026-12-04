@@ -33,7 +33,7 @@ Dialog {
 
         // Checking, or no update
         RowLayout {
-            visible: dialog.phase === "checking" || dialog.phase === "current" || dialog.phase === "idle"
+            visible: dialog.phase === "checking" || dialog.phase === "current" || dialog.phase === "idle" || dialog.phase === "store"
             spacing: 12
             BusyIndicator {
                 running: dialog.phase === "checking"
@@ -43,9 +43,11 @@ Dialog {
             }
             Label {
                 text: dialog.phase === "checking" ? qsTr("Looking for new releases…")
+                      : dialog.phase === "store" ? qsTr("Installed from the Microsoft Store: the Store installs updates.")
                       : qsTr("CANExplorer %1 is up to date.").arg(dialog.updates.current_version)
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
         }
 
@@ -62,6 +64,7 @@ Dialog {
                     .arg(dialog.updates.prerelease ? qsTr(" (pre-release)") : "")
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             Frame {
                 Layout.fillWidth: true
@@ -93,6 +96,7 @@ Dialog {
                 color: Theme.muted
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             ColumnLayout {
                 visible: dialog.phase === "downloading" || dialog.phase === "installing"
@@ -116,6 +120,7 @@ Dialog {
             color: Theme.danger
             wrapMode: Text.Wrap
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
 
         // Buttons

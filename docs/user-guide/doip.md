@@ -67,12 +67,12 @@ VIN, a serial number and two DTCs, accepts security access with the key algorith
 
 ## In scripts
 
-`can_explorer.core.doip` talks to DoIP entities from [test scripts](test-automation.md) and simulations. A
+`can_explorer.core.diagnostics.doip` talks to DoIP entities from [test scripts](test-automation.md) and simulations. A
 `DoipClient` connection offers a UDS transport per target address:
 
 ```python
-from can_explorer.core.doip import DoipClient, discover
-from can_explorer.core.uds import UdsClient
+from can_explorer.core.diagnostics.doip import DoipClient, discover
+from can_explorer.core.diagnostics.uds import UdsClient
 
 entities = await discover()  # [DoipEntity(host='169.254.12.3', vin='WDB…', logical_address=0x1000, …)]
 async with DoipClient(entities[0].host, source_address=0x0E00) as client:
@@ -82,12 +82,12 @@ async with DoipClient(entities[0].host, source_address=0x0E00) as client:
         await uds.diagnostic_session_control(0x03)
 ```
 
-`DoipEntitySimulator` is the simulated entity, with a `UdsServer` (`can_explorer.core.simulation`) per target
+`DoipEntitySimulator` is the simulated entity, with a `UdsServer` (`can_explorer.core.bench.simulation`) per target
 address, e.g. to test a script without a vehicle:
 
 ```python
-from can_explorer.core.doip import DoipEntitySimulator
-from can_explorer.core.simulation import UdsServer
+from can_explorer.core.diagnostics.doip import DoipEntitySimulator
+from can_explorer.core.bench.simulation import UdsServer
 
 simulator = DoipEntitySimulator(targets={0x1001: UdsServer(), 0x1002: UdsServer()})
 await simulator.start()  # On 127.0.0.1 and a free port: simulator.port
@@ -98,7 +98,7 @@ await simulator.stop()
 
 `entity_status()` and `power_mode()` ask an entity for its status and diagnostic power mode. With
 `DoipClient(..., tls=context)`, scripts can pass their own `ssl.SSLContext`, e.g. one built from the key store with
-`can_explorer.core.tls.client_context(KeyStore(), trusted='Lab CA', client='Tester')`.
+`can_explorer.core.security.tls.client_context(KeyStore(), trusted='Lab CA', client='Tester')`.
 `DoipEntitySimulator(tls=server_context)` serves the simulated entity over TLS.
 
 ## Limitations

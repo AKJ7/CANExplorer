@@ -97,6 +97,7 @@ Dialog {
                     font.pixelSize: 12
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                     Layout.preferredWidth: 560
                 }
             }
@@ -173,6 +174,7 @@ Dialog {
                     wrapMode: Text.Wrap
                     Layout.columnSpan: 4
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                     Layout.preferredWidth: 560
                 }
             }
@@ -184,6 +186,7 @@ Dialog {
             color: Theme.danger
             wrapMode: Text.Wrap
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
     }
 

@@ -12,7 +12,7 @@ The test cases name the requirements they verify (REQ-…); the reports list the
 `-r REQ-ENG-002` runs only the test cases of one requirement.
 """
 
-from can_explorer.core.uds import UdsError
+from can_explorer.core.diagnostics.uds import UdsError
 from can_explorer.testing import TestModule, testcase
 
 

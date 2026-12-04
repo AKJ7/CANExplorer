@@ -162,6 +162,7 @@ Dialog {
                 color: Theme.muted
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
 
             // Create, unlock or lock
@@ -229,6 +230,7 @@ Dialog {
                         : qsTr("Unlocked: the keys are in use until you lock the store or quit.")
                     color: Theme.success
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                     wrapMode: Text.Wrap
                 }
                 Button {
@@ -264,6 +266,7 @@ Dialog {
                 visible: text.length > 0
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
 
             // Entries
@@ -294,6 +297,7 @@ Dialog {
                         color: modelData.expired ? Theme.danger : Theme.text
                         elide: Text.ElideRight
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                         ToolTip.visible: detailsHover.hovered && truncated
                         ToolTip.text: modelData.details
                         HoverHandler { id: detailsHover }
@@ -355,7 +359,7 @@ Dialog {
                 Label { text: qsTr("Name") }
                 TextField { id: pkiPrefix; text: "Test"; Layout.fillWidth: true }
                 Label { text: qsTr("Key type") }
-                ComboBox { id: pkiKeyType; model: dialog.security.test_key_types; Layout.fillWidth: true }
+                ComboBox { id: pkiKeyType; model: dialog.security.test_key_types; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                 Label { text: qsTr("Valid for (days)") }
                 TextField { id: pkiDays; text: "365"; validator: IntValidator { bottom: 1; top: 36500 } Layout.fillWidth: true }
                 Label { text: qsTr("ECU addresses") }
@@ -372,6 +376,7 @@ Dialog {
                     wrapMode: Text.Wrap
                     Layout.columnSpan: 3
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                 }
                 Button {
                     text: qsTr("Create")
@@ -394,6 +399,7 @@ Dialog {
                 color: Theme.muted
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             ColumnLayout {
                 visible: dialog.security.exists
@@ -441,6 +447,7 @@ Dialog {
                         font.pixelSize: 11
                         elide: Text.ElideRight
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                     }
                 }
                 Label {
@@ -450,6 +457,7 @@ Dialog {
                     font.family: "monospace"
                     font.pixelSize: 12
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                 }
             }
 
@@ -518,6 +526,7 @@ Dialog {
                         color: dialog.certificateFile.toString() ? Theme.text : Theme.muted
                         elide: Text.ElideMiddle
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                     }
                 }
                 Label { text: qsTr("Private key"); visible: dialog.purpose === "tls-client" && !dialog.pkcs12 }
@@ -530,6 +539,7 @@ Dialog {
                         color: dialog.keyFile.toString() ? Theme.text : Theme.muted
                         elide: Text.ElideMiddle
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                     }
                 }
                 Label { text: dialog.pkcs12 ? qsTr("File password") : qsTr("Key password"); visible: dialog.purpose === "tls-client" }
@@ -611,6 +621,7 @@ Dialog {
                         color: dialog.scriptFile.toString() ? Theme.text : Theme.muted
                         elide: Text.ElideMiddle
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                         ToolTip.visible: scriptHover.hovered
                         ToolTip.text: qsTr("The script is stored encrypted; the Diagnostics and GMLAN views can use it for security access without the file")
                         HoverHandler { id: scriptHover }
@@ -706,6 +717,7 @@ Dialog {
                     visible: dialog.purpose === "key-server"
                     model: [qsTr("Checked against the system's certificates")].concat(dialog.trustedSets)
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                     ToolTip.visible: hovered
                     ToolTip.text: qsTr("Trusted certificates of the Security Manager to check the key server's HTTPS certificate against")
                 }
@@ -799,7 +811,7 @@ Dialog {
             RowLayout {
                 spacing: 8
                 Layout.fillWidth: true
-                Label { text: qsTr("Security profiles"); font.bold: true; Layout.fillWidth: true }
+                Label { text: qsTr("Security profiles"); font.bold: true; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                 Button {
                     text: qsTr("Load Profile…")
                     onClicked: profileChooser.open()
@@ -813,6 +825,7 @@ Dialog {
                 color: Theme.muted
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             Repeater {
                 model: dialog.security.security_profiles
@@ -827,6 +840,7 @@ Dialog {
                         color: modelData.capabilities.length > 0 ? Theme.text : Theme.warning
                         elide: Text.ElideRight
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                         ToolTip.visible: profileHover.hovered
                         ToolTip.text: (modelData.description ? modelData.description + "\n" : "") + qsTr("From %1").arg(modelData.source)
                         HoverHandler { id: profileHover }
@@ -870,6 +884,7 @@ Dialog {
                     color: parent.signIn.status === "waiting" || parent.signIn.status === "done" ? Theme.text : Theme.danger
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                     onLinkActivated: link => Qt.openUrlExternally(link)
                 }
                 Button {
@@ -892,6 +907,7 @@ Dialog {
                     color: Theme.muted
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                 }
                 Button { text: qsTr("Script…"); onClicked: freshnessChooser.open() }
                 Button {
@@ -957,6 +973,7 @@ Dialog {
                     color: Theme.muted
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                 }
                 Button {
                     text: qsTr("Verify")
@@ -974,7 +991,7 @@ Dialog {
                     Layout.fillWidth: true
                     Label { text: modelData.time.replace("T", " ").slice(0, 19); font.family: "monospace"; font.pixelSize: 11; color: Theme.muted }
                     Label { text: modelData.action; font.pixelSize: 11; color: modelData.signed ? Theme.text : Theme.warning; Layout.preferredWidth: 200; elide: Text.ElideRight }
-                    Label { text: modelData.details; font.pixelSize: 11; color: Theme.muted; elide: Text.ElideRight; Layout.fillWidth: true }
+                    Label { text: modelData.details; font.pixelSize: 11; color: Theme.muted; elide: Text.ElideRight; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                 }
             }
 
@@ -984,6 +1001,7 @@ Dialog {
                 font.pixelSize: 11
                 elide: Text.ElideMiddle
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
         }
     }

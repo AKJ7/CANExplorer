@@ -5,8 +5,8 @@ from typing import Any, Awaitable, Callable, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.canopen_tools import ObjectDictionary, SdoAbort, data_type_name, emcy_text
-from can_explorer.core.ethercat import (
+from can_explorer.core.networks.canopen_tools import ObjectDictionary, SdoAbort, data_type_name, emcy_text
+from can_explorer.core.networks.ethercat import (
     REQUESTABLE_STATES,
     SIMULATED,
     CoePdo,
@@ -18,7 +18,7 @@ from can_explorer.core.ethercat import (
     ethercat_available,
     state_name,
 )
-from can_explorer.core.frames import format_hex
+from can_explorer.core.bus.frames import format_hex
 from can_explorer.gui.canopen import _parse_hex, describe_value, encode_for, object_label
 from can_explorer.sys.log_handler import get_logger
 

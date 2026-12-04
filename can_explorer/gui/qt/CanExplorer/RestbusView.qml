@@ -172,6 +172,7 @@ ColumnLayout {
         color: Theme.muted
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
         Layout.leftMargin: 12
         Layout.rightMargin: 12
         Timer { id: statusTimer; interval: 6000; onTriggered: statusLabel.text = "" }
@@ -206,7 +207,7 @@ ColumnLayout {
                 spacing: 12
                 Label { text: qsTr("Send"); color: Theme.muted; font.bold: true; Layout.preferredWidth: 44 }
                 Label { text: qsTr("ID"); color: Theme.muted; font.bold: true; Layout.preferredWidth: 90 }
-                Label { text: qsTr("Message"); color: Theme.muted; font.bold: true; Layout.fillWidth: true }
+                Label { text: qsTr("Message"); color: Theme.muted; font.bold: true; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                 Label { text: qsTr("Sender"); color: Theme.muted; font.bold: true; Layout.preferredWidth: 110 }
                 Label { text: qsTr("Mode"); color: Theme.muted; font.bold: true; Layout.preferredWidth: 150 }
                 Label { text: qsTr("Cycle"); color: Theme.muted; font.bold: true; Layout.preferredWidth: 70 }
@@ -254,7 +255,7 @@ ColumnLayout {
                         RowLayout {
                             spacing: 6
                             Layout.fillWidth: true
-                            Label { text: messageRow.name; color: Theme.text; elide: Text.ElideRight; Layout.fillWidth: true }
+                            Label { text: messageRow.name; color: Theme.text; elide: Text.ElideRight; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                             // Badges: what is computed for every frame, and the frame format
                             Label {
                                 visible: messageRow.row.secured === true
@@ -335,10 +336,25 @@ ColumnLayout {
                             ToolTip.text: messageRow.row.problem || ""
                             HoverHandler { id: stateHover }
                         }
-                        Label {
-                            text: messageRow.row.signal_count > 0 ? (messageRow.open ? "▾ " : "▸ ") + messageRow.row.signal_count : "–"
-                            color: messageRow.row.signal_count > 0 ? Theme.accent : Theme.muted
+                        // The number of signals, with the fold chevron
+                        Item {
+                            implicitHeight: signalCount.implicitHeight
                             Layout.preferredWidth: 60
+                            Row {
+                                spacing: 4
+                                anchors.verticalCenter: parent.verticalCenter
+                                Chevron {
+                                    visible: messageRow.row.signal_count > 0
+                                    rotation: messageRow.open ? 0 : -90
+                                    color: Theme.accent
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+                                Label {
+                                    id: signalCount
+                                    text: messageRow.row.signal_count > 0 ? messageRow.row.signal_count : "–"
+                                    color: messageRow.row.signal_count > 0 ? Theme.accent : Theme.muted
+                                }
+                            }
                             MouseArea {
                                 anchors.fill: parent
                                 enabled: messageRow.row.signal_count > 0

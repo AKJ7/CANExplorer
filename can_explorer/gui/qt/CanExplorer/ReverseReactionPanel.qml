@@ -84,6 +84,7 @@ ColumnLayout {
         font.pixelSize: 12
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
     }
 
     ReverseResults {

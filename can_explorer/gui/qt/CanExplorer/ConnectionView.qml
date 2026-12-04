@@ -83,6 +83,35 @@ ColumnLayout {
     property string page: "dashboard"
     readonly property string pageTitle: (pages.find(item => item.key === page) || pages[0]).title
     readonly property bool tablePage: page === "trace" || page === "overview"
+    // The views sharing the pause state and the time cursor
+    readonly property bool timePage: ["dashboard", "trace", "overview", "signals", "health"].indexOf(page) >= 0
+    readonly property var appState: connectionManager.app_state
+
+    // Set while a click in the trace moves the cursor: the trace keeps its own selection (e.g. a Shift+click range)
+    property bool cursorFromTrace: false
+
+    // Another view moved the shared cursor: the trace selects the frame at that time, the overview its identifier
+    function followCursor() {
+        const timestamp = root.connection.cursor_time
+        if (isNaN(timestamp))
+            return
+        const row = root.connection.trace.row_at_time(timestamp)
+        if (row >= 0 && !root.cursorFromTrace && !traceTable.isRowSelected(row))
+            traceTable.markRow(row)
+        const identifier = root.connection.trace.identifier_of(row)
+        const overviewRow = identifier ? root.connection.overview.row_of_identifier_text(identifier) : -1
+        if (overviewRow >= 0 && !overviewTable.isRowSelected(overviewRow))
+            overviewTable.markRow(overviewRow)
+    }
+
+    // Click-through from an error event: the trace at its time
+    function openTraceAt(timestamp) {
+        root.page = "trace"
+        root.connection.set_cursor_time(timestamp)
+        const row = root.connection.trace.row_at_time(timestamp)
+        if (row >= 0)
+            traceTable.showRow(row)
+    }
 
     // Table shown on the current page, used by Copy / Select All
     // Bytes that differ from the previous frame of an identifier are shown in this colour in the overview
@@ -130,139 +159,189 @@ ColumnLayout {
     }
 
     RowLayout {
-        visible: root.tablePage || root.page === "signals"
+        visible: root.timePage
         spacing: 8
         Layout.fillWidth: true
 
-        Button {
-            text: qsTr("Pause view")
-            checkable: true
-            checked: root.connection.paused
-            onToggled: root.connection.set_paused(checked)
-        }
-        Button {
-            text: qsTr("Clear")
-            onClicked: root.connection.clear()
-        }
-        Button {
-            text: root.connection.recording ? qsTr("● Stop recording") : qsTr("Record…")
-            highlighted: root.connection.recording
-            onClicked: root.connection.recording ? root.connection.stop_recording() : recordDialog.open()
-            ToolTip.visible: hovered && root.connection.recording
-            ToolTip.text: root.connection.recording_status
-        }
-        Button {
-            visible: root.connection.can_transmit
-            text: qsTr("Replay to bus…")
-            enabled: root.connection.connected
-            ToolTip.visible: hovered
-            ToolTip.text: qsTr("Transmit the frames of a log file on this bus with their recorded timing")
-            onClicked: busReplayDialog.open()
-        }
-        Button {
-            text: root.connection.mqtt.enabled ? qsTr("● MQTT") : qsTr("MQTT…")
-            highlighted: root.connection.mqtt.enabled
-            ToolTip.visible: hovered
-            ToolTip.text: root.connection.mqtt.enabled
-                ? root.connection.mqtt.topic + ": " + root.connection.mqtt.state
-                : qsTr("Publish the signals and frames to an MQTT broker")
-            onClicked: mqttDialog.open()
-        }
-        Button {
-            text: root.connection.mcp_server.running ? qsTr("● Agent") : qsTr("Agent…")
-            highlighted: root.connection.mcp_server.running
-            ToolTip.visible: hovered
-            ToolTip.text: root.connection.mcp_server.running
-                ? root.connection.mcp_server.url + " (" + root.connection.mcp_server.tier + ")"
-                : qsTr("Expose this connection to an AI agent over a local MCP server")
-            onClicked: mcpServerDialog.open()
-        }
-        Button {
-            text: qsTr("Export…")
-            ToolTip.visible: hovered
-            ToolTip.text: qsTr("Save the selected trace rows, or all displayed rows, to a log file")
-            onClicked: exportDialog.open()
-        }
-        Button {
-            text: root.connection.database_file ? qsTr("Unload database") : qsTr("Load database…")
-            onClicked: root.connection.database_file ? root.connection.unload_database() : databaseDialog.open()
-        }
-        Button {
-            visible: /\.(dbc|dbf|kcd|sym|arxml|ldf)$/i.test(root.connection.database_file)
-            text: qsTr("Edit database")
-            ToolTip.visible: hovered
-            ToolTip.text: qsTr("Open the database in the editor; saving it updates the decoding")
-            onClicked: Actions.editDatabaseFile(root.connection.database_file)
-        }
-        ComboBox {
-            id: busBox
-            visible: root.connection.database_buses.length > 1
-            model: [qsTr("All buses")].concat(root.connection.database_buses)
-            currentIndex: Math.max(0, root.connection.database_buses.indexOf(root.connection.database_bus) + 1)
-            onActivated: index => root.connection.set_database_bus(index === 0 ? "" : currentText)
-            ToolTip.visible: hovered
-            ToolTip.text: qsTr("The database describes several buses; decode with the messages of this one")
-        }
-        // AUTOSAR E2E protections of an ARXML database: their CRC is checked in the trace
-        Label {
-            readonly property var protections: root.connection.e2e_protections
-            readonly property int checkedCount: protections.filter(row => row.checked).length
-            visible: protections.length > 0
-            text: qsTr("E2E: %1 of %2 checked").arg(checkedCount).arg(protections.length)
-            color: checkedCount < protections.length ? Theme.warning : Theme.muted
-            ToolTip.visible: e2eHover.hovered
-            ToolTip.text: qsTr("AUTOSAR E2E protections from the database; the trace shows the CRC check of each frame:")
-                + "\n" + protections.map(row => row.message + ": " + row.profile
-                    + (row.checked ? "" : " — " + qsTr("not checked") + " (" + row.reason + ")")).join("\n")
-            HoverHandler { id: e2eHover }
-        }
-        // AUTOSAR SecOC secured PDUs of an ARXML database: their MAC and freshness are checked in the trace
-        Label {
-            readonly property var protections: root.connection.secoc_protections
-            readonly property var statistics: root.connection.secoc_statistics
-            readonly property int checkedCount: protections.filter(row => row.checked).length
-            // Frames that failed verification (MAC or freshness) since the connection started
-            readonly property int failures: Object.values(statistics).reduce(
-                (sum, row) => sum + row.mac_errors + row.freshness_errors, 0)
-            function counts(name) {
-                const row = statistics[name]
-                return row ? " — " + qsTr("%1 ok, %2 MAC errors, %3 freshness errors, %4 sent")
-                    .arg(row.ok).arg(row.mac_errors).arg(row.freshness_errors).arg(row.sent) : ""
+        // The buttons wrap onto another line when the window is narrow, rather than being shortened
+        Flow {
+            spacing: 8
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignTop
+
+            Button {
+                text: qsTr("Pause view")
+                checkable: true
+                checked: root.connection.paused
+                onToggled: root.connection.set_paused(checked)
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Freeze the dashboard, trace, overview, signals and bus health; frames are still received")
             }
-            visible: protections.length > 0
-            text: qsTr("SecOC: %1 of %2 checked").arg(checkedCount).arg(protections.length)
-                + (failures > 0 ? " · " + qsTr("%1 failed").arg(failures) : "")
-            color: failures > 0 ? Theme.danger : checkedCount < protections.length ? Theme.warning : Theme.muted
-            ToolTip.visible: secocHover.hovered
-            ToolTip.text: qsTr("AUTOSAR SecOC secured PDUs from the database; the trace shows the MAC and freshness check of each frame. Keys come from the Security Manager:")
-                + "\n" + protections.map(row => row.message + " (Data ID " + row.data_id + "): "
-                    + (row.checked ? qsTr("key %1").arg(row.key) : qsTr("not checked") + " (" + row.reason + ")")
-                    + counts(row.message)).join("\n")
-            HoverHandler { id: secocHover }
-            TapHandler { onTapped: Actions.securityManager.trigger() }
-        }
-        CheckBox {
-            id: autoScrollBox
-            visible: root.page === "trace"
-            text: qsTr("Auto-scroll")
-            checked: true
-        }
-        TimeFormatBox {
-            id: timeFormatBox
-            visible: root.page === "trace"
-        }
-        CheckBox {
-            id: fadeBox
-            visible: root.page === "overview"
-            text: qsTr("Fade changes")
-            checked: root.connection.overview.fade
-            onToggled: root.connection.overview.set_fade(checked)
-            ToolTip.visible: hovered
-            ToolTip.text: qsTr("Changed bytes glow and cool over a second, so you can watch which bytes are active")
+            Button {
+                text: qsTr("Clear")
+                onClicked: root.connection.clear()
+            }
+            Button {
+                text: root.connection.recording ? qsTr("● Stop recording") : qsTr("Record…")
+                highlighted: root.connection.recording
+                onClicked: root.connection.recording ? root.connection.stop_recording() : recordDialog.open()
+                ToolTip.visible: hovered && root.connection.recording
+                ToolTip.text: root.connection.recording_status
+            }
+            Button {
+                visible: root.connection.can_transmit
+                text: qsTr("Replay to bus…")
+                enabled: root.connection.connected
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Transmit the frames of a log file on this bus with their recorded timing")
+                onClicked: busReplayDialog.open()
+            }
+            Button {
+                text: root.connection.mqtt.enabled ? qsTr("● MQTT") : qsTr("MQTT…")
+                highlighted: root.connection.mqtt.enabled
+                ToolTip.visible: hovered
+                ToolTip.text: root.connection.mqtt.enabled
+                    ? root.connection.mqtt.topic + ": " + root.connection.mqtt.state
+                    : qsTr("Publish the signals and frames to an MQTT broker")
+                onClicked: mqttDialog.open()
+            }
+            Button {
+                text: root.connection.mcp_server.running ? qsTr("● Agent") : qsTr("Agent…")
+                highlighted: root.connection.mcp_server.running
+                ToolTip.visible: hovered
+                ToolTip.text: root.connection.mcp_server.running
+                    ? root.connection.mcp_server.url + " (" + root.connection.mcp_server.tier + ")"
+                    : qsTr("Expose this connection to an AI agent over a local MCP server")
+                onClicked: mcpServerDialog.open()
+            }
+            Button {
+                text: qsTr("Export…")
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Save the selected trace rows, or all displayed rows, to a log file")
+                onClicked: exportDialog.open()
+            }
+            Button {
+                text: root.connection.database_file ? qsTr("Unload database") : qsTr("Load database…")
+                onClicked: root.connection.database_file ? root.connection.unload_database() : databaseDialog.open()
+            }
+            Button {
+                visible: /\.(dbc|dbf|kcd|sym|arxml|ldf)$/i.test(root.connection.database_file)
+                text: qsTr("Edit database")
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Open the database in the editor; saving it updates the decoding")
+                onClicked: Actions.editDatabaseFile(root.connection.database_file)
+            }
+            ComboBox {
+                id: busBox
+                visible: root.connection.database_buses.length > 1
+                model: [qsTr("All buses")].concat(root.connection.database_buses)
+                currentIndex: Math.max(0, root.connection.database_buses.indexOf(root.connection.database_bus) + 1)
+                onActivated: index => root.connection.set_database_bus(index === 0 ? "" : currentText)
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("The database describes several buses; decode with the messages of this one")
+            }
+            // AUTOSAR E2E protections of an ARXML database: their CRC is checked in the trace
+            Label {
+                readonly property var protections: root.connection.e2e_protections
+                readonly property int checkedCount: protections.filter(row => row.checked).length
+                visible: protections.length > 0
+                text: qsTr("E2E: %1 of %2 checked").arg(checkedCount).arg(protections.length)
+                color: checkedCount < protections.length ? Theme.warning : Theme.muted
+                ToolTip.visible: e2eHover.hovered
+                ToolTip.text: qsTr("AUTOSAR E2E protections from the database; the trace shows the CRC check of each frame:")
+                    + "\n" + protections.map(row => row.message + ": " + row.profile
+                        + (row.checked ? "" : " — " + qsTr("not checked") + " (" + row.reason + ")")).join("\n")
+                HoverHandler { id: e2eHover }
+            }
+            // AUTOSAR SecOC secured PDUs of an ARXML database: their MAC and freshness are checked in the trace
+            Label {
+                readonly property var protections: root.connection.secoc_protections
+                readonly property var statistics: root.connection.secoc_statistics
+                readonly property int checkedCount: protections.filter(row => row.checked).length
+                // Frames that failed verification (MAC or freshness) since the connection started
+                readonly property int failures: Object.values(statistics).reduce(
+                    (sum, row) => sum + row.mac_errors + row.freshness_errors, 0)
+                function counts(name) {
+                    const row = statistics[name]
+                    return row ? " — " + qsTr("%1 ok, %2 MAC errors, %3 freshness errors, %4 sent")
+                        .arg(row.ok).arg(row.mac_errors).arg(row.freshness_errors).arg(row.sent) : ""
+                }
+                visible: protections.length > 0
+                text: qsTr("SecOC: %1 of %2 checked").arg(checkedCount).arg(protections.length)
+                    + (failures > 0 ? " · " + qsTr("%1 failed").arg(failures) : "")
+                color: failures > 0 ? Theme.danger : checkedCount < protections.length ? Theme.warning : Theme.muted
+                ToolTip.visible: secocHover.hovered
+                ToolTip.text: qsTr("AUTOSAR SecOC secured PDUs from the database; the trace shows the MAC and freshness check of each frame. Keys come from the Security Manager:")
+                    + "\n" + protections.map(row => row.message + " (Data ID " + row.data_id + "): "
+                        + (row.checked ? qsTr("key %1").arg(row.key) : qsTr("not checked") + " (" + row.reason + ")")
+                        + counts(row.message)).join("\n")
+                HoverHandler { id: secocHover }
+                TapHandler { onTapped: Actions.securityManager.trigger() }
+            }
+            CheckBox {
+                id: autoScrollBox
+                visible: root.page === "trace"
+                text: qsTr("Auto-scroll")
+                checked: true
+            }
+            TimeFormatBox {
+                id: timeFormatBox
+                visible: root.page === "trace"
+            }
+            Button {
+                visible: root.page === "trace"
+                text: qsTr("Colours…")
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Colour rules: tint the rows matching a condition, e.g. UDS negative responses in red")
+                onClicked: colorRulesDialog.open()
+            }
+            CheckBox {
+                id: fadeBox
+                visible: root.page === "overview"
+                text: qsTr("Fade changes")
+                checked: root.connection.overview.fade
+                onToggled: root.connection.overview.set_fade(checked)
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Changed bytes glow and cool over a second, so you can watch which bytes are active")
+            }
+            Button {
+                visible: root.page === "overview"
+                text: root.connection.overview.has_baseline ? qsTr("Clear baseline") : qsTr("Set baseline")
+                highlighted: root.connection.overview.has_baseline
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Identifiers first seen after the baseline get a NEW badge: set it, press the button "
+                                   + "in the car, see what is new")
+                onClicked: root.connection.overview.has_baseline ? root.connection.overview.clear_baseline()
+                                                                 : root.connection.overview.set_baseline()
+            }
+            CheckBox {
+                visible: root.page === "overview" && root.connection.database_file.length > 0
+                text: qsTr("Missing messages")
+                checked: root.connection.overview.show_missing
+                onToggled: root.connection.overview.set_show_missing(checked)
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Show the cyclic messages of the database that were never seen, as missing")
+            }
         }
 
-        Item { Layout.fillWidth: true }
-
+        // The time cursor shared by the views: set by a trace row, a chart cursor or an error event
+        RowLayout {
+            visible: root.connection.cursor_text.length > 0
+            spacing: 0
+            Pill {
+                text: qsTr("⌖ %1").arg(root.connection.cursor_text)
+                tint: Theme.warning
+                ToolTip.visible: cursorHover.hovered
+                ToolTip.text: qsTr("The time cursor shared by the views; click to show it in the trace")
+                HoverHandler { id: cursorHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: root.openTraceAt(root.connection.cursor_time) }
+            }
+            ToolButton {
+                text: "✕"
+                implicitHeight: 26
+                onClicked: root.connection.clear_cursor()
+            }
+        }
         Pill {
             visible: root.connection.recording
             text: root.connection.recording_triggered ? root.connection.recording_status : qsTr("● REC")
@@ -292,6 +371,7 @@ ColumnLayout {
 
         DashboardView {
             connection: root.connection
+            onShowPage: page => root.page = page
         }
         Card {
             padding: 1
@@ -309,8 +389,15 @@ ColumnLayout {
                     id: traceTable
                     model: root.connection.trace
                     columnWidths: [timeFormatBox.columnWidth, 40, 70, 90, 40, 200, 0]
+                    hiddenColumns: root.appState.hidden_columns.trace || []
+                    onHiddenColumnsEdited: columns => root.appState.set_hidden_columns("trace", columns)
                     autoScroll: autoScrollBox.checked
                     onAutoScrollInterrupted: autoScrollBox.checked = false
+                    onRowClicked: row => {
+                        root.cursorFromTrace = true
+                        root.connection.set_cursor_time(root.connection.trace.timestamp_of_row(row))
+                        root.cursorFromTrace = false
+                    }
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     onContextMenuRequested: row => {
@@ -326,9 +413,15 @@ ColumnLayout {
                 id: overviewTable
                 anchors.fill: parent
                 model: root.connection.overview
-                columnWidths: [90, 40, 70, 80, 90, 40, 200, 0]
+                // ID, Dir, Type, Count, Cycle, Min, Max, Jitter, DB, Status, Age, Bus %, DLC, Data, Info
+                columnWidths: [100, 40, 70, 70, 80, 70, 70, 80, 60, 80, 60, 60, 40, 200, 0]
+                hiddenColumns: root.appState.hidden_columns.overview || []
+                onHiddenColumnsEdited: columns => root.appState.set_hidden_columns("overview", columns)
                 sortable: true
-                onContextMenuRequested: overviewMenu.popup()
+                onContextMenuRequested: row => {
+                    overviewMenu.row = row
+                    overviewMenu.popup()
+                }
             }
         }
         Card {
@@ -339,6 +432,8 @@ ColumnLayout {
         }
         BusHealthView {
             connection: root.connection
+            onShowPage: page => root.page = page
+            onOpenTraceAt: timestamp => root.openTraceAt(timestamp)
         }
         ReverseView {
             connection: root.connection
@@ -536,11 +631,35 @@ ColumnLayout {
         function onRecording_event(text) {
             statusLabel.show(text)
         }
+        function onAlert_raised(text) {
+            statusLabel.show(qsTr("Alert: %1").arg(text))
+        }
+        function onCursor_changed() {
+            root.followCursor()
+        }
+    }
+
+    ColorRulesDialog {
+        id: colorRulesDialog
     }
 
     // Context menu of the overview rows
     Menu {
         id: overviewMenu
+        property int row: -1
+        MenuItem {
+            text: qsTr("Show / hide signals")
+            onTriggered: root.connection.overview.toggle_expanded(overviewMenu.row)
+        }
+        MenuItem {
+            text: qsTr("Pin frame rate to the dashboard")
+            onTriggered: {
+                const identifier = root.connection.overview.identifier_of(overviewMenu.row)
+                if (identifier)
+                    statusLabel.show(root.connection.dashboard.pin_identifier(identifier, "sparkline")
+                                     || qsTr("Pinned %1 to the dashboard").arg(identifier))
+            }
+        }
         MenuItem {
             text: qsTr("Copy selected rows\tCtrl+C")
             onTriggered: overviewTable.copySelection()
@@ -558,6 +677,14 @@ ColumnLayout {
         MenuItem {
             text: qsTr("Bookmark / remove bookmark\tCtrl+B")
             onTriggered: findBar.toggleBookmarks()
+        }
+        MenuItem {
+            text: qsTr("Show / hide signals")
+            onTriggered: root.connection.trace.toggle_expanded(traceMenu.row)
+        }
+        MenuItem {
+            text: qsTr("Collapse all signals")
+            onTriggered: root.connection.trace.collapse_all()
         }
         MenuItem {
             text: qsTr("Copy selected rows\tCtrl+C")

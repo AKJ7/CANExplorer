@@ -71,6 +71,7 @@ ColumnLayout {
         text: obd.status
         color: Theme.muted
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
         elide: Text.ElideRight
     }
 
@@ -80,6 +81,7 @@ ColumnLayout {
         color: Theme.muted
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
     }
 
     // Live values
@@ -112,6 +114,7 @@ ColumnLayout {
                             font.pixelSize: 11
                             elide: Text.ElideRight
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                         RowLayout {
                             spacing: 4

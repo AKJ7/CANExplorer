@@ -8,7 +8,7 @@ comment; multiplexing itself is not written, since the editor cannot express it.
 
 from typing import Any, Dict, List, Sequence
 
-from can_explorer.core.database_editor import CAN_FD_LENGTHS, CAN_LENGTHS, DatabaseEditor, EditError
+from can_explorer.core.databases.database_editor import CAN_FD_LENGTHS, CAN_LENGTHS, DatabaseEditor, EditError
 from can_explorer.core.reverse.analysis import IdAnalysis
 
 KIND_NAMES = {

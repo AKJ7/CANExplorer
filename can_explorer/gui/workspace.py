@@ -1,4 +1,5 @@
-"""Workspace files (.cxw): connections with their databases, filters, plots, simulation and test scripts.
+"""Workspace files (.cxw): connections with their databases, filters, plots (charts, math channels, limit lines),
+pinned dashboard tiles, simulation and test scripts.
 
 Paths are stored relative to the workspace file, so a workspace can be moved or shared together with its files.
 """
@@ -10,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 from PyQt6.QtCore import QUrl
 
+from can_explorer.core.analysis.math_channels import PREFIX as MATH_PREFIX
 from can_explorer.core.reverse.fields import BitField
 
 if TYPE_CHECKING:
@@ -60,12 +62,18 @@ def describe_connection(connection: 'CanConnection', base: Path) -> Optional[Dic
     entry['filter'] = connection.filter_text
     tracker = connection.session.signals
     entry['signals'] = [
-        {'key': key, 'unit': series.unit} for key, series in tracker.series.items() if key not in tracker.fields
+        {'key': key, 'unit': series.unit}
+        for key, series in tracker.series.items()
+        if key not in tracker.fields and not key.startswith(MATH_PREFIX)
     ]
     entry['fields'] = [
         {**field.to_dict(), 'unit': tracker.series[key].unit, **_multiplexer(tracker, key)}
         for key, field in tracker.fields.items()
     ]
+    entry['math_channels'] = connection.math.to_list()
+    entry['limits'] = connection.plot_view.limits_to_list()
+    entry['tiles'] = connection.dashboard.tile_set.to_list()
+    entry['charts'] = connection.plot_view.layout_to_list()
     simulation = connection.simulation
     entry['simulation'] = {
         'scripts': [_relative(str(script.path), base) for script in simulation.runtime.scripts],
@@ -180,6 +188,19 @@ def _restore(connection: 'CanConnection', entry: Dict[str, Any], base: Path) -> 
                 problems.append(f'{name}: bit field {field}: {e}')
         if entry.get('fields'):
             connection.tracked_signals_changed.emit()
+        # After the signals: math channels use them (and earlier channels), tiles and limits may name any of them
+        for channel in entry.get('math_channels', []):
+            try:
+                channel_name, expression = str(channel['name']), str(channel['expression'])
+                error = connection.plot_view.add_math_channel(channel_name, expression, str(channel.get('unit', '')))
+            except (KeyError, TypeError, AttributeError):
+                channel_name, error = '?', f'not a math channel: {channel!r}'
+            if error:
+                problems.append(f'{name}: math channel {channel_name}: {error}')
+        problems += [f'{name}: {problem}' for problem in connection.plot_view.restore_limits(entry.get('limits', []))]
+        problems += [f'{name}: {problem}' for problem in connection.dashboard.restore(entry.get('tiles', []))]
+        if 'charts' in entry:  # Last: every signal of the charts is tracked by now
+            connection.plot_view.restore_layout(entry['charts'])
         restbus = entry.get('restbus') or {}
         problems += [f'{name}: {problem}' for problem in connection.restbus.apply(restbus)]
 

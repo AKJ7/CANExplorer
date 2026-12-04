@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.doip import (
+from can_explorer.core.diagnostics.doip import (
     ACTIVATION_TYPES,
     BROADCAST,
     DEFAULT_TESTER_ADDRESS,
@@ -21,8 +21,8 @@ from can_explorer.core.doip import (
     entity_status,
     power_mode,
 )
-from can_explorer.core.keystore import KeyStoreError
-from can_explorer.core.simulation import UdsServer
+from can_explorer.core.security.keystore import KeyStoreError
+from can_explorer.core.bench.simulation import UdsServer
 from can_explorer.gui.diagnostics import DiagnosticsController
 from can_explorer.gui.flashing import FlashController
 from can_explorer.sys.log_handler import get_logger

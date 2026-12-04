@@ -143,6 +143,7 @@ ColumnLayout {
                     font.pixelSize: 12
                     elide: Text.ElideMiddle
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                 }
             }
 
@@ -166,6 +167,8 @@ ColumnLayout {
                 id: newButton
                 text: qsTr("New")
                 rightPadding: 12
+                Layout.fillWidth: false  // the custom content (text + chevron) does not elide
+                Layout.maximumWidth: Infinity
                 // The combo boxes' arrow after the text, pointing up while the menu is open
                 contentItem: RowLayout {
                     spacing: 6
@@ -398,6 +401,7 @@ ColumnLayout {
                                     font.bold: highlighted
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
+                                    Layout.maximumWidth: Infinity
                                 }
                                 Pill {
                                     visible: item.fd
@@ -421,6 +425,7 @@ ColumnLayout {
                                 font.pixelSize: 12
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                                 Layout.leftMargin: 80
                             }
                         }
@@ -499,6 +504,7 @@ ColumnLayout {
                                 font.bold: treeRow.kind === "node" || treeRow.highlighted
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                                 Layout.topMargin: treeRow.kind === "node" ? 6 : 0
                             }
                             Label {
@@ -535,6 +541,7 @@ ColumnLayout {
                     font.pixelSize: 12
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                 }
             }
         }
@@ -598,6 +605,7 @@ ColumnLayout {
                             model: root.message.lengths || []
                             currentIndex: (root.message.lengths || []).indexOf(String(root.message.length))
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             onActivated: index => root.apply(root.editor.update_message({ length: Number(currentText) }))
                         }
                         FieldLabel { text: qsTr("Publisher"); visible: root.lin }
@@ -606,6 +614,7 @@ ColumnLayout {
                             model: root.editor.nodes
                             currentIndex: root.editor.nodes.indexOf(root.message.publisher || "")
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             onActivated: index => root.apply(root.editor.update_message({ publisher: currentText }))
                         }
                         FieldLabel { text: qsTr("Cycle time (ms)"); visible: !root.lin }
@@ -736,6 +745,7 @@ ColumnLayout {
                                         color: Theme.text
                                         elide: Text.ElideRight
                                         Layout.fillWidth: true
+                                        Layout.maximumWidth: Infinity
                                     }
                                     Label {
                                         text: `${modelData.start}|${modelData.length}${modelData.byte_order === "big_endian" ? "M" : "I"}`
@@ -752,6 +762,7 @@ ColumnLayout {
                             text: qsTr("No signal selected")
                             color: Theme.muted
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             Layout.alignment: Qt.AlignTop
                         }
 
@@ -774,6 +785,7 @@ ColumnLayout {
                                 model: [qsTr("(none)")].concat(root.editor.encoding_names)
                                 currentIndex: root.signal && root.signal.encoding ? root.editor.encoding_names.indexOf(root.signal.encoding) + 1 : 0
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                                 onActivated: index => root.apply(root.editor.update_signal({ encoding: index === 0 ? "" : currentText }))
                             }
 
@@ -788,6 +800,7 @@ ColumnLayout {
                                 model: [qsTr("Intel (little endian)"), qsTr("Motorola (big endian)")]
                                 currentIndex: root.signal && root.signal.byte_order === "big_endian" ? 1 : 0
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                                 onActivated: index => root.apply(root.editor.update_signal({ byte_order: root.editor.byte_orders[index] }))
                             }
                             FieldLabel { text: qsTr("Value type"); visible: !root.lin }
@@ -796,6 +809,7 @@ ColumnLayout {
                                 model: [qsTr("Unsigned"), qsTr("Signed")]
                                 currentIndex: root.signal && root.signal.is_signed ? 1 : 0
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                                 onActivated: index => root.apply(root.editor.update_signal({ is_signed: index === 1 }))
                             }
 
@@ -850,6 +864,7 @@ ColumnLayout {
                                 model: [qsTr("None"), qsTr("Multiplexer"), qsTr("Multiplexed")]
                                 currentIndex: root.signal ? (root.signal.is_multiplexer ? 1 : (root.signal.multiplexer_ids ? 2 : 0)) : 0
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                                 onActivated: index => {
                                     if (index === 1)
                                         root.apply(root.editor.update_signal({ is_multiplexer: true, multiplexer_ids: "" }))
@@ -911,6 +926,7 @@ ColumnLayout {
                                     font.pixelSize: 11
                                     horizontalAlignment: Text.AlignHCenter
                                     Layout.fillWidth: true
+                                    Layout.maximumWidth: Infinity
                                 }
                             }
                         }
@@ -981,6 +997,7 @@ ColumnLayout {
                                 text: "● " + modelData
                                 color: Theme.danger
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                                 elide: Text.ElideRight
                             }
                         }
@@ -991,6 +1008,7 @@ ColumnLayout {
                                 text: "ⓘ " + modelData
                                 color: Theme.warning
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                                 elide: Text.ElideRight
                             }
                         }
@@ -1030,6 +1048,7 @@ ColumnLayout {
                         model: root.editor.lin_speeds
                         editText: String(root.editor.lin_header.speed || "")
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                         onAccepted: root.apply(root.editor.set_lin_header({ speed: editText }))
                         onActivated: index => root.apply(root.editor.set_lin_header({ speed: currentText }))
                     }
@@ -1264,6 +1283,7 @@ ColumnLayout {
                         font.pixelSize: 12
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                     }
                     Button {
                         text: qsTr("Apply")

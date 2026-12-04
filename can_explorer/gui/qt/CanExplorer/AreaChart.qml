@@ -11,6 +11,8 @@ Canvas {
     // Points of a full chart (the newest on the right) and the label of the oldest one
     property int capacity: 60
     property string startLabel: qsTr("-60 s")
+    // Horizontal threshold lines: [{ value, label, color }]; the scale always includes them
+    property var thresholds: []
 
     readonly property int labelWidth: 44
 
@@ -20,6 +22,7 @@ Canvas {
     onHeightChanged: requestPaint()
     onCapacityChanged: requestPaint()
     onStartLabelChanged: requestPaint()
+    onThresholdsChanged: requestPaint()
     Connections {
         target: Theme
         function onNameChanged() { root.requestPaint() }
@@ -39,7 +42,9 @@ Canvas {
         const ctx = getContext("2d")
         ctx.reset()
         const left = labelWidth, top = 8, bottom = height - 20, right = width - 8
-        const maximum = niceMaximum(values && values.length ? Math.max(...values) : 0)
+        const highest = Math.max(values && values.length ? Math.max(...values) : 0,
+                                 ...thresholds.map(threshold => threshold.value))
+        const maximum = niceMaximum(highest)
         ctx.font = "11px sans-serif"
         ctx.textBaseline = "middle"
         for (let i = 0; i <= 4; ++i) {
@@ -51,6 +56,17 @@ Canvas {
             ctx.textAlign = "right"
             const label = maximum * i / 4
             ctx.fillText(label >= 10 || label === 0 ? label.toFixed(0) : label.toFixed(1), left - 8, y)
+        }
+        for (const threshold of thresholds) {
+            const y = bottom - threshold.value / maximum * (bottom - top)
+            ctx.strokeStyle = threshold.color
+            ctx.lineWidth = 1
+            ctx.setLineDash([4, 3])
+            ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke()
+            ctx.setLineDash([])
+            ctx.fillStyle = threshold.color
+            ctx.textAlign = "right"
+            ctx.fillText(`${threshold.label} ${threshold.value}`, right - 2, y - 7)
         }
         ctx.textAlign = "left"
         ctx.fillStyle = Theme.muted

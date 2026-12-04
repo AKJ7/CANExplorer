@@ -1,7 +1,7 @@
 import pytest
 from PyQt6.QtCore import QSettings
 
-from can_explorer.gui.app_state import DEFAULT_MAX_TRACE_ROWS, MAX_RECENT, AppState
+from can_explorer.gui.app_state import DEFAULT_TRACE_MEMORY_MB, MAX_RECENT, AppState
 
 
 @pytest.fixture
@@ -31,15 +31,9 @@ def test_recent_log_files_persist(state, tmp_path):
 
 
 def test_preferences_are_clamped(state):
-    assert state.max_trace_rows == DEFAULT_MAX_TRACE_ROWS
+    assert state.trace_memory_mb == DEFAULT_TRACE_MEMORY_MB
     state.set_preferences(5, 5000)
-    assert state.max_trace_rows == 1_000 and state.refresh_interval_ms == 1_000
-
-
-def test_compact_trace_is_off_until_enabled_and_persists(state, tmp_path):
-    assert not state.compact_trace
-    state.set_compact_trace(True)
-    assert AppState(QSettings(str(tmp_path / 'settings.ini'), QSettings.Format.IniFormat)).compact_trace
+    assert state.trace_memory_mb == 16 and state.refresh_interval_ms == 1_000
 
 
 def test_trace_time_format_persists(state, tmp_path):
@@ -66,8 +60,8 @@ def test_window_geometry(state):
 def test_corrupt_settings_are_ignored(state, tmp_path):
     settings = QSettings(str(tmp_path / 'settings.ini'), QSettings.Format.IniFormat)
     settings.setValue('recent/connections', '{not json')
-    settings.setValue('preferences/max_trace_rows', 'many')
-    assert state.recent_connections == [] and state.max_trace_rows == DEFAULT_MAX_TRACE_ROWS
+    settings.setValue('preferences/trace_memory_mb', 'many')
+    assert state.recent_connections == [] and state.trace_memory_mb == DEFAULT_TRACE_MEMORY_MB
 
 
 def test_theme(state, tmp_path):

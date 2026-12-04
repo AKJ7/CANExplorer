@@ -168,6 +168,7 @@ ColumnLayout {
                 color: Theme.text
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             ToolButton {
                 text: "✕"
@@ -256,6 +257,7 @@ ColumnLayout {
                             textRole: "name"
                             valueRole: "level"
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                         Button {
                             text: qsTr("Initiate")
@@ -274,6 +276,7 @@ ColumnLayout {
                             text: qsTr("Disable normal comms")
                             enabled: root.ready
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             ToolTip.visible: hovered
                             ToolTip.text: qsTr("DisableNormalCommunication (0x28): stop the ECU's normal application messages")
                             onClicked: root.report(root.gmlan.disable_normal_communication())
@@ -282,6 +285,7 @@ ColumnLayout {
                             text: qsTr("Return to normal")
                             enabled: root.ready
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             ToolTip.visible: hovered
                             ToolTip.text: qsTr("ReturnToNormalMode (0x20): end diagnostics and resume normal communication")
                             onClicked: root.report(root.gmlan.return_to_normal())
@@ -373,6 +377,7 @@ ColumnLayout {
                         spacing: 6
                         Button {
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             text: root.gmlan.key_file
                                 ? qsTr("Key algorithm: %1").arg(root.fileName(root.gmlan.key_file))
                                 : qsTr("Choose key algorithm…")
@@ -380,7 +385,7 @@ ColumnLayout {
                             ToolTip.text: qsTr("Python file defining compute_key(level: int, seed: bytes) -> bytes")
                             onClicked: keyDialog.open()
                         }
-                        SeedKeyButton { Layout.fillWidth: true; onChosen: source => root.gmlan.set_key_source(source) }
+                        SeedKeyButton { Layout.fillWidth: true; Layout.maximumWidth: Infinity; onChosen: source => root.gmlan.set_key_source(source) }
                     }
                 }
 
@@ -489,6 +494,7 @@ ColumnLayout {
                                 color: Theme.muted
                                 font.family: "monospace"
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                             }
                         }
                     }
@@ -585,6 +591,7 @@ ColumnLayout {
                                     font.bold: true
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
+                                    Layout.maximumWidth: Infinity
                                 }
                                 Label {
                                     text: `#${entry.index + 1}`
@@ -599,6 +606,7 @@ ColumnLayout {
                                 font.family: "monospace"
                                 wrapMode: Text.WrapAnywhere
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                                 Layout.leftMargin: 20
                             }
 
@@ -617,6 +625,7 @@ ColumnLayout {
                                     color: Theme.text
                                     wrapMode: Text.WordWrap
                                     Layout.fillWidth: true
+                                    Layout.maximumWidth: Infinity
                                 }
                             }
                             Label {
@@ -626,6 +635,7 @@ ColumnLayout {
                                 font.family: "monospace"
                                 wrapMode: Text.WrapAnywhere
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                                 Layout.leftMargin: 20
                             }
                         }

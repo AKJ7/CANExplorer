@@ -3,7 +3,7 @@ from typing import Dict, Optional, Tuple
 
 import can
 
-from can_explorer.core.frames import format_hex
+from can_explorer.core.bus.frames import format_hex
 
 FLOW_STATUS = {0: 'CTS', 1: 'WAIT', 2: 'OVFLW'}
 

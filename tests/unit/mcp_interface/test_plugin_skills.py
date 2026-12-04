@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from can_explorer.core.sources import BusConfig, LiveSource
+from can_explorer.core.bus.sources import BusConfig, LiveSource
 from can_explorer.mcp.service import CanService
 
 ROOT = Path(__file__).resolve().parents[3]

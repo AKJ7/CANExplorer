@@ -12,7 +12,7 @@ engineering page, notch before the step and watch its bits, or run the automatic
 import argparse
 from pathlib import Path
 
-from can_explorer.core.decoding import open_signal_database
+from can_explorer.core.databases.decoding import open_signal_database
 from can_explorer.core.reverse.synthetic import Behaviour, generate
 
 

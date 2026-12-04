@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from PyQt6.QtCore import QUrl
 
-from can_explorer.core.ethercat import SIMULATED
+from can_explorer.core.networks.ethercat import SIMULATED
 from can_explorer.gui.ethercat import EtherCatController
 
 EDS = Path(__file__).parents[3] / 'examples' / 'canopen' / 'io_module.eds'
@@ -114,7 +114,7 @@ async def test_pdo_configuration(ethercat):
 
 
 async def test_closing_reports_closed_only_when_closed(ethercat, monkeypatch):
-    from can_explorer.core.ethercat import EtherCatMaster
+    from can_explorer.core.networks.ethercat import EtherCatMaster
 
     real_close = EtherCatMaster.close
     progress = {'started': False, 'done': False}

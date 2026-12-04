@@ -58,10 +58,10 @@ times, paired and differing frames, the first difference with both payloads and 
 
 ## In scripts
 
-`can_explorer.core.compare` compares two recordings from a script:
+`can_explorer.core.logs.compare` compares two recordings from a script:
 
 ```python
-from can_explorer.core.compare import compare, read_recording, summary_csv
+from can_explorer.core.logs.compare import compare, read_recording, summary_csv
 
 a, b = read_recording('before.asc'), read_recording('after.asc')
 comparison = compare(a, b)  # align='id' or 'sequence', database=… adds signal values
