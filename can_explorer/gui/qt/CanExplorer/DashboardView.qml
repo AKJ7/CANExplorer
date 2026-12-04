@@ -3,7 +3,7 @@ import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
 import CanExplorer 1.0
 
-// Key figures and charts of a connection, session totals, database coverage and tiles pinned by the user.
+// Key figures and charts of a connection and tiles pinned by the user.
 ScrollView {
     id: root
     required property var connection
@@ -87,16 +87,6 @@ ScrollView {
                 trendPositive: root.connection.bus_state === "" || root.connection.bus_state === "active"
                 accentColor: Theme.danger
             }
-            // Frames lost before they were read (the kernel's receive buffer on SocketCAN), where reported
-            StatCard {
-                icon: "⇣"
-                value: root.count(root.connection.dropped_frames)
-                label: qsTr("Dropped frames")
-                trend: root.connection.dropped_frames > 0 ? qsTr("frames were lost: lower the load or the filters")
-                                                          : qsTr("none lost")
-                trendPositive: root.connection.dropped_frames === 0
-                accentColor: root.connection.dropped_frames > 0 ? Theme.warning : Theme.chart[5]
-            }
             StatCard {
                 readonly property var storage: root.connection.trace_storage
                 icon: "▤"
@@ -110,117 +100,28 @@ ScrollView {
             }
         }
 
-        RowLayout {
-            spacing: Theme.spacing
+        // CAN FD: bit rate switch share and the data phases' load
+        Card {
+            visible: root.connection.fd
+            title: qsTr("CAN FD")
             Layout.fillWidth: true
-
-            // Session totals
-            Card {
-                id: sessionCard
-                readonly property var totals: root.dashboard.totals
-                title: qsTr("Session")
-                Layout.fillWidth: true
-                Layout.preferredHeight: 150
-                GridLayout {
-                    anchors.fill: parent
-                    columns: 2
-                    rowSpacing: 4
-                    columnSpacing: 16
-                    Label { text: qsTr("Duration"); color: Theme.muted }
-                    Label { text: sessionCard.totals.duration; font.bold: true; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
-                    Label { text: qsTr("Frames"); color: Theme.muted }
-                    Label { text: root.count(sessionCard.totals.frames); font.bold: true }
-                    Label { text: qsTr("Payload"); color: Theme.muted }
-                    Label { text: sessionCard.totals.bytes_text; font.bold: true }
-                    Label { text: qsTr("Peak frame rate"); color: Theme.muted }
-                    Label { text: qsTr("%1 frames/s").arg(root.rate(sessionCard.totals.peak_rate)); font.bold: true }
+            Layout.preferredHeight: 110
+            GridLayout {
+                anchors.fill: parent
+                columns: 2
+                rowSpacing: 4
+                columnSpacing: 16
+                Label { text: qsTr("Frames with BRS"); color: Theme.muted }
+                Label {
+                    text: root.dashboard.brs_share >= 0 ? root.dashboard.brs_share.toFixed(1) + "%" : "–"
+                    font.bold: true
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                 }
-            }
-
-            // How much of the traffic the database describes
-            Card {
-                id: coverageCard
-                readonly property var coverage: root.dashboard.coverage
-                title: qsTr("Database coverage")
-                Layout.fillWidth: true
-                Layout.preferredHeight: 150
-                ColumnLayout {
-                    anchors.fill: parent
-                    spacing: 4
-                    Label {
-                        visible: !coverageCard.coverage.loaded
-                        text: qsTr("Load a database to see which identifiers it knows")
-                        color: Theme.muted
-                        wrapMode: Text.Wrap
-                        Layout.fillWidth: true
-                        Layout.maximumWidth: Infinity
-                    }
-                    RowLayout {
-                        visible: coverageCard.coverage.loaded
-                        spacing: 16
-                        Label {
-                            text: coverageCard.coverage.id_share >= 0 ? coverageCard.coverage.id_share.toFixed(0) + "%" : "–"
-                            font.pixelSize: Theme.valueSize
-                            font.bold: true
-                        }
-                        Label {
-                            text: qsTr("of %1 identifiers known (%2)\n%3% of the frames")
-                                .arg(coverageCard.coverage.total_ids).arg(coverageCard.coverage.known_ids)
-                                .arg(coverageCard.coverage.traffic_share >= 0 ? coverageCard.coverage.traffic_share.toFixed(1) : "–")
-                            color: Theme.muted
-                        }
-                    }
-                    Label {
-                        visible: coverageCard.coverage.loaded && coverageCard.coverage.unknown_count > 0
-                        text: qsTr("Unknown (%1), most frames first:").arg(coverageCard.coverage.unknown_count)
-                        color: Theme.muted
-                        font.pixelSize: 12
-                    }
-                    Flow {
-                        visible: coverageCard.coverage.loaded
-                        spacing: 4
-                        clip: true
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        Repeater {
-                            model: coverageCard.coverage.unknown
-                            Pill {
-                                required property var modelData
-                                text: modelData.id
-                                tint: Theme.warning
-                                ToolTip.visible: unknownHover.hovered
-                                ToolTip.text: qsTr("%1 frames — click to show it in the overview").arg(root.count(modelData.count))
-                                HoverHandler { id: unknownHover; cursorShape: Qt.PointingHandCursor }
-                                TapHandler { onTapped: root.focusIdentifier(parent.modelData.id) }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // CAN FD: bit rate switch share and the data phases' load
-            Card {
-                visible: root.connection.fd
-                title: qsTr("CAN FD")
-                Layout.fillWidth: true
-                Layout.preferredHeight: 150
-                GridLayout {
-                    anchors.fill: parent
-                    columns: 2
-                    rowSpacing: 4
-                    columnSpacing: 16
-                    Label { text: qsTr("Frames with BRS"); color: Theme.muted }
-                    Label {
-                        text: root.dashboard.brs_share >= 0 ? root.dashboard.brs_share.toFixed(1) + "%" : "–"
-                        font.bold: true
-                        Layout.fillWidth: true
-                        Layout.maximumWidth: Infinity
-                    }
-                    Label { text: qsTr("Data-phase load"); color: Theme.muted }
-                    Label {
-                        text: root.dashboard.data_load >= 0 ? root.dashboard.data_load.toFixed(1) + "%" : qsTr("data bitrate unknown")
-                        font.bold: true
-                    }
+                Label { text: qsTr("Data-phase load"); color: Theme.muted }
+                Label {
+                    text: root.dashboard.data_load >= 0 ? root.dashboard.data_load.toFixed(1) + "%" : qsTr("data bitrate unknown")
+                    font.bold: true
                 }
             }
         }
@@ -477,6 +378,7 @@ ScrollView {
         title: qsTr("Pin to the dashboard")
         modal: true
         anchors.centerIn: Overlay.overlay
+        width: Math.min(400, Overlay.overlay.width - 48)
         standardButtons: Dialog.Ok | Dialog.Cancel
         property string error: ""
         readonly property var signalKeys: {
@@ -498,7 +400,7 @@ ScrollView {
             columns: 2
             columnSpacing: 12
             rowSpacing: 8
-            implicitWidth: 460
+            width: pinDialog.availableWidth
             Label { text: qsTr("Pin") }
             ComboBox {
                 id: kindBox
@@ -515,6 +417,7 @@ ScrollView {
                     id: signalBox
                     editable: true
                     model: pinDialog.signalKeys
+                    Layout.maximumWidth: Infinity
                 }
                 TextField {
                     id: identifierField

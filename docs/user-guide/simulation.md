@@ -133,7 +133,7 @@ an 8-pixel grid. Select a widget to set what it shows or does in the inspector o
 | Button | Sets a variable to a value, sends a database message (`Pressure=50, Mode=2`), sends raw hex data, or writes to the console |
 
 A widget shows `signal:Message.Signal` (a signal of the connection's database) or `variable:name` (a shared
-variable); **▾** lists both. What keeps the panel from working (a widget without a source, a minimum above its
+variable); the chevron button next to it lists both. What keeps the panel from working (a widget without a source, a minimum above its
 maximum) is listed below the inspector, and the panel cannot be saved until it is fixed. **Preview** runs the panel
 on the live simulation, as the Simulation view will.
 

@@ -16,7 +16,7 @@ Every [release](https://github.com/AKJ7/CANExplorer/releases) has installers; no
 |---|---|---|
 | Windows 10/11 (x64) | `CANExplorer-<version>-windows-x86_64-setup.exe` | Run it. It installs for the current user without administrator rights (or for all users, when chosen), adds a start menu entry and can be removed under *Apps* |
 | Linux, any distribution (x86-64) | `CANExplorer-<version>-linux-x86_64.AppImage` | `chmod +x CANExplorer-*.AppImage` and start it; `./CANExplorer-*.AppImage --install-desktop-entry` adds a menu entry |
-| Debian, Ubuntu (x86-64) | `CANExplorer-<version>-linux-x86_64.deb` | `sudo apt install ./CANExplorer-*.deb`; starts from the menu or with `canexplorer` |
+| Debian, Ubuntu (x86-64) | `CANExplorer-<version>-linux-x86_64.deb` | `sudo apt install ./CANExplorer-*.deb`; starts from the menu or with `canexplorer-full` |
 | macOS (Apple silicon) | `CANExplorer-<version>-macos-arm64.dmg` | Open it and drag CANExplorer to *Applications* |
 
 On Linux distributions with snapd, CANExplorer is also in the Snap Store; see [Snap](#snap).
@@ -33,13 +33,13 @@ installation from source.
 ## Snap
 
 ```bash
-sudo snap install canexplorer
+sudo snap install canexplorer-full
 sudo snap connect canexplorer:can-bus   # SocketCAN adapters: can0, vcan0 …
 sudo snap connect canexplorer:raw-usb   # USB adapters: candleLight/gs_usb, slcan, ELM327, GVRET …
 ```
 
 snapd updates the snap itself. Pre-releases are in the `candidate` (release candidates) and `beta` channels:
-`sudo snap install canexplorer --candidate`.
+`sudo snap install canexplorer-full --candidate`.
 
 The snap is confined: it reaches the hardware only through the interfaces connected above, and files only in
 your home folder and on removable media. It cannot use driver libraries installed on the computer (PCAN-Basic,
@@ -51,6 +51,25 @@ the `.deb` when you need these.
     The installers are not code signed yet. Windows SmartScreen warns about an unknown publisher: choose *More info →
     Run anyway*. macOS refuses to open apps from unidentified developers: open CANExplorer with a right click →
     *Open* the first time (or allow it under *System Settings → Privacy & Security*).
+
+## From PyPI
+
+The Python package [`canexplorer-full`](https://pypi.org/project/canexplorer-full/) needs Python 3.10 or newer.
+Install it as a tool, in an environment of its own:
+
+```bash
+uv tool install canexplorer-full      # or: pipx install canexplorer-full
+canexplorer
+```
+
+This installs every command: `canexplorer`, `can-server`, `can-mcp`, `can-test` and `can-db-convert`, as well as
+the interfaces CANExplorer adds to python-can. Optional features are extras, e.g.
+`uv tool install 'canexplorer-full[mqtt]'`. An MCP client can start the server without installing anything first:
+`uvx --from canexplorer-full can-mcp`.
+
+On a minimal Linux installation (a server, a container), Qt may need system libraries a desktop has already; on
+Debian and Ubuntu: `sudo apt install libegl1 libgl1 libxkbcommon0 libxkbcommon-x11-0 libxcb-cursor0 libfontconfig1
+libdbus-1-3`.
 
 ## From source
 

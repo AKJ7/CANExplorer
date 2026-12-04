@@ -133,19 +133,32 @@ ColumnLayout {
             id: headerCell
             required property string display
             required property int column
+            // The model marks the sorted column with ▲ or ▼ after its name; drawn as a chevron here
             readonly property bool sorted: /[▲▼]$/.test(display)
+            readonly property bool descending: display.endsWith("▼")
             implicitHeight: 36
-            implicitWidth: headerLabel.implicitWidth + 16
+            implicitWidth: headerLabel.implicitWidth + (sorted ? sortChevron.width + 4 : 0) + 16
             color: root.sortable && headerHover.hovered ? Qt.lighter(Theme.cardAlt, Theme.dark ? 1.25 : 0.97) : Theme.cardAlt
             Label {
                 id: headerLabel
                 anchors.fill: parent
                 leftPadding: 8
-                text: parent.display
+                rightPadding: headerCell.sorted ? sortChevron.width + 8 : 0
+                text: headerCell.sorted ? headerCell.display.replace(/ ?[▲▼]$/, "") : headerCell.display
                 color: headerCell.sorted ? Theme.accent : Theme.muted
                 font.bold: true
                 elide: Text.ElideRight
                 verticalAlignment: Text.AlignVCenter
+            }
+            Chevron {
+                id: sortChevron
+                visible: headerCell.sorted
+                x: Math.min(headerLabel.leftPadding + headerLabel.contentWidth + 4, headerCell.width - width - 6)
+                anchors.verticalCenter: parent.verticalCenter
+                width: 12
+                height: 12
+                rotation: headerCell.descending ? 0 : 180
+                color: Theme.accent
             }
             Rectangle {
                 anchors.bottom: parent.bottom
@@ -308,15 +321,14 @@ ColumnLayout {
             }
 
             // Expands a frame of a database message into its signals
-            Label {
+            Chevron {
                 id: chevron
                 visible: cell.expandable
                 anchors.left: parent.left
                 anchors.leftMargin: 6
                 anchors.verticalCenter: parent.verticalCenter
-                text: cell.expandState === 2 ? "▾" : "▸"
+                rotation: cell.expandState === 2 ? 0 : -90
                 color: Theme.accent
-                font.bold: true
                 TapHandler {
                     onTapped: root.model.toggle_expanded(cell.row)
                 }

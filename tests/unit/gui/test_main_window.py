@@ -1851,7 +1851,7 @@ async def test_restbus_page_with_expanded_messages_renders_without_warnings(wind
 
 async def test_monitoring_features_render_without_warnings(window, qapp, tmp_path, data_dir):
     """The overview's cycle quality, missing messages, baseline and signal rows; the trace's colour rules, signal
-    rows and time modes; pinned dashboard tiles and coverage; the bus health breakdown and alerts; math channels,
+    rows and time modes; pinned dashboard tiles; the bus health breakdown and alerts; math channels,
     limits and X–Y charts in Signals; the shared cursor."""
     import asyncio
 
@@ -1925,7 +1925,6 @@ async def test_monitoring_features_render_without_warnings(window, qapp, tmp_pat
     assert connection.bus_health.error_types == [{'type': 'unspecified', 'name': 'Type not reported', 'count': 3}]
     assert connection.bus_health.preceding_ids[0]['id'] == '7E8'
     assert connection.bus_health.last_alert  # The error rate alert fired
-    assert connection.dashboard.coverage['unknown'][0]['id'] == '7E8'
     assert connection.cursor_text
     connection.set_paused(True)
     connection.set_paused(False)

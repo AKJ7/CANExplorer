@@ -95,12 +95,13 @@ SplitView {
         spacing: 8
         clip: true
 
-        // Time axis and tools
-        RowLayout {
+        // Time axis and tools; they wrap onto another line when the window is narrow, rather than being shortened
+        Flow {
             spacing: 8
+            Layout.fillWidth: true
             Layout.leftMargin: 4
             Layout.rightMargin: 4
-            Label { text: qsTr("Live window") }
+            Label { text: qsTr("Live window"); height: windowBox.height; verticalAlignment: Text.AlignVCenter }
             ComboBox {
                 id: windowBox
                 model: root.view.windows
@@ -126,10 +127,8 @@ SplitView {
                 text: root.view.range_text
                 color: Theme.muted
                 font.pixelSize: 12
-                elide: Text.ElideRight
-                Layout.fillWidth: true
-                Layout.maximumWidth: Infinity
-                Layout.minimumWidth: 0
+                height: windowBox.height
+                verticalAlignment: Text.AlignVCenter
             }
             Button {
                 text: qsTr("Clear cursors")
@@ -233,7 +232,7 @@ SplitView {
                                                 elide: Text.ElideRight
                                                 Layout.maximumWidth: 260
                                             }
-                                            Label { text: "▾"; color: Theme.muted; font.pixelSize: 10 }
+                                            Chevron { width: 12; height: 12; color: Theme.muted }
                                         }
                                         onClicked: chipMenu.popup()
                                         Menu {
@@ -426,6 +425,7 @@ SplitView {
         title: qsTr("Math channel")
         modal: true
         anchors.centerIn: Overlay.overlay
+        width: Math.min(480, Overlay.overlay.width - 48)
         standardButtons: Dialog.Ok | Dialog.Cancel
         property string error: ""
         function edit(name, expression, unit) {
@@ -441,7 +441,7 @@ SplitView {
         }
         ColumnLayout {
             spacing: 8
-            implicitWidth: 560
+            width: mathDialog.availableWidth
             GridLayout {
                 columns: 2
                 columnSpacing: 12
@@ -480,6 +480,7 @@ SplitView {
         title: qsTr("Limits of %1").arg(key)
         modal: true
         anchors.centerIn: Overlay.overlay
+        width: Math.min(340, Overlay.overlay.width - 48)
         standardButtons: Dialog.Ok | Dialog.Cancel
         property string key: ""
         property var limits: ({})
@@ -498,7 +499,7 @@ SplitView {
         }
         ColumnLayout {
             spacing: 8
-            implicitWidth: 380
+            width: limitsDialog.availableWidth
             GridLayout {
                 columns: 2
                 columnSpacing: 12
@@ -533,11 +534,12 @@ SplitView {
         title: qsTr("Overlay a recorded log")
         modal: true
         anchors.centerIn: Overlay.overlay
+        width: Math.min(460, Overlay.overlay.width - 48)
         standardButtons: Dialog.Ok | Dialog.Cancel
         onAccepted: if (overlayFile.text) root.view.load_overlay(overlayFile.text, triggerField.text)
         ColumnLayout {
             spacing: 8
-            implicitWidth: 560
+            width: overlayDialog.availableWidth
             RowLayout {
                 Layout.fillWidth: true
                 TextField {

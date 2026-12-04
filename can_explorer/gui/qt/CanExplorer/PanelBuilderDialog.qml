@@ -429,9 +429,9 @@ Dialog {
                                     ToolTip.text: qsTr("A signal of the connection's database (signal:Message.Signal) or a shared variable (variable:name)")
                                 }
                                 Button {
-                                    text: "▾"
                                     leftPadding: 10
                                     rightPadding: 10
+                                    contentItem: Item { implicitWidth: 14; implicitHeight: 14; Chevron { anchors.centerIn: parent; color: Theme.text } }
                                     enabled: choices.model.length > 0
                                     ToolTip.visible: hovered
                                     ToolTip.text: qsTr("Choose from the database's signals and the variables")
@@ -468,8 +468,20 @@ Dialog {
                         spacing: 6
                         Layout.fillWidth: true
                         Button { text: qsTr("Duplicate"); onClicked: dialog.builder.duplicate(dialog.builder.selected) }
-                        Button { text: "↑"; implicitWidth: 40; onClicked: dialog.builder.raise_widget(dialog.builder.selected, 1); ToolTip.visible: hovered; ToolTip.text: qsTr("Bring forward") }
-                        Button { text: "↓"; implicitWidth: 40; onClicked: dialog.builder.raise_widget(dialog.builder.selected, -1); ToolTip.visible: hovered; ToolTip.text: qsTr("Send backward") }
+                        Button {
+                            implicitWidth: 40
+                            contentItem: Item { Chevron { anchors.centerIn: parent; rotation: 180; color: Theme.text } }
+                            onClicked: dialog.builder.raise_widget(dialog.builder.selected, 1)
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Bring forward")
+                        }
+                        Button {
+                            implicitWidth: 40
+                            contentItem: Item { Chevron { anchors.centerIn: parent; color: Theme.text } }
+                            onClicked: dialog.builder.raise_widget(dialog.builder.selected, -1)
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Send backward")
+                        }
                         Button { text: qsTr("Delete"); onClicked: dialog.builder.remove(dialog.builder.selected) }
                     }
 

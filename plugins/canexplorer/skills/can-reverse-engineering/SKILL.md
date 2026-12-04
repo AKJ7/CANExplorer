@@ -24,7 +24,7 @@ a signal from a guess and present it as fact.
 Call `bus_status`.
 
 - **No CANExplorer tools are available.** Tell the user to install CANExplorer with its MCP extra
-  (`pip install "can-explorer[mcp]"`), then register the server with `claude mcp add canexplorer -- can-mcp`. They
+  (`pip install "canexplorer-full[mcp]"`), then register the server with `claude mcp add canexplorer -- can-mcp`. They
   can instead start the in-app server from **Trace → Agent…** in the GUI. Stop here until they have done that.
 - **`"connected": false`.** Call `list_interfaces`. Ask the user which interface, channel and bitrate to use unless
   they already said: a wrong bitrate gives error frames and no data. Then call `connect`. Common values are

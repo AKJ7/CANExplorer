@@ -16,7 +16,7 @@ from can.interface import _get_class_for_interface  # python-can's own backend l
 
 from can_explorer.core.interfaces.usb_backend import libusb1_backend
 
-DISTRIBUTION = 'can-explorer'
+DISTRIBUTION = 'canexplorer-full'
 ENTRY_POINT_GROUP = 'can.interface'
 # python-can interfaces whose Python packages are part of the installers (the `usb` extra)
 BUNDLED_PYTHON_CAN = ('gs_usb', 'canalystii')

@@ -57,14 +57,14 @@ Popup {
             Layout.margins: 14
             spacing: 10
 
-            ToolButton {
-                text: "←"
+            ChevronButton {
+                direction: "left"
                 enabled: root.controller && root.controller.can_go_back
                 onClicked: root.controller.back()
                 ToolTip.visible: hovered; ToolTip.text: qsTr("Back")
             }
-            ToolButton {
-                text: "→"
+            ChevronButton {
+                direction: "right"
                 enabled: root.controller && root.controller.can_go_forward
                 onClicked: root.controller.forward()
                 ToolTip.visible: hovered; ToolTip.text: qsTr("Forward")

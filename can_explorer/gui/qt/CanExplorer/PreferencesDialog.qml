@@ -179,7 +179,14 @@ Dialog {
 
         Label { text: qsTr("Updates") }
         RowLayout {
+            // A copy from the Microsoft Store is updated by the Store
+            Label {
+                visible: connectionManager.updates.store_managed
+                text: qsTr("Installed from the Microsoft Store: the Store installs updates.")
+                color: Theme.muted
+            }
             CheckBox {
+                visible: !connectionManager.updates.store_managed
                 text: qsTr("Check at start")
                 checked: connectionManager.updates.check_at_start
                 onToggled: connectionManager.updates.set_check_at_start(checked)
@@ -187,6 +194,7 @@ Dialog {
                 ToolTip.text: qsTr("Look for new releases on GitHub each time CANExplorer starts")
             }
             CheckBox {
+                visible: !connectionManager.updates.store_managed
                 text: qsTr("Pre-releases")
                 checked: connectionManager.updates.include_prereleases
                 onToggled: connectionManager.updates.set_include_prereleases(checked)
@@ -194,6 +202,7 @@ Dialog {
                 ToolTip.text: qsTr("Also offer release candidates and other pre-releases")
             }
             Button {
+                visible: !connectionManager.updates.store_managed
                 text: qsTr("Check now")
                 onClicked: {
                     dialog.close()

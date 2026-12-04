@@ -30,17 +30,17 @@ Rectangle {
             onClicked: root.timeline.toggle()
         }
         Button {
-            text: qsTr("«")
             implicitWidth: 34
             horizontalPadding: 0
+            contentItem: Item { Chevron { anchors.centerIn: parent; rotation: 90; color: Theme.text } }
             ToolTip.visible: hovered
             ToolTip.text: qsTr("Previous frame")
             onClicked: root.timeline.step(-1)
         }
         Button {
-            text: qsTr("»")
             implicitWidth: 34
             horizontalPadding: 0
+            contentItem: Item { Chevron { anchors.centerIn: parent; rotation: -90; color: Theme.text } }
             ToolTip.visible: hovered
             ToolTip.text: qsTr("Next frame")
             onClicked: root.timeline.step(1)

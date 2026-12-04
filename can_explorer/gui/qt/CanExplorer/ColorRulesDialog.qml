@@ -13,6 +13,7 @@ Dialog {
     title: qsTr("Trace colour rules")
     modal: true
     anchors.centerIn: Overlay.overlay
+    width: Math.min(560, Overlay.overlay.width - 48)
     standardButtons: Dialog.Save | Dialog.Cancel
 
     onAboutToShow: rules = appState.color_rules.map(rule => Object.assign({}, rule))
@@ -39,8 +40,8 @@ Dialog {
     }
 
     ColumnLayout {
-        spacing: 10
-        implicitWidth: 640
+        spacing: 8
+        width: dialog.availableWidth
 
         Label {
             text: qsTr("Conditions as in the trace search: identifiers (7E8, 100-1FF ext), data patterns (data=02 ?? 0D), "
@@ -74,23 +75,51 @@ Dialog {
                     ToolTip.visible: hovered && ruleRow.modelData.error.length > 0
                     ToolTip.text: ruleRow.modelData.error
                 }
-                Repeater {
-                    model: dialog.palette
-                    Rectangle {
-                        id: swatch
-                        required property string modelData
-                        width: 18
-                        height: 18
-                        radius: 9
-                        color: modelData
-                        border.width: ruleRow.modelData.color === modelData ? 2 : 0
-                        border.color: Theme.text
-                        TapHandler { onTapped: dialog.update(ruleRow.index, { color: swatch.modelData }) }
+                // The rule's colour; a click opens the palette
+                Rectangle {
+                    id: colourButton
+                    implicitWidth: 22
+                    implicitHeight: 22
+                    radius: 11
+                    color: ruleRow.modelData.color
+                    border.width: colourHover.hovered || palettePopup.visible ? 2 : 1
+                    border.color: colourHover.hovered || palettePopup.visible ? Theme.text : Theme.border
+                    HoverHandler { id: colourHover; cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: palettePopup.open() }
+                    ToolTip.visible: colourHover.hovered && !palettePopup.visible
+                    ToolTip.text: qsTr("Colour")
+                    Popup {
+                        id: palettePopup
+                        y: colourButton.height + 4
+                        x: colourButton.width - width
+                        padding: 8
+                        contentItem: Row {
+                            spacing: 6
+                            Repeater {
+                                model: dialog.palette
+                                Rectangle {
+                                    id: swatch
+                                    required property string modelData
+                                    width: 20
+                                    height: 20
+                                    radius: 10
+                                    color: modelData
+                                    border.width: ruleRow.modelData.color === modelData ? 2 : 0
+                                    border.color: Theme.text
+                                    TapHandler {
+                                        onTapped: {
+                                            dialog.update(ruleRow.index, { color: swatch.modelData })
+                                            palettePopup.close()
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
-                ToolButton { text: "▲"; enabled: ruleRow.index > 0; onClicked: dialog.move(ruleRow.index, -1) }
-                ToolButton {
-                    text: "▼"
+                ChevronButton { direction: "up"; enabled: ruleRow.index > 0; onClicked: dialog.move(ruleRow.index, -1) }
+                ChevronButton {
+                    direction: "down"
                     enabled: ruleRow.index < dialog.rules.length - 1
                     onClicked: dialog.move(ruleRow.index, 1)
                 }

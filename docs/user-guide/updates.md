@@ -8,7 +8,7 @@ them from within the application.
 ## Finding updates
 
 - **At start**, CANExplorer looks for a new release a few seconds after the window opened. When it finds one, a
-  notification and the **⬆ Update** button in the top bar announce it.
+  notification and the **⬆** button with the new version in the top bar announce it.
 - **⋮ → Check for Updates…** (or *Check for updates* in the command palette, or **Check now** in the
   preferences) looks at once and shows the result.
 
@@ -37,6 +37,12 @@ damaged downloads are never installed. Downloads only come from GitHub. Settings
 kept, as they are not stored with the application.
 
 Close open connections and save your work before installing: CANExplorer quits to let the update replace it.
+
+## Microsoft Store
+
+A copy installed from the Microsoft Store is updated by the Store, like other Store apps. It never looks for
+updates on GitHub: there is no check at start, **Check for Updates…** says that the Store installs updates, and
+*Preferences → Updates* shows the same instead of its options.
 
 !!! note "Offline and restricted networks"
     The check needs access to `api.github.com` and the download to `github.com` and

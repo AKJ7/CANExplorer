@@ -18,8 +18,10 @@ steps, with the names of their values on the value axis and above each state whe
 Each ticked signal starts in a chart of its own. The legend above a chart lists its signals; the menu of a signal
 moves it into another chart, into a chart of its own, sets its [limits](#limits-and-alarms), pins it to the
 [dashboard](index.md#dashboard), or stops plotting it. Signals in one chart share a value scale, unless **Separate
-scales** is ticked: then each is scaled to its own range, and the axis shows the first signal's values. Charts with
-signals of different units start with separate scales.
+scales** is ticked: then each is scaled to its own range and gets a value axis of its own in its colour, the first
+at the left of the chart and the others alternately right and left. Charts with signals of different units start
+with separate scales; a signal moved into a chart with separate scales gets its own axis there. The charts, their
+scales and X–Y setting are saved in the [workspace](workspaces.md).
 
 ### X–Y charts
 
@@ -47,14 +49,15 @@ signals it uses are plotted as well.
 | `avg(x, n)` | The mean of the last `n` values |
 
 A channel gets a value whenever one of its signals does, with the others keeping their last value. Only new
-values are computed as frames arrive. ✎ edits a channel, ✕ removes it.
+values are computed as frames arrive. ✎ edits a channel, ✕ removes it. Math channels are saved in the
+[workspace](workspaces.md).
 
 ## Limits and alarms
 
 **Limits and alarm…** in the menu of a signal sets a low and a high limit, or takes the minimum and maximum of the
 database. The limits are drawn as dashed lines, the spans outside them are shaded, and the column *Limits* of the
 table below shows **⚠ outside** while the value (at C1, else the latest) is out of range, and how often the signal
-left the range in the visible part or between the cursors.
+left the range in the visible part or between the cursors. Limits are saved in the [workspace](workspaces.md).
 
 ## Time axis
 

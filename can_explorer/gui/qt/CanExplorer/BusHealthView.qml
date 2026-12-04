@@ -509,6 +509,7 @@ ScrollView {
         title: qsTr("New alert")
         modal: true
         anchors.centerIn: Overlay.overlay
+        width: Math.min(380, Overlay.overlay.width - 48)
         standardButtons: Dialog.Ok | Dialog.Cancel
         readonly property var kinds: ["load", "error_rate", "state"]
         readonly property var states: ["change", "warning", "passive", "bus-off"]
@@ -527,7 +528,7 @@ ScrollView {
             columns: 2
             columnSpacing: 12
             rowSpacing: 8
-            implicitWidth: 420
+            width: alertDialog.availableWidth
             Label { text: qsTr("When") }
             ComboBox {
                 id: kindBox
@@ -548,6 +549,7 @@ ScrollView {
                 ComboBox {
                     id: stateBox
                     model: [qsTr("changes"), qsTr("is warning or worse"), qsTr("is passive or worse"), qsTr("is bus off")]
+                    Layout.maximumWidth: Infinity
                 }
             }
             Label { text: qsTr("Then") }

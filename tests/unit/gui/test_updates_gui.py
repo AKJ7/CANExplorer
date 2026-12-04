@@ -112,6 +112,24 @@ def test_check_at_startup_runs_on_every_start(qapp, settings, monkeypatch):
     assert len(scheduled) == 2
 
 
+def test_a_store_copy_leaves_updates_to_the_store(qapp, settings, monkeypatch):
+    """Installed from the Microsoft Store (an MSIX package): no check at start, Check for Updates says so, and
+    GitHub is never contacted."""
+    from can_explorer.core.app import updates as core_updates
+    from can_explorer.gui import updates as updates_gui
+
+    monkeypatch.setattr(core_updates, 'installation_kind', lambda: core_updates.MICROSOFT_STORE)
+    monkeypatch.setattr(core_updates, 'fetch_releases', lambda *args: pytest.fail('GitHub must not be contacted'))
+    scheduled = []
+    monkeypatch.setattr(updates_gui.QTimer, 'singleShot', lambda ms, callback: scheduled.append((ms, callback)))
+    controller = UpdateController(settings, current='1.0.0')
+    assert controller.store_managed and not controller.can_install
+    controller.check_at_startup()
+    assert scheduled == []
+    controller.check()
+    assert controller.state == 'store' and 'Microsoft Store' in controller.install_hint
+
+
 async def test_errors_and_settings(qapp, settings, monkeypatch):
     monkeypatch.setenv('CANEXPLORER_UPDATE_URL', 'http://127.0.0.1:1/releases.json')  # Nothing listens there
     controller = UpdateController(settings, current='1.0.0')

@@ -336,10 +336,25 @@ ColumnLayout {
                             ToolTip.text: messageRow.row.problem || ""
                             HoverHandler { id: stateHover }
                         }
-                        Label {
-                            text: messageRow.row.signal_count > 0 ? (messageRow.open ? "▾ " : "▸ ") + messageRow.row.signal_count : "–"
-                            color: messageRow.row.signal_count > 0 ? Theme.accent : Theme.muted
+                        // The number of signals, with the fold chevron
+                        Item {
+                            implicitHeight: signalCount.implicitHeight
                             Layout.preferredWidth: 60
+                            Row {
+                                spacing: 4
+                                anchors.verticalCenter: parent.verticalCenter
+                                Chevron {
+                                    visible: messageRow.row.signal_count > 0
+                                    rotation: messageRow.open ? 0 : -90
+                                    color: Theme.accent
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+                                Label {
+                                    id: signalCount
+                                    text: messageRow.row.signal_count > 0 ? messageRow.row.signal_count : "–"
+                                    color: messageRow.row.signal_count > 0 ? Theme.accent : Theme.muted
+                                }
+                            }
                             MouseArea {
                                 anchors.fill: parent
                                 enabled: messageRow.row.signal_count > 0

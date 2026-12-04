@@ -94,6 +94,10 @@ def test_installation_kinds_and_assets(monkeypatch, tmp_path):
     assert updates.installation_kind({}, 'win32') == updates.PORTABLE
     (windows / 'unins000.exe').touch()
     assert updates.installation_kind({}, 'win32') == updates.WINDOWS_SETUP
+    monkeypatch.setattr(updates, 'in_msix_package', lambda: True)  # Installed from the Microsoft Store
+    assert updates.installation_kind({}, 'win32') == updates.MICROSOFT_STORE
+    assert updates.installation_kind({}, 'linux') == updates.PORTABLE  # Only on Windows
+    monkeypatch.setattr(updates, 'in_msix_package', lambda: False)
     release = updates.Release(
         '1.1.0',
         'v1.1.0',
@@ -114,6 +118,7 @@ def test_installation_kinds_and_assets(monkeypatch, tmp_path):
         updates.asset_name(release, updates.APPIMAGE) is None and updates.asset_name(release, updates.PORTABLE) is None
     )
     assert updates.asset_name(release, updates.SNAP) is None  # snapd updates snaps
+    assert updates.asset_name(release, updates.MICROSOFT_STORE) is None  # The Store updates its copies
 
 
 def test_download_verify_and_install_appimage(release_server, tmp_path, monkeypatch):

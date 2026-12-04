@@ -1,7 +1,7 @@
 from importlib.metadata import PackageNotFoundError, version
 
 try:
-    __version__ = version('can-explorer')
+    __version__ = version('canexplorer-full')
 except PackageNotFoundError:
     try:
         # Written by packaging/build.py for builds that do not carry the package metadata (Nuitka)

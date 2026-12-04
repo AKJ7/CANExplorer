@@ -112,6 +112,13 @@ async def test_plot_view(manager, channel, data_dir, tmp_path):
     assert view.separate_scales(0)  # Different units
     view.move_to_chart('EngineData.CoolantTemp', -1)
     assert len(view.charts) == 2
+    # Settings stay with their chart when charts are merged and split (the indices shift)
+    view.set_xy(1, True)
+    view.move_to_chart('EngineData.EngineSpeed', 1)
+    assert view.charts == [['EngineData.CoolantTemp', 'EngineData.EngineSpeed']] and view.xy(0)
+    view.move_to_chart('EngineData.EngineSpeed', -1)
+    assert view.charts == [['EngineData.CoolantTemp'], ['EngineData.EngineSpeed']] and view.xy(0) and not view.xy(1)
+    view.set_xy(0, False)
 
     # Values at known times: speed i * 64 rpm (raw i * 64, factor 0.25) at 10 + i * 0.1 s
     series = connection.session.signals
@@ -162,6 +169,7 @@ async def test_plot_view(manager, channel, data_dir, tmp_path):
     plot.setWidth(500)
     plot.setHeight(200)
     assert plot.time_at(70) == pytest.approx(view.time_range()[0])
+    assert plot.time_at(500 - 12 - 60) == pytest.approx(view.time_range()[1])  # The second axis at the right
     assert plot.seconds_per_pixel() > 0
     image = QImage(500, 200, QImage.Format.Format_ARGB32)
     image.fill(0)
@@ -171,6 +179,10 @@ async def test_plot_view(manager, channel, data_dir, tmp_path):
     colours = [QColor(image.pixel(x, y)) for x in range(500) for y in range(200)]
     assert sum(1 for colour in colours if colour.red() > 200 and colour.green() < 100) > 30
     assert sum(1 for colour in colours if colour.green() > 200 and colour.red() < 100) > 30
+    right_axis = [QColor(image.pixel(x, y)) for x in range(429, 500) for y in range(200)]
+    assert sum(1 for colour in right_axis if colour.green() > 200 and colour.red() < 100) > 100  # In its colour
+    plot.keys = ['EngineData.EngineSpeed', 'EngineData.CoolantTemp', 'EngineData.EngineSpeed']
+    assert plot.time_at(70 + 60) == pytest.approx(view.time_range()[0])  # A third axis at the left
 
     view.clear_cursors()
     view.follow_live()

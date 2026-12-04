@@ -8,6 +8,9 @@ development stages are listed by date and commit, newest first.
 
 ## [Unreleased]
 
+
+## [1.12.0] – 2026-12-04
+
 ### Added
 
 - **Overview: cycle-time quality.** *Min*, *Max* and *Jitter* (standard deviation) next to the latest cycle time,
@@ -36,9 +39,10 @@ development stages are listed by date and commit, newest first.
   `der`, `integ`, `lowpass`, `avg`, …; parsed, never `eval`ed; `core/analysis/math_channels.py`), **limit lines and alarms**
   with shaded out-of-range spans, **X–Y charts**, and the **overlay of a recorded log** aligned on a trigger
   condition. `core/analysis/signal_analysis.py`.
-- **Dashboard: pinned tiles** (a signal or an identifier as a gauge, number or sparkline; `core/analysis/dashboard_tiles.py`),
-  **database coverage** with the unknown identifiers, **dropped frames**, and **session totals** (duration, frames,
-  bytes, peak frame rate).
+- **Dashboard: pinned tiles** (a signal or an identifier as a gauge, number or sparkline; `core/analysis/dashboard_tiles.py`).
+- **Workspaces save the pinned tiles, math channels, limits and charts** of each connection (`tiles`,
+  `math_channels`, `limits` and `charts` in the `.cxw` file: which signals share a chart, separate scales, X–Y). Opening a workspace plots the database signals they use again; a tile or channel whose
+  signal is unknown is reported and left out.
 - **Across the views**: one shared time cursor (trace rows, Signals' C1, error events) and one pause state for the
   dashboard, trace, overview, signals and bus health; clicking an identifier on the dashboard or in bus health opens
   the overview filtered to it.
@@ -47,10 +51,22 @@ development stages are listed by date and commit, newest first.
 
 ### Changed
 
+- **The top bar no longer overflows when an update is found**: the update button shows "⬆ 1.12.0" (just "⬆" in
+  a narrow window), the connect and update buttons are never shortened, and in a narrow window the page title (shown
+  in the sidebar) gives way first.
+- **Charts with separate scales show an axis per signal**, in the signal's colour, alternately right and left of the
+  chart; before, only the first signal's axis was shown. Moving a signal into or out of a chart keeps the other
+  charts' scale and X–Y settings.
+- **Chevrons instead of arrow characters**: fold markers in the trace, overview and restbus, the overview's sort
+  marker, previous/next in the trace search and the reverse-engineering timeline, back/forward in the help,
+  move up/down in the colour rules and the panel builder, and submenu arrows.
+- **Smaller dialogs**: trace colour rules (one colour button per rule opening the palette), pin to the dashboard,
+  new alert, math channel, limits and log overlay no longer grow with their help text; they fit narrow windows.
 - **Controls shrink with the window**: in a narrow window, buttons, tool buttons, labels and combo boxes in a row
   get narrower instead of keeping their full width and pushing the rest of the row out of view; their text is
   shortened with "…" (wrapped labels wrap, combo boxes cut their text off). Table columns with a set width keep it,
-  and glyph-only tool buttons keep their size. The welcome page's cards wrap onto more rows.
+  and glyph-only tool buttons keep their size. The welcome page's cards and the buttons above the trace, overview,
+  signals and dashboard wrap onto more rows instead.
 - **`can_explorer.core` is grouped into subpackages**: `bus`, `interfaces`, `trace`, `logs`, `analysis`,
   `databases`, `diagnostics`, `calibration`, `security`, `ethernet`, `flexray`, `lin`, `networks`, `bench` and `app`
   (beside `protocols` and `reverse`), e.g. `can_explorer.core.uds` is now `can_explorer.core.diagnostics.uds`.
@@ -1885,7 +1901,9 @@ Called "Milestone 0.1.0" in the commit message and the README roadmap.
 - Qt Widgets user interface: main window, new connection dialog, about dialog and a raw CAN frame table.
 - Pipenv based project setup, VS Code development container, Dockerfile and a CI workflow skeleton.
 
-[Unreleased]: https://github.com/AKJ7/CANExplorer/compare/v1.11.0...HEAD
+[Unreleased]: https://github.com/AKJ7/CANExplorer/compare/v1.12.0...HEAD
+[1.12.0]: https://github.com/AKJ7/CANExplorer/compare/v1.11.1...v1.12.0
+[1.11.1]: https://github.com/AKJ7/CANExplorer/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/AKJ7/CANExplorer/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/AKJ7/CANExplorer/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/AKJ7/CANExplorer/compare/v1.8.0...v1.9.0

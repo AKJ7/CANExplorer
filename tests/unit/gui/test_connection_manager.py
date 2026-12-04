@@ -444,6 +444,17 @@ async def test_workspace_round_trip(manager, tmp_path):
     vehicle.load_database(QUrl.fromLocalFile(str(project / 'vehicle.dbc')))
     vehicle.set_filter('100-1FF')
     vehicle.track_signal('EngineData', 'EngineSpeed', 'rpm')
+    assert vehicle.plot_view.add_math_channel('rpm_k', 'EngineData.EngineSpeed / 1000', 'krpm') == ''
+    assert vehicle.plot_view.add_math_channel('double', 'rpm_k * 2', '') == ''  # Uses the channel before it
+    assert vehicle.plot_view.set_limits('EngineData.EngineSpeed', '', '6000') == ''
+    assert vehicle.plot_view.set_limits('ƒ rpm_k', '0.5', '6') == ''
+    assert vehicle.dashboard.pin_signal('VehicleSpeed.WheelSpeed', 'gauge') == ''  # Plotted while pinned
+    assert vehicle.dashboard.pin_signal('ƒ double', 'sparkline') == ''
+    assert vehicle.dashboard.pin_identifier('100', 'number') == ''
+    vehicle.plot_view.move_to_chart('ƒ rpm_k', 0)  # Into the chart of EngineSpeed, on a scale of its own
+    vehicle.plot_view.set_separate_scales(0, True)
+    vehicle.plot_view.move_to_chart('ƒ double', 2)  # Into the chart of WheelSpeed (now chart 1), shown against it
+    vehicle.plot_view.set_xy(1, True)
     vehicle.simulation.load_script(QUrl.fromLocalFile(str(project / 'engine_simulation.py')))
     vehicle.simulation.add_panel(QUrl.fromLocalFile(str(project / 'engine_panel.qml')))
     assert vehicle.simulation.start() == ''
@@ -465,6 +476,24 @@ async def test_workspace_round_trip(manager, tmp_path):
         'enabled': True,
         'mode': 'cyclic_on_change',
     }
+    assert first['math_channels'] == [
+        {'name': 'rpm_k', 'expression': 'EngineData.EngineSpeed / 1000', 'unit': 'krpm'},
+        {'name': 'double', 'expression': 'rpm_k * 2', 'unit': ''},
+    ]
+    assert first['limits'] == [
+        {'key': 'EngineData.EngineSpeed', 'low': None, 'high': 6000.0},
+        {'key': 'ƒ rpm_k', 'low': 0.5, 'high': 6.0},
+    ]
+    assert [(tile['kind'], tile['key'], tile['style']) for tile in first['tiles']] == [
+        ('signal', 'VehicleSpeed.WheelSpeed', 'gauge'),
+        ('signal', 'ƒ double', 'sparkline'),
+        ('id', '100', 'number'),
+    ]
+    assert not any(signal['key'].startswith('ƒ ') for signal in first['signals'])  # Saved as math channels
+    assert first['charts'] == [
+        {'keys': ['EngineData.EngineSpeed', 'ƒ rpm_k'], 'separate_scales': True, 'xy': False},
+        {'keys': ['VehicleSpeed.WheelSpeed', 'ƒ double'], 'separate_scales': None, 'xy': True},
+    ]
 
     # The project moves elsewhere: relative paths still work
     moved = shutil.move(str(project), str(tmp_path / 'moved'))
@@ -475,7 +504,17 @@ async def test_workspace_round_trip(manager, tmp_path):
     vehicle, replay = manager.connections
     assert vehicle.name == 'Vehicle' and vehicle.connected and vehicle.filter_text == '100-1FF'
     assert Path(vehicle.database_file) == (Path(moved) / 'vehicle.dbc').resolve()
-    assert vehicle.tracked_signals == ['EngineData.EngineSpeed']
+    assert vehicle.tracked_signals == ['EngineData.EngineSpeed', 'VehicleSpeed.WheelSpeed', 'ƒ rpm_k', 'ƒ double']
+    assert [channel['name'] for channel in vehicle.plot_view.math_channels] == ['rpm_k', 'double']
+    assert vehicle.plot_view.charts == [['EngineData.EngineSpeed', 'ƒ rpm_k'], ['VehicleSpeed.WheelSpeed', 'ƒ double']]
+    assert vehicle.plot_view.separate_scales(0) and vehicle.plot_view.xy(1) and not vehicle.plot_view.xy(0)
+    assert vehicle.plot_view.limits_of('EngineData.EngineSpeed') == (None, 6000.0)
+    assert vehicle.plot_view.limits_of('ƒ rpm_k') == (0.5, 6.0)
+    assert [(tile['ident'], tile['style']) for tile in vehicle.dashboard.tiles] == [
+        ('signal:VehicleSpeed.WheelSpeed', 'gauge'),
+        ('signal:ƒ double', 'sparkline'),
+        ('id:100', 'number'),
+    ]
     assert vehicle.simulation.running and [panel['name'] for panel in vehicle.simulation.panels] == ['engine_panel']
     assert [script['name'] for script in vehicle.tests.scripts] == ['vehicle_tests.py']
     assert vehicle.restbus.running and vehicle.restbus.message_row('VehicleSpeed')['mode'] == 'cyclic_on_change'

@@ -13,6 +13,8 @@ Rectangle {
     property string title: ""
     property var notifications: []
     property bool sidebarCollapsed: false
+    // Narrow: the page title (the sidebar shows it) and the update button's version give way to the buttons
+    readonly property bool tight: width < 780
 
     signal clearNotifications()
     signal toggleSidebar()
@@ -80,7 +82,7 @@ Rectangle {
         anchors.fill: parent
         anchors.leftMargin: 16
         anchors.rightMargin: 20
-        spacing: 14
+        spacing: root.tight ? 4 : 8
 
         // Collapse or reveal the sidebar (also Ctrl+\): ⇤ pushes it shut, ⇥ reveals it
         WindowButton {
@@ -103,13 +105,13 @@ Rectangle {
             Layout.maximumWidth: Math.ceil(implicitWidth)
         }
         Label {
-            visible: root.connection !== null || root.pageTitle.length > 0
+            visible: (root.connection !== null || root.pageTitle.length > 0) && !root.tight
             text: "/"
             color: Theme.muted
             font.pixelSize: 16
         }
         Label {
-            visible: root.connection !== null || root.pageTitle.length > 0
+            visible: (root.connection !== null || root.pageTitle.length > 0) && !root.tight
             text: root.pageTitle
             color: Theme.muted
             font.pixelSize: 16
@@ -126,7 +128,7 @@ Rectangle {
             visible: root.connection !== null
             placeholderText: qsTr("Filter: 100-1FF !123 ext rx fd")
             Layout.preferredWidth: 300
-            Layout.minimumWidth: 120
+            Layout.minimumWidth: 90
             Layout.maximumWidth: 300
             Layout.fillWidth: true
             Layout.preferredHeight: 40
@@ -153,13 +155,18 @@ Rectangle {
             onClicked: root.connection.connected ? root.connection.close() : root.connection.open()
             highlighted: root.connection !== null && !root.connection.connected
             font.bold: true
-            Layout.preferredWidth: Math.max(120, implicitWidth)
+            Layout.preferredWidth: Math.max(root.tight ? 0 : 120, implicitWidth)
+            Layout.minimumWidth: implicitWidth  // Its text says what a click does: never shortened
         }
 
         // A new release, found by the automatic check
         Button {
             visible: connectionManager.updates.state === "available"
-            text: qsTr("⬆ Update %1").arg(connectionManager.updates.version)
+            // Compact, as the top bar is already full with a connection open; just the arrow when narrow
+            text: root.tight ? "⬆" : "⬆ " + connectionManager.updates.version
+            horizontalPadding: root.tight ? 0 : 14
+            Layout.preferredWidth: root.tight ? 40 : -1  // The style's pill is at least 80 wide
+            Layout.minimumWidth: root.tight ? 40 : implicitWidth
             highlighted: true
             ToolTip.visible: hovered
             ToolTip.text: qsTr("CANExplorer %1 is available").arg(connectionManager.updates.version)

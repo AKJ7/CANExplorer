@@ -84,9 +84,9 @@ the list, marked as no longer available.
 
 ### Decoded signals
 
-With a database loaded, frames of its messages have a **▸** in the first column: click it to show the frame's
+With a database loaded, frames of its messages have a chevron in the first column: click it to show the frame's
 decoded signals as rows below it (the signal's name in the *Data* column, its value with unit or value table text
-in *Info*), click **▾** to hide them. **Show / hide signals** in the context menu does the same, **Collapse all
+in *Info*), click it again to hide them. **Show / hide signals** in the context menu does the same, **Collapse all
 signals** hides all of them. Container frames list the signals of each contained PDU. The overview's rows expand
 the same way, with the values of the identifier's latest frame.
 
@@ -165,7 +165,7 @@ bright while a byte that changed once fades away. It makes it easy to see which 
 the vehicle — wiggle a control and watch the responsible bytes glow.
 
 Click a column header to sort the overview by that column, click it again to reverse the order, and a third time
-to return to the identifier order. The sorted column is marked with ▲ or ▼. Rows move as their values change
+to return to the identifier order. The sorted column is marked with a chevron pointing up (ascending) or down (descending). Rows move as their values change
 (e.g. when sorted by count), and selected rows stay selected.
 
 The overview keeps up to 65 536 identifiers (per direction), far more than any real bus has. Frames of further

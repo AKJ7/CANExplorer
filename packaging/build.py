@@ -40,7 +40,7 @@ QML_DIR = ROOT / 'can_explorer' / 'gui' / 'qt'
 RESOURCES_DIR = ROOT / 'can_explorer' / 'resources'  # Desktop entry icons
 DOCS_DIR = ROOT / 'docs'  # Bundled for the in-app help (can_explorer.core.app.help)
 DOCS_TARGET = 'can_explorer/resources/help/docs'
-DISTRIBUTION = 'can-explorer'
+DISTRIBUTION = 'canexplorer-full'
 VERSION_MODULE = ROOT / 'can_explorer' / '_build_version.py'
 # Packages whose data files are read at runtime: the LDF grammar and the lark grammars it imports
 DATA_PACKAGES = ('ldfparser', 'lark')

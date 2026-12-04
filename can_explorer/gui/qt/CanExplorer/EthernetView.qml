@@ -17,97 +17,102 @@ ColumnLayout {
         spacing: 8
         Layout.fillWidth: true
 
-        Button {
-            text: qsTr("Open pcap…")
-            enabled: !eth.busy && !eth.capturing
-            onClicked: openDialog.open()
-        }
-        ComboBox {
-            id: ifaceBox
-            model: eth.interfaces
-            enabled: !eth.capturing && eth.interfaces.length > 0
-            visible: eth.interfaces.length > 0
-            Layout.preferredWidth: 140
-            ToolTip.visible: hovered
-            ToolTip.text: qsTr("Interface to capture live from (needs libpcap/Npcap and capture privileges)")
-        }
-        Button {
-            text: eth.capturing ? qsTr("Stop") : qsTr("Capture")
-            highlighted: eth.capturing
-            visible: eth.interfaces.length > 0
-            enabled: eth.capturing || ifaceBox.currentText.length > 0
-            onClicked: {
-                if (eth.capturing)
-                    eth.stop_capture()
-                else {
-                    const error = eth.start_capture(ifaceBox.currentText)
-                    if (error)
-                        statusLabel.show(error)
+        // The tools wrap onto another line when the window is narrow, rather than being shortened
+        Flow {
+            spacing: 8
+            Layout.fillWidth: true
+
+            Button {
+                text: qsTr("Open pcap…")
+                enabled: !eth.busy && !eth.capturing
+                onClicked: openDialog.open()
+            }
+            ComboBox {
+                id: ifaceBox
+                model: eth.interfaces
+                enabled: !eth.capturing && eth.interfaces.length > 0
+                visible: eth.interfaces.length > 0
+                width: 140
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Interface to capture live from (needs libpcap/Npcap and capture privileges)")
+            }
+            Button {
+                text: eth.capturing ? qsTr("Stop") : qsTr("Capture")
+                highlighted: eth.capturing
+                visible: eth.interfaces.length > 0
+                enabled: eth.capturing || ifaceBox.currentText.length > 0
+                onClicked: {
+                    if (eth.capturing)
+                        eth.stop_capture()
+                    else {
+                        const error = eth.start_capture(ifaceBox.currentText)
+                        if (error)
+                            statusLabel.show(error)
+                    }
                 }
             }
-        }
-        Button {
-            text: qsTr("Export…")
-            enabled: eth.count > 0 && !eth.capturing
-            onClicked: saveDialog.open()
-        }
-        Button {
-            text: qsTr("Export CAN log…")
-            enabled: eth.can_frame_count > 0 && !eth.capturing
-            ToolTip.visible: hovered
-            ToolTip.text: qsTr("Save the CAN frames tunnelled in AVTP ACF (TSCF/NTSCF) as a CAN log to replay in a connection")
-            onClicked: saveCanDialog.open()
-        }
-        Button {
-            text: qsTr("Clear")
-            enabled: eth.count > 0 && !eth.capturing
-            onClicked: eth.clear()
-        }
-        TextField {
-            id: filterField
-            placeholderText: qsTr("filter: SOME/IP, 192.168.0.10, 30509…")
-            text: eth.filter
-            onTextEdited: eth.set_filter(text)
-            Layout.preferredWidth: 220
-        }
-        TextField {
-            id: nmPortField
-            placeholderText: qsTr("UDP-NM port")
-            text: eth.nm_port > 0 ? eth.nm_port : ""
-            inputMethodHints: Qt.ImhDigitsOnly
-            validator: IntValidator { bottom: 0; top: 65535 }
-            onEditingFinished: eth.set_nm_port(parseInt(text) || 0)
-            Layout.preferredWidth: 110
-            ToolTip.visible: hovered
-            ToolTip.text: qsTr("UDP port carrying AUTOSAR UDP-NM (it has no standard port); set it to decode NM frames")
-        }
-        Button {
-            readonly property var counts: eth.security_event_counts
-            text: (counts.events || 0) > 0 ? qsTr("Security events (%1)").arg(counts.events) : qsTr("Security events")
-            onClicked: eventsDialog.open()
-            ToolTip.visible: hovered
-            ToolTip.text: qsTr("SOME/IP E2E failures, IPsec/MACsec integrity failures, TLS records that fail to decrypt, refused DoIP routing activations and security access, and SOME/IP services Service Discovery did not offer")
-        }
-        Button {
-            text: qsTr("SOME/IP E2E…")
-            ToolTip.visible: hovered
-            ToolTip.text: qsTr("E2E protections of SOME/IP methods and events, checked in the capture too (shared with the SOME/IP tool)")
-            onClicked: e2eDialog.open()
-        }
-        Button {
-            text: eth.tls_keylog ? qsTr("TLS key log ✕") : qsTr("TLS key log…")
-            onClicked: {
-                if (eth.tls_keylog)
-                    eth.load_tls_keylog("")
-                else
-                    keylogDialog.open()
+            Button {
+                text: qsTr("Export…")
+                enabled: eth.count > 0 && !eth.capturing
+                onClicked: saveDialog.open()
             }
-            ToolTip.visible: hovered
-            ToolTip.text: eth.tls_keylog
-                ? qsTr("Decrypting TLS with %1; click to stop").arg(eth.tls_keylog)
-                : qsTr("Decrypt TLS sessions (e.g. DoIP on port 3496) with a key log file in the SSLKEYLOGFILE format; the capture must include their handshakes")
+            Button {
+                text: qsTr("Export CAN log…")
+                enabled: eth.can_frame_count > 0 && !eth.capturing
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Save the CAN frames tunnelled in AVTP ACF (TSCF/NTSCF) as a CAN log to replay in a connection")
+                onClicked: saveCanDialog.open()
+            }
+            Button {
+                text: qsTr("Clear")
+                enabled: eth.count > 0 && !eth.capturing
+                onClicked: eth.clear()
+            }
+            TextField {
+                id: filterField
+                placeholderText: qsTr("filter: SOME/IP, 192.168.0.10, 30509…")
+                text: eth.filter
+                onTextEdited: eth.set_filter(text)
+                width: 220
+            }
+            TextField {
+                id: nmPortField
+                placeholderText: qsTr("UDP-NM port")
+                text: eth.nm_port > 0 ? eth.nm_port : ""
+                inputMethodHints: Qt.ImhDigitsOnly
+                validator: IntValidator { bottom: 0; top: 65535 }
+                onEditingFinished: eth.set_nm_port(parseInt(text) || 0)
+                width: 110
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("UDP port carrying AUTOSAR UDP-NM (it has no standard port); set it to decode NM frames")
+            }
+            Button {
+                readonly property var counts: eth.security_event_counts
+                text: (counts.events || 0) > 0 ? qsTr("Security events (%1)").arg(counts.events) : qsTr("Security events")
+                onClicked: eventsDialog.open()
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("SOME/IP E2E failures, IPsec/MACsec integrity failures, TLS records that fail to decrypt, refused DoIP routing activations and security access, and SOME/IP services Service Discovery did not offer")
+            }
+            Button {
+                text: qsTr("SOME/IP E2E…")
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("E2E protections of SOME/IP methods and events, checked in the capture too (shared with the SOME/IP tool)")
+                onClicked: e2eDialog.open()
+            }
+            Button {
+                text: eth.tls_keylog ? qsTr("TLS key log ✕") : qsTr("TLS key log…")
+                onClicked: {
+                    if (eth.tls_keylog)
+                        eth.load_tls_keylog("")
+                    else
+                        keylogDialog.open()
+                }
+                ToolTip.visible: hovered
+                ToolTip.text: eth.tls_keylog
+                    ? qsTr("Decrypting TLS with %1; click to stop").arg(eth.tls_keylog)
+                    : qsTr("Decrypt TLS sessions (e.g. DoIP on port 3496) with a key log file in the SSLKEYLOGFILE format; the capture must include their handshakes")
+            }
         }
-        Item { Layout.fillWidth: true }
         BusyIndicator { running: eth.busy; visible: running; Layout.preferredHeight: 28; Layout.preferredWidth: 28 }
         Pill {
             visible: eth.file_name.length > 0

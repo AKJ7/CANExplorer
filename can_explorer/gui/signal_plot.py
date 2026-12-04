@@ -13,6 +13,7 @@ MARGIN_LEFT = 70
 MARGIN_RIGHT = 12
 MARGIN_TOP = 8
 MARGIN_BOTTOM = 20
+AXIS_WIDTH = 60  # Each further value axis of a chart with separate scales
 TIME_TICKS = 6
 MAX_STEPS = 4  # Value-table signals are drawn as exact steps up to this many points per pixel column
 MAX_LABEL_TICKS = 12  # Value-table names on the value axis, at most
@@ -55,8 +56,8 @@ def _nice_step(span: float, ticks: int) -> float:
 class SignalPlot(QQuickPaintedItem):
     """Line chart of one or several tracked signals over the time range of a PlotView.
 
-    Signals share one value scale, or with `separate_scales` each is scaled to its own range (the axis then shows
-    the first signal's). Series are reduced to at most two points (min and max) per pixel column, so drawing cost
+    Signals share one value scale, or with `separate_scales` each is scaled to its own range and gets a value axis
+    of its own in its colour: the first at the left, the others alternately right and left of the plot. Series are reduced to at most two points (min and max) per pixel column, so drawing cost
     does not grow with the number of samples. Cursors of the view are drawn as vertical lines.
 
     Signals with a value table are drawn as steps with the names of their values; limit lines are dashed, with the
@@ -169,13 +170,25 @@ class SignalPlot(QQuickPaintedItem):
 
     # Geometry for mouse interaction in QML
 
+    def _axis_keys(self) -> List[str]:
+        """The signals with a value axis of their own: those of a chart with separate scales (not X–Y)."""
+        if not self._separate_scales or self._xy or self._view is None:
+            return []
+        series = self._view.tracker.series
+        return [key for key in self._keys if key in series]
+
+    @staticmethod
+    def _axis_side(index: int) -> Tuple[str, int]:
+        """('left' or 'right', position counted from the plot) of the value axis `index` (0: the main axis)."""
+        if index == 0:
+            return 'left', 0
+        return ('right', (index + 1) // 2) if index % 2 else ('left', index // 2)
+
     def _plot_rect(self) -> QRectF:
-        return QRectF(
-            MARGIN_LEFT,
-            MARGIN_TOP,
-            self.width() - MARGIN_LEFT - MARGIN_RIGHT,
-            self.height() - MARGIN_TOP - MARGIN_BOTTOM,
-        )
+        extra = max(0, len(self._axis_keys()) - 1)
+        left = MARGIN_LEFT + (extra // 2) * AXIS_WIDTH
+        right = MARGIN_RIGHT + ((extra + 1) // 2) * AXIS_WIDTH
+        return QRectF(left, MARGIN_TOP, self.width() - left - right, self.height() - MARGIN_TOP - MARGIN_BOTTOM)
 
     @pyqtSlot(float, result=float)
     def time_at(self, x: float) -> float:
@@ -260,22 +273,15 @@ class SignalPlot(QQuickPaintedItem):
             common = padded(min(low for low, _ in ranges.values()), max(high for _, high in ranges.values()))
             scales = {key: common for key in ranges}
 
-        # Value axis: the common scale, or the first signal's; names of the values for a value-table signal
-        axis_key = next(key for key, _ in series if key in scales)
-        low, high = scales[axis_key]
-        labels = self._value_labels(axis_key) if (self._separate_scales or len(scales) == 1) else {}
-        ticks = [(value, name) for value, name in sorted(labels.items()) if low <= value <= high]
-        if not ticks or len(ticks) > MAX_LABEL_TICKS:
-            ticks = [(low + fraction * (high - low), None) for fraction in (0.0, 0.25, 0.5, 0.75, 1.0)]
-        for value, name in ticks:
-            y = plot.bottom() - (value - low) / (high - low) * plot.height()
-            painter.setPen(QPen(self._grid_color, 1, Qt.PenStyle.DotLine))
-            painter.drawLine(QPointF(plot.left(), y), QPointF(plot.right(), y))
-            painter.setPen(self._color(axis_key) if self._separate_scales else self._text_color)
-            painter.drawText(
-                QRectF(0, y - 8, MARGIN_LEFT - 6, 16),
-                Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
-                name if name is not None else _format(value),
+        # Value axes: the common scale, or one per signal (the first with the grid lines); names of the values for
+        # a value-table signal
+        if self._separate_scales:
+            axis_keys = [key for key in self._axis_keys() if key in scales]
+        else:
+            axis_keys = [next(key for key, _ in series if key in scales)]
+        for index, key in enumerate(axis_keys):
+            self._draw_value_axis(
+                painter, plot, index, key, *scales[key], labelled=self._separate_scales or len(scales) == 1
             )
         self._draw_time_axis(painter, plot, start, end)
 
@@ -306,6 +312,44 @@ class SignalPlot(QQuickPaintedItem):
 
     def _limits(self, key: str):
         return self._view.limits_of(key) if hasattr(self._view, 'limits_of') else (None, None)
+
+    def _draw_value_axis(
+        self, painter: QPainter, plot: QRectF, index: int, key: str, low: float, high: float, labelled: bool
+    ) -> None:
+        """Value axis `index` (0: at the left of the plot, with grid lines; others outside it, see _axis_side)."""
+        labels = self._value_labels(key) if labelled else {}
+        ticks = [(value, name) for value, name in sorted(labels.items()) if low <= value <= high]
+        if not ticks or len(ticks) > MAX_LABEL_TICKS:
+            ticks = [(low + fraction * (high - low), None) for fraction in (0.0, 0.25, 0.5, 0.75, 1.0)]
+        color = self._color(key) if self._separate_scales else self._text_color
+        side, position = self._axis_side(index)
+        if index == 0:
+            line_x, text = None, QRectF(plot.left() - MARGIN_LEFT, 0, MARGIN_LEFT - 6, 16)
+        elif side == 'right':
+            line_x = plot.right() + (position - 1) * AXIS_WIDTH
+            text = QRectF(line_x + 6, 0, AXIS_WIDTH - 8, 16)
+        else:
+            line_x = plot.left() - MARGIN_LEFT - (position - 1) * AXIS_WIDTH
+            text = QRectF(line_x - AXIS_WIDTH + 2, 0, AXIS_WIDTH - 8, 16)
+        if line_x is not None:
+            painter.setPen(QPen(color, 1))
+            painter.drawLine(QPointF(line_x, plot.top()), QPointF(line_x, plot.bottom()))
+        align = Qt.AlignmentFlag.AlignLeft if side == 'right' and index else Qt.AlignmentFlag.AlignRight
+        for value, name in ticks:
+            y = plot.bottom() - (value - low) / (high - low) * plot.height()
+            if index == 0:
+                painter.setPen(QPen(self._grid_color, 1, Qt.PenStyle.DotLine))
+                painter.drawLine(QPointF(plot.left(), y), QPointF(plot.right(), y))
+            else:
+                painter.setPen(QPen(color, 1))
+                tick = 4 if side == 'right' else -4
+                painter.drawLine(QPointF(line_x, y), QPointF(line_x + tick, y))
+            painter.setPen(color)
+            painter.drawText(
+                text.translated(0, y - 8),
+                align | Qt.AlignmentFlag.AlignVCenter,
+                name if name is not None else _format(value),
+            )
 
     def _value_labels(self, key: str):
         return self._view.labels(key) if hasattr(self._view, 'labels') else {}

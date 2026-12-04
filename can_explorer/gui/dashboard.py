@@ -1,4 +1,4 @@
-"""The dashboard's tiles pinned by the user, database coverage and session totals of a connection."""
+"""The dashboard's tiles pinned by the user and the CAN FD figures of a connection."""
 
 import math
 import time
@@ -6,7 +6,6 @@ from typing import Any, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.analysis.cycle_check import coverage
 from can_explorer.core.analysis.dashboard_tiles import (
     RateHistory,
     Tile,
@@ -15,23 +14,6 @@ from can_explorer.core.analysis.dashboard_tiles import (
     parse_id_tile_key,
     resample,
 )
-from can_explorer.core.bus.frame_batch import ERROR, EXTENDED
-
-UNKNOWN_LISTED = 20  # Unknown identifiers listed on the coverage card
-
-
-def _format_duration(seconds: float) -> str:
-    seconds = int(max(0, seconds))
-    hours, rest = divmod(seconds, 3600)
-    minutes, seconds = divmod(rest, 60)
-    return f'{hours}:{minutes:02d}:{seconds:02d}' if hours else f'{minutes}:{seconds:02d}'
-
-
-def _format_bytes(count: int) -> str:
-    for unit, size in (('GB', 1e9), ('MB', 1e6), ('kB', 1e3)):
-        if count >= size:
-            return f'{count / size:.1f} {unit}'
-    return f'{count} B'
 
 
 def _format_value(value: Optional[float]) -> str:
@@ -58,19 +40,23 @@ class DashboardController(QObject):
 
     # Pinning
 
+    def _track(self, key: str) -> str:
+        """Plot a database signal unless the key is tracked already. Returns an error or ''."""
+        connection = self._connection
+        if key in connection.session.signals.series:
+            return ''
+        message, _, signal = key.partition('.')
+        known = {info['key']: info for info in connection.database_signals}
+        if key not in known:
+            return f'{key} is not a database signal or a plotted signal'
+        connection.track_signal(message, signal, known[key]['unit'])
+        return ''
+
     @pyqtSlot(str, str, result=str)
     def pin_signal(self, key: str, style: str) -> str:
         """Pin a signal ('Message.Signal', or any tracked key) as 'gauge', 'number' or 'sparkline'; database
         signals are plotted while pinned. Returns an error or ''."""
-        connection = self._connection
-        tracker = connection.session.signals
-        if key not in tracker.series:
-            message, _, signal = key.partition('.')
-            known = {info['key']: info for info in connection.database_signals}
-            if key not in known:
-                return f'{key} is not a database signal or a plotted signal'
-            connection.track_signal(message, signal, known[key]['unit'])
-        return self._pin(Tile('signal', key, style))
+        return self._track(key) or self._pin(Tile('signal', key, style))
 
     @pyqtSlot(str, str, result=str)
     def pin_identifier(self, identifier: str, style: str) -> str:
@@ -105,11 +91,22 @@ class DashboardController(QObject):
             self.tiles_changed.emit()
             self.changed.emit()
 
-    def restore(self, entries: Any) -> None:
-        """Tiles from their saved form (a workspace)."""
-        self._tiles = TileSet.from_list(entries)
+    def restore(self, entries: Any) -> List[str]:
+        """Tiles from their saved form (a workspace), replacing the current ones; their database signals are plotted.
+        Returns problems: tiles left out because their signal is unknown."""
+        problems = []
+        tiles = TileSet()
+        for tile in TileSet.from_list(entries).tiles:
+            error = self._track(tile.key) if tile.kind == 'signal' else ''
+            if error:
+                problems.append(f'pinned tile: {error}')
+            else:
+                tiles.add(tile)
+        self._tiles = tiles
+        self._rates.clear()
         self.tiles_changed.emit()
         self.changed.emit()
+        return problems
 
     # Values
 
@@ -190,54 +187,7 @@ class DashboardController(QObject):
             result.append(entry)
         return result
 
-    # Database coverage
-
-    @pyqtProperty('QVariantMap', notify=changed)
-    def coverage(self) -> Dict[str, Any]:
-        """How much of the traffic the loaded database knows: known/total identifiers and frames, the shares in
-        percent (-1 without traffic or without a database) and the unknown identifiers with the most frames."""
-        database = self._connection.session.decoder.database
-        statistics = self._connection.session.statistics
-        ids, flags, counts, _ = statistics.columns()
-        frames = (flags & ERROR) == 0
-        known = database.identifiers().keys() if hasattr(database, 'identifiers') else ()
-        result = coverage(
-            ids[frames].tolist(), ((flags[frames] & EXTENDED) != 0).tolist(), counts[frames].tolist(), known
-        )
-        loaded = database is not None
-        return {
-            'loaded': loaded,
-            'known_ids': result.known_ids,
-            'total_ids': result.total_ids,
-            'id_share': result.id_share * 100 if loaded and result.id_share is not None else -1.0,
-            'traffic_share': result.traffic_share * 100 if loaded and result.traffic_share is not None else -1.0,
-            'unknown': [
-                {'id': f'{can_id:08X}' if extended else f'{can_id:03X}', 'extended': extended, 'count': count}
-                for can_id, extended, count in result.unknown[:UNKNOWN_LISTED]
-            ],
-            'unknown_count': len(result.unknown),
-        }
-
-    # Session totals
-
-    @pyqtProperty('QVariantMap', notify=changed)
-    def totals(self) -> Dict[str, Any]:
-        """Duration, frames, payload bytes and the peak frame rate of the session."""
-        session = self._connection.session
-        statistics = session.bus_statistics
-        start = session.start_time
-        now = self._connection.session_now()
-        duration = (now - start) if start is not None and now is not None else 0.0
-        frames = statistics.last.rx_total + statistics.last.tx_total
-        return {
-            'duration': _format_duration(duration),
-            'seconds': duration,
-            'frames': frames,
-            'bytes': statistics.total_bytes,
-            'bytes_text': _format_bytes(statistics.total_bytes),
-            'peak_rate': statistics.peak_rate,
-            'errors': statistics.error_frames,
-        }
+    # CAN FD
 
     @pyqtProperty(float, notify=changed)
     def brs_share(self) -> float:

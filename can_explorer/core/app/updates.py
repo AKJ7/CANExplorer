@@ -3,6 +3,7 @@ for the way this copy was installed, and installing it.
 
 | Installation | Detected by | Update |
 |---|---|---|
+| Microsoft Store | Runs inside an MSIX package (`GetCurrentPackageFullName`) | Not checked by the application: the Store updates it |
 | Windows setup | Frozen build next to an Inno Setup uninstaller (`unins000.exe`) | Runs the new setup silently over it; the setup restarts the application |
 | Linux snap | `$SNAP` | Not installed by the application: snapd updates snaps itself |
 | Linux AppImage | `$APPIMAGE` | Replaces the AppImage file and restarts |
@@ -35,7 +36,8 @@ CHECKSUMS = 'SHA256SUMS.txt'
 TIMEOUT = 15.0
 CHUNK = 256 * 1024
 
-WINDOWS_SETUP, APPIMAGE, DEB, SNAP, MACOS_APP, PORTABLE, SOURCE = (
+MICROSOFT_STORE, WINDOWS_SETUP, APPIMAGE, DEB, SNAP, MACOS_APP, PORTABLE, SOURCE = (
+    'microsoft-store',
     'windows-setup',
     'appimage',
     'deb',
@@ -45,6 +47,7 @@ WINDOWS_SETUP, APPIMAGE, DEB, SNAP, MACOS_APP, PORTABLE, SOURCE = (
     'source',
 )
 INSTALL_DESCRIPTIONS = {
+    MICROSOFT_STORE: 'Microsoft Store app',
     WINDOWS_SETUP: 'Windows installation',
     APPIMAGE: 'AppImage',
     DEB: 'Debian package',
@@ -169,9 +172,29 @@ def executable() -> Path:
     return Path(sys.executable if getattr(sys, 'frozen', False) else sys.argv[0]).resolve()
 
 
+APPMODEL_ERROR_NO_PACKAGE = 15700  # GetCurrentPackageFullName: the process has no package identity
+
+
+def in_msix_package() -> bool:
+    """Whether this process runs from an MSIX package, as copies installed from the Microsoft Store do."""
+    if sys.platform != 'win32':
+        return False
+    import ctypes
+    from ctypes import wintypes
+
+    length = wintypes.UINT(0)
+    try:
+        result = ctypes.windll.kernel32.GetCurrentPackageFullName(ctypes.byref(length), None)
+    except (AttributeError, OSError):  # Before Windows 8
+        return False
+    return result != APPMODEL_ERROR_NO_PACKAGE  # Packaged: ERROR_INSUFFICIENT_BUFFER for the empty buffer
+
+
 def installation_kind(environ: Optional[Dict[str, str]] = None, platform_name: Optional[str] = None) -> str:
     environ = os.environ if environ is None else environ
     platform_name = platform_name or sys.platform
+    if platform_name == 'win32' and in_msix_package():
+        return MICROSOFT_STORE
     if platform_name.startswith('linux') and environ.get('SNAP') and environ.get('SNAP_NAME'):
         return SNAP
     if platform_name.startswith('linux') and environ.get('APPIMAGE'):

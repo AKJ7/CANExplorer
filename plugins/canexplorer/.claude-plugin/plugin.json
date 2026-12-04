@@ -1,7 +1,7 @@
 {
   "name": "canexplorer",
   "description": "Skills for reverse-engineering CAN buses with the CANExplorer MCP server (can-mcp).",
-  "version": "1.11.1",
+  "version": "1.12.0",
   "homepage": "https://github.com/AKJ7/CANExplorer",
   "license": "MIT",
   "author": {

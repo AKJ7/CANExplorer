@@ -1,4 +1,4 @@
-"""The controllers of the monitoring features: dashboard tiles, coverage and totals; bus health alerts; limits, math
+"""The controllers of the monitoring features: dashboard tiles; bus health alerts; limits, math
 channels and the log overlay of the Signals view; the shared cursor, pause and click-through."""
 
 import math
@@ -52,7 +52,7 @@ async def replay(manager, qapp, tmp_path, data_dir):
     return connection, definition, path
 
 
-async def test_dashboard_tiles_coverage_and_totals(replay):
+async def test_dashboard_tiles(replay):
     connection, _, _ = replay
     dashboard = connection.dashboard
     assert dashboard.pin_signal('EngineData.EngineSpeed', 'gauge') == ''
@@ -66,13 +66,30 @@ async def test_dashboard_tiles_coverage_and_totals(replay):
     dashboard.set_style('id:7E8', 'gauge')
     dashboard.unpin('signal:EngineData.EngineSpeed')
     assert [(tile['ident'], tile['style']) for tile in dashboard.tiles] == [('id:7E8', 'gauge')]
-    coverage = dashboard.coverage
-    assert coverage['loaded'] and (coverage['known_ids'], coverage['total_ids']) == (1, 2)
-    assert coverage['unknown'] == [{'id': '7E8', 'extended': False, 'count': 200}]
-    connection._sample_bus_statistics()
-    totals = dashboard.totals
-    assert totals['frames'] == 400 and totals['bytes'] == 200 * 8 + 200 * 3 and totals['errors'] == 2
-    assert totals['duration'] == '0:01'  # A replay: the frames' clock stops at the last frame (1.995 s)
+
+
+async def test_restoring_tiles_and_limits_from_a_workspace(replay):
+    """Saved tiles plot their database signals; unknown signals and broken entries are reported, not restored."""
+    connection, _, _ = replay
+    problems = connection.dashboard.restore(
+        [
+            {'kind': 'signal', 'key': 'EngineData.EngineSpeed', 'style': 'gauge', 'minimum': 0, 'maximum': 8000},
+            {'kind': 'signal', 'key': 'Gone.Signal'},
+            {'kind': 'id', 'key': '7E8', 'style': 'sparkline'},
+            {'kind': 'nonsense', 'key': '1'},
+        ]
+    )
+    assert problems == ['pinned tile: Gone.Signal is not a database signal or a plotted signal']
+    assert 'EngineData.EngineSpeed' in connection.tracked_signals
+    assert [tile['ident'] for tile in connection.dashboard.tiles] == ['signal:EngineData.EngineSpeed', 'id:7E8']
+    assert connection.dashboard.tile_set.tiles[0].maximum == 8000
+
+    plot = connection.plot_view
+    problems = plot.restore_limits(
+        [{'key': 'A.B', 'low': 1, 'high': None}, {'key': 'C.D', 'low': 5, 'high': 1}, {'low': 'x'}, 'junk']
+    )
+    assert problems[0] == 'limits of C.D: the low limit is above the high limit' and len(problems) == 3
+    assert plot.limits_to_list() == [{'key': 'A.B', 'low': 1.0, 'high': None}]
 
 
 async def test_bus_health_alert_starts_a_recording(replay, tmp_path, monkeypatch):

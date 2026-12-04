@@ -313,6 +313,28 @@ class PlotView(QObject):
         self._emit()
         return ''
 
+    def limits_to_list(self) -> List[Dict[str, Any]]:
+        """The limit lines in their saved form (a workspace): key, low and high (None when not set)."""
+        return [{'key': key, 'low': low, 'high': high} for key, (low, high) in self._limits.items()]
+
+    def restore_limits(self, entries: Any) -> List[str]:
+        """Limit lines from their saved form, replacing the current ones. Returns problems with entries."""
+        self._limits = {}
+        problems = []
+        for entry in entries if isinstance(entries, list) else []:
+            try:
+                low, high = (None if entry.get(end) is None else float(entry[end]) for end in ('low', 'high'))
+                key = str(entry['key'])
+            except (KeyError, TypeError, ValueError, AttributeError):
+                problems.append(f'limits {entry!r}: not a limit')
+                continue
+            if low is not None and high is not None and low > high:
+                problems.append(f'limits of {key}: the low limit is above the high limit')
+            elif low is not None or high is not None:
+                self._limits[key] = (low, high)
+        self._emit()
+        return problems
+
     # Value tables: signals whose values have names are drawn as steps with the names
 
     def labels(self, key: str) -> Dict[float, str]:
@@ -504,27 +526,67 @@ class PlotView(QObject):
         """Show a signal in another chart (-1: a new chart of its own)."""
         if key not in self.tracker.series:
             return
-        target = self._charts[chart] if 0 <= chart < len(self._charts) else None
-        for existing in self._charts:
-            if key in existing:
-                existing.remove(key)
-        if target is None:
-            self._charts.append([key])
+        charts: List[Tuple[Optional[int], List[str]]] = [
+            (index, [other for other in existing if other != key]) for index, existing in enumerate(self._charts)
+        ]
+        if 0 <= chart < len(charts):
+            charts[chart][1].append(key)  # The chart keeps its scales: separate scales give the signal an axis
         else:
-            target.append(key)
-        self._charts = [existing for existing in self._charts if existing]
-        self._separate_scales.clear()
-        self._xy.clear()
+            charts.append((None, [key]))
+        self._set_charts(charts)
         self.layout_changed.emit()
+
+    def _set_charts(self, charts: List[Tuple[Optional[int], List[str]]]) -> None:
+        """New charts as (index of the chart they were, None for a new one; keys); empty ones are dropped. The
+        separate scales and X–Y settings stay with their charts."""
+        kept = [(old, keys) for old, keys in charts if keys]
+        self._separate_scales = {
+            new: self._separate_scales[old] for new, (old, _) in enumerate(kept) if old in self._separate_scales
+        }
+        self._xy = {new: self._xy[old] for new, (old, _) in enumerate(kept) if old in self._xy}
+        self._charts = [keys for _, keys in kept]
 
     def _tracked_changed(self) -> None:
         tracked = self.tracker.tracked
-        charts = [[key for key in chart if key in tracked] for chart in self._charts]
-        shown = {key for chart in charts for key in chart}
-        charts += [[key] for key in tracked if key not in shown]
-        self._charts = [chart for chart in charts if chart]
+        charts: List[Tuple[Optional[int], List[str]]] = [
+            (index, [key for key in chart if key in tracked]) for index, chart in enumerate(self._charts)
+        ]
+        shown = {key for _, chart in charts for key in chart}
+        charts += [(None, [key]) for key in tracked if key not in shown]
+        self._set_charts(charts)
         self.layout_changed.emit()
         self.readout_changed.emit()
+
+    def layout_to_list(self) -> List[Dict[str, Any]]:
+        """The charts in their saved form (a workspace): keys, separate scales (None: by the units) and X–Y."""
+        return [
+            {'keys': list(keys), 'separate_scales': self._separate_scales.get(index), 'xy': self._xy.get(index, False)}
+            for index, keys in enumerate(self._charts)
+        ]
+
+    def restore_layout(self, entries: Any) -> None:
+        """Charts from their saved form, after the signals are tracked: keys no longer tracked are left out, tracked
+        signals missing from it get charts of their own."""
+        tracked = set(self.tracker.tracked)
+        charts, separate, xy, shown = [], {}, {}, set()
+        for entry in entries if isinstance(entries, list) else []:
+            keys = entry.get('keys') if isinstance(entry, dict) else None
+            keys = (
+                [key for key in keys if isinstance(key, str) and key in tracked and key not in shown]
+                if isinstance(keys, list)
+                else []
+            )
+            if not keys:
+                continue
+            shown.update(keys)
+            if isinstance(entry.get('separate_scales'), bool):
+                separate[len(charts)] = entry['separate_scales']
+            if entry.get('xy'):
+                xy[len(charts)] = True
+            charts.append(keys)
+        charts += [[key] for key in self.tracker.tracked if key not in shown]
+        self._charts, self._separate_scales, self._xy = charts, separate, xy
+        self.layout_changed.emit()
 
     # Export
 
