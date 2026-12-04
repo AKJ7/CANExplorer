@@ -3,6 +3,10 @@
 <h1 align="center">CANExplorer</h1>
 
 <p align="center">
+  CANBus monitoring for the modern man!
+</p>
+
+<p align="center">
   <a href="https://github.com/AKJ7/CANExplorer/actions/workflows/build.yaml"><img src="https://github.com/AKJ7/CANExplorer/actions/workflows/build.yaml/badge.svg?branch=develop" alt="Build"></a>
   <a href="https://github.com/AKJ7/CANExplorer/actions/workflows/docs.yaml"><img src="https://github.com/AKJ7/CANExplorer/actions/workflows/docs.yaml/badge.svg?branch=develop" alt="Docs"></a>
   <a href="https://github.com/AKJ7/CANExplorer/releases/latest"><img src="https://img.shields.io/github/v/release/AKJ7/CANExplorer" alt="Latest release"></a>
@@ -18,7 +22,6 @@
 </p>
 
 <p align="center">
-  CANBus monitoring for the modern man!<br><br>
   Monitor, analyse, diagnose, simulate and test <b>CAN</b>, <b>CAN FD</b> and <b>LIN</b> buses — on Linux,
   Windows and macOS, with any adapter python-can supports, or without hardware on a virtual bus.
 </p>

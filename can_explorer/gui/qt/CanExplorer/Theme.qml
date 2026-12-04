@@ -341,8 +341,10 @@ QtObject {
     readonly property int titleSize: 17
     readonly property int valueSize: 26
 
+    // `color` may be a color or a colour string such as "#e74c3c" (e.g. a model role): strings have no r/g/b
     function alpha(color, opacity) {
-        return Qt.rgba(color.r, color.g, color.b, opacity)
+        const c = Qt.color(color)
+        return Qt.rgba(c.r, c.g, c.b, opacity)
     }
 
     // WCAG relative luminance of a colour

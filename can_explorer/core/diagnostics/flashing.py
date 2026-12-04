@@ -14,7 +14,7 @@ import time
 import zlib
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Awaitable, Callable, Dict, List, Optional, Tuple
+from typing import Any, Awaitable, Callable, Dict, List, Optional, Sequence, Tuple
 
 from can_explorer.core.bus.frames import parse_hex_bytes
 from can_explorer.core.diagnostics.uds import (
@@ -257,6 +257,10 @@ class FlashOptions:
     # encode(data, address) -> bytes. The schemes are manufacturer specific, so they are the user's own code.
     encode: Optional[Callable[[bytes, int], bytes]] = None
     encoded_size: bool = False  # RequestDownload memorySize: the encoded size instead of the segment's size
+    # Signed images (core/security/image_signing.py): the image's signature, sent by `signature` steps, and the
+    # certificates or public keys a `verify-local` step checks it against before anything is erased
+    image_signature: Optional[Any] = None
+    trusted: Sequence[Any] = ()
 
 
 def load_encoder(path: str | Path) -> Callable[[bytes, int], bytes]:
@@ -289,6 +293,8 @@ STEP_KINDS = (
     'check',
     'reset',
     'wait',
+    'signature',
+    'verify-local',
 )
 
 
@@ -376,6 +382,19 @@ def check_sequence(steps: List[Dict[str, Any]]) -> None:
             seconds = step.get('seconds')
             if not isinstance(seconds, (int, float)) or isinstance(seconds, bool) or not 0 <= seconds <= 600:
                 raise SequenceError(f'{where}: seconds must be 0-600')
+        elif kind == 'signature':
+            if (step.get('routine') is None) == (step.get('did') is None):
+                raise SequenceError(f'{where}: send the signature with a "routine" or a "did" (one of them)')
+            if step.get('routine') is not None:
+                _number(step['routine'], f'{where} routine', 0xFFFF)
+                _number(step.get('control', 1), f'{where} control', 0xFF)
+            else:
+                _number(step['did'], f'{where} did', 0xFFFF)
+            for name in ('prefix', 'suffix'):
+                try:
+                    parse_hex_bytes(str(step.get(name, '')))
+                except ValueError as e:
+                    raise SequenceError(f'{where} {name}: {e}') from None
         elif kind == 'program' and step.get('erase_routine') is not None:
             _number(step['erase_routine'], f'{where} erase_routine', 0xFFFF)
 
@@ -422,6 +441,12 @@ def _step_name(step: Dict[str, Any]) -> str:
         return f'Request {step["payload"]}{everyone}'
     if kind == 'write_did':
         return f'Write DID 0x{_number(step["did"], "did", 0xFFFF):04X}'
+    if kind == 'signature':
+        if step.get('routine') is not None:
+            return f'Send the signature (routine 0x{_number(step["routine"], "routine", 0xFFFF):04X})'
+        return f'Send the signature (DID 0x{_number(step["did"], "did", 0xFFFF):04X})'
+    if kind == 'verify-local':
+        return 'Verify the image signature'
     if kind == 'reset':
         return 'ECU reset'
     if kind == 'wait':
@@ -504,6 +529,26 @@ class FlashJob:
     async def run(self, client: UdsClient, functional=None) -> None:
         """Run the steps; raises UdsError (or a transport error) at the first failing step. `functional` (a
         FunctionalUdsClient) receives the functional steps; without one they go to this ECU only."""
+        from can_explorer.core.security import security_policy
+
+        try:
+            security_policy.require(security_policy.FLASH)
+        except security_policy.PolicyRefused as e:
+            self.error = str(e)
+            for step in self.steps:
+                step.status = 'skipped'
+            self._changed()
+            raise UdsError(str(e)) from e
+        refusal = self._verify_locally()
+        if refusal:
+            self.error = refusal
+            for step, _spec, _segment, action in self._plan:
+                if action == 'verify-local':
+                    step.status, step.detail = 'failed', refusal
+                else:
+                    step.status = 'skipped'
+            self._changed()
+            raise UdsError(refusal)
         self.started = time.monotonic()
         keep_alive: Optional[SessionKeepAlive] = None
         try:
@@ -532,6 +577,26 @@ class FlashJob:
     @staticmethod
     async def _noop() -> None:
         return None
+
+    def _verify_locally(self) -> str:
+        """Why a `verify-local` step refuses the image ('' when there is none, or the signature verifies): checked
+        before the first step, so a tampered image is refused before anything is erased."""
+        if not any(action == 'verify-local' for _step, _spec, _segment, action in self._plan):
+            return ''
+        from can_explorer.core.security import image_signing
+
+        signature = self.options.image_signature
+        if signature is None:
+            return 'The sequence verifies the image signature, but no signature was given'
+        result = image_signing.verify_image(self.image, signature, self.options.trusted)
+        if not result.ok:
+            return f'Image signature refused: {result.reason}'
+        for step, _spec, _segment, action in self._plan:
+            if action == 'verify-local':
+                step.detail = f'signed by {result.subject}' if result.subject else 'signature verified'
+                if result.reason:
+                    step.detail += f' ({result.reason})'
+        return ''
 
     def _action(self, client, functional, step: FlashStep, spec, segment, action) -> Awaitable:
         options = self.options
@@ -571,6 +636,21 @@ class FlashJob:
             return client.write_data_by_identifier(
                 _number(spec['did'], 'did', 0xFFFF), parse_hex_bytes(str(spec.get('data', '')))
             )
+        if action == 'verify-local':
+            return self._noop()  # Checked before the first step
+        if action == 'signature':
+            signature = options.image_signature
+            if signature is None:
+                raise UdsError('The sequence sends the image signature, but no signature was given')
+            record = (
+                parse_hex_bytes(str(spec.get('prefix', '')))
+                + bytes(signature.signature)
+                + parse_hex_bytes(str(spec.get('suffix', '')))
+            )
+            if spec.get('routine') is not None:
+                routine = _number(spec['routine'], 'routine', 0xFFFF)
+                return client.routine_control(_number(spec.get('control', 1), 'control', 0xFF), routine, record)
+            return client.write_data_by_identifier(_number(spec['did'], 'did', 0xFFFF), record)
         if action == 'reset':
             return client.ecu_reset(_number(spec.get('type', 1), 'type', 0x7F))
         if action == 'wait':

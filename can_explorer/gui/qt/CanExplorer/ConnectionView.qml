@@ -32,6 +32,7 @@ ColumnLayout {
      .concat(connection.is_lin ? [{ key: "lin", title: qsTr("LIN Schedule"), icon: "⏱" }] : [])
      .concat(connection.can_transmit ? [{ key: "simulation", title: qsTr("Simulation"), icon: "▶" }] : [])
      .concat(connection.can_transmit ? [{ key: "restbus", title: qsTr("Restbus"), icon: "⤭" }] : [])
+     .concat(connection.can_transmit ? [{ key: "bench", title: qsTr("Stimulus & faults"), icon: "⚡" }] : [])
      .concat(connection.can_transmit ? [{ key: "tests", title: qsTr("Tests"), icon: "✓" }] : [])
     // What each view is doing, for the mark after it in the sidebar: { key: { status, text } } with status "ok"
     // (running), "warning" or "error" (StatusDot). Kept apart from `pages`, so a change does not rebuild the list.
@@ -72,6 +73,10 @@ ColumnLayout {
             mark("simulation", "ok", qsTr("Simulation running"))
         if (connection.restbus && connection.restbus.running)
             mark("restbus", "ok", qsTr("Restbus running"))
+        if (connection.bench && connection.bench.manipulation_active)
+            mark("bench", "warning", qsTr("Fault injection active"))
+        else if (connection.bench && connection.bench.generators_running)
+            mark("bench", "ok", qsTr("Generators running"))
         const tests = connection.tests
         if (tests && tests.running)
             mark("tests", "ok", qsTr("Running %1").arg(tests.running_case))
@@ -79,7 +84,7 @@ ColumnLayout {
             mark("tests", "error", qsTr("Last run failed"))
         return activity
     }
-    readonly property var pageKeys: ["dashboard", "trace", "overview", "signals", "health", "reverse", "diagnostics", "obd", "flash", "uds-scan", "xcp", "gmlan", "tp20", "j1850", "j1939", "canopen", "lin", "simulation", "restbus", "tests", "media", "security"]
+    readonly property var pageKeys: ["dashboard", "trace", "overview", "signals", "health", "reverse", "diagnostics", "obd", "flash", "uds-scan", "xcp", "gmlan", "tp20", "j1850", "j1939", "canopen", "lin", "simulation", "restbus", "bench", "tests", "media", "security"]
     property string page: "dashboard"
     readonly property string pageTitle: (pages.find(item => item.key === page) || pages[0]).title
     readonly property bool tablePage: page === "trace" || page === "overview"
@@ -364,6 +369,26 @@ ColumnLayout {
         }
     }
 
+    // Fault injection changes the frames this connection sends: said on every page while it does
+    Rectangle {
+        visible: !!root.connection.bench && root.connection.bench.manipulation_active
+        Layout.fillWidth: true
+        implicitHeight: 30
+        radius: 6
+        color: Theme.danger
+        Label {
+            anchors.centerIn: parent
+            color: "white"
+            font.bold: true
+            text: qsTr("Fault injection is active: the frames this connection sends are being changed")
+        }
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.page = "bench"
+        }
+    }
+
     StackLayout {
         currentIndex: root.pageKeys.indexOf(root.page)
         Layout.fillWidth: true
@@ -555,6 +580,15 @@ ColumnLayout {
                 anchors.fill: parent
                 active: root.connection.can_transmit
                 sourceComponent: RestbusView {
+                    connection: root.connection
+                }
+            }
+        }
+        Card {
+            Loader {
+                anchors.fill: parent
+                active: root.connection.can_transmit
+                sourceComponent: BenchView {
                     connection: root.connection
                 }
             }

@@ -502,6 +502,52 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
         return service.oem_token_providers()
 
     @mcp.tool(
+        name='offline_tickets',
+        title='List offline tickets',
+        description='List the offline tickets kept in the Security Manager key store (optionally of one key server): '
+        'tickets a key server signed so that SecOC keys, a 0x29 certificate and its delegated proving key can be used '
+        'without network until they expire. Returns issuer, subject, validity, uses, scope, roles and capabilities, '
+        'plus the state of each key server (closed = asked, open = not asked after repeated failures). Metadata only: '
+        'never the ticket or its keys. Read-only.',
+    )
+    async def offline_tickets_tool(server: str = '') -> Dict[str, Any]:
+        return service.offline_tickets(server)
+
+    @mcp.tool(
+        name='security_addons',
+        title='List security add-ons',
+        description='List the installed security add-ons (entry point can_explorer.security_addons): name, vendor, '
+        'version, add-on API version, capabilities, the package they came from, the installer and the signature '
+        'state; and the add-ons refused, with the reason. No secrets. Loading an add-on runs its code.',
+    )
+    async def security_addons_tool() -> Dict[str, Any]:
+        return service.security_addons()
+
+    @mcp.tool(
+        name='verify_image',
+        title='Verify a flash image signature',
+        description='Check the detached signature (.sig.json, default: next to the image) of a flash image (Intel '
+        'HEX, S-record or binary at base_address, hex) against trusted certificates (a Security Manager entry or a '
+        'PEM file; empty: only the certificate in the signature). Returns ok, the reason, the scheme, the digest and '
+        'the signer certificate subject. Read-only.',
+    )
+    async def verify_image_tool(
+        image: str, signature: str = '', trusted: str = '', base_address: str = '0'
+    ) -> Dict[str, Any]:
+        return service.verify_image(image, signature, trusted, base_address)
+
+    @mcp.tool(
+        name='security_policy',
+        title='Show the action policy',
+        description="Show the Security Manager's action policy: which actions (flash, coding, secoc-send, "
+        'gateway-unlock, UDS services such as 0x2E) a security profile or key server restricts to which roles or '
+        'scopes, and whether the signed-in user may run each now (with the missing role when not). No tokens. '
+        'Read-only.',
+    )
+    async def security_policy_tool() -> Dict[str, Any]:
+        return service.security_policy()
+
+    @mcp.tool(
         name='request_oem_token',
         title='Request OEM access token',
         description='Request a diagnostic access token for a vehicle from an OEM right-to-repair portal through a '
@@ -1244,6 +1290,19 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
     if service.can_control:
 
         @mcp.tool(
+            name='sign_image',
+            title='Sign a flash image',
+            description="Sign a flash image with the Security Manager's key: a client certificate entry or "
+            "'profile:<name>' (a PKCS#11 token, a key server or an add-on), scheme ecdsa-sha256, ed25519, "
+            'rsa-pss-sha256 or, where available, the post-quantum ml-dsa-44/65/87; writes the detached signature file (default: the image name + .sig.json). Returns the '
+            'file, the digest and the certificate subject, never key material.' + CONTROL_TIER,
+        )
+        async def sign_image(
+            image: str, key: str, scheme: str = 'ecdsa-sha256', output: str = '', base_address: str = '0'
+        ) -> Dict[str, Any]:
+            return service.sign_image(image, key, scheme, output, base_address)
+
+        @mcp.tool(
             name='xcp_write',
             title='Write a calibration value',
             description='Write an A2L characteristic over XCP/CCP and read it back: value is a number, a verbal '
@@ -1737,4 +1796,7 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
             'offset of the best match.'
         )
 
+    from can_explorer.mcp.bench_tools import register_bench_tools
+
+    register_bench_tools(mcp, service)
     return mcp

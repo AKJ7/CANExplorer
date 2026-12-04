@@ -47,7 +47,7 @@ GMLAN_SINGLE_WIRE_HIGH_SPEED = 83_333
 # python-can backends whose can.Bus accepts a single_wire option to switch the transceiver
 SINGLE_WIRE_INTERFACES = frozenset({'kvaser'})
 # LIN adapters with a vendor API (core/interfaces/lin_adapter.py): they take the LIN baud rate as their bitrate
-LIN_ADAPTER_INTERFACES = frozenset({'plin', 'kvaser_lin', 'vector_lin'})
+LIN_ADAPTER_INTERFACES = frozenset({'plin', 'kvaser_lin', 'vector_lin', 'tosun_lin'})
 
 
 def _queue_socketcand_frames(bus, text: str, convert) -> str:

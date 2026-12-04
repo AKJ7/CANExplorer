@@ -1,6 +1,7 @@
 import asyncio
 import os
 import struct
+import sys
 import uuid
 
 import can
@@ -129,7 +130,18 @@ def test_entries(security, certificates):
     assert 'The SCI is 16 hex digits' in security.add_macsec_sa('Zone', KEY.hex(), 'nope')
     assert security.add_macsec_sa('Zone', KEY.hex(), '00:11:22:33:44:55:00:01') == ''
     rows = {row['name']: row for row in security.entries}
+    assert rows['ESP']['details'] == 'SPI 0x00001000 · aes-gcm'
     assert [row['purpose'] for row in security.entries] == ['secoc', 'tls-client', 'tls-ca', 'ipsec', 'macsec']
+    assert security.add_ipsec_sa('AH', '0x2000', 'null', '', 'hmac-sha256-128', KEY.hex(), 'ah', True, 16) == ''
+    assert security.add_ipsec_sa('GCM8', '0x3000', 'aes-gcm', (KEY + b'salt').hex(), 'none', '', 'esp', False, 8) == ''
+    assert security.add_macsec_sa('XPN', KEY.hex(), '', 'zz', '') == 'The SSCI is 8 hex digits, e.g. 00000001'
+    assert security.add_macsec_sa('XPN', KEY.hex(), '', '00000001', bytes(12).hex()) == ''
+    extra = {row['name']: row['details'] for row in security.entries}
+    assert extra['AH'] == 'AH SPI 0x00002000 · hmac-sha256-128 · ESN'
+    assert extra['GCM8'] == 'SPI 0x00003000 · aes-gcm (8-byte ICV)'
+    assert extra['XPN'] == 'SCI any · gcm-aes-xpn-128 · SSCI 00000001'
+    for name in ('AH', 'GCM8', 'XPN'):
+        security.remove(name)
     assert rows['Powertrain']['details'] == 'for EngineData, 0x12 · algorithm from the ARXML'
     assert rows['Tester']['kind'] == 'TLS client certificate' and rows['Tester']['details'].startswith(
         'CN=Tester · expires '
@@ -242,11 +254,11 @@ async def test_doip_tls_entries(security, qapp):
         options = {'host': '127.0.0.1', 'port': 1, 'tls': True, 'tls_trusted': 'Missing', 'tls_client': ''}
         assert security.create('pw', 'pw') == ''
         assert doip.connect_entity(options) == "No key store entry named 'Missing'"
-        # The simulated entity never uses TLS, whatever is chosen
+        # The simulated entity serves TLS with its own CA, which is trusted instead of the chosen entry
         assert doip.connect_entity({**options, 'host': SIMULATED}) == ''
         await wait_until(lambda: not doip.busy)
         assert doip.is_open, [entry['text'] for entry in doip.log]  # Why the connection failed
-        assert 'TLS' not in doip.connection_text
+        assert doip.connection_text.endswith('TLS, entity verified')
     finally:
         doip.shutdown()
         await asyncio.sleep(0.05)
@@ -1053,3 +1065,169 @@ def test_security_manager_dialog_oem_form_loads_and_adds(qapp, tmp_path, monkeyp
         dialog.deleteLater()
     finally:
         manager.close_all()
+
+
+async def test_prepare_for_offline_use_and_policy(security, qapp, monkeypatch):
+    """A key server prepared for offline use: the ticket is fetched in the background, listed with its validity
+    (never its material), answers once the server is gone; the action policy shows what the user may do; the MCP
+    tools return metadata only."""
+    import threading
+    from http.server import ThreadingHTTPServer
+
+    from cryptography.hazmat.primitives import serialization
+
+    from can_explorer.mcp.service import CanService
+    from tests.unit.core.security import test_offline_tickets as tickets_test
+
+    key, certificate = tickets_test.signer('ed25519')
+
+    tickets_test.TicketServer.key = key
+    tickets_test.TicketServer.certificate_pem = certificate.public_bytes(serialization.Encoding.PEM).decode()
+    tickets_test.TicketServer.requests = []
+    server = ThreadingHTTPServer(('127.0.0.1', 0), tickets_test.TicketServer)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{server.server_address[1]}'
+    previous_store = keystore.default_store()
+    try:
+        assert security.create('pw', 'pw') == ''
+        options = {'url': url, 'auth': 'token', 'token': 'bearer-s3cr3t', 'retries': 0, 'timeout': 2}
+        assert 'Unknown action' in security.add_oauth_key_server('Keys', {**options, 'actions': '{"reboot": []}'})
+        assert security.add_oauth_key_server('Keys', {**options, 'actions': '{"flash": ["flash"]}'}) == ''
+        [row] = security.security_profiles
+        assert row['key_server'] and row['state'] == 'closed' and row['offline_until'] == ''
+        assert security.policy == [
+            {
+                'action': 'flash',
+                'allowed': False,
+                'reason': 'flash is not allowed: Keys requires role:flash (no roles known: sign in or fetch a ticket)',
+            }
+        ]
+        assert 'not a duration' in security.prepare_offline('Keys', {'valid_for': '3 days'})
+        assert "No security profile named 'Nope'" in security.prepare_offline('Nope', {})
+        assert security.prepare_offline('Keys', {'pdus': 'SecuredStatus', 'valid_for': 'P1D'}) == ''
+        assert security.offline['status'] == 'fetching'
+        await wait_until(lambda: security.offline.get('status') == 'done', timeout=5)
+        [ticket] = security.offline_tickets
+        assert ticket['server'] == 'Keys' and ticket['valid'] and ticket['scope'] == {'pdus': ['SecuredStatus']}
+        assert security.security_profiles[0]['offline_until'] == ticket['valid_until']
+        assert security.policy[0]['allowed']  # The ticket carries the role
+        settings = security.key_server_settings['Keys']
+        assert settings['ticket_signer'] and settings['retries'] == '0'
+        assert security.update_key_server('Keys', {'timeout': 3, 'retries': 1, 'actions': ''}) == ''
+        assert security.policy == []
+
+        # MCP: metadata only
+        keystore.set_default_store(security.store)
+        answer = CanService.__new__(CanService).offline_tickets()
+        text = repr(answer)
+        assert answer['tickets'][0]['id'] == 'T-1' and answer['key_servers'] == {'Keys': 'closed'}
+        assert tickets_test.SECOC_KEY.hex() not in text and 'bearer-s3cr3t' not in text and 'PRIVATE' not in text
+        assert CanService.__new__(CanService).security_policy() == {'profiles': {}, 'actions': []}
+
+        # The server goes away: the ticket answers
+        server.shutdown()
+        server.server_close()
+        future = security.profiles.submit('secoc_key', 'SecuredStatus', 18)
+        assert await asyncio.wrap_future(future) == (tickets_test.SECOC_KEY, '')
+        assert security.remove_ticket(ticket['entry']) == ''
+        assert security.offline_tickets == []
+        security.dismiss_offline()
+        assert security.offline == {}
+    finally:
+        keystore.set_default_store(previous_store)
+        try:
+            server.shutdown()
+            server.server_close()
+        except OSError:
+            pass
+
+
+def test_freshness_modes_per_pdu_managers_add_ons_and_she_keys(qapp, tmp_path, monkeypatch):
+    """Multi-master trip/reset and the complete freshness value, kept across starts; PDUs with their own manager
+    (one from an add-on); the add-ons with their provenance and the signed-only switch; SHE key entries."""
+    import importlib.metadata
+
+    from PyQt6.QtCore import QSettings
+
+    from can_explorer.core.databases.decoding import FrameDecoder
+    from can_explorer.core.security import freshness
+    from tests.unit.core.security import test_security_addon as addon_test
+
+    site = tmp_path / 'site-packages'
+    site.mkdir()
+    addon_test.install_distribution(site)
+    monkeypatch.syspath_prepend(str(site))
+    monkeypatch.setattr(freshness, 'REGISTRY', freshness.FreshnessRegistry())
+    try:
+        settings = QSettings(str(tmp_path / 'settings.ini'), QSettings.Format.IniFormat)
+        security = SecurityController(KeyStore(tmp_path / 'keys.json', scrypt_cost=16), settings)
+        [addon] = security.security_addons
+        assert addon['name'] == 'Example add-on' and addon['refused'] == '' and addon['signature'] == 'unsigned'
+        assert 'example-counter' in security.freshness_managers
+        assert 'Example add-on' in [profile['name'] for profile in security.security_profiles]
+        decoder = FrameDecoder()
+        security.attach(decoder)
+
+        assert 'write the synchronisation PDU' in security.set_trip_reset({'masters': 'no colon'})
+        assert 'managed by two masters' in security.set_trip_reset({'masters': 'SyncA: Engine; SyncB: Engine'})
+        assert (
+            security.set_trip_reset({'trip_bits': 8, 'reset_bits': 8, 'masters': 'SyncA: Engine; SyncB: Brake'}) == ''
+        )
+        assert isinstance(decoder.secoc.freshness, freshness.MultiMasterTripResetFreshness)
+        assert security.trip_reset_masters == 'SyncA: Engine; SyncB: Brake'
+        restored = SecurityController(KeyStore(tmp_path / 'keys.json', scrypt_cost=16), settings)
+        assert restored.trip_reset_masters == 'SyncA: Engine; SyncB: Brake'
+
+        assert 'list' in security.set_complete_freshness({'out_of_sequence': 'other'})
+        assert security.set_complete_freshness({'trip_bits': 8, 'message_bits': 16, 'out_of_sequence': 'window'}) == ''
+        assert security.freshness_mode == 'complete' and security.trip_reset_masters == ''
+        assert isinstance(decoder.secoc.freshness, freshness.CompleteFreshness)
+        assert security.complete_freshness['out_of_sequence'] == 'window'
+
+        assert 'no freshness manager named' in security.set_freshness_assignments('Status = nothing')
+        assert 'write PDU = manager' in security.set_freshness_assignments('Status')
+        assert security.set_freshness_assignments('Status = example-counter\nSync = trip-reset') == ''
+        manager = decoder.secoc.freshness
+        assert isinstance(manager, freshness.PerPduFreshness) and isinstance(
+            manager.default, freshness.CompleteFreshness
+        )
+        assert sorted(manager.assignments) == ['Status', 'Sync']
+        assert SecurityController(KeyStore(tmp_path / 'keys.json', scrypt_cost=16), settings).freshness_assignments == (
+            'Status = example-counter\nSync = trip-reset'
+        )
+
+        assert security.create('pw', 'pw') == ''
+        security.set_require_signed_addons(True)
+        assert security.require_signed_addons
+        [refused] = security.security_addons
+        assert refused['refused'] == 'not loaded: signature unsigned'
+        assert 'example-counter' not in security.freshness_managers
+        assert 'Example add-on' not in [profile['name'] for profile in security.security_profiles]
+        security.set_require_signed_addons(False)
+        assert security.security_addons[0]['refused'] == ''
+
+        assert 'A SHE key has 16 bytes' in security.add_she_key('Bad', '00', 4, '', '0')
+        assert security.add_she_key('Master', '00' * 16, 1, '', '0x02') == ''
+        entry = next(e for e in security.entries if e['name'] == 'Master')
+        assert entry['kind'] == 'SHE key' and entry['details'] == 'slot 0x1 · any UID · counter 0'
+    finally:
+        sys.modules.pop('example_security_addon', None)
+        importlib.invalidate_caches()
+
+
+def test_signed_security_report(manager, certificates, tmp_path):
+    from can_explorer.core.security import compliance_report
+
+    security = manager.security
+    assert security.create('pw', 'pw') == ''
+    assert security.add_tls_client('Tester', certificates['client'], certificates['key'], 'key password') == ''
+    assert 'ecdsa-sha256' in security.report_schemes
+    url = QUrl.fromLocalFile(str(tmp_path / 'session-report'))
+    status = security.export_report(url, 'Tester', 'ecdsa-sha256')
+    assert status == 'Wrote the signed report session-report.json and its view session-report.html'
+    document = compliance_report.load(tmp_path / 'session-report.json')
+    assert compliance_report.verify(document).ok  # The fixture's client certificate is self-signed
+    actions = [record['action'] for record in document['report']['audit']['records']]
+    assert {'create key store', 'add entry'} <= set(actions)
+    assert (tmp_path / 'session-report.html').read_text().startswith('<!DOCTYPE html>')
+    assert security.export_report(url, 'Missing', 'ecdsa-sha256').startswith('Could not write the report')

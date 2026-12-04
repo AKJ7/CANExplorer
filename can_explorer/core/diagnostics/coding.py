@@ -151,6 +151,13 @@ class CodingRecord:
         return bytes(await client.read_data_by_identifier(self.identifier))
 
     async def write(self, client, data: bytes) -> None:
+        """Write the record (refused when the action policy does not allow coding)."""
+        from can_explorer.core.security import security_policy
+
+        try:
+            security_policy.require(security_policy.CODING)
+        except security_policy.PolicyRefused as e:
+            raise CodingError(str(e)) from e
         if self.protocol == 'kwp':
             await client.write_local_identifier(self.identifier, bytes(data))
         else:

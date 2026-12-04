@@ -8,6 +8,149 @@ development stages are listed by date and commit, newest first.
 
 ## [Unreleased]
 
+### Added
+
+- **TOSUN interfaces** (experimental): `tosun` for CAN and CAN FD and `tosun_lin` for LIN on TOSUN devices (TC1011,
+  TC1013, TC1016, TC1034, TC1026 …) through TOSUN's libTSCAN, on Windows and Linux. Written from TOSUN's own Python
+  binding (`tscan.lib`) and LIN demo; found when `tscan.lib` is installed or through `CANEXPLORER_TOSUN`. Detect
+  lists the devices' channels, `--check-interfaces` reports the library as optional. Listen only uses the
+  controller's *ACK off* mode, and a LIN `@slave` channel only listens, because libTSCAN documents nothing else. New
+  page *Coming from TSMaster*.
+- **Signal generators**: constant, steps, ramp, sine, square, triangle, sawtooth, seeded random (uniform, Gaussian)
+  and table waveforms on database signals or simulation variables, with values clamped to the signal range (and
+  counted). On the new *Stimulus & faults* page, in simulation scripts (`self.generate`), test scripts
+  (`t.generate`) and over MCP (`start_generator`). Recorded signals replay as stimulus (`t.replay_signals`,
+  `replay_signals`).
+- **FMI co-simulation**: FMI 2.0 and 3.0 co-simulation FMUs run as simulation nodes (`FmuNode`), with inputs from
+  received signals or variables, outputs sent in their messages, the mapping checked against the model description
+  and the database, and overruns counted. Needs the new `fmi` extra (FMPy); also `fmu_start` over MCP.
+- **Fault injection**: rules that drop, delay, slow down, burst, duplicate or reorder the frames a connection sends,
+  or set, offset or freeze a signal, flip bits or change the length; selected by identifiers or message, every n-th
+  frame or with a seeded probability, with time and condition triggers and live counters. A red banner shows while
+  rules are active, rules from a workspace come back disabled, and recordings get a `.manipulations.csv` list of the
+  changed frames. Also `t.manipulate(...)` (removed at the end of a test case, also on failure) and
+  `add_manipulation` over MCP.
+- **Breaking E2E and SecOC on purpose**: restbus messages with E2E (profiles 2, 5, 22) or SecOC can be sent with a
+  frozen or skipping counter, a wrong CRC or Data ID, a repeated freshness value, or a corrupted or truncated MAC,
+  each computed correctly first and then broken in exactly that way.
+- **AUTOSAR NM node**: the CanNm state machine (bus sleep, repeat message, normal operation, ready sleep, prepare bus
+  sleep) with its timers, on the *Stimulus & faults* page, as `NmNode` in simulation scripts (controlled by a shared
+  variable), `t.nm_node` in test scripts and `nm_start` over MCP.
+- **Calibration without an ECU**: an A2L with an Intel HEX, S-record or binary image in the XCP/CCP page (**Open
+  image (offline)…**) or over MCP (`offline_*`): every editor, limit and dataset works on the image, characteristics
+  outside it are listed, changes can be undone, and the image is saved in its own format with only the changed
+  records rewritten. Two images compare by characteristic.
+- **CDFX datasets**: ASAM CDF 2.x files load and compare like JSON and DCM (values, axes, units, maturity and
+  history), and values can be written into an existing CDFX file keeping everything else. New CDFX files are not
+  created, because the CDF schema is not public.
+- **Map area edits and views**: set, add, multiply, interpolate and smooth an area of a curve or map within the A2L
+  limits, with undo, and a line and 3D view next to the grid.
+- **Measurement and calibration in one MF4**: a calibration session's measurements and changes recorded with times
+  into one MF4 file (`CalibrationSession.start_recording`/`save_recording`, `xcp_record` over MCP).
+
+- **PyPI package.** Releases are published to PyPI as
+  [`canexplorer-full`](https://pypi.org/project/canexplorer-full/): `uv tool install canexplorer-full` (or
+  `pipx install canexplorer-full`) installs the application and every command, and an MCP client can start
+  `uvx --from canexplorer-full can-mcp`. The workflow `publish.yaml` builds and checks the sdist and
+  the wheel, starts every command from a clean install and publishes with Trusted Publishing on tags (TestPyPI for
+  manual runs). See [Installation](https://akj7.github.io/CANExplorer/getting-started/installation/#from-pypi).
+- **Microsoft Store package**: the Windows build also makes an MSIX package (`packaging/installer.py --formats msix`,
+  artifact `canexplorer-msix-<version>`), unsigned because the Store signs it, with the command line alias
+  `canexplorer.exe`. The release workflow installs a test-signed copy and checks its interfaces, and submits stable
+  releases to Partner Center with the Microsoft Store CLI once it is set up (repository variables and secrets, see
+  *Packaging → Microsoft Store*). A copy installed from the Store leaves updates to the Store: it never checks
+  GitHub, and the update dialog and preferences say so.
+- **Security Manager: offline tickets.** **Offline…** next to a key server fetches a ticket for the VINs, ECUs,
+  SecOC PDUs and capabilities a job needs (12 h to 7 days); when the server cannot be reached, the ticket answers
+  SecOC keys, the 0x29 tester certificate and its delegated proving key, and challenge-response proofs until it
+  expires. Tickets are JWS/JWT signed with ES256 or EdDSA only (`none`, HMAC, RSA and `crit` headers refused),
+  checked against the server's ticket-signing certificate pinned on first fetch, kept encrypted (key store purpose
+  `offline-ticket`), shown with *offline until …*, announced a day before they expire, and every use is an
+  `offline-use` audit record. New key server endpoints `POST /tickets` and `GET /tickets/signer`.
+  `core/security/offline_tickets.py`.
+- **Security Manager: key servers that never freeze the application.** Requests run on a small pool
+  (`core/security/key_server_io.py`); per key server a timeout and retries with exponential backoff and jitter on
+  network errors, 5xx and 429 (`Retry-After` honoured), and a circuit breaker (not asked for 30 s after three
+  failures, shown as *unreachable*). Seed/key, signatures and challenge-response proofs of profiles are awaited off
+  the event loop; SecOC keys are fetched ahead when a connection starts.
+- **Security Manager: roles and action policy.** A key server's action policy maps `flash`, `coding`, `secoc-send`,
+  `gateway-unlock` and UDS services (`0x2E`, …) to the roles or scopes allowing them; roles come from the OAuth
+  access/ID token (configurable claim) and from offline tickets. A refused action stops with the missing role and is
+  recorded in the audit log. No policy, no restriction. `core/security/security_policy.py`.
+- **MCP tools `offline_tickets` and `security_policy`** (read-only, metadata only).
+- **Security add-ons**: one installable package with everything manufacturer specific (entry point
+  `can_explorer.security_addons`, add-on API 1.0 with a version check): SecOC keys, authenticators and named
+  freshness managers, seed/key, 0x29 certificates and proofs, session keys, OEM portal tokens and gateway unlocks,
+  roles for the action policy, image signature containers and SHE updates. The Security Manager lists them with
+  vendor, version, capabilities, package, installer and signature state; **Signed only** loads only add-ons whose
+  `RECORD.jws` is signed by a trusted *Add-on signer* (provenance, not a sandbox). MCP tool `security_addons`.
+  `core/security/security_addon.py`. Profile files and the old entry point groups keep working (deprecated).
+- **Add-on conformance kit** `can_explorer.testing.security_addon` (function `check_addon`, pytest fixture
+  `addon_conformance`) and a **template package** with a reference add-on implementing every capability
+  (`examples/security-addon-template`: tests, CI, wheel signing). User guide page *Security add-ons*.
+- **SecOC freshness: the multi FV management master method** (several TripResetSyncMsg, one per sender, AUTOSAR SecOC
+  Annex A §11.4) and **the complete freshness value** (trip counter | message counter sent in full, §11.5, with the
+  out-of-sequence list or tolerance window of §11.5.3.3); **Per PDU…** gives PDUs their own freshness manager (built-in
+  or from an add-on); the trace shows the counters of each value (`trip 5 reset 0 msg 1`, `TripResetSyncMsg …`).
+  `core/security/freshness.py`.
+- **Signed flash images**: sign and verify with a key store certificate, a PKCS#11 token, a key server or an add-on
+  (ECDSA P-256, Ed25519, RSA-PSS; SHA-256 over the segments, a detached `.sig.json`); new command **`can-sign`**,
+  MCP tools `sign_image` (control tier) and `verify_image`. Flash sequences get the steps `verify-local` (refuse a
+  changed or untrusted image before anything is erased) and `signature` (send the signature with a configurable
+  routine or DID); the Flash view picks up `IMAGE.sig.json` and its trusted certificates.
+  `core/security/image_signing.py`.
+- **SHE key provisioning**: the SHE memory update protocol (M1–M5, AES Miyaguchi-Preneel KDF) from the HIS SHE
+  specification v1.1, checked against its test vectors; *SHE key* entries with slot, UID, flags and a monotonic
+  counter recorded once the ECU's M4/M5 prove the update; key server endpoint `POST /she/update` so the keys can
+  stay on a provisioning server. `core/security/she.py`.
+- **IPsec in captures: AH, extended sequence numbers, IPv6 extension headers.** AH packets (RFC 4302) are verified
+  with their mutable fields left out and the AH header removed, also around ESP; 64-bit extended sequence numbers
+  (ESN) are recovered across wraps of the low half (RFC 4303 Appendix A) and confirmed by the ICV; ESP and AH after
+  IPv6 hop-by-hop, routing and destination options headers, which the Ethernet decoder now walks (and lists in the
+  details); AES-GCM with 8 and 12-byte ICVs; HMAC-SHA-384-192 and HMAC-SHA-512-256 (RFC 4868).
+- **MACsec in captures: XPN and VLAN tags in clear.** The extended packet number suites GCM-AES-XPN-128/256 (IEEE
+  802.1AEbw) with SSCI and salt, the high half of the packet number recovered like an ESN (no public test vectors:
+  checked against independently built frames); a VLAN tag in front of the SecTAG, with the ICV tried with and
+  without it.
+- **DTLS 1.2 in captures**: the TLS key log also decrypts DTLS 1.2 over UDP (AES-GCM, ChaCha20-Poly1305), datagram by
+  datagram with fragmented handshakes put together, and decodes what it carried (e.g. SOME/IP with its E2E checks).
+  Checked against sessions recorded from OpenSSL (`tests/data/dtls12_sessions.json`). DTLS 1.3 records are labelled,
+  not decrypted. `core/security/dtls_decrypt.py`.
+- **DoIP over TLS to the simulated entity**: it serves TLS with a fresh CA and entity certificate (trusted
+  automatically) and verifies a chosen client certificate, so the whole TLS path can be tried without hardware.
+  `tls.simulated_entity_tls`.
+- **DoIP TLS client keys on PKCS#11 tokens**, through OpenSSL's pkcs11-provider where it is configured (a
+  "PKCS#11 PROVIDER URI" key file); otherwise connecting stops with an explanation. The DoIP client certificate list
+  offers PKCS#11 keys.
+- **Secured PDUs in container frames are secured when sent** from Transmit and test scripts (each with its own
+  freshness value and MAC).
+- **Security setup in workspaces**: a workspace names the key servers, PKCS#11 keys, trusted certificate sets and
+  security add-ons it needs (never a secret), and opening it lists what the local key store lacks or has
+  differently. `core/security/security_setup.py`.
+- **Signed security reports** (Security Manager → *Write report…*): the audit log with its chain check and the
+  security events of all views, signed with a key store certificate as JSON evidence for ISO/SAE 21434 / UN R155
+  work, plus a readable HTML view; not a certification. `core/security/compliance_report.py`.
+- **Post-quantum signatures**: ML-DSA-44/65/87 (FIPS 204) for image signing (`can-sign`, `sign_image`), signed
+  reports and UDS 0x29 proofs where `cryptography` provides them (46+), as extra choices, never the default. The
+  Security Manager guide lists every algorithm it uses and where.
+- **CAN XL frame decoding** for the SocketCAN layout, with the SEC bit (CANsec or segmentation header) labelled, not
+  expanded (the CiA specifications are not public). No backend delivers CAN XL yet. `core/bus/canxl.py`.
+
+### Changed
+
+- **DoIP over TLS checks the entity's host name** (the address connected to must be in its certificate) whenever
+  the entity is verified, and so do key servers with trusted certificates. **Check host name** switches it off for
+  test benches, shown as *host name NOT checked* and recorded in the audit log. `client_context(check_hostname=…)`
+  now defaults to `True`.
+- **Security profiles are asked in turn**: key servers first (then their offline tickets), then the other profiles,
+  then the key store; when none answers, the error lists why each did not. The key source `profile:*` (*Any security
+  profile, in turn*) asks all of them for seed/key and authentication.
+
+### Fixed
+
+- **Trace colour rules show their colour again.** Rules matched, but every matching row was tinted black instead of
+  the rule's colour (invisible on dark themes): `Theme.alpha()` now accepts colour strings as well as colours.
+
 
 ## [1.12.0] – 2026-12-04
 

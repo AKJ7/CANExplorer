@@ -11,12 +11,24 @@ import json
 import ssl
 import weakref
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, QSettings, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.security import audit, keychain, keystore, oauth, security_profiles, test_pki
+from can_explorer.core.security import (
+    audit,
+    keychain,
+    keystore,
+    oauth,
+    freshness,
+    offline_tickets,
+    security_addon,
+    security_policy,
+    security_profiles,
+    test_pki,
+)
 from can_explorer.core.diagnostics import oem_tokens
+from can_explorer.core.security import key_server_io
 from can_explorer.core.security.audit import AuditLog
 from can_explorer.core.databases.decoding import FrameDecoder
 from can_explorer.core.security.keystore import KeyStore, KeyStoreError, parse_hex
@@ -52,7 +64,27 @@ PURPOSE_NAMES = {
     keystore.PKCS11: 'PKCS#11 token key',
     keystore.KEY_SERVER: 'Key server',
     keystore.OEM_TOKEN: 'OEM credentials',
+    keystore.OFFLINE_TICKET: 'Offline ticket',
+    keystore.SHE_KEY: 'SHE key',
+    keystore.ADDON_SIGNER: 'Add-on signer',
 }
+
+
+def parse_masters(text: str) -> Dict[str, List[str]]:
+    """'SyncA: Pdu1, Pdu2; SyncB: Pdu3' (or one master per line) -> {sync PDU: [PDUs]}."""
+    masters: Dict[str, List[str]] = {}
+    for part in text.replace('\n', ';').split(';'):
+        if not part.strip():
+            continue
+        sync_pdu, separator, pdus = part.partition(':')
+        if not separator or not sync_pdu.strip():
+            raise SecOcError(f'{part.strip()!r}: write the synchronisation PDU, a colon and its PDUs')
+        masters[sync_pdu.strip()] = [pdu.strip() for pdu in pdus.split(',') if pdu.strip()]
+    return masters
+
+
+def format_masters(masters: Dict[str, List[str]]) -> str:
+    return '; '.join(f'{sync_pdu}: {", ".join(pdus)}' for sync_pdu, pdus in masters.items())
 
 
 def _local_path(url: QUrl | str) -> Path:
@@ -72,10 +104,17 @@ def _details(info: keystore.KeyInfo) -> str:
         state = 'expired' if keystore.expired(info) else 'expires'
         return f'{params.get("subject", "")}{extra} · {state} {params.get("expires", "")[:10]}'
     if info.purpose == keystore.IPSEC:
-        integrity = '' if params.get('integrity') == 'none' else f' + {params.get("integrity")}'
-        return f'SPI {params.get("spi")} · {params.get("encryption")}{integrity}'
+        protocol = params.get('protocol', 'esp')
+        if protocol == 'ah':
+            text = f'AH SPI {params.get("spi")} · {params.get("integrity")}'
+        else:
+            integrity = '' if params.get('integrity') == 'none' else f' + {params.get("integrity")}'
+            icv = f' ({params["icv"]}-byte ICV)' if params.get('icv') else ''
+            text = f'SPI {params.get("spi")} · {params.get("encryption")}{icv}{integrity}'
+        return text + (' · ESN' if params.get('esn') == 'yes' else '')
     if info.purpose == keystore.MACSEC:
-        return f'SCI {params.get("sci") or "any"} · {params.get("cipher")}'
+        ssci = f' · SSCI {params["ssci"]}' if params.get('ssci') else ''
+        return f'SCI {params.get("sci") or "any"} · {params.get("cipher")}{ssci}'
     if info.purpose == keystore.CRL:
         next_update = params.get('next_update', '')[:10]
         return f'{params.get("issuer", "")} · {params.get("revoked", "0")} revoked' + (
@@ -93,6 +132,14 @@ def _details(info: keystore.KeyInfo) -> str:
         return f'secured data transmission (0x84) · {params.get("mac", "")}'
     if info.purpose == keystore.SEED_KEY:
         return f'compute_key from {params.get("file") or "a script"}'
+    if info.purpose == keystore.SHE_KEY:
+        uid = params.get('uid') or 'any UID'
+        return f'slot {params.get("slot", "")} · {uid} · counter {params.get("counter", "0")}'
+    if info.purpose == keystore.ADDON_SIGNER:
+        return 'trusted to sign security add-ons'
+    if info.purpose == keystore.OFFLINE_TICKET:
+        uses = f' · {params.get("uses", "0")} of {params["max_uses"]} uses' if params.get('max_uses') else ''
+        return f'from {params.get("server", "")} · valid until {params.get("valid_until", "")[:16]}{uses}'
     if info.purpose == keystore.OEM_TOKEN:
         oem = params.get('oem')
         return f'provider {params.get("provider", "")}' + (f' · {oem}' if oem else '')
@@ -119,8 +166,14 @@ class SecurityController(QObject):
         security_profiles.set_registry(self.profiles)  # Key sources 'profile:<name>' are looked up here
         # SecOC keys: the security profiles first (e.g. a key server), then the key store
         self.secoc_keys = ChainedSecOcKeys(self.profiles, KeyStoreSecOcKeys(self.store))
+        self.tickets = offline_tickets.TicketWallet(self.store)
+        self._offline: Dict[str, Any] = {}  # The offline preparation in progress or done, for QML
         self._freshness_script = ''
         self._trip_reset: Optional[TripResetConfig] = None  # The AUTOSAR trip/reset freshness counters, when chosen
+        self._masters: Dict[str, List[str]] = {}  # Multi-master method: sync PDU -> the PDUs that master manages
+        self._complete: Optional[freshness.CompleteFreshnessConfig] = None  # Complete FV (Annex A §11.5), when chosen
+        self._assignments: Dict[str, str] = {}  # PDU -> the name of its own freshness manager
+        self.freshness_registry = freshness.REGISTRY
         self._load_freshness()
         self._decoders: 'weakref.WeakSet[FrameDecoder]' = weakref.WeakSet()
         self._error = ''
@@ -130,6 +183,8 @@ class SecurityController(QObject):
         except KeyStoreError as e:
             logger.warning(f'Key store: {e}')
         self.audit_log = AuditLog(audit.log_path_for(self.store.path), self._audit_key)
+        # The security event rows for signed reports; the connection manager supplies those of its views
+        self.report_events: Callable[[], List[Dict[str, Any]]] = lambda: []
         audit.set_log(self.audit_log)
         self._unlock_from_keychain()
         self.keys_changed.connect(self.secoc_keys.invalidate)
@@ -143,6 +198,9 @@ class SecurityController(QObject):
         self._oem_tokens = oem_tokens.ProviderRegistry()
         oem_tokens.set_registry(self._oem_tokens)  # OEM token providers are looked up here
         self._oem_tokens.load_entry_points()
+        self.addons: List[security_addon.LoadedAddon] = []
+        self.refused_addons: List[security_addon.Refused] = []
+        self._load_addons()
         for path in self._saved_profile_files():
             self._load_profile_file(path)
         self._refresh_key_servers()
@@ -174,6 +232,14 @@ class SecurityController(QObject):
                 text = (
                     f'{kind} {info.name!r} expires in {max(0, int(days))} days ({info.params.get("expires", "")[:10]})'
                 )
+            messages.append(text)
+            self.notice.emit(text)
+        for ticket in self.tickets.expiring():
+            state = (ticket['entry'], 'ticket')
+            if state in self._announced:
+                continue
+            self._announced.add(state)
+            text = f'The offline ticket of {ticket["server"]} expires {ticket["valid_until"][:16]} (UTC)'
             messages.append(text)
             self.notice.emit(text)
         return messages
@@ -322,6 +388,35 @@ class SecurityController(QObject):
             return f'Could not write {path.name}: {e}'
         return f'Exported the audit log to {path.name}'
 
+    @pyqtProperty('QStringList', constant=True)
+    def report_schemes(self) -> List[str]:
+        """Signature schemes for signed reports (and images): ML-DSA where the runtime has it."""
+        from can_explorer.core.security import image_signing
+
+        return list(image_signing.SCHEMES)
+
+    @pyqtSlot(QUrl, str, str, result=str)
+    def export_report(self, url: QUrl, signer: str, scheme: str) -> str:
+        """Write a signed security report (core/security/compliance_report.py): the audit log, the security events
+        of every connection and the Ethernet view, signed with `signer` (a client certificate entry or
+        'profile:<name>'). A readable .html view is written next to the JSON document. Returns a status text."""
+        from can_explorer.core.security import compliance_report, image_signing
+
+        path = _local_path(url)
+        if path.suffix.lower() != '.json':
+            path = path.with_suffix('.json')
+        try:
+            sign, certificate, description = image_signing.signer_from(self.store, signer)
+            report = compliance_report.build(self.audit_log, self._audit_key(), events=self.report_events())
+            document = compliance_report.sign(report, sign, scheme, certificate, description)
+            compliance_report.save(document, path)
+            compliance_report.save(document, path.with_suffix('.html'))
+        except (image_signing.ImageSigningError, compliance_report.ReportError, KeyStoreError, OSError) as e:
+            return f'Could not write the report: {e}'
+        except Exception as e:  # noqa: BLE001 - a signer (token, key server, add-on) failing in its own way
+            return f'Could not sign the report: {e}'
+        return f'Wrote the signed report {path.name} and its view {path.with_suffix(".html").name}'
+
     @pyqtProperty(bool, constant=True)
     def keychain_available(self) -> bool:
         return keychain.available()
@@ -451,9 +546,18 @@ class SecurityController(QObject):
             lambda: self.store.add_tls_ca(name, _local_path(certificates).read_bytes()), 'add entry', entry=name
         )
 
-    @pyqtSlot(str, str, str, str, str, str, result=str)
+    @pyqtSlot(str, str, str, str, str, str, str, bool, int, result=str)
     def add_ipsec_sa(
-        self, name: str, spi: str, encryption: str, encryption_key: str, integrity: str, integrity_key: str
+        self,
+        name: str,
+        spi: str,
+        encryption: str,
+        encryption_key: str,
+        integrity: str,
+        integrity_key: str,
+        protocol: str = 'esp',
+        esn: bool = False,
+        icv_length: int = 16,
     ) -> str:
         def add():
             try:
@@ -467,12 +571,15 @@ class SecurityController(QObject):
                 parse_hex(encryption_key, 'encryption key'),
                 integrity,
                 parse_hex(integrity_key, 'integrity key'),
+                protocol=protocol,
+                esn=esn,
+                icv_length=icv_length,
             )
 
         return self._run(add, 'add entry', entry=name)
 
-    @pyqtSlot(str, str, str, result=str)
-    def add_macsec_sa(self, name: str, sak: str, sci: str) -> str:
+    @pyqtSlot(str, str, str, str, str, result=str)
+    def add_macsec_sa(self, name: str, sak: str, sci: str, ssci: str = '', salt: str = '') -> str:
         def add():
             sci_value = None
             if sci.strip():
@@ -482,7 +589,15 @@ class SecurityController(QObject):
                     raise KeyStoreError(
                         'The SCI is 16 hex digits: the MAC address and port, e.g. 0011223344550001'
                     ) from None
-            self.store.add_macsec_sa(name, parse_hex(sak, 'SAK'), sci_value)
+            ssci_value = None
+            if ssci.strip():
+                try:
+                    ssci_value = int(ssci.strip(), 16)
+                except ValueError:
+                    raise KeyStoreError('The SSCI is 8 hex digits, e.g. 00000001') from None
+            self.store.add_macsec_sa(
+                name, parse_hex(sak, 'SAK'), sci_value, ssci=ssci_value, salt=parse_hex(salt, 'salt')
+            )
 
         return self._run(add, 'add entry', entry=name)
 
@@ -536,6 +651,19 @@ class SecurityController(QObject):
     def add_auth_key(self, name: str, key_hex: str, mac: str) -> str:
         return self._run(lambda: self.store.add_auth_key(name, parse_hex(key_hex), mac), 'add entry', entry=name)
 
+    @pyqtSlot(str, str, int, str, str, result=str)
+    def add_she_key(self, name: str, key_hex: str, slot: int, uid: str, flags: str) -> str:
+        """A key for a SHE memory slot, written into ECUs with the memory update protocol (core/security/she.py)."""
+
+        def add():
+            try:
+                flag_value = int(flags.strip() or '0', 0)
+            except ValueError:
+                raise KeyStoreError('The flags are a number, e.g. 0x02') from None
+            self.store.add_she_key(name, parse_hex(key_hex), slot, uid, flag_value)
+
+        return self._run(add, 'add entry', entry=name)
+
     @pyqtSlot(str, str, str, result=str)
     def add_secured_data_key(self, name: str, key_hex: str, mac: str) -> str:
         return self._run(
@@ -555,6 +683,10 @@ class SecurityController(QObject):
                 self._freshness_script = str(data['script'])
             elif data.get('mode') == 'trip-reset':
                 self._trip_reset = TripResetConfig(**data.get('trip_reset', {}))
+                self._masters = {str(k): [str(p) for p in v] for k, v in dict(data.get('masters') or {}).items()}
+            elif data.get('mode') == 'complete':
+                self._complete = freshness.CompleteFreshnessConfig(**data.get('complete', {}))
+            self._assignments = {str(k): str(v) for k, v in dict(data.get('assignments') or {}).items()}
         except (ValueError, TypeError, SecOcError) as e:
             logger.warning(f'Ignoring the saved SecOC freshness settings: {e}')
 
@@ -562,11 +694,14 @@ class SecurityController(QObject):
         if self._settings is None:
             return
         if self._trip_reset is not None:
-            data = {'mode': 'trip-reset', 'trip_reset': dataclasses.asdict(self._trip_reset)}
+            data = {'mode': 'trip-reset', 'trip_reset': dataclasses.asdict(self._trip_reset), 'masters': self._masters}
+        elif self._complete is not None:
+            data = {'mode': 'complete', 'complete': dataclasses.asdict(self._complete)}
         elif self._freshness_script:
             data = {'mode': 'script', 'script': self._freshness_script}
         else:
             data = {'mode': 'counter'}
+        data['assignments'] = self._assignments
         self._settings.setValue(self.FRESHNESS_KEY, json.dumps(data))
 
     def _apply_freshness(self) -> None:
@@ -580,8 +715,12 @@ class SecurityController(QObject):
 
     @pyqtProperty(str, notify=changed)
     def freshness_mode(self) -> str:
-        """'counter', 'script' or 'trip-reset'."""
-        return 'trip-reset' if self._trip_reset is not None else 'script' if self._freshness_script else 'counter'
+        """'counter', 'script', 'trip-reset' or 'complete'."""
+        if self._trip_reset is not None:
+            return 'trip-reset'
+        if self._complete is not None:
+            return 'complete'
+        return 'script' if self._freshness_script else 'counter'
 
     @pyqtProperty('QVariantMap', notify=changed)
     def trip_reset(self) -> Dict[str, Any]:
@@ -590,15 +729,74 @@ class SecurityController(QObject):
     @pyqtSlot('QVariantMap', result=str)
     def set_trip_reset(self, options: Dict[str, Any]) -> str:
         """Use the AUTOSAR trip/reset counters. Options: trip_bits, reset_bits, message_bits, flag_bits, sync_pdu,
-        clear_acceptance_window. Returns an error, or ''."""
+        clear_acceptance_window, and masters ('SyncA: Pdu1, Pdu2; SyncB: Pdu3' for the multi FV management master
+        method, empty for one master). Returns an error, or ''."""
         try:
             numbers = ('trip_bits', 'reset_bits', 'message_bits', 'flag_bits', 'clear_acceptance_window')
             values: Dict[str, Any] = {key: int(options[key]) for key in numbers if str(options.get(key, '')) != ''}
             values['sync_pdu'] = str(options.get('sync_pdu') or '').strip()
             config = TripResetConfig(**values)
+            masters = parse_masters(str(options.get('masters') or ''))
+            if masters:
+                freshness.MultiMasterTripResetFreshness(config, masters)  # Refuse a PDU with two masters now
         except (ValueError, TypeError, SecOcError) as e:
             return str(e)
-        self._trip_reset, self._freshness_script = config, ''
+        self._trip_reset, self._freshness_script, self._complete, self._masters = config, '', None, masters
+        self._apply_freshness()
+        return ''
+
+    @pyqtProperty(str, notify=changed)
+    def trip_reset_masters(self) -> str:
+        return format_masters(self._masters)
+
+    @pyqtProperty('QVariantMap', notify=changed)
+    def complete_freshness(self) -> Dict[str, Any]:
+        return dataclasses.asdict(self._complete if self._complete is not None else freshness.CompleteFreshnessConfig())
+
+    @pyqtSlot('QVariantMap', result=str)
+    def set_complete_freshness(self, options: Dict[str, Any]) -> str:
+        """Use the complete freshness value (trip | message counter, AUTOSAR SecOC Annex A §11.5). Options: trip_bits,
+        message_bits, clear_acceptance_window, out_of_sequence ('', 'list' or 'window'), list_size,
+        tolerance_window. Returns an error, or ''."""
+        try:
+            numbers = ('trip_bits', 'message_bits', 'clear_acceptance_window', 'list_size', 'tolerance_window')
+            values: Dict[str, Any] = {key: int(options[key]) for key in numbers if str(options.get(key, '')) != ''}
+            values['out_of_sequence'] = str(options.get('out_of_sequence') or '')
+            config = freshness.CompleteFreshnessConfig(**values)
+        except (ValueError, TypeError, SecOcError) as e:
+            return str(e)
+        self._complete, self._trip_reset, self._freshness_script, self._masters = config, None, '', {}
+        self._apply_freshness()
+        return ''
+
+    @pyqtProperty('QStringList', notify=changed)
+    def freshness_managers(self) -> List[str]:
+        """The names a PDU can be given its own freshness manager by."""
+        return (
+            ['trip-reset', 'complete']
+            + (['script'] if self._freshness_script else [])
+            + (self.freshness_registry.names())
+        )
+
+    @pyqtProperty(str, notify=changed)
+    def freshness_assignments(self) -> str:
+        return '\n'.join(f'{pdu} = {name}' for pdu, name in self._assignments.items())
+
+    @pyqtSlot(str, result=str)
+    def set_freshness_assignments(self, text: str) -> str:
+        """Give PDUs their own freshness manager: lines 'PDU = name' (a name of freshness_managers). Returns an
+        error, or ''."""
+        assignments: Dict[str, str] = {}
+        for number, line in enumerate(text.splitlines(), 1):
+            if not line.strip():
+                continue
+            pdu, separator, name = line.partition('=')
+            if not separator or not pdu.strip() or not name.strip():
+                return f'Line {number}: write PDU = manager'
+            if name.strip() not in self.freshness_managers:
+                return f'Line {number}: no freshness manager named {name.strip()!r}'
+            assignments[pdu.strip()] = name.strip()
+        self._assignments = assignments
         self._apply_freshness()
         return ''
 
@@ -615,27 +813,108 @@ class SecurityController(QObject):
                 load_freshness_script(path)  # Fail here, not on every connection
             except SecOcError as e:
                 return str(e)
-        self._freshness_script, self._trip_reset = path, None
+        self._freshness_script, self._trip_reset, self._complete, self._masters = path, None, None, {}
         self._apply_freshness()
         return ''
 
+    def _named_freshness(self, name: str) -> FreshnessManager:
+        if name == 'trip-reset':
+            config = self._trip_reset or TripResetConfig()
+            if self._masters:
+                return freshness.MultiMasterTripResetFreshness(config, self._masters)
+            return TripResetFreshness(config)
+        if name == 'complete':
+            return freshness.CompleteFreshness(self._complete or freshness.CompleteFreshnessConfig())
+        if name == 'script':
+            return load_freshness_script(self._freshness_script)
+        return self.freshness_registry.create(name)
+
     def _freshness(self) -> FreshnessManager:
-        from_profile = self.profiles.freshness()
-        if from_profile is not None:
-            return from_profile
-        if self._trip_reset is not None:
-            return TripResetFreshness(self._trip_reset)
-        if self._freshness_script:
+        """The connection's freshness manager: a profile's, else the chosen mode; PDUs with their own manager
+        (freshness_assignments) are routed to it. Managers named twice are one instance (shared counters)."""
+        made: Dict[str, FreshnessManager] = {}
+
+        def named(name: str) -> FreshnessManager:
+            if name not in made:
+                made[name] = self._named_freshness(name)
+            return made[name]
+
+        base = self.profiles.freshness()
+        if base is None:
             try:
-                return load_freshness_script(self._freshness_script)
+                base = named(self.freshness_mode) if self.freshness_mode != 'counter' else CounterFreshness()
             except SecOcError as e:
                 logger.warning(f'SecOC: {e}; using the counter freshness')
-        return CounterFreshness()
+                base = CounterFreshness()
+        if not self._assignments:
+            return base
+        assignments = {}
+        for pdu, name in self._assignments.items():
+            try:
+                assignments[pdu] = named(name)
+            except SecOcError as e:
+                logger.warning(f'SecOC freshness of {pdu}: {e}')
+        return freshness.PerPduFreshness(base, assignments)
 
     def attach(self, decoder: FrameDecoder) -> None:
         """Check the secured PDUs a connection's frames carry (each connection keeps its own freshness state)."""
         decoder.secoc = SecOcVerifier(self.secoc_keys, self._freshness())
         self._decoders.add(decoder)
+        self.profiles.prefetch()  # Key servers' SecOC keys in the background: frames never wait for the network
+
+    # Security add-ons
+
+    REQUIRE_SIGNED_KEY = 'security/require_signed_addons'
+
+    @property
+    def _require_signed(self) -> bool:
+        if self._settings is None:
+            return False
+        return str(self._settings.value(self.REQUIRE_SIGNED_KEY, 'false')).lower() in ('true', '1')
+
+    def _load_addons(self, entry_points=None) -> None:
+        """(Re)load the installed add-ons: their profiles, token providers and freshness managers."""
+        for item in self.addons:
+            self.profiles.remove(item.name)
+            self._oem_tokens.remove(item.name)
+            self.freshness_registry.remove_source(f'add-on {item.name}')
+        signers = security_addon.trusted_signers(self.store)
+        self.addons, self.refused_addons = security_addon.load_addons(
+            entry_points, signers=signers, require_signature=self._require_signed
+        )
+        security_addon.install(self.addons, self.profiles, self._oem_tokens, self.freshness_registry)
+
+    @pyqtProperty('QVariantList', notify=changed)
+    def security_addons(self) -> List[Dict[str, Any]]:
+        """The installed add-ons (metadata, provenance, signature state) and those refused, with the reason."""
+        return [dict(item.as_dict(), refused='') for item in self.addons] + [
+            dict(item.as_dict(), name=item.entry_point, refused=item.reason) for item in self.refused_addons
+        ]
+
+    @pyqtProperty(bool, notify=changed)
+    def require_signed_addons(self) -> bool:
+        return self._require_signed
+
+    @pyqtSlot(bool)
+    def set_require_signed_addons(self, required: bool) -> None:
+        """Load only add-ons signed by a trusted add-on signer (takes effect now)."""
+        if self._settings is not None:
+            self._settings.setValue(self.REQUIRE_SIGNED_KEY, 'true' if required else 'false')
+        audit.record('signed add-ons required' if required else 'unsigned add-ons allowed')
+        self._load_addons()
+        self._keys_changed()
+
+    @pyqtSlot(str, QUrl, result=str)
+    def add_addon_signer(self, name: str, url: QUrl) -> str:
+        """Trust a key (PEM public key or certificate) to sign security add-ons. Returns an error, or ''."""
+        try:
+            data = _local_path(url).read_bytes()
+        except OSError as e:
+            return str(e)
+        error = self._run(lambda: self.store.add_addon_signer(name, data), 'add entry', entry=name)
+        if not error:
+            self._load_addons()
+        return error
 
     # Security profiles
 
@@ -688,6 +967,7 @@ class SecurityController(QObject):
             params = info.params
             profile = Pkcs11Profile(info.name, params['module'], params['token'], params['key'], pin)
             self.profiles.profiles.append(security_profiles.LoadedProfile(profile, f'pkcs11 {info.name}'))
+        self.profiles.prefetch()
 
     def _key_server_profile(self, info: keystore.KeyInfo):
         params, secrets = info.params, self.store.secrets(info.name)
@@ -723,7 +1003,14 @@ class SecurityController(QObject):
                     context=context,
                 )
                 self._token_sources[info.name] = (settings, token)
-        return security_profiles.KeyServerProfile(info.name, params['url'], token, context)
+        return security_profiles.KeyServerProfile(
+            info.name,
+            params['url'],
+            token,
+            context,
+            tickets=self.tickets,
+            **security_profiles.key_server_options(params),
+        )
 
     def _keep_refresh_token(self, name: str, token: str) -> None:
         """Keep a key server's (rotated) refresh token encrypted, without reloading the profiles."""
@@ -799,7 +1086,91 @@ class SecurityController(QObject):
 
     @pyqtProperty('QVariantList', notify=changed)
     def security_profiles(self) -> List[Dict[str, Any]]:
-        return [loaded.as_dict() for loaded in self.profiles.profiles]
+        """The profiles in the order they are asked; key servers with their state, offline tickets and actions."""
+        listed = []
+        tickets = self.tickets.listing() if self.store.exists else []
+        for loaded in self.profiles.ordered():
+            entry = loaded.as_dict()
+            profile = loaded.profile
+            if isinstance(profile, security_profiles.KeyServerProfile):
+                valid = [t['valid_until'] for t in tickets if t['server'] == profile.name and t['valid']]
+                entry.update(
+                    key_server=True,
+                    state=profile.state,
+                    offline_until=max(valid) if valid else '',
+                    actions=profile.actions,
+                )
+            listed.append(entry)
+        return listed
+
+    @pyqtProperty('QVariantList', notify=changed)
+    def offline_tickets(self) -> List[Dict[str, Any]]:
+        """The offline tickets' metadata (never their material)."""
+        try:
+            return self.tickets.listing()
+        except KeyStoreError:
+            return []
+
+    @pyqtProperty('QVariantMap', notify=changed)
+    def offline(self) -> Dict[str, Any]:
+        """The offline preparation in progress or just done: server, status ('fetching', 'done' or an error)."""
+        return dict(self._offline)
+
+    @pyqtSlot(str, 'QVariantMap', result=str)
+    def prepare_offline(self, name: str, options: Dict[str, Any]) -> str:
+        """Fetch an offline ticket from a key server for a scope (options: vin, ecu, pdus, capabilities — comma
+        separated — and valid_for, an ISO 8601 duration such as P3D), in the background. Returns an error, or ''."""
+        try:
+            profile = self.profiles.get(name)
+        except security_profiles.SecurityProfileError as e:
+            return str(e)
+        if not isinstance(profile, security_profiles.KeyServerProfile):
+            return f'{name} is not a key server'
+        valid_for = str(options.get('valid_for') or offline_tickets.DEFAULT_VALIDITY)
+        try:
+            offline_tickets.parse_duration(valid_for)
+        except offline_tickets.TicketError as e:
+            return str(e)
+        scope = offline_tickets.request_scope(
+            *(str(options.get(key) or '') for key in ('vin', 'ecu', 'pdus', 'capabilities'))
+        )
+        self._offline = {'server': name, 'status': 'fetching'}
+        self.changed.emit()
+
+        async def run():
+            future = key_server_io.submit(self.tickets.prepare, profile, scope, valid_for)
+            try:
+                ticket = await asyncio.wrap_future(future)
+            except (offline_tickets.TicketError, security_profiles.SecurityProfileError, KeyStoreError) as e:
+                self._offline = {'server': name, 'status': str(e)}
+                self.changed.emit()
+                return
+            self._offline = {'server': name, 'status': 'done', 'valid_until': ticket.metadata()['valid_until']}
+            self._keys_changed()
+
+        asyncio.ensure_future(run())
+        return ''
+
+    @pyqtSlot()
+    def dismiss_offline(self):
+        self._offline = {}
+        self.changed.emit()
+
+    @pyqtSlot(str, result=str)
+    def remove_ticket(self, entry: str) -> str:
+        return self._run(lambda: self.tickets.remove(entry))
+
+    @pyqtProperty('QVariantList', notify=changed)
+    def policy(self) -> List[Dict[str, Any]]:
+        """The mapped actions and whether the signed-in user may run them now."""
+        actions = sorted(
+            {action for mapping in security_policy.mapped_actions(self.profiles).values() for action in mapping}
+        )
+        rows = []
+        for action in actions:
+            permitted, reason = security_policy.allowed(action, registry=self.profiles)
+            rows.append({'action': action, 'allowed': permitted, 'reason': reason})
+        return rows
 
     @pyqtSlot(QUrl, result=str)
     def load_profile(self, url: QUrl) -> str:
@@ -823,13 +1194,15 @@ class SecurityController(QObject):
 
     @pyqtSlot(str, 'QVariantMap', result=str)
     def add_oauth_key_server(self, name: str, options: Dict[str, Any]) -> str:
-        """A key server behind OAuth 2.0. Options: url, trusted, auth ('client-credentials' or 'device'), token_url,
-        client_id, client_secret, scope, device_url. Returns an error, or ''."""
+        """A key server. Options: url, trusted, auth ('token', 'client-credentials' or 'device'), token (for
+        'token'), token_url, client_id, client_secret, scope, device_url; timeout, retries, actions (JSON) and
+        roles_claim. Returns an error, or ''."""
 
         def add():
             self.store.add_key_server(
                 name,
                 str(options.get('url') or ''),
+                token=str(options.get('token') or ''),
                 trusted=str(options.get('trusted') or ''),
                 auth=str(options.get('auth') or ''),
                 token_url=str(options.get('token_url') or ''),
@@ -837,9 +1210,46 @@ class SecurityController(QObject):
                 client_secret=str(options.get('client_secret') or ''),
                 scope=str(options.get('scope') or ''),
                 device_url=str(options.get('device_url') or ''),
+                timeout=float(options.get('timeout') or 5.0),
+                retries=int(options.get('retries') if options.get('retries') not in (None, '') else 2),
+                actions=str(options.get('actions') or ''),
+                roles_claim=str(options.get('roles_claim') or ''),
             )
 
         return self._run(add, 'add entry', entry=name)
+
+    @pyqtSlot(str, 'QVariantMap', result=str)
+    def update_key_server(self, name: str, options: Dict[str, Any]) -> str:
+        """Change a key server's timeout, retries, action map (JSON) and roles claim. Returns an error, or ''."""
+
+        def update():
+            self.store.update_key_server(
+                name,
+                timeout=float(options.get('timeout') or 5.0),
+                retries=int(options.get('retries') if options.get('retries') not in (None, '') else 2),
+                actions=str(options.get('actions') or ''),
+                roles_claim=str(options.get('roles_claim') or ''),
+            )
+
+        return self._run(update, 'key server settings changed', entry=name)
+
+    @pyqtProperty('QVariantMap', notify=changed)
+    def key_server_settings(self) -> Dict[str, Any]:
+        """{key server name: its timeout, retries, actions (JSON) and roles claim}, for editing."""
+        try:
+            entries = self.store.entries(keystore.KEY_SERVER)
+        except KeyStoreError:
+            return {}
+        return {
+            info.name: {
+                'timeout': info.params.get('timeout', '5'),
+                'retries': info.params.get('retries', '2'),
+                'actions': info.params.get('actions', ''),
+                'roles_claim': info.params.get('roles_claim', ''),
+                'ticket_signer': bool(info.params.get('ticket_signer')),
+            }
+            for info in entries
+        }
 
     @pyqtSlot(str, str, str, str, str, str, result=str)
     def add_oem_credentials(
@@ -867,7 +1277,7 @@ class SecurityController(QObject):
         try:
             chosen = self._oem_tokens.get(provider)
             secrets = self.store.secrets(credentials)
-            token = chosen.request_token(oem_tokens.TokenRequest(vin=vin, make=make), secrets)
+            token = oem_tokens.request_gateway_token(chosen, oem_tokens.TokenRequest(vin=vin, make=make), secrets)
         except (oem_tokens.OemTokenError, KeyStoreError) as e:
             return {'error': str(e)}
         audit.record('oem token requested', provider=provider, vin=vin or '')
@@ -894,8 +1304,25 @@ class SecurityController(QObject):
     def packet_decryptor(self) -> PacketDecryptor:
         return PacketDecryptor.from_keystore(self.store)
 
-    def tls_context(self, trusted: str, client: str):
-        """A DoIP TLS context, or True (TLS without verifying the entity) when no entry is chosen."""
-        if not trusted and not client:
+    def tls_context(self, trusted: str, client: str, check_hostname: bool = True, trusted_pem: bytes = b''):
+        """A DoIP TLS context, or True (TLS without verifying the entity) when nothing is chosen. `client` names a
+        TLS client certificate or a PKCS#11 key entry."""
+        if not trusted and not client and not trusted_pem:
             return True
-        return client_context(self.store, trusted=trusted, client=client)
+        info = self.store.entries_by_name().get(client) if client else None
+        pkcs11 = client if info is not None and info.purpose == keystore.PKCS11 else ''
+        return client_context(
+            self.store,
+            trusted=trusted,
+            client='' if pkcs11 else client,
+            check_hostname=check_hostname,
+            trusted_pem=trusted_pem,
+            pkcs11=pkcs11,
+        )
+
+    def client_certificate_pem(self, client: str) -> bytes:
+        """The certificate of a TLS client certificate entry (b'' for another kind of entry)."""
+        info = self.store.entries_by_name().get(client)
+        if info is None or info.purpose != keystore.TLS_CLIENT:
+            return b''
+        return info.params['certificate'].encode('ascii')

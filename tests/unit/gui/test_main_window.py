@@ -1930,3 +1930,40 @@ async def test_monitoring_features_render_without_warnings(window, qapp, tmp_pat
     connection.set_paused(False)
     await settle()
     assert warnings == []
+
+
+async def test_trace_rows_are_tinted_by_colour_rules(window, qapp):
+    """A matching frame's row is painted in the rule's colour: the colour arrives in QML as a string, which
+    Theme.alpha() must convert (strings have no r/g/b, which tinted every rule black)."""
+    import can
+    from PyQt6 import sip
+    from PyQt6.QtQuick import QQuickWindow
+
+    engine, manager, warnings = window
+    view = sip.cast(engine.rootObjects()[0], QQuickWindow)
+    view.resize(1300, 850)
+    view.show()
+    channel = f'qml-{uuid.uuid4().hex}'
+    manager.app_state.set_color_rules([{'condition': '7E8', 'color': '#e74c3c'}])
+    manager.add_connection({'name': 'Bus', 'interface': 'VirtualBus', 'channel': channel, 'bitrate': '500000'})
+    connection = manager.connections[-1]
+    connection.open()
+    connection_view = next(i for i in _visual_items(view) if i.metaObject().className().startswith('ConnectionView'))
+    connection_view.setProperty('page', 'trace')
+    with can.Bus(interface='virtual', channel=channel) as peer:
+        peer.send(can.Message(arbitration_id=0x7E8, is_extended_id=False, data=[3, 0x7F, 0x22]))
+        peer.send(can.Message(arbitration_id=0x100, is_extended_id=False, data=[1]))
+        await wait_until(lambda: connection.session.trace.total == 2, pump=qapp.processEvents)
+
+    def cells():
+        return {
+            item.property('display'): item.property('color')
+            for item in _visual_items(view)
+            if item.property('rowColor') is not None and item.property('column') == 3
+        }
+
+    await wait_until(lambda: {'7E8', '100'} <= set(cells()), pump=qapp.processEvents)
+    tinted, plain = cells()['7E8'], cells()['100']
+    assert tinted.name() == '#e74c3c' and round(tinted.alphaF(), 2) == 0.22
+    assert plain.name() != '#e74c3c'
+    assert warnings == []

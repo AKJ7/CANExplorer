@@ -310,6 +310,26 @@ class BusSession:
         self._state_listeners: List[Callable[['BusSession'], None]] = []
         self._error_listeners: List[Callable[[str], None]] = []
         self._periodic_listeners: List[Callable[['BusSession'], None]] = []
+        # Fault injection (core/bench/manipulation.py): changes every frame the application sends; None: off
+        self.manipulator = None
+        self._manipulator_listeners: List[Callable[['BusSession'], None]] = []
+        self.manipulation_events: deque = deque(maxlen=100_000)  # (Unix time, rule, action, identifier)
+
+    def set_manipulator(self, manipulator) -> None:
+        """Send every frame through `manipulator` (a core.bench.manipulation.Manipulator), or stop with None. Frames
+        on the bus are shown to it so that its start and stop conditions can fire."""
+        if self.manipulator is not None:
+            self.remove_message_listener(self.manipulator.observe)
+        self.manipulator = manipulator
+        if manipulator is not None:
+            manipulator.on_event = self.manipulation_events.append
+            self.add_message_listener(manipulator.observe)
+        for callback in list(self._manipulator_listeners):
+            callback(self)
+
+    def add_manipulator_listener(self, callback: Callable[['BusSession'], None]) -> None:
+        """Called when a manipulator is set or removed (the GUI's warning banner)."""
+        self._manipulator_listeners.append(callback)
 
     def add_state_listener(self, callback: Callable[['BusSession'], None]) -> None:
         self._state_listeners.append(callback)
@@ -525,6 +545,33 @@ class BusSession:
             raise SessionError('This source cannot transmit')
         if not self.is_open:
             raise SessionError('Session is not open')
+        manipulator = self.manipulator
+        if manipulator is not None:
+            for delay, frame in manipulator.process(msg):
+                if delay > 0:
+                    self._send_later(delay, frame)
+                else:
+                    self._send_now(frame)
+            return
+        self._send_now(msg)
+
+    def _send_later(self, delay: float, msg: can.Message) -> None:
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:  # Sent from a thread without an event loop: no delay possible
+            self._send_now(msg)
+            return
+
+        def send() -> None:
+            if self.is_open:
+                try:
+                    self._send_now(msg)
+                except SessionError as e:
+                    self._report_error(f'A delayed (manipulated) frame could not be sent: {e}')
+
+        loop.call_later(delay, send)
+
+    def _send_now(self, msg: can.Message) -> None:
         msg.timestamp = time.time()
         msg.is_rx = False
         try:
@@ -660,6 +707,7 @@ class BusSession:
             raise SessionError(f'Could not record to {path}: {e}') from e
         self.recording_path = path
         self.recording_clock_offset = None
+        self._recording_started = time.time()
         self._recording = _RecordingThread(self._recorder, self._recording_failed)
         logger.info(f'Recording to {path}')
 
@@ -675,6 +723,24 @@ class BusSession:
             self._recorder.stop()
             logger.info(f'Stopped recording to {self.recording_path}')
             self._recorder = None
+            self._write_manipulations()
+
+    def _write_manipulations(self) -> None:
+        """Next to a recording made while fault injection rules changed frames, a CSV file of the changes (Unix time,
+        rule, action, identifier): the log formats have no place for such marks."""
+        started = getattr(self, '_recording_started', None)
+        events = [event for event in self.manipulation_events if started is not None and event[0] >= started]
+        if not events or self.recording_path is None:
+            return
+        path = self.recording_path.with_name(self.recording_path.name + '.manipulations.csv')
+        try:
+            with open(path, 'w', encoding='utf-8') as file:
+                file.write('time,rule,action,identifier\n')
+                for timestamp, rule, action, identifier in events:
+                    name = rule.replace('"', '""')
+                    file.write(f'{timestamp:.6f},"{name}",{action},{identifier:X}\n')
+        except OSError as e:
+            self._report_error(f'The list of manipulated frames could not be written to {path}: {e}')
 
     @classmethod
     def export(cls, frames: Iterable[Frame], path: str | Path) -> int:

@@ -1,6 +1,6 @@
 import asyncio
 import ssl
-from typing import TYPE_CHECKING, Any, Dict, List, Optional
+from typing import TYPE_CHECKING, Any, Dict, List, NamedTuple, Optional, Tuple
 
 from PyQt6.QtCore import QObject, pyqtProperty, pyqtSignal, pyqtSlot
 
@@ -22,6 +22,7 @@ from can_explorer.core.diagnostics.doip import (
     power_mode,
 )
 from can_explorer.core.security.keystore import KeyStoreError
+from can_explorer.core.security.tls import client_context, simulated_entity_tls
 from can_explorer.core.bench.simulation import UdsServer
 from can_explorer.gui.diagnostics import DiagnosticsController
 from can_explorer.gui.flashing import FlashController
@@ -34,6 +35,15 @@ logger = get_logger(__name__)
 
 MAX_LOG = 200
 SIMULATED = 'simulated'
+
+
+class _SimulatedTls(NamedTuple):
+    """TLS asked for the simulated entity: the client certificate entry to present and the host-name check."""
+
+    client: str
+    check_hostname: bool
+
+
 DEFAULT_TARGET = 0x1001
 
 
@@ -113,6 +123,8 @@ class DoipController(QObject):
         self._security = security  # Trusted and client certificates for TLS
         self.client: Optional[DoipClient] = None
         self._simulator: Optional[DoipEntitySimulator] = None
+        self._simulator_tls: Optional[Tuple[str, bool]] = None  # (client entry, host name check) of its TLS
+        self._simulator_ca = b''
         self._entities: List[DoipEntity] = []
         self._discovering = False
         self._connecting = False
@@ -238,13 +250,20 @@ class DoipController(QObject):
         text = f'{where} · entity 0x{client.entity_address:04X} · tester 0x{client.source_address:04X}'
         if client.tls is None:
             return text
-        return text + (' · TLS, entity verified' if client.tls.verify_mode == ssl.CERT_REQUIRED else ' · TLS')
+        if client.tls.verify_mode != ssl.CERT_REQUIRED:
+            return text + ' · TLS'
+        if not client.tls.check_hostname:
+            return text + ' · TLS, entity verified, host name NOT checked'
+        return text + ' · TLS, entity verified'
 
     @pyqtSlot('QVariantMap', result=str)
     def connect_entity(self, options: Dict[str, Any]) -> str:
         """Options: host ('simulated' for the simulated entity), port, tester_address (hex), activation_type,
         protocol_version, tls, and with TLS tls_trusted and tls_client (security manager entries: the certificates
-        to verify the entity with, and the client certificate to present; '' for none). Returns an error or ''."""
+        to verify the entity with, and the client certificate or PKCS#11 key to present; '' for none) and
+        tls_check_hostname (default true: the entity's certificate must name the address). The simulated entity
+        serves TLS with a throwaway CA that the connection trusts, and verifies a chosen client certificate.
+        Returns an error or ''."""
         if self._connecting:
             return 'Connecting already'
         if self.is_open:
@@ -260,15 +279,17 @@ class DoipController(QObject):
         except (TypeError, ValueError) as e:
             return str(e)
         tls: Any = bool(options.get('tls', False))
-        if tls and host != SIMULATED:
-            trusted, client = str(options.get('tls_trusted') or ''), str(options.get('tls_client') or '')
-            if (trusted or client) and self._security is None:
-                return 'No security manager for the TLS certificates'
-            if self._security is not None:
-                try:
-                    tls = self._security.tls_context(trusted, client)
-                except (KeyStoreError, ssl.SSLError, OSError) as e:
-                    return str(e)
+        check_hostname = bool(options.get('tls_check_hostname', True))
+        trusted, client = str(options.get('tls_trusted') or ''), str(options.get('tls_client') or '')
+        if (trusted or client) and tls and self._security is None:
+            return 'No security manager for the TLS certificates'
+        if tls and host == SIMULATED:
+            tls = _SimulatedTls(client, check_hostname)
+        elif tls and self._security is not None:
+            try:
+                tls = self._security.tls_context(trusted, client, check_hostname)
+            except (KeyStoreError, ssl.SSLError, OSError) as e:
+                return str(e)
         self._connecting = True
         self.changed.emit()
         asyncio.ensure_future(self._connect(host, port, tester, activation_type, version, tls))
@@ -278,10 +299,8 @@ class DoipController(QObject):
         simulated = host == SIMULATED
         try:
             if simulated:
-                if self._simulator is None:
-                    self._simulator = DoipEntitySimulator(targets={DEFAULT_TARGET: UdsServer(slow_routines=(0x0F0F,))})
-                    await self._simulator.start()
-                host, port, tls = self._simulator.host, self._simulator.port, False
+                tls = await self._start_simulator(tls)
+                host, port = self._simulator.host, self._simulator.port
             client = DoipClient(host, port, tester, activation_type, version, tls)
             client.add_close_listener(lambda reason: self._on_closed(client, reason))
             activation = await client.connect()
@@ -292,11 +311,37 @@ class DoipController(QObject):
             )
         except DoipError as e:
             self._log(str(e), error=True)
+        except (KeyStoreError, ssl.SSLError) as e:
+            self._log(f'TLS for the simulated entity: {e}', error=True)
         except OSError as e:
             self._log(f'Could not start the simulated entity: {e.strerror or e}', error=True)
         finally:
             self._connecting = False
             self.changed.emit()
+
+    async def _start_simulator(self, tls: Any) -> Any:
+        """Starts the simulated entity (again when TLS was switched on or off, or another client certificate
+        chosen) and returns the client's TLS setting for it."""
+        wanted = (tls.client, tls.check_hostname) if tls else None
+        if self._simulator is not None and self._simulator_tls != wanted:
+            await self._simulator.stop()
+            self._simulator = None
+        if self._simulator is None:
+            server_tls, self._simulator_ca = None, b''
+            if tls:
+                client_pem = self._security.client_certificate_pem(tls.client) if tls.client else b''
+                setup = simulated_entity_tls(client_ca_pem=client_pem)
+                server_tls, self._simulator_ca = setup.server, setup.ca_pem
+            self._simulator = DoipEntitySimulator(
+                targets={DEFAULT_TARGET: UdsServer(slow_routines=(0x0F0F,))}, tls=server_tls
+            )
+            await self._simulator.start()
+            self._simulator_tls = wanted
+        if not tls:
+            return False
+        if self._security is None:
+            return client_context(trusted_pem=self._simulator_ca, check_hostname=tls.check_hostname)
+        return self._security.tls_context('', tls.client, tls.check_hostname, trusted_pem=self._simulator_ca)
 
     def _on_closed(self, client: DoipClient, reason: str):
         if client is not self.client:

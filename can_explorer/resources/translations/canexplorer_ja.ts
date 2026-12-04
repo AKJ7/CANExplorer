@@ -159,6 +159,194 @@
         </message>
     </context>
     <context>
+        <name>BenchView</name>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="44" />
+            <source>Generators drive database signals (sent by the restbus when it sends the message, else every cycle time) or simulation variables (var:name). Fault injection changes every frame this connection sends.</source>
+            <translation>ジェネレーターはデータベース信号（レストバスがメッセージを送信していればレストバスが、そうでなければ周期ごとに送信）またはシミュレーション変数（var:名前）を駆動します。フォールトインジェクションはこの接続が送信するすべてのフレームを変更します。</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="49" />
+            <source>Signal generators</source>
+            <translation>信号ジェネレーター</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="66" />
+            <source>Message.Signal, or var:name for a simulation variable</source>
+            <translation>メッセージ.信号、またはシミュレーション変数の場合は var:名前</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="74" />
+            <source>Amplitude</source>
+            <translation>振幅</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="76" />
+            <source>Offset</source>
+            <translation>オフセット</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="78" />
+            <source>Period (s)</source>
+            <translation>周期 (s)</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="83" />
+            <source>Phase (°)</source>
+            <translation>位相 (°)</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="85" />
+            <source>Delay (s)</source>
+            <translation>遅延 (s)</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="87" />
+            <source>Repetitions</source>
+            <translation>繰り返し</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="95" />
+            <source>0: forever</source>
+            <translation>0: 無限</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="100" />
+            <source>More, as JSON: {"values": [1, 2], "points": [[0, 0], [5, 100]], "seed": 1}</source>
+            <translation>その他（JSON）: {"values": [1, 2], "points": [[0, 0], [5, 100]], "seed": 1}</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="104" />
+            <source>Add</source>
+            <translation>追加</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="107" />
+            <source>The JSON is not valid</source>
+            <translation>JSON が無効です</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="159" />
+            <source>%1 clamped</source>
+            <translation>%1 件制限</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="163" />
+            <source>Remove</source>
+            <translation>削除</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="170" />
+            <source>Stop generators</source>
+            <translation>ジェネレーターを停止</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="170" />
+            <source>Start generators</source>
+            <translation>ジェネレーターを開始</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="185" />
+            <source>Fault injection</source>
+            <translation>フォールトインジェクション</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="196" />
+            <source>Name</source>
+            <translation>名前</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="200" />
+            <source>Identifiers (100-1FF) or message</source>
+            <translation>ID（100-1FF）またはメッセージ</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="206" />
+            <source>Parameters as JSON: {"probability": 0.1, "delay": 0.05, "signal": "Counter", "seed": 1}</source>
+            <translation>パラメーター（JSON）: {"probability": 0.1, "delay": 0.05, "signal": "Counter", "seed": 1}</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="209" />
+            <source>Add rule</source>
+            <translation>ルールを追加</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="233" />
+            <source>Rules from a workspace start disabled</source>
+            <translation>ワークスペースから読み込んだルールは無効の状態で始まります</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="238" />
+            <source>%1 of %2 changed</source>
+            <translation>%2 件中 %1 件を変更</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="246" />
+            <source>Remove all rules</source>
+            <translation>すべてのルールを削除</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="253" />
+            <source>Break E2E / SecOC of restbus messages</source>
+            <translation>レストバスメッセージの E2E / SecOC を破る</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="263" />
+            <source>(protect correctly)</source>
+            <translation>（正しく保護）</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="265" />
+            <source>Apply</source>
+            <translation>適用</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="278" />
+            <source>AUTOSAR NM node</source>
+            <translation>AUTOSAR NM ノード</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="288" />
+            <source>Node</source>
+            <translation>ノード</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="290" />
+            <source>NM identifier</source>
+            <translation>NM ID</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="292" />
+            <source>Cycle (s)</source>
+            <translation>周期 (s)</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="294" />
+            <source>Timeout (s)</source>
+            <translation>タイムアウト (s)</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="297" />
+            <source>Stop node</source>
+            <translation>ノードを停止</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="297" />
+            <source>Start node</source>
+            <translation>ノードを開始</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="305" />
+            <source>Request network</source>
+            <translation>ネットワークを要求</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BenchView.qml" line="306" />
+            <source>Release network</source>
+            <translation>ネットワークを解放</translation>
+        </message>
+    </context>
+    <context>
         <name>BusHealthView</name>
         <message>
             <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="28" />
@@ -1139,381 +1327,401 @@ B：%3</translation>
         </message>
         <message>
             <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="35" />
+            <source>Stimulus &amp; faults</source>
+            <translation>刺激とフォールト</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="36" />
             <source>Tests</source>
             <translation>テスト</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="43" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="44" />
             <source>Bus off</source>
             <translation>バスオフ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="45" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="46" />
             <source>Error passive</source>
             <translation>エラーパッシブ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="45" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="46" />
             <source>Error warning</source>
             <translation>エラー警告</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="48" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="49" />
             <source>%1 high-severity events</source>
             <translation>重大度の高いイベント %1 件</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="50" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="51" />
             <source>%1 events</source>
             <translation>%1 件のイベント</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="52" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="53" />
             <source>Recording the camera</source>
             <translation>カメラを録画中</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="54" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="55" />
             <source>Tester present</source>
             <translation>テスタープレゼント</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="56" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="57" />
             <source>Live values</source>
             <translation>ライブ値</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="60" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="61" />
             <source>Flashing failed</source>
             <translation>フラッシュ書き込みに失敗しました</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="62" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="63" />
             <source>Scanning</source>
             <translation>スキャン中</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="64" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="65" />
             <source>Scan failed</source>
             <translation>スキャンに失敗しました</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="66" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="67" />
             <source>Measuring</source>
             <translation>計測中</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="66" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="67" />
             <source>Connected to the ECU</source>
             <translation>ECU に接続済み</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="70" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="71" />
             <source>Schedule running</source>
             <translation>スケジュール実行中</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="72" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="73" />
             <source>Simulation running</source>
             <translation>シミュレーション実行中</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="74" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="75" />
             <source>Restbus running</source>
             <translation>Restbus 実行中</translation>
         </message>
         <message>
             <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="77" />
+            <source>Fault injection active</source>
+            <translation>フォールトインジェクション有効</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="79" />
+            <source>Generators running</source>
+            <translation>ジェネレーター実行中</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="82" />
             <source>Running %1</source>
             <translation>%1 を実行中</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="79" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="84" />
             <source>Last run failed</source>
             <translation>前回の実行は失敗しました</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="153" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="158" />
             <source>Replaying %1 on the bus</source>
             <translation>バスで %1 を再生中</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="154" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="159" />
             <source> (pass %1)</source>
             <translation>（パス %1）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="173" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="178" />
             <source>Pause view</source>
             <translation>表示を一時停止</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="178" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="183" />
             <source>Freeze the dashboard, trace, overview, signals and bus health; frames are still received</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="181" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="186" />
             <source>Clear</source>
             <translation>クリア</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="185" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="190" />
             <source>● Stop recording</source>
             <translation>● 記録を停止</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="185" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="190" />
             <source>Record…</source>
             <translation>記録…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="193" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="198" />
             <source>Replay to bus…</source>
             <translation>バスへ再生…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="196" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="201" />
             <source>Transmit the frames of a log file on this bus with their recorded timing</source>
             <translation>ログファイルのフレームを記録時のタイミングでこのバスに送信</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="200" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="205" />
             <source>● MQTT</source>
             <translation>● MQTT</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="200" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="205" />
             <source>MQTT…</source>
             <translation>MQTT…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="205" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="210" />
             <source>Publish the signals and frames to an MQTT broker</source>
             <translation>信号とフレームを MQTT ブローカーに発行</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="209" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="214" />
             <source>● Agent</source>
             <translation>● エージェント</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="209" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="214" />
             <source>Agent…</source>
             <translation>エージェント…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="214" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="219" />
             <source>Expose this connection to an AI agent over a local MCP server</source>
             <translation>この接続をローカルの MCP サーバー経由で AI エージェントに公開する</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="218" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="223" />
             <source>Export…</source>
             <translation>エクスポート…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="220" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="225" />
             <source>Save the selected trace rows, or all displayed rows, to a log file</source>
             <translation>選択したトレース行、または表示中のすべての行をログファイルに保存</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="224" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="229" />
             <source>Unload database</source>
             <translation>データベースをアンロード</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="224" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="229" />
             <source>Load database…</source>
             <translation>データベースを読み込み…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="229" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="234" />
             <source>Edit database</source>
             <translation>データベースを編集</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="231" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="236" />
             <source>Open the database in the editor; saving it updates the decoding</source>
             <translation>データベースをエディターで開きます。保存すると解読に反映されます</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="237" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="242" />
             <source>All buses</source>
             <translation>すべてのバス</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="241" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="246" />
             <source>The database describes several buses; decode with the messages of this one</source>
             <translation>このデータベースは複数のバスを記述しています。このバスのメッセージで解読します</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="248" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="253" />
             <source>E2E: %1 of %2 checked</source>
             <translation>E2E: %2 件中 %1 件を検査</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="251" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="256" />
             <source>AUTOSAR E2E protections from the database; the trace shows the CRC check of each frame:</source>
             <translation>データベースの AUTOSAR E2E 保護。トレースに各フレームの CRC 検査結果が表示されます:</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="253" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="258" />
             <source>not checked</source>
             <translation>未検査</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="266" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="271" />
             <source>%1 ok, %2 MAC errors, %3 freshness errors, %4 sent</source>
             <translation>正常 %1、MAC エラー %2、フレッシュネス エラー %3、送信 %4</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="270" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="275" />
             <source>SecOC: %1 of %2 checked</source>
             <translation>SecOC: %2 件中 %1 件を検証</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="271" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="276" />
             <source>%1 failed</source>
             <translation>%1 件失敗</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="274" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="279" />
             <source>AUTOSAR SecOC secured PDUs from the database; the trace shows the MAC and freshness check of each frame. Keys come from the Security Manager:</source>
             <translation>データベースの AUTOSAR SecOC 保護 PDU。トレースに各フレームの MAC とフレッシュネスの検証結果を表示します。鍵はセキュリティ マネージャーから取得します:</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="276" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="281" />
             <source>key %1</source>
             <translation>鍵 %1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="284" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="289" />
             <source>Auto-scroll</source>
             <translation>自動スクロール</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="293" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="298" />
             <source>Colours…</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="295" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="300" />
             <source>Colour rules: tint the rows matching a condition, e.g. UDS negative responses in red</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="301" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="306" />
             <source>Fade changes</source>
             <translation>変化をフェード</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="305" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="310" />
             <source>Changed bytes glow and cool over a second, so you can watch which bytes are active</source>
             <translation>変化したバイトが点灯し、1秒かけて消えていくので、どのバイトがアクティブか確認できます</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="309" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="314" />
             <source>Clear baseline</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="309" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="314" />
             <source>Set baseline</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="312" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="317" />
             <source>Identifiers first seen after the baseline get a NEW badge: set it, press the button in the car, see what is new</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="319" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="324" />
             <source>Missing messages</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="323" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="328" />
             <source>Show the cyclic messages of the database that were never seen, as missing</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="332" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="337" />
             <source>⌖ %1</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="335" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="340" />
             <source>The time cursor shared by the views; click to show it in the trace</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="347" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="352" />
             <source>● REC</source>
             <translation>● REC</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="362" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="367" />
             <source>%1 frames</source>
             <translation>%1 フレーム</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="635" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="383" />
+            <source>Fault injection is active: the frames this connection sends are being changed</source>
+            <translation>フォールトインジェクションが有効です: この接続が送信するフレームは変更されています</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="669" />
             <source>Alert: %1</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="651" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="685" />
             <source>Show / hide signals</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="655" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="689" />
             <source>Pin frame rate to the dashboard</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="660" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="694" />
             <source>Pinned %1 to the dashboard</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="664" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="698" />
             <source>Copy selected rows	Ctrl+C</source>
             <translation>選択した行をコピー	Ctrl+C</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="668" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="702" />
             <source>Select all	Ctrl+A</source>
             <translation>すべて選択	Ctrl+A</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="678" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="712" />
             <source>Bookmark / remove bookmark	Ctrl+B</source>
             <translation>ブックマークの追加/削除	Ctrl+B</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="686" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="720" />
             <source>Collapse all signals</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="696" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="730" />
             <source>Replay from here</source>
             <translation>ここから再生</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="700" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="734" />
             <source>Find…	Ctrl+F</source>
             <translation>検索…	Ctrl+F</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="729" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="763" />
             <source>Export trace</source>
             <translation>トレースをエクスポート</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="742" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="776" />
             <source>Load signal database</source>
             <translation>信号データベースを読み込み</translation>
         </message>
@@ -3143,137 +3351,147 @@ B：%3</translation>
     <context>
         <name>DoipView</name>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="44" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="45" />
             <source>Entity</source>
             <translation>エンティティ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="48" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="49" />
             <source>Simulated entity</source>
             <translation>シミュレートされたエンティティ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="49" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="50" />
             <source>IP address</source>
             <translation>IP アドレス</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="54" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="55" />
             <source>Port</source>
             <translation>ポート</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="64" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="65" />
             <source>TLS</source>
             <translation>TLS</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="67" />
-            <source>TLS (ISO 13400-2:2019, port %1). Choose trusted certificates to verify the entity, and a client certificate if it asks for one; both come from the Security Manager</source>
-            <translation>TLS (ISO 13400-2:2019、ポート %1)。エンティティを検証する信頼済み証明書と、要求された場合に提示するクライアント証明書を選択します。どちらもセキュリティ マネージャーから取得します</translation>
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="68" />
+            <source>TLS (ISO 13400-2:2019, port %1). Choose trusted certificates to verify the entity, and a client certificate or PKCS#11 key if it asks for one; both come from the Security Manager. The simulated entity serves TLS with a certificate of its own, which is trusted automatically</source>
+            <translation>TLS（ISO 13400-2:2019、ポート %1）。エンティティの検証に使う信頼済み証明書と、要求された場合はクライアント証明書または PKCS#11 鍵を選択します。どちらもセキュリティマネージャーから取得します。シミュレートされたエンティティは独自の証明書で TLS を提供し、その証明書は自動的に信頼されます</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="79" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="80" />
             <source>Not verified</source>
             <translation>検証しない</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="82" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="83" />
             <source>Verify the entity's certificate against these trusted certificates (Security Manager)</source>
             <translation>エンティティの証明書をこれらの信頼済み証明書で検証します (セキュリティ マネージャー)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="88" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="89" />
             <source>No client certificate</source>
             <translation>クライアント証明書なし</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="91" />
-            <source>Present this client certificate (mutual TLS); the Security Manager must be unlocked</source>
-            <translation>このクライアント証明書を提示します (相互 TLS)。セキュリティ マネージャーのロックを解除しておく必要があります</translation>
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="92" />
+            <source>Present this client certificate or the key on this PKCS#11 token (mutual TLS); the Security Manager must be unlocked</source>
+            <translation>このクライアント証明書またはこの PKCS#11 トークン上の鍵を提示します（相互 TLS）。セキュリティマネージャーのロック解除が必要です</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="93" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="99" />
+            <source>Check host name</source>
+            <translation>ホスト名を確認</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="101" />
+            <source>The entity's certificate must name the address connected to. Switch off only for test benches whose certificates do not name their address; the connection is then shown with a warning</source>
+            <translation>エンティティの証明書には接続先のアドレスが記載されている必要があります。証明書にアドレスが記載されていないテストベンチの場合のみオフにしてください。その場合、接続は警告付きで表示されます</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="103" />
             <source>Tester address</source>
             <translation>テスターアドレス</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="100" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="110" />
             <source>The tester's logical address (hex); external test equipment uses 0E00 to 0FFF</source>
             <translation>テスターの論理アドレス（16 進）。外部テスト機器は 0E00〜0FFF を使用</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="110" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="120" />
             <source>Routing activation type</source>
             <translation>ルーティング有効化タイプ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="120" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="130" />
             <source>DoIP protocol version of the messages sent</source>
             <translation>送信するメッセージの DoIP プロトコルバージョン</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="123" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="133" />
             <source>Disconnect</source>
             <translation>切断</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="123" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="133" />
             <source>Connect</source>
             <translation>接続</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="134" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="144" />
             <source>Status</source>
             <translation>状態</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="137" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="147" />
             <source>Ask the entity for its status and diagnostic power mode</source>
             <translation>エンティティにステータスと診断電源モードを問い合わせる</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="173" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="183" />
             <source>Broadcast (255.255.255.255)</source>
             <translation>ブロードキャスト (255.255.255.255)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="176" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="186" />
             <source>Where to send the vehicle identification request: empty for every network, a directed broadcast such as 192.168.0.255, or one entity's address</source>
             <translation>車両識別リクエストの送信先：空ですべてのネットワーク、192.168.0.255 のようなダイレクトブロードキャスト、または 1 つのエンティティのアドレス</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="180" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="190" />
             <source>Discover</source>
             <translation>探索</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="219" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="229" />
             <source>VIN %1 · EID %2</source>
             <translation>VIN %1 · EID %2</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="228" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="238" />
             <source>Further action: %1</source>
             <translation>追加アクション：%1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="240" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="250" />
             <source>Log</source>
             <translation>ログ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="243" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="253" />
             <source>Clear</source>
             <translation>クリア</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="275" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="285" />
             <source>Diagnostics</source>
             <translation>診断</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="276" />
+            <location filename="../../gui/qt/CanExplorer/DoipView.qml" line="286" />
             <source>Flashing</source>
             <translation>フラッシュ書き込み</translation>
         </message>
@@ -3618,8 +3836,8 @@ B：%3</translation>
         </message>
         <message>
             <location filename="../../gui/qt/CanExplorer/EthernetView.qml" line="113" />
-            <source>Decrypt TLS sessions (e.g. DoIP on port 3496) with a key log file in the SSLKEYLOGFILE format; the capture must include their handshakes</source>
-            <translation>SSLKEYLOGFILE 形式のキー ログ ファイルで TLS セッション (例: ポート 3496 の DoIP) を復号します。キャプチャにハンドシェイクが含まれている必要があります</translation>
+            <source>Decrypt TLS sessions (e.g. DoIP on port 3496) and DTLS 1.2 sessions over UDP (e.g. SOME/IP) with a key log file in the SSLKEYLOGFILE format; the capture must include their handshakes</source>
+            <translation>SSLKEYLOGFILE 形式のキーログファイルで TLS セッション（例：ポート 3496 の DoIP）と UDP 上の DTLS 1.2 セッション（例：SOME/IP）を復号します。キャプチャにはハンドシェイクが含まれている必要があります</translation>
         </message>
         <message>
             <location filename="../../gui/qt/CanExplorer/EthernetView.qml" line="124" />
@@ -3980,82 +4198,107 @@ B：%3</translation>
             <translation>encode(data, address) を定義する Python ファイル: ECU が想定する圧縮/暗号化</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="185" />
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="184" />
+            <source>No signature (IMAGE.sig.json)</source>
+            <translation>署名なし（IMAGE.sig.json）</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="189" />
+            <source>A detached signature next to the image (made with can-sign or the MCP sign_image tool) is sent by "signature" steps and checked by "verify-local" steps of a sequence preset</source>
+            <translation>イメージの隣の分離署名（can-sign または MCP ツール sign_image で作成）は、シーケンスプリセットの "signature" ステップで送信され、"verify-local" ステップで検証されます</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="192" />
+            <source>Trusted</source>
+            <translation>信頼</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="195" />
+            <source>Certificate in the signature</source>
+            <translation>署名内の証明書</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="199" />
+            <source>Trusted certificates of the Security Manager the signature is checked against before anything is erased</source>
+            <translation>何かを消去する前に署名を検証する、セキュリティマネージャーの信頼済み証明書</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="206" />
             <source>Unload sequence %1</source>
             <translation>シーケンス %1 を解除</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="186" />
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="207" />
             <source>Sequence preset…</source>
             <translation>シーケンスプリセット…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="188" />
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="209" />
             <source>A JSON sequence preset replaces the steps chosen here with a manufacturer's own order of steps</source>
             <translation>JSON のシーケンスプリセットは、ここで選んだ手順をメーカー独自の手順に置き換えます</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="199" />
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="220" />
             <source>Flash</source>
             <translation>フラッシュ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="217" />
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="239" />
             <source>Cancel</source>
             <translation>キャンセル</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="239" />
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="261" />
             <source>Programming finished</source>
             <translation>プログラミング完了</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="240" />
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="262" />
             <source>Cancelled</source>
             <translation>キャンセルされました</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="240" />
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="262" />
             <source>Programming failed: %1</source>
             <translation>プログラミングに失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="286" />
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="308" />
             <source>Open a firmware file to program the ECU addressed in the Diagnostics view.</source>
             <translation>診断ビューで指定した ECU をプログラムするためにファームウェアファイルを開いてください。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="294" />
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="316" />
             <source>Firmware file</source>
             <translation>ファームウェアファイル</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="297" />
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="319" />
             <source>Firmware files (*.hex *.ihex *.ihx *.s19 *.s28 *.s37 *.srec *.mot *.bin)</source>
             <translation>ファームウェアファイル (*.hex *.ihex *.ihx *.s19 *.s28 *.s37 *.srec *.mot *.bin)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="298" />
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="320" />
             <source>All files (*)</source>
             <translation>すべてのファイル (*)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="308" />
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="330" />
             <source>Sequence preset</source>
             <translation>シーケンスプリセット</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="310" />
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="332" />
             <source>Sequence presets (*.json)</source>
             <translation>シーケンスプリセット (*.json)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="316" />
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="338" />
             <source>Encoder</source>
             <translation>エンコーダー</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="318" />
+            <location filename="../../gui/qt/CanExplorer/FlashView.qml" line="340" />
             <source>Python files (*.py)</source>
             <translation>Python ファイル (*.py)</translation>
         </message>
@@ -8679,934 +8922,1429 @@ B：%3</translation>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="38" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="25" />
+            <source>SHE key</source>
+            <translation>SHE 鍵</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="41" />
             <source>Security Manager</source>
             <translation>セキュリティ マネージャー</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="85" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="88" />
             <source>Choose the certificate and its private key, or a PKCS#12 file</source>
             <translation>証明書と秘密鍵、または PKCS#12 ファイルを選択してください</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="92" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="95" />
             <source>Choose the certificate file</source>
             <translation>証明書ファイルを選択してください</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="96" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="99" />
             <source>Choose the revocation list file</source>
             <translation>失効リストのファイルを選択してください</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="107" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="113" />
             <source>Choose the Python file defining compute_key(level, seed)</source>
             <translation>compute_key(level, seed) を定義する Python ファイルを選択してください</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="141" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="149" />
             <source>Added %1</source>
             <translation>%1 を追加しました</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="161" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="169" />
             <source>Keys and certificates for SecOC, DoIP over TLS, UDS authentication and seed/key access, and decrypting IPsec and MACsec in Ethernet captures. They are stored encrypted with your password.</source>
             <translation>SecOC、TLS 経由の DoIP、UDS 認証とシード/キー アクセス、Ethernet キャプチャの IPsec と MACsec の復号に使う鍵と証明書です。パスワードで暗号化して保存されます。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="173" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="181" />
             <source>New password</source>
             <translation>新しいパスワード</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="175" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="183" />
             <source>Repeat</source>
             <translation>再入力</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="184" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="192" />
             <source>Create Key Store</source>
             <translation>キーストアを作成</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="188" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="196" />
             <source>Key store created</source>
             <translation>キーストアを作成しました</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="197" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="205" />
             <source>Password</source>
             <translation>パスワード</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="207" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="215" />
             <source>Remember</source>
             <translation>記憶する</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="209" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="217" />
             <source>Keep the password in the operating system's keychain, so the key store unlocks when CANExplorer starts</source>
             <translation>パスワードを OS のキーチェーンに保存し、CANExplorer の起動時にキーストアのロックを解除します</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="213" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="221" />
             <source>Unlock</source>
             <translation>ロック解除</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="216" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="224" />
             <source>Unlocked</source>
             <translation>ロックを解除しました</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="229" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="237" />
             <source>Unlocked; the keychain keeps the password, so the store unlocks at start.</source>
             <translation>ロック解除済み。キーチェーンがパスワードを保持しているため、起動時にロックが解除されます。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="230" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="238" />
             <source>Unlocked: the keys are in use until you lock the store or quit.</source>
             <translation>ロック解除済み: ストアをロックするか終了するまで鍵が使われます。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="237" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="245" />
             <source>Forget Password</source>
             <translation>パスワードを削除</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="239" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="247" />
             <source>The keychain no longer keeps the password</source>
             <translation>キーチェーンからパスワードを削除しました</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="241" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="249" />
             <source>Change Password…</source>
             <translation>パスワードを変更…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="242" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="250" />
             <source>Lock</source>
             <translation>ロック</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="242" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="250" />
             <source>Locked</source>
             <translation>ロックしました</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="249" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="257" />
             <source>Current</source>
             <translation>現在のパスワード</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="250" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="258" />
             <source>New</source>
             <translation>新しいパスワード</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="251" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="259" />
             <source>Repeat new</source>
             <translation>新しいパスワードを再入力</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="253" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="261" />
             <source>Change</source>
             <translation>変更</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="256" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="264" />
             <source>Password changed</source>
             <translation>パスワードを変更しました</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="273" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="281" />
             <source>Entries</source>
             <translation>エントリ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="276" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="284" />
             <source>No entries yet.</source>
             <translation>エントリはまだありません。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="291" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="299" />
             <source>Select to export</source>
             <translation>エクスポートする項目を選択</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="306" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="314" />
             <source>Remove</source>
             <translation>削除</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="308" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="316" />
             <source>Removed %1</source>
             <translation>%1 を削除しました</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="319" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="327" />
             <source>Export %1…</source>
             <translation>%1 件をエクスポート…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="319" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="327" />
             <source>Export…</source>
             <translation>エクスポート…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="323" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="331" />
             <source>Write the selected entries to a file encrypted with a passphrase of its own, for another computer or a colleague</source>
             <translation>選択したエントリを専用のパスフレーズで暗号化したファイルに書き出します (別のコンピューターや同僚向け)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="325" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="333" />
             <source>Import…</source>
             <translation>インポート…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="327" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="335" />
             <source>Create Test Certificates…</source>
             <translation>テスト証明書を作成…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="335" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="343" />
             <source>Passphrase</source>
             <translation>パスフレーズ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="343" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="351" />
             <source>Replace existing</source>
             <translation>既存のものを置き換える</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="345" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="353" />
             <source>Choose File and Import</source>
             <translation>ファイルを選んでインポート</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="345" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="353" />
             <source>Choose File and Export</source>
             <translation>ファイルを選んでエクスポート</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="359" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="367" />
             <source>Name</source>
             <translation>名前</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="361" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="369" />
             <source>Key type</source>
             <translation>鍵の種類</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="363" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="371" />
             <source>Valid for (days)</source>
             <translation>有効期間 (日)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="365" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="373" />
             <source>ECU addresses</source>
             <translation>ECU のアドレス</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="371" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="379" />
             <source>IP addresses or host names of the ECU certificate (subject alternative names), separated by commas</source>
             <translation>ECU 証明書の IP アドレスまたはホスト名 (サブジェクト代替名)。カンマ区切り</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="374" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="382" />
             <source>Adds '&lt;name&gt; CA' (trusted certificates), '&lt;name&gt; tester' and '&lt;name&gt; ECU' (certificates with their keys) — for benches and simulators, not for vehicles.</source>
             <translation>'&lt;name&gt; CA' (信頼済み証明書)、'&lt;name&gt; tester' と '&lt;name&gt; ECU' (鍵付き証明書) を追加します。テストベンチとシミュレーター用で、車両用ではありません。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="382" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="390" />
             <source>Create</source>
             <translation>作成</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="388" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="396" />
             <source>Created the test certificates</source>
             <translation>テスト証明書を作成しました</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="395" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="403" />
             <source>Crack seed/key</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="398" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="406" />
             <source>Paste hex seed:key pairs (one per line, e.g. AABBCCDD:11223344) and crack the algorithm.</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="414" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="422" />
             <source>AABBCCDD:11223344
 EEFF0011:55667788
 ...</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="423" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="431" />
             <source>Crack</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="445" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="453" />
             <source>Tests identity, XOR, ADD, rotation, shuffle, GF(2) linear, per-byte lookup, AES KDF and LFSR hypotheses</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="465" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="473" />
             <source>Add</source>
             <translation>追加</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="473" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="481" />
             <source>Kind</source>
             <translation>種類</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="484" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="492" />
             <source>e.g. Powertrain SecOC</source>
             <translation>例: パワートレイン SecOC</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="487" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="495" />
             <source>Key</source>
             <translation>鍵</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="492" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="500" />
             <source>hex, e.g. 000102030405060708090A0B0C0D0E0F</source>
             <translation>16 進数、例: 000102030405060708090A0B0C0D0E0F</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="496" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="504" />
             <source>Used for</source>
             <translation>用途</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="503" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="511" />
             <source>* for every secured PDU, or PDU names and Data IDs separated by commas (e.g. EngineData, 0x12). A key named for a PDU wins over one for its Data ID, which wins over *</source>
             <translation>* はすべての保護 PDU。または PDU 名と Data ID をカンマ区切りで指定します (例: EngineData, 0x12)。PDU 名で指定した鍵は Data ID の鍵より優先され、Data ID の鍵は * より優先されます</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="505" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="513" />
             <source>Algorithm</source>
             <translation>アルゴリズム</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="509" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="517" />
             <source>As named in the ARXML</source>
             <translation>ARXML の名前に従う</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="512" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="520" />
             <source>ARXML names containing CMAC are CMAC/AES, HMAC with SHA256 is HMAC-SHA-256. Choose one here for PDUs whose algorithm name is not recognised</source>
             <translation>CMAC を含む ARXML の名前は CMAC/AES、HMAC と SHA256 を含む名前は HMAC-SHA-256 とみなします。アルゴリズム名を認識できない PDU にはここで選択してください</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="517" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="525" />
             <source>Certificate</source>
             <translation>証明書</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="523" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="531" />
             <source>Choose…</source>
             <translation>選択…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="525" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="533" />
             <source>PEM file</source>
             <translation>PEM ファイル</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="532" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="540" />
             <source>Private key</source>
             <translation>秘密鍵</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="545" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="553" />
             <source>File password</source>
             <translation>ファイルのパスワード</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="545" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="553" />
             <source>Key password</source>
             <translation>鍵のパスワード</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="550" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="558" />
             <source>the password of the PKCS#12 file</source>
             <translation>PKCS#12 ファイルのパスワード</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="550" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="558" />
             <source>if the private key file is encrypted</source>
             <translation>秘密鍵ファイルが暗号化されている場合</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="555" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="563" />
             <source>SPI</source>
             <translation>SPI</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="559" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="567" />
             <source>hex, e.g. 0x00001000</source>
             <translation>16 進数、例: 0x00001000</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="563" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="571" />
+            <source>Protocol</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="577" />
+            <source>AH (authentication only)</source>
+            <translation>AH（認証のみ）</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="579" />
+            <source>An Authentication Header association (RFC 4302) instead of ESP: verified and removed, nothing to decrypt</source>
+            <translation>ESP の代わりに Authentication Header（RFC 4302）のアソシエーション：検証して取り除くだけで、復号するものはありません</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="583" />
+            <source>Extended sequence numbers</source>
+            <translation>拡張シーケンス番号</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="585" />
+            <source>The SA uses 64-bit sequence numbers (ESN); their high half is not sent and is recovered from the order of the packets</source>
+            <translation>この SA は 64 ビットのシーケンス番号（ESN）を使用します。上位半分は送信されず、パケットの順序から復元されます</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="588" />
             <source>Encryption</source>
             <translation>暗号化</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="572" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="599" />
+            <source>Length of the AES-GCM ICV in bytes</source>
+            <translation>AES-GCM ICV の長さ（バイト）</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="605" />
             <source>key and 4-byte salt, hex</source>
             <translation>鍵と 4 バイトのソルト、16 進数</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="572" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="605" />
             <source>key, hex</source>
             <translation>鍵、16 進数</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="577" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="610" />
             <source>Integrity</source>
             <translation>完全性</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="593" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="626" />
             <source>SAK</source>
             <translation>SAK</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="598" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="631" />
             <source>16 bytes (GCM-AES-128) or 32 (GCM-AES-256), hex</source>
             <translation>16 バイト (GCM-AES-128) または 32 (GCM-AES-256)、16 進数</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="602" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="635" />
             <source>SCI</source>
             <translation>SCI</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="606" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="639" />
             <source>optional: MAC address and port, e.g. 0011223344550001</source>
             <translation>任意: MAC アドレスとポート、例: 0011223344550001</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="610" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="643" />
             <source>Leave empty to try this key on every secure channel. Needed for frames that carry no SCI and do not come from an end station</source>
             <translation>空欄にするとすべてのセキュア チャネルでこの鍵を試します。SCI を持たず、エンド ステーション以外から送られるフレームには必要です</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="614" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="645" />
+            <source>XPN</source>
+            <translation>XPN</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="651" />
+            <source>Extended packet numbers</source>
+            <translation>拡張パケット番号</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="653" />
+            <source>GCM-AES-XPN-128/256 (IEEE 802.1AEbw): enter the short SCI and the 12-byte salt, e.g. from ip macsec</source>
+            <translation>GCM-AES-XPN-128/256（IEEE 802.1AEbw）：短縮 SCI と 12 バイトのソルトを入力します（例：ip macsec から）</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="658" />
+            <source>SSCI, 8 hex digits</source>
+            <translation>SSCI（16 進 8 桁）</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="665" />
+            <source>salt, 12 bytes hex</source>
+            <translation>ソルト（12 バイト、16 進）</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="672" />
             <source>Script</source>
             <translation>スクリプト</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="620" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="678" />
             <source>Python file defining compute_key(level, seed)</source>
             <translation>compute_key(level, seed) を定義する Python ファイル</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="626" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="684" />
             <source>The script is stored encrypted; the Diagnostics and GMLAN views can use it for security access without the file</source>
             <translation>スクリプトは暗号化して保存されます。診断ビューと GMLAN ビューはファイルなしでセキュリティ アクセスに使えます</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="639" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="697" />
             <source>hex, the key shared with the ECUs</source>
             <translation>16 進、ECU と共有する鍵</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="649" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="707" />
             <source>The signature of a secured message is this MAC over the message (CANExplorer's reference scheme: the standard leaves the algorithm to the manufacturer)</source>
             <translation>セキュアメッセージの署名は、メッセージに対するこの MAC です（CANExplorer の参照方式: 規格はアルゴリズムをメーカーに委ねています）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="650" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="708" />
             <source>The proof of ownership is this MAC over the ECU's challenge (a choice: the standard leaves it to the manufacturer)</source>
             <translation>所有証明は ECU のチャレンジに対するこの MAC です（規格はメーカーに委ねているため、これは一つの選択です）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="655" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="718" />
+            <source>16 bytes in hex, kept encrypted</source>
+            <translation>16 バイト（16 進）、暗号化して保存</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="722" />
+            <source>Slot</source>
+            <translation>スロット</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="731" />
+            <source>UID</source>
+            <translation>UID</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="735" />
+            <source>the ECU's 120-bit UID in hex; empty for the wildcard</source>
+            <translation>ECU の 120 ビット UID（16 進）。空欄でワイルドカード</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="739" />
+            <source>Flags</source>
+            <translation>フラグ</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="746" />
+            <source>WRITE_PROTECTION 0x10, BOOT_PROTECTION 0x08, DEBUGGER_PROTECTION 0x04, KEY_USAGE 0x02 (CMAC), WILDCARD 0x01 (no wildcard updates). Write protection is permanent.</source>
+            <translation>WRITE_PROTECTION 0x10、BOOT_PROTECTION 0x08、DEBUGGER_PROTECTION 0x04、KEY_USAGE 0x02（CMAC）、WILDCARD 0x01（ワイルドカード更新不可）。書き込み保護は恒久的です。</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="750" />
             <source>URL</source>
             <translation>URL</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="659" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="754" />
             <source>https://keys.example.com/api</source>
             <translation>https://keys.example.com/api</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="662" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="757" />
             <source>Authentication</source>
             <translation>認証</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="666" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="761" />
             <source>Bearer token</source>
             <translation>Bearer トークン</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="666" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="761" />
             <source>OAuth: client credentials</source>
             <translation>OAuth：クライアント資格情報</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="666" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="761" />
             <source>OAuth: sign in on the web</source>
             <translation>OAuth：Web でサインイン</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="669" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="764" />
             <source>A static token, or OAuth 2.0 tokens from your identity provider: with this computer's own client ID and secret, or by signing in with your account (device sign-in) — the refresh token is kept encrypted</source>
             <translation>固定トークン、または ID プロバイダーの OAuth 2.0 トークン：このコンピューター用のクライアント ID とシークレット、またはご自身のアカウントでのサインイン（デバイスサインイン）。リフレッシュトークンは暗号化して保存されます</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="671" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="766" />
             <source>Token</source>
             <translation>トークン</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="676" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="771" />
             <source>bearer token, kept encrypted (optional)</source>
             <translation>Bearer トークン（暗号化して保存、任意）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="679" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="774" />
             <source>Token endpoint</source>
             <translation>トークンエンドポイント</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="683" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="778" />
             <source>https://login.example.com/oauth2/token</source>
             <translation>https://login.example.com/oauth2/token</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="686" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="781" />
             <source>Device endpoint</source>
             <translation>デバイスエンドポイント</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="690" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="785" />
             <source>https://login.example.com/oauth2/devicecode</source>
             <translation>https://login.example.com/oauth2/devicecode</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="693" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="788" />
             <source>Client ID</source>
             <translation>クライアント ID</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="699" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="794" />
             <source>Client secret</source>
             <translation>クライアントシークレット</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="704" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="799" />
             <source>kept encrypted</source>
             <translation>暗号化して保存</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="707" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="802" />
             <source>Scope</source>
             <translation>スコープ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="711" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="806" />
             <source>optional, e.g. keys.read</source>
             <translation>任意、例：keys.read</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="714" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="809" />
             <source>Server certificate</source>
             <translation>サーバー証明書</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="718" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="813" />
             <source>Checked against the system's certificates</source>
             <translation>システムの証明書で検証</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="722" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="817" />
             <source>Trusted certificates of the Security Manager to check the key server's HTTPS certificate against</source>
             <translation>鍵サーバーの HTTPS 証明書を検証する Security Manager の信頼済み証明書</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="726" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="819" />
+            <source>Requests</source>
+            <translation>リクエスト</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="824" />
+            <source>s timeout,</source>
+            <translation>秒タイムアウト、</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="826" />
+            <source>retries</source>
+            <translation>回再試行</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="828" />
+            <source>Each request may take this long; network errors, 5xx and 429 answers are retried with growing waits (Retry-After honoured). After repeated failures the server is not asked for 30 s and its offline tickets answer.</source>
+            <translation>1 回のリクエストの最大時間です。ネットワークエラー、5xx と 429 の応答は待ち時間を延ばしながら再試行します（Retry-After に従います）。失敗が続くと 30 秒間サーバーに問い合わせず、オフラインチケットが応答します。</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="831" />
+            <source>Action policy</source>
+            <translation>アクションポリシー</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="835" />
+            <source>optional, e.g. {"flash": ["role:flash"], "0x2E": ["role:engineering"]}</source>
+            <translation>任意、例: {"flash": ["role:flash"], "0x2E": ["role:engineering"]}</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="839" />
+            <source>Which roles or scopes of your sign-in allow flash, coding, secoc-send, gateway-unlock or a UDS service (0x2E…). Actions not listed are not restricted. A guard against mistakes, not against a hostile user.</source>
+            <translation>サインインのどのロールまたはスコープが flash、coding、secoc-send、gateway-unlock、UDS サービス（0x2E…）を許可するか。記載のないアクションは制限されません。誤操作の防止策であり、悪意あるユーザーへの対策ではありません。</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="841" />
+            <source>Roles claim</source>
+            <translation>ロールのクレーム</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="845" />
+            <source>roles (the token claim listing your roles)</source>
+            <translation>roles（ロールを列挙するトークンのクレーム）</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="850" />
             <source>Module</source>
             <translation>モジュール</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="730" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="854" />
             <source>the vendor's PKCS#11 library, e.g. /usr/lib/opensc-pkcs11.so</source>
             <translation>メーカーの PKCS#11 ライブラリ、例：/usr/lib/opensc-pkcs11.so</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="737" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="861" />
             <source>token label</source>
             <translation>トークンのラベル</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="744" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="868" />
             <source>label of the private key and its certificate</source>
             <translation>秘密鍵とその証明書のラベル</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="747" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="871" />
             <source>PIN</source>
             <translation>PIN</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="752" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="876" />
             <source>kept encrypted; the key never leaves the token</source>
             <translation>暗号化して保存。鍵はトークンから出ません</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="757" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="881" />
             <source>Provider</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="761" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="885" />
             <source>the token provider that uses this login, e.g. a portal plug-in's name</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="764" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="888" />
             <source>Installed providers: %1</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="766" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="890" />
             <source>Manufacturer</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="770" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="894" />
             <source>the vehicle manufacturer (optional)</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="773" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="897" />
             <source>Login</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="777" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="901" />
             <source>Username and password</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="777" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="901" />
             <source>Bearer access token</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="780" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="904" />
             <source>How the shop authenticates to the OEM portal; kept encrypted in the key store</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="782" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="906" />
             <source>Username</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="786" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="910" />
             <source>the shop's portal account</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="797" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="921" />
             <source>Access token</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="802" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="926" />
             <source>bearer token, kept encrypted</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="814" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="938" />
             <source>Security profiles</source>
             <translation>セキュリティプロファイル</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="816" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="940" />
             <source>Load Profile…</source>
             <translation>プロファイルを読み込む…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="819" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="943" />
             <source>A Python file defining profile or create_profile(); it is executed, so load only profiles you trust</source>
             <translation>profile または create_profile() を定義する Python ファイル。実行されるため、信頼できるプロファイルだけを読み込んでください</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="824" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="948" />
             <source>None. A profile supplies SecOC keys, freshness values, seed/key, certificates and signatures — from a manufacturer's plug-in, or a key server added above, so the secrets need not be on this computer.</source>
             <translation>なし。プロファイルは SecOC 鍵、フレッシュネス値、シード/キー、証明書、署名を提供します。メーカーのプラグインや上で追加した鍵サーバーから提供されるため、秘密をこのコンピューターに置く必要がありません。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="839" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="963" />
             <source>no capabilities</source>
             <translation>機能なし</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="845" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="969" />
             <source>From %1</source>
             <translation>%1 から</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="850" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="974" />
             <source>signed in</source>
             <translation>サインイン済み</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="850" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="974" />
             <source>not signed in</source>
             <translation>未サインイン</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="855" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="979" />
+            <source>unreachable</source>
+            <translation>到達不能</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="982" />
+            <source>The server failed repeatedly and is not asked for a while; its offline tickets answer meanwhile</source>
+            <translation>サーバーが繰り返し失敗したため、しばらく問い合わせません。その間はオフラインチケットが応答します</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="987" />
+            <source>offline until %1</source>
+            <translation>%1 までオフライン可</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="988" />
+            <source>no offline ticket</source>
+            <translation>オフラインチケットなし</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="993" />
+            <source>Offline…</source>
+            <translation>オフライン…</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="997" />
+            <source>Prepare for offline use: fetch a ticket with what a job needs while you are online</source>
+            <translation>オフライン利用の準備: オンラインの間に、作業に必要なものを含むチケットを取得します</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1001" />
+            <source>Settings…</source>
+            <translation>設定…</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1015" />
             <source>Sign Out</source>
             <translation>サインアウト</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="855" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1015" />
             <source>Sign In…</source>
             <translation>サインイン…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="878" />
-            <source>Sign in to %1: open &lt;a href="%2"&gt;%2&lt;/a&gt; and enter the code &lt;b&gt;%3&lt;/b&gt;</source>
-            <translation>%1 にサインイン：&lt;a href="%2"&gt;%2&lt;/a&gt; を開き、コード &lt;b&gt;%3&lt;/b&gt; を入力してください</translation>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1035" />
+            <source>Offline use of %1</source>
+            <translation>%1 のオフライン利用</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="881" />
-            <source>Signed in to %1</source>
-            <translation>%1 にサインインしました</translation>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1036" />
+            <source>Vehicles (VIN)</source>
+            <translation>車両（VIN）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="882" />
-            <source>Sign-in to %1 failed: %2</source>
-            <translation>%1 へのサインインに失敗しました：%2</translation>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1037" />
+            <source>optional, comma separated</source>
+            <translation>任意、カンマ区切り</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="891" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1038" />
+            <source>ECUs</source>
+            <translation>ECU</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1040" />
+            <source>SecOC PDUs</source>
+            <translation>SecOC PDU</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1041" />
+            <source>optional, comma separated (all the server allows when empty)</source>
+            <translation>任意、カンマ区切り（空欄ならサーバーが許可するすべて）</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1042" />
+            <source>Capabilities</source>
+            <translation>機能</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1043" />
+            <source>optional: secoc_key, certificate, sign, prove_challenge</source>
+            <translation>任意: secoc_key, certificate, sign, prove_challenge</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1044" />
+            <source>Valid for</source>
+            <translation>有効期間</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1050" />
+            <source>12 hours</source>
+            <translation>12 時間</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1050" />
+            <source>1 day</source>
+            <translation>1 日</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1051" />
+            <source>3 days</source>
+            <translation>3 日</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1051" />
+            <source>7 days</source>
+            <translation>7 日</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1059" />
+            <source>Fetch Ticket</source>
+            <translation>チケットを取得</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1072" />
             <source>Cancel</source>
             <translation>キャンセル</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="891" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1082" />
+            <source>Settings of %1</source>
+            <translation>%1 の設定</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1092" />
+            <source>none: nothing restricted</source>
+            <translation>なし: 制限なし</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1094" />
+            <source>roles</source>
+            <translation>roles</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1099" />
+            <source>Apply</source>
+            <translation>適用</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1105" />
+            <source>Settings of %1 changed</source>
+            <translation>%1 の設定を変更しました</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1121" />
+            <source>Fetching an offline ticket from %1…</source>
+            <translation>%1 からオフラインチケットを取得中…</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1122" />
+            <source>Ready for offline use with %1 until %2</source>
+            <translation>%2 まで %1 をオフラインで利用できます</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1124" />
+            <source>No offline ticket from %1: %2</source>
+            <translation>%1 からオフラインチケットを取得できません: %2</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1130" />
             <source>Dismiss</source>
             <translation>閉じる</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="897" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1142" />
+            <source>allowed</source>
+            <translation>許可</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1163" />
+            <source>Sign in to %1: open &lt;a href="%2"&gt;%2&lt;/a&gt; and enter the code &lt;b&gt;%3&lt;/b&gt;</source>
+            <translation>%1 にサインイン：&lt;a href="%2"&gt;%2&lt;/a&gt; を開き、コード &lt;b&gt;%3&lt;/b&gt; を入力してください</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1166" />
+            <source>Signed in to %1</source>
+            <translation>%1 にサインインしました</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1167" />
+            <source>Sign-in to %1 failed: %2</source>
+            <translation>%1 へのサインインに失敗しました：%2</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1182" />
             <source>SecOC freshness values</source>
             <translation>SecOC フレッシュネス値</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="905" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1190" />
+            <source>AUTOSAR trip/reset counters, one FV master per sender: %1</source>
+            <translation>AUTOSAR トリップ/リセットカウンター、送信側ごとの FV マスター: %1</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1192" />
             <source>AUTOSAR trip/reset counters, synchronised by %1</source>
             <translation>AUTOSAR トリップ/リセット カウンター (%1 で同期)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="905" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1192" />
             <source>(no synchronisation message)</source>
             <translation>(同期メッセージなし)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="906" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1194" />
+            <source>AUTOSAR complete freshness value: trip counter | message counter, sent in full</source>
+            <translation>AUTOSAR 完全フレッシュネス値: トリップカウンター | メッセージカウンター、全体を送信</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1195" />
             <source>Counters: the high bits continue from the last verified frame of each PDU</source>
             <translation>カウンター: 上位ビットは各 PDU の最後に検証したフレームから引き継ぎます</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="912" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1201" />
             <source>Script…</source>
             <translation>スクリプト…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="914" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1203" />
             <source>Trip/Reset…</source>
             <translation>トリップ/リセット…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="917" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1206" />
             <source>Freshness values from a trip counter, a reset counter and a message counter, synchronised by a TripResetSyncMsg (AUTOSAR SecOC, Annex A)</source>
             <translation>トリップ カウンター、リセット カウンター、メッセージ カウンターから作るフレッシュネス値。TripResetSyncMsg で同期します (AUTOSAR SecOC 付録 A)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="920" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1209" />
+            <source>Complete…</source>
+            <translation>完全…</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1212" />
+            <source>Trip counter and message counter sent in full, no synchronisation message (AUTOSAR SecOC, Annex A §11.5)</source>
+            <translation>トリップカウンターとメッセージカウンターを全体送信、同期メッセージなし（AUTOSAR SecOC 付録 A §11.5）</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1215" />
+            <source>Per PDU…</source>
+            <translation>PDU ごと…</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1218" />
+            <source>Give some PDUs their own freshness manager, e.g. one a security add-on supplies</source>
+            <translation>一部の PDU に専用のフレッシュネス管理を割り当てます（例: セキュリティアドオンのもの）</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1221" />
             <source>Counters</source>
             <translation>カウンター</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="922" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1223" />
             <source>Using counters</source>
             <translation>カウンターを使用します</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="932" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1233" />
             <source>Trip counter (bits)</source>
             <translation>トリップ カウンター (ビット)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="934" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1235" />
             <source>Reset counter (bits)</source>
             <translation>リセット カウンター (ビット)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="936" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1237" />
             <source>Message counter (bits)</source>
             <translation>メッセージ カウンター (ビット)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="938" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1239" />
             <source>Reset flag (bits)</source>
             <translation>リセット フラグ (ビット)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="940" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1241" />
             <source>Sync message</source>
             <translation>同期メッセージ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="944" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1245" />
             <source>secured PDU name, e.g. TripResetSyncMsg</source>
             <translation>保護 PDU 名、例: TripResetSyncMsg</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="947" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1248" />
             <source>The secured PDU of the database carrying the trip and reset counters (trip counter | reset counter | authenticator)</source>
             <translation>トリップ カウンターとリセット カウンターを運ぶデータベースの保護 PDU (トリップ カウンター | リセット カウンター | 認証子)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="949" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1250" />
             <source>Clear acceptance window</source>
             <translation>クリア受け入れウィンドウ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="953" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1252" />
+            <source>FV masters</source>
+            <translation>FV マスター</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1256" />
+            <source>optional: SyncMsgA: Pdu1, Pdu2; SyncMsgB: Pdu3</source>
+            <translation>任意: SyncMsgA: Pdu1, Pdu2; SyncMsgB: Pdu3</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1260" />
+            <source>Multi FV management master method: each sender is the master of its own PDUs and sends its own synchronisation message. Empty: one master (the sync message above).</source>
+            <translation>マルチ FV 管理マスター方式: 各送信側が自分の PDU のマスターとなり、独自の同期メッセージを送ります。空欄: マスター 1 つ（上の同期メッセージ）。</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1264" />
             <source>Use</source>
             <translation>使用</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="959" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1271" />
             <source>Using the AUTOSAR trip/reset counters</source>
             <translation>AUTOSAR トリップ/リセット カウンターを使用します</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="966" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1289" />
+            <source>Out of sequence</source>
+            <translation>順序外</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1295" />
+            <source>refused</source>
+            <translation>拒否</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1296" />
+            <source>list of received values</source>
+            <translation>受信値のリスト</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1297" />
+            <source>tolerance window</source>
+            <translation>許容ウィンドウ</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1302" />
+            <source>For frames arriving out of order (e.g. several Ethernet paths): accept older values not received yet, within the list of the last received values or a tolerance window</source>
+            <translation>順序が入れ替わるフレーム（例: 複数の Ethernet 経路）向け: 未受信の古い値を、直近の受信値リストまたは許容ウィンドウの範囲内で受け入れます</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1304" />
+            <source>List size</source>
+            <translation>リストサイズ</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1306" />
+            <source>Tolerance window</source>
+            <translation>許容ウィンドウ</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1317" />
+            <source>Using the AUTOSAR complete freshness value</source>
+            <translation>AUTOSAR 完全フレッシュネス値を使用中</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1328" />
+            <source>One line per PDU: PDU = manager. Managers: %1</source>
+            <translation>PDU ごとに 1 行: PDU = 管理。管理: %1</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1337" />
+            <source>SecuredStatus = trip-reset</source>
+            <translation>SecuredStatus = trip-reset</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1347" />
+            <source>Freshness managers per PDU set</source>
+            <translation>PDU ごとのフレッシュネス管理を設定しました</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1357" />
+            <source>Security add-ons</source>
+            <translation>セキュリティアドオン</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1359" />
+            <source>Signed only</source>
+            <translation>署名済みのみ</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1363" />
+            <source>Load only add-ons signed by a trusted signer. This is about provenance, not a sandbox: an add-on runs with your permissions.</source>
+            <translation>信頼できる署名者が署名したアドオンだけを読み込みます。出所の確認であり、サンドボックスではありません。アドオンはあなたの権限で動作します。</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1365" />
+            <source>Trust Signer…</source>
+            <translation>署名者を信頼…</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1369" />
+            <source>None installed. A manufacturer's add-on package (entry point can_explorer.security_addons) brings its keys, algorithms, freshness managers and portal access.</source>
+            <translation>インストールされていません。メーカーのアドオンパッケージ（エントリーポイント can_explorer.security_addons）が鍵、アルゴリズム、フレッシュネス管理、ポータルアクセスを提供します。</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1384" />
+            <source>%1 %2 · API %3 · %4</source>
+            <translation>%1 %2 · API %3 · %4</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1391" />
+            <source>From %1 %2, installed by %3</source>
+            <translation>%1 %2 から、%3 によりインストール</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1391" />
+            <source>an unknown package</source>
+            <translation>不明なパッケージ</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1392" />
+            <source>an unknown installer</source>
+            <translation>不明なインストーラー</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1397" />
+            <source>signed by %1</source>
+            <translation>%1 が署名</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1398" />
+            <source>unsigned</source>
+            <translation>未署名</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1399" />
+            <source>signature not checked</source>
+            <translation>署名未確認</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1400" />
+            <source>signature %1</source>
+            <translation>署名 %1</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1408" />
             <source>Audit log</source>
             <translation>監査ログ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="972" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1414" />
             <source>%1 recent records</source>
             <translation>最近の記録 %1 件</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="979" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1421" />
             <source>Verify</source>
             <translation>検証</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="982" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1424" />
             <source>Check that no record was changed, removed or reordered (needs the key store unlocked)</source>
             <translation>記録が変更、削除、並べ替えされていないことを確認します (キーストアのロック解除が必要)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="999" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1431" />
+            <source>Signed report</source>
+            <translation>署名付きレポート</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1437" />
+            <source>The client certificate whose key signs the report</source>
+            <translation>レポートに署名する鍵を持つクライアント証明書</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1441" />
+            <source>Write report…</source>
+            <translation>レポートを書き出す…</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1445" />
+            <source>A signed report of this session for ISO/SAE 21434 or UN R155 evidence: the audit log with its chain check and the security events of all views, as JSON (the signed evidence) and a readable HTML view. Evidence from the tool, not a certification</source>
+            <translation>ISO/SAE 21434 または UN R155 のエビデンスとなる、このセッションの署名付きレポート：チェーン検証付きの監査ログと全ビューのセキュリティイベントを、JSON（署名されたエビデンス）と読みやすい HTML ビューで出力します。ツールによるエビデンスであり、認証ではありません</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1461" />
             <source>Stored in %1</source>
             <translation>保存先: %1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1012" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1474" />
             <source>Certificates and revocation lists (*.pem *.crt *.cer *.crl *.der *.p12 *.pfx)</source>
             <translation>証明書と失効リスト (*.pem *.crt *.cer *.crl *.der *.p12 *.pfx)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1012" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1474" />
             <source>All files (*)</source>
             <translation>すべてのファイル (*)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1018" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1480" />
             <source>PEM private keys (*.pem *.key)</source>
             <translation>PEM 秘密鍵 (*.pem *.key)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1024" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1486" />
             <source>Python files (*.py)</source>
             <translation>Python ファイル (*.py)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1029" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1491" />
+            <source>Write a signed security report</source>
+            <translation>署名付きセキュリティレポートを書き出す</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1494" />
+            <source>Security reports (*.json)</source>
+            <translation>セキュリティレポート (*.json)</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1499" />
             <source>Export the audit log</source>
             <translation>監査ログをエクスポート</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1032" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1502" />
             <source>JSON lines (*.jsonl)</source>
             <translation>JSON Lines (*.jsonl)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1037" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1507" />
             <source>Export key store entries</source>
             <translation>キーストアのエントリをエクスポート</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1040" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1510" />
             <source>CANExplorer key bundles (*.ckb)</source>
             <translation>CANExplorer キー バンドル (*.ckb)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1043" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1513" />
             <source>Exported %1 entries</source>
             <translation>%1 件のエントリをエクスポートしました</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1052" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1522" />
             <source>Import key store entries</source>
             <translation>キーストアにエントリをインポート</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1056" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1526" />
             <source>Imported %1</source>
             <translation>%1 をインポートしました</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1056" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1526" />
             <source>nothing</source>
             <translation>なし</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1057" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1527" />
             <source>kept the existing %1</source>
             <translation>既存の %1 を残しました</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1066" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1536" />
             <source>Security profile</source>
             <translation>セキュリティプロファイル</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1068" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1538" />
             <source>Loaded the security profile</source>
             <translation>セキュリティプロファイルを読み込みました</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1072" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1542" />
+            <source>Add-on signer key</source>
+            <translation>アドオン署名者の鍵</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1543" />
+            <source>PEM public keys and certificates (*.pem *.crt *.pub)</source>
+            <translation>PEM 公開鍵と証明書 (*.pem *.crt *.pub)</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1546" />
+            <source>Trusted %1 to sign add-ons</source>
+            <translation>%1 をアドオン署名者として信頼しました</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1551" />
             <source>Freshness value script</source>
             <translation>フレッシュネス値スクリプト</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1074" />
+            <location filename="../../gui/qt/CanExplorer/SecurityManagerDialog.qml" line="1553" />
             <source>Freshness values from the script</source>
             <translation>スクリプトのフレッシュネス値を使用します</translation>
         </message>
@@ -9620,16 +10358,21 @@ EEFF0011:55667788
         </message>
         <message>
             <location filename="../../gui/qt/CanExplorer/SeedKeyButton.qml" line="17" />
+            <source>Any security profile, in turn</source>
+            <translation>各セキュリティプロファイルを順に</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SeedKeyButton.qml" line="19" />
             <source>From Security Manager</source>
             <translation>Security Manager から</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SeedKeyButton.qml" line="21" />
+            <location filename="../../gui/qt/CanExplorer/SeedKeyButton.qml" line="23" />
             <source>Use a seed/key algorithm kept in the Security Manager (unlocked), or a security profile computing the keys</source>
             <translation>Security Manager に保存したシード/キーアルゴリズム（ロック解除が必要）、またはキーを計算するセキュリティプロファイルを使います</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SeedKeyButton.qml" line="22" />
+            <location filename="../../gui/qt/CanExplorer/SeedKeyButton.qml" line="24" />
             <source>Add seed/key algorithms or security profiles in the Security Manager to keep them encrypted</source>
             <translation>シード/キーアルゴリズムやセキュリティプロファイルを Security Manager に追加すると暗号化して保管できます</translation>
         </message>
@@ -11919,609 +12662,719 @@ EEFF0011:55667788
             <translation>A2L の IF_DATA からプロトコル、トランスポート、ID を入力します</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="427" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="400" />
+            <source>Start address of a binary image (HEX and S-record files carry their addresses)</source>
+            <translation>バイナリイメージの開始アドレス（HEX と S レコードのファイルはアドレスを含みます）</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="407" />
+            <source>Open image (offline)…</source>
+            <translation>イメージを開く（オフライン）…</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="409" />
+            <source>Read and change the characteristics in an Intel HEX, S-record or binary file, without an ECU</source>
+            <translation>ECU なしで Intel HEX、S レコード、バイナリファイルの特性値を読み書きします</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="414" />
+            <source>Save image</source>
+            <translation>イメージを保存</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="420" />
+            <source>Save image as…</source>
+            <translation>名前を付けてイメージを保存…</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="425" />
+            <source>Undo</source>
+            <translation>元に戻す</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="433" />
+            <source>Unsaved: %1</source>
+            <translation>未保存: %1</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="433" />
+            <source>Offline: %1</source>
+            <translation>オフライン: %1</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="473" />
             <source>Seed &amp; key</source>
             <translation>シード &amp; キー</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="436" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="482" />
             <source>Algorithm: %1. Locked resources are unlocked when a command needs them.</source>
             <translation>アルゴリズム: %1。ロックされたリソースはコマンドが必要とするときにアンロックされます。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="437" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="483" />
             <source>No algorithm: commands on locked resources are refused.</source>
             <translation>アルゴリズムなし: ロックされたリソースへのコマンドは拒否されます。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="444" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="490" />
             <source>Python file…</source>
             <translation>Python ファイル…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="446" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="492" />
             <source>A Python file defining compute_key(level, seed) -&gt; bytes; level is the resource to unlock (XCP: 1 CAL/PAG, 4 DAQ, 16 PGM; CCP: 1 CAL, 2 DAQ, 64 PGM)</source>
             <translation>compute_key(level, seed) -&gt; bytes を定義する Python ファイル。level はアンロックするリソースです（XCP: 1 CAL/PAG、4 DAQ、16 PGM、CCP: 1 CAL、2 DAQ、64 PGM）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="458" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="504" />
             <source>Unlock all</source>
             <translation>すべてアンロック</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="465" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="511" />
             <source>Measuring</source>
             <translation>計測</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="469" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="515" />
             <source>Poll every</source>
             <translation>ポーリング間隔</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="479" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="525" />
             <source>ms</source>
             <translation>ms</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="488" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="534" />
             <source>%n measurement(s) set to a DAQ event.</source>
             <translation>%n 個の計測値を DAQ イベントに設定。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="489" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="535" />
             <source>%n value(s) written by STIM.</source>
             <translation>%n 個の値を STIM で書き込み。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="490" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="536" />
             <source>For synchronous measurement, set a measurement's Measure column to a DAQ event; to write a value at an event, set it to STIM.</source>
             <translation>同期計測には計測値の「計測」列を DAQ イベントに、イベント時に値を書き込むには STIM に設定します。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="495" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="541" />
             <source>Stop DAQ</source>
             <translation>DAQ 停止</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="495" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="541" />
             <source>Start DAQ</source>
             <translation>DAQ 開始</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="508" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="554" />
             <source>Calibration pages</source>
             <translation>適合ページ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="517" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="563" />
             <source>page address, hex</source>
             <translation>ページアドレス（16 進）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="517" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="563" />
             <source>page number</source>
             <translation>ページ番号</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="520" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="566" />
             <source>Start address (hex) of the calibration page to activate</source>
             <translation>有効にする適合ページの開始アドレス（16 進）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="521" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="567" />
             <source>Calibration page for the ECU and the XCP access (e.g. 0 working, 1 reference)</source>
             <translation>ECU と XCP アクセスの適合ページ（例: 0 ワーキング、1 リファレンス）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="524" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="570" />
             <source>Activate</source>
             <translation>有効化</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="533" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="579" />
             <source>Restore working page from reference</source>
             <translation>リファレンスからワーキングページを復元</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="536" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="582" />
             <source>COPY_CAL_PAGE 1 → 0: copy the reference page over the working page, undoing every change</source>
             <translation>COPY_CAL_PAGE 1 → 0: リファレンスページをワーキングページに上書きし、すべての変更を元に戻します</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="542" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="588" />
             <source>Flash programming</source>
             <translation>フラッシュプログラミング</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="548" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="594" />
             <source>File…</source>
             <translation>ファイル…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="551" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="597" />
             <source>Intel HEX, Motorola S-record or binary (at address 0) file to program</source>
             <translation>書き込む Intel HEX、Motorola S レコード、またはバイナリ（アドレス 0）ファイル</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="557" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="603" />
             <source>No file</source>
             <translation>ファイルなし</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="574" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="620" />
             <source>Erase</source>
             <translation>消去</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="580" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="626" />
             <source>Sectors touched</source>
             <translation>対象セクター</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="581" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="627" />
             <source>Image ranges only</source>
             <translation>イメージの範囲のみ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="582" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="628" />
             <source>Functional areas</source>
             <translation>機能領域</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="583" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="629" />
             <source>Nothing</source>
             <translation>なし</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="587" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="633" />
             <source>Flash is erased a sector at a time: by default every sector the image touches (from GET_SECTOR_INFO)</source>
             <translation>フラッシュはセクター単位で消去されます。既定ではイメージが関わるすべてのセクター（GET_SECTOR_INFO より）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="593" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="639" />
             <source>Calibration</source>
             <translation>適合</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="594" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="640" />
             <source>Code</source>
             <translation>コード</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="595" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="641" />
             <source>NVRAM</source>
             <translation>NVRAM</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="599" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="645" />
             <source>Verify by checksum</source>
             <translation>チェックサムで検証</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="602" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="648" />
             <source>BUILD_CHECKSUM over each programmed range, compared with the file</source>
             <translation>書き込んだ各範囲の BUILD_CHECKSUM をファイルと比較します</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="606" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="652" />
             <source>Reset the ECU afterwards</source>
             <translation>書き込み後に ECU をリセット</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="609" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="655" />
             <source>PROGRAM_RESET starts the new software and ends the session</source>
             <translation>PROGRAM_RESET で新しいソフトウェアを起動し、セッションを終了します</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="613" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="659" />
             <source>More options</source>
             <translation>その他のオプション</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="622" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="668" />
             <source>Flash kernel</source>
             <translation>フラッシュカーネル</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="626" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="672" />
             <source>None</source>
             <translation>なし</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="631" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="677" />
             <source>Remove</source>
             <translation>削除</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="633" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="679" />
             <source>Code the ECU needs in RAM to program its flash: announced with PROGRAM_PREPARE and downloaded first</source>
             <translation>ECU がフラッシュを書き込むために RAM に必要なコード。PROGRAM_PREPARE で通知し、最初にダウンロードします</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="639" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="685" />
             <source>Compression</source>
             <translation>圧縮</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="646" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="692" />
             <source>PROGRAM_FORMAT compression method (hex): 00 none, 80–FF the manufacturer's</source>
             <translation>PROGRAM_FORMAT の圧縮方式（16 進）: 00 なし、80–FF はメーカー定義</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="648" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="694" />
             <source>Encryption</source>
             <translation>暗号化</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="655" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="701" />
             <source>PROGRAM_FORMAT encryption method (hex): 00 none, 80–FF the manufacturer's</source>
             <translation>PROGRAM_FORMAT の暗号化方式（16 進）: 00 なし、80–FF はメーカー定義</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="660" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="706" />
             <source>Encoder</source>
             <translation>エンコーダー</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="664" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="710" />
             <source>None: the file is sent as it is</source>
             <translation>なし: ファイルをそのまま送信します</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="671" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="717" />
             <source>A Python file defining encode(data, address) -&gt; bytes that compresses or encrypts each range before it is sent</source>
             <translation>送信前に各範囲を圧縮または暗号化する encode(data, address) -&gt; bytes を定義した Python ファイル</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="677" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="723" />
             <source>Full packets as PROGRAM_MAX</source>
             <translation>満杯のパケットを PROGRAM_MAX で送信</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="681" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="727" />
             <source>ECU check</source>
             <translation>ECU による検証</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="688" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="734" />
             <source>The ECU's own</source>
             <translation>ECU 自身の検証</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="689" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="735" />
             <source>Send a value</source>
             <translation>値を送信</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="693" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="739" />
             <source>PROGRAM_VERIFY after programming: the ECU runs its own check, or compares a value you give</source>
             <translation>書き込み後の PROGRAM_VERIFY: ECU が自身の検証を行うか、指定した値と比較します</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="699" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="745" />
             <source>Type</source>
             <translation>種類</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="706" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="752" />
             <source>Verification type (hex): 0001 calibration areas, 0002 code areas, 0004 complete flash</source>
             <translation>検証の種類（16 進）: 0001 適合領域、0002 コード領域、0004 フラッシュ全体</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="708" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="754" />
             <source>Value</source>
             <translation>値</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="721" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="767" />
             <source>Program</source>
             <translation>書き込み</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="726" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="772" />
             <source>Erase, program and check the file in the ECU's flash (PGM)</source>
             <translation>ECU のフラッシュに対してファイルを消去・書き込み・検証します（PGM）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="727" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="773" />
             <source>Connect to an ECU that offers programming (PGM)</source>
             <translation>プログラミング（PGM）に対応した ECU に接続してください</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="774" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="820" />
             <source>Memory</source>
             <translation>メモリ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="782" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="828" />
             <source>Address (hex[:ext])</source>
             <translation>アドレス（hex[:ext]）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="783" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="829" />
             <source>Bytes</source>
             <translation>バイト</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="790" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="836" />
             <source>Address in hex, optionally with the address extension after a colon, e.g. 1000:1</source>
             <translation>16 進アドレス。必要ならコロンの後にアドレス拡張を付けます（例: 1000:1）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="806" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="852" />
             <source>Read</source>
             <translation>読み取り</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="809" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="855" />
             <source>Read up to 64 bytes into the log</source>
             <translation>最大 64 バイトをログに読み取ります</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="815" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="861" />
             <source>Checksum</source>
             <translation>チェックサム</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="818" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="864" />
             <source>BUILD_CHECKSUM over the range; XCP also compares it with the uploaded bytes</source>
             <translation>範囲の BUILD_CHECKSUM。XCP ではアップロードしたバイトとも比較します</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="826" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="872" />
             <source>Bytes to write, hex</source>
             <translation>書き込むバイト（16 進）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="831" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="877" />
             <source>Write</source>
             <translation>書き込み</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="839" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="885" />
             <source>Dataset</source>
             <translation>データセット</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="846" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="892" />
             <source>Save…</source>
             <translation>保存…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="849" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="895" />
             <source>Save the ECU's calibration values (JSON, or DCM by the .dcm extension)</source>
             <translation>ECU の適合値を保存します（JSON、拡張子 .dcm なら DCM）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="855" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="901" />
             <source>Compare…</source>
             <translation>比較…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="857" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="903" />
             <source>Load a dataset (JSON or DCM) and compare it with the ECU</source>
             <translation>データセット（JSON / DCM）を読み込み、ECU と比較します</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="869" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="915" />
             <source>%1: %n value(s) differ from the ECU</source>
             <translation>%1: %n 個の値が ECU と異なります</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="870" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="916" />
             <source>%1: same as the ECU</source>
             <translation>%1: ECU と同じ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="882" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="928" />
             <source>file %1  ·  ECU %2</source>
             <translation>ファイル %1  ·  ECU %2</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="894" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="940" />
             <source>Write dataset to the ECU</source>
             <translation>データセットを ECU に書き込む</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="923" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="969" />
             <source>Variables</source>
             <translation>変数</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="942" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="988" />
             <source>Filter by name or description</source>
             <translation>名前または説明で絞り込み</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="963" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1009" />
             <source>Name</source>
             <translation>名前</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="965" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1011" />
             <source>Type · address</source>
             <translation>型 · アドレス</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="966" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1012" />
             <source>Measure</source>
             <translation>計測</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="967" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1013" />
             <source>Plot</source>
             <translation>プロット</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="968" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1014" />
             <source>Set</source>
             <translation>設定</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1018" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1064" />
             <source>CAL</source>
             <translation>CAL</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1027" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1073" />
             <source>Calibration value: can be written</source>
             <translation>適合値: 書き込み可能</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1055" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1101" />
             <source>raw: %1</source>
             <translation>生値: %1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1095" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1141" />
             <source>Poll, or measure by DAQ on an event of the ECU</source>
             <translation>ポーリング、または ECU のイベントで DAQ 計測</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1096" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1142" />
             <source>Write directly, or by STIM: while DAQ runs, Set sends the value and the ECU writes it at the event</source>
             <translation>直接書き込み、または STIM: DAQ 実行中は「設定」で値を送信し、ECU がイベント時に書き込みます</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1110" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1156" />
             <source>Plot the value on the Plot page</source>
             <translation>プロットページに値をプロット</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1126" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1172" />
             <source>value</source>
             <translation>値</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1145" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1191" />
             <source>Edit…</source>
             <translation>編集…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1145" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1191" />
             <source>Show…</source>
             <translation>表示…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1161" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1207" />
             <source>No variable matches the filter.</source>
             <translation>フィルターに一致する変数はありません。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1176" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1222" />
             <source>No A2L file loaded</source>
             <translation>A2L ファイルが読み込まれていません</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1186" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1232" />
             <source>An A2L file names the ECU's measurements and calibration values, with their addresses, types and units. Without one, read and write memory by address on the left.</source>
             <translation>A2L ファイルは ECU の計測値と適合値をアドレス・型・単位とともに名前で示します。ない場合は、左側でアドレスによりメモリを読み書きします。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1212" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1258" />
             <source>Log</source>
             <translation>ログ</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1215" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1261" />
             <source>Clear</source>
             <translation>クリア</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1348" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1408" />
             <source>Read-only</source>
             <translation>読み取り専用</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1368" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1428" />
             <source>Limits %1</source>
             <translation>制限 %1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1370" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1430" />
             <source>Columns: %1 · rows: %2</source>
             <translation>列: %1 · 行: %2</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1371" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1431" />
             <source>Top row: %1</source>
             <translation>最上行: %1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1373" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1433" />
             <source>Axis points are fixed or shared; change a shared axis through its AXIS_PTS.</source>
             <translation>軸点は固定または共有です。共有軸はその AXIS_PTS で変更します。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1478" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1539" />
+            <source>Cells</source>
+            <translation>セル</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1548" />
+            <source>Add</source>
+            <translation>加算</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1549" />
+            <source>Multiply</source>
+            <translation>乗算</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1549" />
+            <source>Interpolate</source>
+            <translation>補間</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1550" />
+            <source>Smooth</source>
+            <translation>平滑化</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1557" />
+            <source>Apply to area</source>
+            <translation>範囲に適用</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1574" />
+            <source>Undo edit</source>
+            <translation>編集を元に戻す</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1584" />
+            <source>Grid</source>
+            <translation>グリッド</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1584" />
+            <source>Lines</source>
+            <translation>折れ線</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1584" />
+            <source>3D</source>
+            <translation>3D</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1653" />
             <source>%n cell(s) changed</source>
             <translation>%n 個のセルを変更</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1483" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1658" />
             <source>Revert</source>
             <translation>元に戻す</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1489" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1664" />
             <source>Re-read</source>
             <translation>再読み込み</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1501" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1676" />
             <source>Close</source>
             <translation>閉じる</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1510" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1685" />
             <source>A2L file</source>
             <translation>A2L ファイル</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1512" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1687" />
             <source>A2L files (*.a2l)</source>
             <translation>A2L ファイル (*.a2l)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1512" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1687" />
             <source>All files (*)</source>
             <translation>すべてのファイル (*)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1517" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1692" />
             <source>Seed &amp; key algorithm</source>
             <translation>シード &amp; キーのアルゴリズム</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1519" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1694" />
             <source>Python files (*.py)</source>
             <translation>Python ファイル (*.py)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1524" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1699" />
             <source>Save calibration dataset</source>
             <translation>適合データセットを保存</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1527" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1702" />
             <source>Calibration datasets (*.json *.dcm)</source>
             <translation>適合データセット (*.json *.dcm)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1535" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1710" />
             <source>Firmware files (*.hex *.ihex *.ihx *.s19 *.s28 *.s37 *.srec *.mot *.bin)</source>
             <translation>ファームウェアファイル (*.hex *.ihex *.ihx *.s19 *.s28 *.s37 *.srec *.mot *.bin)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1549" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1724" />
             <source>File to program</source>
             <translation>書き込むファイル</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1559" />
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1734" />
+            <source>Memory image</source>
+            <translation>メモリイメージ</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1744" />
+            <source>Save the image as</source>
+            <translation>イメージの保存先</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1746" />
+            <source>Firmware files (*.hex *.s19 *.srec *.bin)</source>
+            <translation>ファームウェアファイル (*.hex *.s19 *.srec *.bin)</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1751" />
             <source>Calibration dataset</source>
             <translation>適合データセット</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/XcpView.qml" line="1753" />
+            <source>Calibration datasets (*.json *.dcm *.cdfx)</source>
+            <translation>キャリブレーションデータセット (*.json *.dcm *.cdfx)</translation>
         </message>
     </context>
     <context>

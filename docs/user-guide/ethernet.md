@@ -8,8 +8,8 @@ formats and **CAN, LIN and FlexRay tunnelled over Ethernet** via ACF, and MAAP),
 protocols (MVRP, MSRP, MMRP), **MACsec** (802.1AE), **UDP-NM** (AUTOSAR network management, on a port you set) and
 common infrastructure (DHCP, DNS/mDNS, IPsec ESP/AH). It is a standalone tool, separate from the CAN connections.
 With keys in the [security manager](security-manager.md#ipsec-and-macsec-in-ethernet-captures), IPsec ESP and
-MACsec packets are decrypted and what they carried is decoded; with a [TLS key log](security-manager.md#tls-in-ethernet-captures),
-so are TLS sessions such as DoIP on port 3496. SOME/IP messages with [E2E protection](someip.md#end-to-end-protection-e2e)
+MACsec packets are decrypted (AH packets verified) and what they carried is decoded; with a [TLS key log](security-manager.md#tls-in-ethernet-captures),
+so are TLS sessions such as DoIP on port 3496, and DTLS 1.2 sessions over UDP such as SOME/IP. SOME/IP messages with [E2E protection](someip.md#end-to-end-protection-e2e)
 (**SOME/IP E2E…**) are checked in the capture, in capture order. **MKA** (MACsec Key Agreement over EAPOL) frames
 are decoded down to their parameter sets, and **Security events** lists the capture's security findings — failed
 E2E checks, decryption and integrity failures, refused DoIP routing activations and security access, SOME/IP

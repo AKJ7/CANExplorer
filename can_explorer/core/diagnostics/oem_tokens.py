@@ -271,6 +271,20 @@ class OAuthTokenProvider:
         return self._unlock
 
 
+def request_gateway_token(
+    provider: OemTokenProvider, request: TokenRequest, credentials: Mapping[str, bytes]
+) -> OemToken:
+    """A token for presenting to a vehicle's security gateway, if the action policy allows gateway unlocks
+    (core/security/security_policy.py; a refusal raises OemTokenError naming the missing role)."""
+    from can_explorer.core.security import security_policy
+
+    try:
+        security_policy.require(security_policy.GATEWAY_UNLOCK, {'vin': request.vin})
+    except security_policy.PolicyRefused as e:
+        raise OemTokenError(str(e)) from e
+    return provider.request_token(request, credentials)
+
+
 @dataclass
 class LoadedProvider:
     provider: OemTokenProvider

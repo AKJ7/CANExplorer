@@ -261,6 +261,12 @@ class Node:
         for timer in self._timers:
             timer.cancel()
         self._timers.clear()
+        bank = self.__dict__.pop('_generator_bank', None)
+        if bank is not None:
+            bank.stop()
+        sender = self.__dict__.pop('_signal_sender', None)
+        if sender is not None:
+            sender.stop()
 
     def _require_runtime(self) -> 'ScriptRuntime':
         if self._runtime is None or not self._runtime.running:
@@ -378,6 +384,64 @@ class Node:
         self._timers.append(timer)
         return timer
 
+    def generate(self, target: str, waveform: str = 'sine', **parameters: Any):
+        """Drive a database signal or a shared variable with a waveform until the simulation stops.
+
+        Examples:
+            ```python
+            self.generate('EngineData.EngineSpeed', 'sine', amplitude=1000, offset=2000, period=5)
+            self.generate('var:ignition', 'square', amplitude=0.5, offset=0.5, period=10)
+            self.generate('EngineData.CoolantTemp', 'table', points=[(0, 20), (60, 90)])
+            ```
+
+        Args:
+            target: 'Message.Signal' (the message is sent every cycle time of the database, else every 100 ms, with
+                the initial values of its other signals) or 'var:name' for a shared variable.
+            waveform: constant, steps, ramp, sine, square, triangle, sawtooth, random_uniform, random_gaussian or
+                table (see core/bench/generators.py for the parameters: amplitude, offset, period, phase, delay,
+                repetitions, duty, values, points, interpolation, seed).
+
+        Returns:
+            The `Generator`, with its live state (e.g. `clamped`: values limited to the signal's range).
+        """
+        from can_explorer.core.bench.generators import (
+            Generator,
+            GeneratorBank,
+            GeneratorError,
+            SignalSender,
+            Waveform,
+            database_limits,
+        )
+
+        runtime = self._require_runtime()
+        bank = self.__dict__.get('_generator_bank')
+        if bank is None:
+            sender = SignalSender(
+                runtime.database,
+                lambda frame: runtime.send(self, frame),
+                variables=runtime.variables,
+            )
+            bank = GeneratorBank(sender, database_limits(runtime.database))
+            self.__dict__['_generator_bank'], self.__dict__['_signal_sender'] = bank, sender
+        try:
+            generator = Generator(target, Waveform(kind=waveform, **parameters))
+        except (GeneratorError, TypeError) as e:
+            raise ScriptError(str(e)) from e
+        for old in bank.find(str(generator.target)):
+            bank.remove(old)
+        bank.add(generator)
+        if not bank.running:
+            bank.start()
+        else:
+            bank.start_generator(generator)
+        return generator
+
+    def stop_generator(self, target: str) -> None:
+        """Stop the waveform of a target started with `generate` (the last value stays)."""
+        bank = self.__dict__.get('_generator_bank')
+        for generator in bank.find(target) if bank is not None else []:
+            bank.remove(generator)
+
     def log(self, *values) -> None:
         """Write the values, separated by spaces, to the simulation console."""
         if self._runtime is not None:
@@ -448,3 +512,229 @@ class Gateway(Node):
             return
         self._require_runtime().send(self, frame, to_bus or None)
         self.forwarded += 1
+
+
+class FmuNode(Node):
+    """Runs an FMU (FMI 2.0/3.0 co-simulation) as a bus node: the model steps at a fixed step size, its inputs come
+    from received signals or shared variables, its outputs go to signals (sent cyclically) or shared variables.
+    Needs the `fmi` extra.
+
+    Subclass it and set the class attributes:
+
+    ```python
+    class Plant(FmuNode):
+        fmu = 'models/vehicle.fmu'            # Relative to the script file
+        step = 0.001                          # Seconds; default: the FMU's default experiment, else 1 ms
+        inputs = {'throttle': 'EngineControl.Throttle', 'grade': 'var:road_grade'}
+        outputs = {'speed': 'VehicleSpeed.WheelSpeed', 'rpm': 'var:engine_rpm'}
+        parameters = {'mass': 1500}           # Set before initialisation
+        scaling = {'speed': (3.6, 0)}         # FMU variable → (scale, offset): m/s → km/h
+        send_period = 0.1                     # Output messages without a cycle time in the database
+    ```
+
+    `status` holds the step count, overruns (steps that started more than one step late), resyncs and errors;
+    the mapping is checked against the model description and the database when the simulation starts, and the
+    problems are logged.
+    """
+
+    fmu: str = ''
+    step: Optional[float] = None
+    inputs: Dict[str, str] = {}
+    outputs: Dict[str, str] = {}
+    parameters: Dict[str, Any] = {}
+    scaling: Dict[str, Tuple[float, float]] = {}
+    send_period: float = 0.1
+
+    def __init__(self):
+        super().__init__()
+        self.simulation = None
+        self._input_values: Dict[str, float] = {}
+        self._buffers: Dict[str, MessageBuffer] = {}
+
+    @property
+    def status(self) -> Dict[str, Any]:
+        return self.simulation.status.to_dict() if self.simulation is not None else {}
+
+    def _fmu_path(self):
+        import inspect
+        from pathlib import Path
+
+        path = Path(self.fmu)
+        if not path.is_absolute():
+            try:
+                path = Path(inspect.getfile(type(self))).parent / path
+            except (TypeError, OSError):
+                pass
+        return path
+
+    def _mappings(self):
+        from can_explorer.core.bench.fmu import FmuMapping
+
+        mappings = []
+        for direction, table in (('input', self.inputs), ('output', self.outputs)):
+            for name, target in table.items():
+                scale, offset = self.scaling.get(name, (1.0, 0.0))
+                mappings.append(FmuMapping(name, target, direction, scale, offset))
+        return mappings
+
+    def _input_messages(self) -> Tuple[str, ...]:
+        names = []
+        for target in self.inputs.values():
+            if not target.startswith('var:'):
+                names.append(target.partition('.')[0])
+        return tuple(dict.fromkeys(names))
+
+    def _handlers(self, kind: str) -> List[Tuple[Handler, Any]]:
+        handlers = super()._handlers(kind)
+        if kind == 'start':
+            handlers.insert(0, (self._start_fmu, None))
+        elif kind == 'stop':
+            handlers.append((self._stop_fmu, None))
+        elif kind == 'message' and self._input_messages():
+            handlers.append((self._receive_inputs, (self._input_messages(), None)))
+        return handlers
+
+    def _receive_inputs(self, msg: ReceivedMessage) -> None:
+        for name, value in (msg.signals or {}).items():
+            if isinstance(value, (int, float)):
+                self._input_values[f'{msg.name}.{name}'] = float(value)
+
+    def _read_input(self, target) -> Optional[float]:
+        if target.is_variable:
+            value = self.variables.get(target.variable)
+            return float(value) if isinstance(value, (int, float, bool)) else None
+        return self._input_values.get(str(target))
+
+    def _write_output(self, target, value: float) -> None:
+        if target.is_variable:
+            self.variables.set(target.variable, value)
+            return
+        buffer = self._buffers.get(target.message)
+        if buffer is None:
+            buffer = self._buffers[target.message] = self.message(target.message)
+            definition = buffer._definition
+            cycle = getattr(definition, 'cycle_time', None)
+            self.every((cycle / 1000.0) if cycle else self.send_period, self.send, buffer)
+        buffer[target.signal] = value
+
+    def _start_fmu(self) -> None:
+        from can_explorer.core.bench.fmu import FmuCoSimulation, FmuModel, check_mappings
+
+        runtime = self._require_runtime()
+        model = FmuModel(self._fmu_path(), instance_name=self.name)
+        mappings = self._mappings()
+        for problem in check_mappings(model, mappings, runtime.database):
+            self.log(f'FMU mapping: {problem}')
+        self.simulation = FmuCoSimulation(
+            model,
+            mappings,
+            self.step,
+            read_input=self._read_input,
+            write_output=self._write_output,
+            parameters=self.parameters,
+        )
+        self.simulation.start()
+        self.log(f'FMU {model.path.name} (FMI {model.fmi_version}) running at {self.simulation.step_size * 1000:g} ms')
+
+    def _stop_fmu(self) -> None:
+        if self.simulation is not None:
+            status = self.simulation.status
+            self.simulation.stop()
+            self.log(f'FMU stopped after {status.steps} steps, {status.overruns} overruns, {status.resyncs} resyncs')
+        self._buffers.clear()
+
+
+class NmNode(Node):
+    """An AUTOSAR CanNm node (core/bench/nm_node.py) in the simulation: it wakes the network, keeps it awake and goes
+    to bus sleep with the other nodes. A panel or another node requests and releases the network through a shared
+    variable.
+
+    ```python
+    class BodyNm(NmNode):
+        node_id = 0x21
+        nm_id = 0x521                  # Its NM PDU; the network's NM PDUs are rx_base … rx_base + rx_count - 1
+        request_variable = 'body_awake'  # 1: network requested, 0: released
+        cycle_time, timeout = 0.5, 2.0
+    ```
+
+    `nm` is the running state machine (`nm.state`, `nm.events`); `request()`, `release()` and `repeat_message()`
+    work from handlers too.
+    """
+
+    node_id: int = 0x01
+    nm_id: int = 0x501
+    rx_base: int = 0x500
+    rx_count: int = 0x100
+    extended: bool = False
+    length: int = 8
+    cycle_time: float = 0.5
+    timeout: float = 2.0
+    repeat_message_time: float = 1.5
+    wait_bus_sleep_time: float = 1.5
+    passive_wakeup: bool = True
+    user_data: bytes = b''
+    pn_requests: Tuple[int, ...] = ()
+    request_variable: str = 'nm_request'
+
+    def __init__(self):
+        super().__init__()
+        self.nm = None
+        self._runner = None
+
+    def _handlers(self, kind: str) -> List[Tuple[Handler, Any]]:
+        handlers = super()._handlers(kind)
+        if kind == 'start':
+            handlers.insert(0, (self._start_nm, None))
+        elif kind == 'stop':
+            handlers.append((self._stop_nm, None))
+        elif kind == 'variable' and self.request_variable:
+            handlers.append((self._requested, self.request_variable))
+        return handlers
+
+    def _start_nm(self) -> None:
+        from can_explorer.core.bench.nm_node import NmConfig, NmNode as Machine, NmRunner
+
+        runtime = self._require_runtime()
+        config = NmConfig(
+            self.node_id,
+            self.nm_id,
+            self.rx_base,
+            self.rx_count,
+            self.extended,
+            self.length,
+            self.cycle_time,
+            self.timeout,
+            self.repeat_message_time,
+            self.wait_bus_sleep_time,
+            self.passive_wakeup,
+            self.user_data,
+            tuple(self.pn_requests),
+        )
+        self.nm = Machine(config)
+        self._runner = NmRunner(runtime.session, self.nm)
+        self._runner.start()
+        if self.request_variable and self.variables.get(self.request_variable):
+            self.request()
+
+    def _stop_nm(self) -> None:
+        if self._runner is not None:
+            self._runner.stop()
+            self._runner = None
+
+    def _requested(self, value) -> None:
+        if value:
+            self.request()
+        else:
+            self.release()
+
+    def request(self) -> None:
+        if self._runner is not None:
+            self._runner.request()
+
+    def release(self) -> None:
+        if self._runner is not None:
+            self._runner.release()
+
+    def repeat_message(self) -> None:
+        if self._runner is not None:
+            self._runner.repeat_message()

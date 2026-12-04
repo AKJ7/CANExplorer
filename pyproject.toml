@@ -60,6 +60,7 @@ can-db-convert = "can_explorer.db_convert:main"
 can-test = "can_explorer.testing.cli:main"
 can-server = "can_server.__main__:main"
 can-mcp = "can_explorer.mcp.__main__:main"
+can-sign = "can_explorer.sign_image:main"
 
 [project.entry-points."can.interface"]
 # Remote buses shared with can-server, usable as python-can interface "canexplorer_remote" (class RemoteBus)
@@ -92,6 +93,10 @@ rp1210 = "can_explorer.core.interfaces.rp1210:Rp1210Bus"
 zlg = "can_explorer.core.interfaces.zlg:ZlgBus"
 # Toomoss USB2CAN and USB2CANFD adapters (USB2XXX library), usable as python-can interface "toomoss" — experimental
 toomoss = "can_explorer.core.interfaces.toomoss:ToomossBus"
+# TOSUN CAN/CAN FD devices (libTSCAN, Windows and Linux), usable as python-can interface "tosun" — experimental
+tosun = "can_explorer.core.interfaces.tosun:TosunBus"
+# LIN channels of TOSUN devices (libTSCAN), usable as python-can interface "tosun_lin" — experimental
+tosun_lin = "can_explorer.core.interfaces.tosun:TosunLinBus"
 
 [project.optional-dependencies]
 mf4 = [
@@ -128,6 +133,10 @@ mqtt = [
 pkcs11 = [
     "python-pkcs11>=0.10",
 ]
+# FMI 2.0 / 3.0 co-simulation of FMUs (plant and controller models) in the simulation, through FMPy
+fmi = [
+    "fmpy>=0.3.20",
+]
 
 [dependency-groups]
 dev = [
@@ -145,6 +154,7 @@ test = [
     "hypothesis",
     "asammdf>=7",  # MF4 log files in the format round-trip tests
     "python-pkcs11>=0.10",  # PKCS#11 constants for the token profile tests (against a simulated token)
+    "fmpy>=0.3.20",  # FMU co-simulation tests: reading model descriptions (the FMU binaries are simulated)
 ]
 packaging = [
     "nuitka>=4.3.1",

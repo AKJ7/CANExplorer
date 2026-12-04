@@ -57,10 +57,15 @@ tests the engine and gearbox of the [simulation example](simulation.md).
 | Timing | `measure_cycle_time(selector, duration)`, `expect_cycle_time(selector, expected_ms, tolerance, duration)`, `sleep(seconds)`, `elapsed` |
 | Diagnostics | `t.uds`: a UDS client on the module's `uds_request_id` and `uds_response_id` |
 | Simulation | `t.variables`: the shared variables of the connection's simulation |
+| Stimulus | `generate('Message.Signal' or 'var:name', waveform, **parameters)`, `stop_generator(target)`, `replay_signals(path, signals, start, end, speed, loop)`: see [Stimulus and fault injection](stimulus-and-faults.md) |
+| Faults | `with manipulate(name, action, selector, **parameters):` a fault injection rule, removed when the block ends; `nm_node(node_id, nm_id, **parameters)`: an AUTOSAR NM node |
 | Log | `log(*values)` |
 
 A *selector* is a frame identifier (`0x7E8`), a database message name (`'EngineData'`), a function of the received
 message, or `None` for any frame. See the [test API reference](../reference/test-api.md) for all parameters.
+
+Generators, fault injection rules and NM nodes started in a test case end with it, also when it fails; those
+started in `setup` run until the module ends.
 
 ### Verdicts
 

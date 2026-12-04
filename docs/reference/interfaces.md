@@ -32,9 +32,11 @@ the first column. Install the vendor's driver or library for your adapter first;
 | *Rp1210Bus* | `rp1210` | TMC RP1210 heavy-duty (truck, bus, off-highway) adapters: Nexiq USB-Link, DG Technologies DPA 5, Noregon DLA+, Cummins INLINE … (see [below](#rp1210-heavy-duty-adapters)) | Windows | The adapter's RP1210 driver; the driver is 32-bit, so run CANExplorer as 32-bit Python ([below](#rp1210-heavy-duty-adapters)) | – |
 | *ZlgBus* | `zlg` | ZLG (周立功) USBCAN-II, USBCAN-E-U series and USBCANFD-100U/200U/400U/800U/MINI (see [below](#zlg-interfaces)); **experimental** | Windows | ZLG's driver and its development library (`zlgcan.dll` with `kerneldlls`) | ✓ |
 | *ToomossBus* | `toomoss` | Toomoss (图莫斯) USB2CAN and USB2CANFD adapters (see [below](#toomoss-adapters)); **experimental** | Windows, Linux, macOS | Toomoss's USB2XXX library (`USB2XXX.dll`, `libUSB2XXX.so`, `libUSB2XXX.dylib`) with its libusb | ✓ |
+| *TosunBus* | `tosun` | TOSUN (同星) TC1011, TC1013, TC1016, TC1034, TC1026 and the other libTSCAN devices, CAN and CAN FD (see [below](#tosun-devices)); **experimental** | Windows, Linux (x86-64) | TOSUN's libTSCAN (`pip install tscan.lib`, or `libTSCAN.dll` / `libTSCANApiOnLinux.so`) | ✓ |
 | *PlinBus* | `plin` | **LIN**: PEAK PLIN-USB and the LIN channels of the PCAN-USB Pro (FD), as master or slave (see [below](#lin-adapters)); **experimental** | Windows | PEAK's LIN driver setup (PLIN-API, `PLinApi.dll`) | – |
 | *KvaserLinBus* | `kvaser_lin` | **LIN**: Kvaser LIN Leaf, as master or slave (see [below](#lin-adapters)); **experimental** | Windows, Linux | Kvaser's drivers with LINlib (`linlib.dll`; `liblinlib.so` of the Linux SDK) | – |
 | *VectorLinBus* | `vector_lin` | **LIN**: LIN channels of Vector interfaces (VN1611, VN1630/VN1640 with LINpiggy, VN7640 …), as master or slave (see [below](#lin-adapters)); **experimental** | Windows | Vector XL Driver Library (`vxlapi64.dll`) and the device driver | – |
+| *TosunLinBus* | `tosun_lin` | **LIN**: LIN channels of TOSUN devices, as master or listener (see [below](#tosun-devices)); **experimental** | Windows, Linux (x86-64) | TOSUN's libTSCAN, as for `tosun` | – |
 | *Elm327Bus* | `elm327` | OBD adapters with the ELM327 command set: OBDLink MX+, LX, SX, EX and ELM327 compatibles, over USB, Bluetooth or WiFi; made for diagnostics, with limits (see [below](#elm327-and-obdlink-adapters)) | Windows, Linux, macOS | None: a serial port (`COM7`, `/dev/rfcomm0`), or `socket://IP:35000` for WiFi adapters | – |
 | *Elm327VpwBus* | `elm327_vpw` | **SAE J1850 VPW / GM Class 2** (not CAN): the 10.4 kbit/s bus of 1996–2007 GM vehicles, through an ELM327/OBDLink adapter (see [below](#gm-class-2-sae-j1850-vpw)) | Windows, Linux, macOS | None: the adapter's serial port, as for `elm327` | – |
 | *Elm327KLineBus* | `elm327_kline` | **K-Line** (ISO 9141-2 / ISO 14230 KWP, not CAN): the 10.4 kbit/s diagnostic bus of non-CAN OBD-II vehicles (~1996–2008), through an ELM327/OBDLink adapter (see [below](#k-line-iso-9141-2-iso-14230)) | Windows, Linux, macOS | None: the adapter's serial port, as for `elm327`, with an optional `@3`/`@4`/`@5` protocol suffix | – |
@@ -162,7 +164,7 @@ real panda, so treat this interface as **experimental**.
 
 ## LIN adapters
 
-*PlinBus* (PEAK), *KvaserLinBus* (Kvaser) and *VectorLinBus* (Vector) open the LIN channel of an adapter through
+*PlinBus* (PEAK), *KvaserLinBus* (Kvaser), *VectorLinBus* (Vector) and *TosunLinBus* (TOSUN) open the LIN channel of an adapter through
 the vendor's API, so LIN works on Windows (and with Kvaser on Linux) without sllin. Create a connection with bus
 type **LIN**, one of these interfaces, and the **Baud rate** of the bus (1000 to 20000; 19200 by default): the
 adapter is set to it. Everything else works as described in [LIN](../user-guide/lin.md).
@@ -172,6 +174,7 @@ adapter is set to it. Everything else works as described in [LIN](../user-guide/
 | `plin` | The PLIN-API hardware handle: `1`, `2`, … (Detect lists them; a PCAN-USB Pro has two LIN channels) |
 | `kvaser_lin` | The CANlib channel number of the LIN Leaf: `0`, `1`, … (as Kvaser Device Guide numbers them) |
 | `vector_lin` | The channel's index in the Vector driver configuration (Detect lists the channels with LIN) |
+| `tosun_lin` | `[SERIAL:]CHANNEL` as for [TOSUN devices](#tosun-devices); Detect lists the LIN channels. `@slave` only listens (see there) |
 
 The adapter is the LIN **master** by default. Add `@slave` to the channel (`1@slave`) to make it a slave:
 
@@ -308,6 +311,48 @@ path.
     Written from Toomoss's published C headers (`usb_device.h`, `usb2can.h`, `usb2canfd.h`), with the structure
     layouts checked against them, and tested against a simulated library — not yet on a device. Where Toomoss's own
     Python and C headers differ (the size of `CANFD_INIT_CONFIG.Mode`), the C header is followed.
+
+## TOSUN devices
+
+*TosunBus* opens one CAN or CAN FD channel of a TOSUN device (TC1011, TC1013, TC1016, TC1034, TC1026 and the other
+devices TSMaster and TOSUN's libTSCAN drive), and *TosunLinBus* one of its LIN channels. The channel is
+`[SERIAL:]CHANNEL`, with channels numbered from 0:
+
+| Channel | Meaning |
+|---|---|
+| `0` (or empty) | The first CAN channel of the first TOSUN device |
+| `1` | The second channel of the first device |
+| `A1B2C3D4E5F6:1` | The second channel of the device with that serial number |
+
+**Detect** lists the channels of the connected devices with their serial numbers, and whether they have CAN FD.
+Several connections can use different channels of one device at the same time.
+
+- **CAN FD**: ISO CAN FD; add `fd_non_iso=True` (in a python-can configuration or a script) for non-ISO CAN FD. The
+  bitrate and data bitrate are passed to the library as they are, so any rate the device supports works.
+- **Termination**: the device's 120 Ω resistor is switched on; `termination=False` switches it off.
+- **Listen only**: libTSCAN has no listen-only mode. CANExplorer selects the controller mode TOSUN calls *ACK off*,
+  in which the device sends no acknowledgements, and refuses to send. Whether the controller also stays silent on
+  errors in that mode is not documented.
+- **Receive own messages** uses the device's TX echo; the echoed frames are marked as sent.
+- **Timestamps** come from the device's hardware clock.
+- **Error frames** received by the device appear in the trace. Sending error frames is not possible: libTSCAN
+  documents no way to do it.
+- **LIN**: as master, a sent data frame is published with its response and a sent remote frame is a header only,
+  which a slave answers. TOSUN's published sources do not show how a slave sets its response, so `@slave` opens the
+  channel as a listener (TOSUN's *monitor* node) and sending on it is refused. Frames with a non-zero error status
+  are shown as error frames with the device's code; TOSUN publishes no list of these codes.
+
+**Installing the library**: `pip install tscan.lib` (TOSUN's own package, Apache-2.0) into the Python that runs
+CANExplorer brings the Windows and Linux libraries; CANExplorer finds them there without loading the rest of the
+package. Otherwise put TOSUN's `libTSCAN.dll` (Windows) or `libTSCANApiOnLinux.so` with its `libTSH.so` (Linux)
+where the system finds libraries, or set `CANEXPLORER_TOSUN` to the library's path. On Linux the system needs
+`libusb-1.0` and `libudev`, and USB access for your user: install the udev rule TOSUN ships (`99-tosun.rules`), or
+the connection fails with error 2. `canexplorer --check-interfaces` reports whether the library was found and how
+many channels it sees.
+
+!!! note "Experimental"
+    Written from TOSUN's own Python binding of libTSCAN (`tscan.lib` 1.5.9: function signatures, frame structures
+    and constants) and TOSUN's LIN demo, and tested against a simulated library — not yet on a device.
 
 ## ELM327 and OBDLink adapters
 

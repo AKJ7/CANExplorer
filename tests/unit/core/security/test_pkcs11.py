@@ -187,3 +187,27 @@ def test_pkcs12_files_and_pkcs11_entries(token, tmp_path):
     assert store.secrets('Card') == {'pin': b'1234'}
     with pytest.raises(KeyStoreError, match='needs the module'):
         store.add_pkcs11_key('Bad', '', 'Workshop card', 'ecdsa')
+
+
+def test_doip_tls_client_key_on_a_token_needs_the_openssl_provider(token, tmp_path):
+    """The certificate comes from the token; the key is handed to OpenSSL as a pkcs11-provider URI. This Python's
+    OpenSSL has no provider loaded, so loading is refused with an explanation (and the PIN is not shown)."""
+    import ssl
+
+    from can_explorer.core.security.tls import client_context
+
+    store = KeyStore(tmp_path / 'keys.json', scrypt_cost=16)
+    store.create('pw')
+    store.add_pkcs11_key('Card', '/usr/lib/vendor-pkcs11.so', token.label, 'ecdsa', '1234')
+    library = FakeLibrary(token)
+    try:
+        context = client_context(store, pkcs11='Card', pkcs11_library=lambda module: library)
+    except KeyStoreError as e:
+        assert 'pkcs11-provider' in str(e) and '1234' not in str(e)
+    else:  # An OpenSSL configured with the provider (and a real module) would accept it
+        assert isinstance(context, ssl.SSLContext)
+    with pytest.raises(KeyStoreError, match='no certificate labelled'):
+        store.add_pkcs11_key('Nocert', '/usr/lib/vendor-pkcs11.so', token.label, 'missing', '1234')
+        client_context(store, pkcs11='Nocert', pkcs11_library=lambda module: library)
+    with pytest.raises(KeyStoreError, match='either a client certificate or a PKCS#11 key'):
+        client_context(store, client='x', pkcs11='Card')

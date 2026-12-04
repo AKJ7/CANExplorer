@@ -156,3 +156,20 @@ async def test_doip_tool_renders_without_warnings(qapp, qtbot):
     manager.deleteLater()
     QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete.value)
     assert warnings == []
+
+
+async def test_tls_to_the_simulated_entity(doip):
+    assert await connected(doip, {'host': SIMULATED, 'tls': True})
+    assert doip.connection_text == 'simulated entity · entity 0x1000 · tester 0x0E00 · TLS, entity verified'
+    assert doip.diagnostics.read_did('F190') == ''
+    await wait_until(lambda: not doip.diagnostics.busy)
+    assert doip.diagnostics.history[-1]['description'] == 'VIN = WDB1234567890ABCD'
+    doip.disconnect_entity()
+    await wait_until(lambda: not doip.is_open)
+    # The opt-out of the host-name check is shown; switching TLS off restarts the simulator without it
+    assert await connected(doip, {'host': SIMULATED, 'tls': True, 'tls_check_hostname': False})
+    assert doip.connection_text.endswith('TLS, entity verified, host name NOT checked')
+    doip.disconnect_entity()
+    await wait_until(lambda: not doip.is_open)
+    assert await connected(doip, {'host': SIMULATED})
+    assert doip.connection_text == 'simulated entity · entity 0x1000 · tester 0x0E00'

@@ -660,10 +660,21 @@ def load_dcm(path: Union[str, Path]) -> Dataset:
 
 
 def load_dataset(path: Union[str, Path]) -> Dataset:
-    return load_dcm(path) if str(path).lower().endswith('.dcm') else load_json(path)
+    """A JSON, DCM or CDFX (.cdfx, ASAM CDF) dataset."""
+    name = str(path).lower()
+    if name.endswith('.cdfx'):
+        from can_explorer.core.calibration.cdfx import load_cdfx
+
+        return load_cdfx(path)
+    return load_dcm(path) if name.endswith('.dcm') else load_json(path)
 
 
 def save_dataset(path: Union[str, Path], dataset: Dataset, document: Optional[A2lDocument] = None) -> None:
+    if str(path).lower().endswith('.cdfx'):
+        raise CalibrationError(
+            'New CDFX files cannot be written (the CDF schema is not public): write the values into an existing CDFX '
+            'file with core.calibration.cdfx.update_cdfx, or save the dataset as JSON or DCM'
+        )
     if str(path).lower().endswith('.dcm'):
         save_dcm(path, dataset, document)
     else:

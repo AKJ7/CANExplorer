@@ -63,6 +63,7 @@ from can_explorer.gui.someip import SomeIpController
 from can_explorer.gui.gateway import GatewayController
 from can_explorer.gui.panel_builder import PanelBuilderController
 from can_explorer.gui.restbus import RestbusController
+from can_explorer.gui.bench import BenchController
 from can_explorer.gui.ethercat import EtherCatController
 from can_explorer.gui.flexray import FlexRayController
 from can_explorer.gui.physical_io import PhysicalIoController
@@ -220,6 +221,7 @@ class CanConnection(QObject):
         self._reverse = ReverseController(self, parent=self)
         self._simulation = SimulationController(self, parent=self)
         self._restbus = RestbusController(self, parent=self)
+        self._bench = BenchController(self, parent=self)  # Generators, fault injection, NM
         self._panel_builder = PanelBuilderController(self, parent=self)
         self._mqtt = MqttController(self, parent=self)
         self._mcp_server = McpServerController(self, parent=self)
@@ -546,6 +548,7 @@ class CanConnection(QObject):
         self._obd.shutdown()
         self._diagnostics.shutdown()
         self._simulation.shutdown()
+        self._bench.shutdown()
         self._restbus.shutdown()
         self._reverse.shutdown()
         self._mcp_server.shutdown()
@@ -898,8 +901,9 @@ class CanConnection(QObject):
                 data=payload,
             )
             prepare = None
-            if self._secure_transmit and self.session.decoder.secured_config(frame_id, extended) is not None:
-                prepare = self.session.decoder.secure  # A SecOC secured PDU: new freshness value and MAC per frame
+            if self._secure_transmit and self.session.decoder.is_secured(frame_id, extended):
+                # A SecOC secured PDU, or a container of secured PDUs: new freshness values and MACs per frame
+                prepare = self.session.decoder.secure
                 msg = prepare(msg)  # Fails here without a key
             if period_ms > 0:
                 self.session.start_periodic(msg, period_ms / 1000, hardware=hardware, prepare=prepare)
@@ -1032,6 +1036,11 @@ class CanConnection(QObject):
     @pyqtProperty(QObject, constant=True)
     def restbus(self) -> RestbusController:
         return self._restbus
+
+    @pyqtProperty(QObject, constant=True)
+    def bench(self) -> BenchController:
+        """Signal generators, fault injection rules, protection faults and the NM node of the connection."""
+        return self._bench
 
     @pyqtProperty(QObject, constant=True)
     def panel_builder(self) -> PanelBuilderController:
@@ -1197,6 +1206,7 @@ class ConnectionManager(QObject):
         self._updates = UpdateController(self._app_state.settings, parent=self)
         self._database_editor.saved.connect(self._reload_database)
         self._security.notice.connect(self.error_occurred)  # Notifications, e.g. certificates about to expire
+        self._security.report_events = self._security_event_rows
         QTimer.singleShot(0, self._security.check_expiry)  # Once the window listens
         QGuiApplication.instance().aboutToQuit.connect(self.close_all)
 
@@ -1319,6 +1329,14 @@ class ConnectionManager(QObject):
     def ethernet(self) -> EthernetController:
         """Automotive Ethernet capture: pcap files and live capture, decoded."""
         return self._ethernet
+
+    def _security_event_rows(self) -> List[Dict[str, Any]]:
+        """The security events of every connection and of the Ethernet view, for a signed report."""
+        rows = []
+        for connection in self._connections:
+            rows += [{'source': connection.name, **row} for row in connection.security_events]
+        rows += [{'source': 'Ethernet', **row} for row in self._ethernet.security_events]
+        return rows
 
     @pyqtProperty(QObject, constant=True)
     def security(self) -> SecurityController:

@@ -22,8 +22,10 @@ See docs/scripting.md for the complete API.
 """
 
 from can_explorer.scripting.api import (
+    FmuNode,
     Gateway,
     MessageBuffer,
+    NmNode,
     Node,
     ReceivedMessage,
     ScriptError,
@@ -37,9 +39,11 @@ from can_explorer.scripting.api import (
 from can_explorer.scripting.runtime import LoadedScript, ScriptRuntime, Variables
 
 __all__ = [
+    'FmuNode',
     'Gateway',
     'LoadedScript',
     'MessageBuffer',
+    'NmNode',
     'Node',
     'ReceivedMessage',
     'ScriptError',

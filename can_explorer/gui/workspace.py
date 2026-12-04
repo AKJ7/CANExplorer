@@ -1,5 +1,6 @@
 """Workspace files (.cxw): connections with their databases, filters, plots (charts, math channels, limit lines),
-pinned dashboard tiles, simulation and test scripts.
+pinned dashboard tiles, simulation and test scripts, and the security setup the project needs (key servers, PKCS#11
+keys, trusted certificates and add-ons by name, never a secret: core/security/security_setup.py).
 
 Paths are stored relative to the workspace file, so a workspace can be moved or shared together with its files.
 """
@@ -13,6 +14,7 @@ from PyQt6.QtCore import QUrl
 
 from can_explorer.core.analysis.math_channels import PREFIX as MATH_PREFIX
 from can_explorer.core.reverse.fields import BitField
+from can_explorer.core.security import security_setup
 
 if TYPE_CHECKING:
     from can_explorer.gui.connection_manager import CanConnection, ConnectionManager
@@ -84,6 +86,9 @@ def describe_connection(connection: 'CanConnection', base: Path) -> Optional[Dic
     restbus = connection.restbus.to_dict()
     if restbus:
         entry['restbus'] = restbus
+    bench = connection.bench.to_dict()
+    if bench:
+        entry['bench'] = bench
     return entry
 
 
@@ -96,6 +101,11 @@ def save_workspace(manager: 'ConnectionManager', path: Path, current: int = -1) 
         'current': current,
         'connections': [entry for entry in connections if entry is not None],
     }
+    security = getattr(manager, '_security', None)
+    if security is not None:
+        setup = security_setup.describe(security.store, security.addons)
+        if setup:
+            data['security'] = setup
     path.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')
 
 
@@ -121,6 +131,12 @@ def open_workspace(manager: 'ConnectionManager', path: Path) -> List[str]:
     problems: List[str] = []
     while manager._connections:
         manager.remove_connection(0)
+    security = getattr(manager, '_security', None)
+    if data.get('security') and security is not None:
+        problems += [
+            f'Security: {problem}'
+            for problem in security_setup.check(data['security'], security.store, security.addons)
+        ]
 
     for entry in data.get('connections', []):
         name = entry.get('name', '?')
@@ -203,6 +219,7 @@ def _restore(connection: 'CanConnection', entry: Dict[str, Any], base: Path) -> 
             connection.plot_view.restore_layout(entry['charts'])
         restbus = entry.get('restbus') or {}
         problems += [f'{name}: {problem}' for problem in connection.restbus.apply(restbus)]
+        problems += [f'{name}: {problem}' for problem in connection.bench.apply(entry.get('bench') or {})]
 
         simulation = entry.get('simulation', {})
         for relative in simulation.get('scripts', []):

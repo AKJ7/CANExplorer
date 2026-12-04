@@ -533,6 +533,10 @@ assessments, reports, …) are described with their views in [Reverse engineerin
 | `gateway_compliance_report` | — | The findings with UN R155 / ISO/SAE 21434 classification, severity and remediation |
 | `plan_probing` | `priority` | Which services to try next, from the access matrix |
 | `enumerate_plan` | — | A minimal request sequence reaching every service, DID and routine, respecting session and security dependencies |
+| `offline_tickets` | `server` | The [offline tickets](security-manager.md#offline-tickets) of the key store: validity, uses, scope, roles, capabilities, and each key server's state. Never the ticket or its keys |
+| `security_addons` | — | The installed [security add-ons](security-addons.md): vendor, version, API version, capabilities, package, installer, signature state; and those refused, with the reason |
+| `verify_image` | `image`, `signature`, `trusted` | Checks a flash image's [signature](security-manager.md#signing-flash-images); returns ok, the reason and the signer certificate subject |
+| `security_policy` | — | The [action policy](security-manager.md#roles-and-action-policy): mapped actions, the roles allowing them, and whether the signed-in user may run each now |
 | `brute_plan` / `scan_plan_non_standard` | — | Plans to try OEM sessions (0x40–0x5F) and non-standard security levels, or diagnostic identifiers outside 0x700–0x7FF |
 
 ### FlexRay and XCP files *(read-only)*
@@ -586,6 +590,7 @@ instead. The read tools first send StartDiagnosticSession `session="89"` (`""` s
 | `kwp_request` | `payload`, `module`, `transport` | Any raw KWP2000 request over TP 2.0 or ISO-TP, with the response described; also the way to the trouble-code services (0x18, 0x14) |
 | `coding_write` | `module`, `record`, `changes` or `data` | Change a [coding record](kwp2000-tp20.md#coding) by field name or as a whole: reads it first (the backup, returned as `before`), refuses another length or a record changed since, writes and reads back (`verified`) |
 | `uds_secured_request` | `payload`, `key`, `sign`, `encrypt` | A request inside a [SecuredDataTransmission](diagnostics.md#secured-data-transmission-0x84) (0x84) envelope; returns the unwrapped response and whether its signature verified. `key="session"` uses the session key of the last `uds_authenticate` |
+| `sign_image` | `image`, `key`, `scheme`, `output` | Signs a flash image with a Security Manager key (client certificate or `profile:<name>`) and writes the detached signature; never returns key material |
 | `uds_authenticate` | `method`, `credentials`, `bidirectional`, `trusted`, `algorithm`, `communication_configuration` | [Authentication](diagnostics.md#authentication-0x29) (0x29) by certificate exchange or challenge-response with key store entries or a security profile (`method="configuration"` only asks which one the ECU offers); keeps a session key for `uds_secured_request` |
 | `uds_deauthenticate` | — | End the authentication (deAuthenticate) and forget its session key |
 | `uds_transmit_certificate` | `certificate`, `evaluation_id` | Send a certificate of the key store (or a PEM/DER file) with [transmitCertificate](diagnostics.md#transmitcertificate) (0x04) |
@@ -600,6 +605,34 @@ instead. The read tools first send StartDiagnosticSession `session="89"` (`""` s
 | `send_frame` | `identifier`, `data`, `extended`, `fd` | Send one raw frame |
 | `send_message` | `name`, `signals` | Send a database message from signal values, e.g. `{"name": "EngineData", "signals": {"EngineSpeed": 1000}}` |
 | `j1939_send` | `pgn`, `data`, `destination`, `priority` | Send a J1939 parameter group (one frame, BAM, RTS/CTS, or ETP above 1785 bytes) |
+
+### Stimulus, faults and network management *(send tier)*
+
+See [Stimulus and fault injection](stimulus-and-faults.md) for the waveforms, rule actions and NM node.
+
+| Tool | Main arguments | What it does |
+|---|---|---|
+| `start_generator` / `stop_generator` | `target` (`Message.Signal`), `waveform`, `parameters` | Drive a database signal with a waveform; values are clamped to the signal range |
+| `replay_signals` | `path`, `signals`, `start`, `end`, `speed`, `loop` | Replay recorded signals of a log file as stimulus |
+| `fmu_start` / `fmu_stop` | `path`, `mappings`, `step`, `parameters` | Run an FMI 2.0/3.0 FMU in real time, inputs from received signals, outputs sent (needs the `fmi` extra) |
+| `add_manipulation` / `clear_manipulations` | `rule`, `seed` / `name` | Fault injection rules on the frames this server sends |
+| `nm_start` / `nm_command` | `node_id`, `nm_id`, `parameters` / `command` | An AUTOSAR CanNm node: `request`, `release`, `repeat_message`, `stop` |
+
+### Offline calibration and status *(every tier)*
+
+These work on files only, or report the state of the tools above.
+
+| Tool | Main arguments | What it does |
+|---|---|---|
+| `offline_open` | `a2l`, `image`, `base_address` | Open an A2L with a memory image ([offline calibration](xcp.md#calibration-without-an-ecu)); lists characteristics outside the image |
+| `offline_read` / `offline_write` | `names` / `name`, `value`, `axes` | Read or change characteristics of the image (A2L limits enforced) |
+| `offline_edit_area` | `name`, `x0`, `y0`, `x1`, `y1`, `operation`, `value` | Set, add, multiply, interpolate or smooth an area of a curve or map |
+| `offline_dataset` | `path`, `apply` | Apply a JSON, DCM or CDFX dataset to the image, or save the image's values |
+| `offline_undo` / `offline_save` | — / `path` | Undo the last change; save the image in its original format |
+| `offline_compare` | `a2l`, `reference`, `other` | Compare two images by characteristic |
+| `cdfx_update` | `template`, `dataset`, `target` | Write a dataset's values into a copy of an existing CDFX file |
+| `xcp_record` | `start`, `path` | Record the XCP session's measurements and calibration changes into one MF4 file |
+| `bench_status` | — | Running generators, FMU, fault injection rules and NM nodes |
 
 ## Resources and prompts
 

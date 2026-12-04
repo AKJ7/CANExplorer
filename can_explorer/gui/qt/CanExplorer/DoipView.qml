@@ -16,7 +16,7 @@ ColumnLayout {
     // Security manager entries for TLS: certificates to verify the entity with, and client certificates
     readonly property var securityEntries: connectionManager.security.entries
     readonly property var trustedNames: securityEntries.filter(entry => entry.purpose === "tls-ca").map(entry => entry.name)
-    readonly property var clientNames: securityEntries.filter(entry => entry.purpose === "tls-client").map(entry => entry.name)
+    readonly property var clientNames: securityEntries.filter(entry => entry.purpose === "tls-client" || entry.purpose === "pkcs11").map(entry => entry.name)
 
     function report(error) {
         errorLabel.text = error
@@ -32,6 +32,7 @@ ColumnLayout {
             tls: tlsBox.checked,
             tls_trusted: trustBox.currentIndex > 0 ? trustBox.currentText : "",
             tls_client: clientBox.currentIndex > 0 ? clientBox.currentText : "",
+            tls_check_hostname: hostnameBox.checked,
         }))
     }
 
@@ -62,9 +63,9 @@ ColumnLayout {
         CheckBox {
             id: tlsBox
             text: qsTr("TLS")
-            enabled: !root.doip.is_open && !root.simulatedChosen
+            enabled: !root.doip.is_open
             ToolTip.visible: hovered
-            ToolTip.text: qsTr("TLS (ISO 13400-2:2019, port %1). Choose trusted certificates to verify the entity, and a client certificate if it asks for one; both come from the Security Manager").arg(root.doip.tls_port)
+            ToolTip.text: qsTr("TLS (ISO 13400-2:2019, port %1). Choose trusted certificates to verify the entity, and a client certificate or PKCS#11 key if it asks for one; both come from the Security Manager. The simulated entity serves TLS with a certificate of its own, which is trusted automatically").arg(root.doip.tls_port)
             onToggled: {
                 if (checked && portField.text === String(root.doip.default_port))
                     portField.text = String(root.doip.tls_port)
@@ -74,7 +75,7 @@ ColumnLayout {
         }
         ComboBox {
             id: trustBox
-            visible: tlsBox.checked
+            visible: tlsBox.checked && !root.simulatedChosen
             enabled: tlsBox.enabled
             model: [qsTr("Not verified")].concat(root.trustedNames)
             Layout.preferredWidth: 150
@@ -88,7 +89,16 @@ ColumnLayout {
             model: [qsTr("No client certificate")].concat(root.clientNames)
             Layout.preferredWidth: 170
             ToolTip.visible: hovered
-            ToolTip.text: qsTr("Present this client certificate (mutual TLS); the Security Manager must be unlocked")
+            ToolTip.text: qsTr("Present this client certificate or the key on this PKCS#11 token (mutual TLS); the Security Manager must be unlocked")
+        }
+        CheckBox {
+            id: hostnameBox
+            visible: tlsBox.checked && (trustBox.currentIndex > 0 || root.simulatedChosen)
+            enabled: tlsBox.enabled
+            checked: true
+            text: qsTr("Check host name")
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("The entity's certificate must name the address connected to. Switch off only for test benches whose certificates do not name their address; the connection is then shown with a warning")
         }
         Label { text: qsTr("Tester address") }
         TextField {

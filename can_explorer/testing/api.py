@@ -202,6 +202,17 @@ class TestContext:
         self.steps: List[Step] = []
         self._started = time.monotonic()
         self.failed_checks = 0
+        self._cleanups: List[Callable[[], None]] = []  # Run when the test case (or module, for setup) ends
+        self._generators = None  # GeneratorBank of t.generate, created on first use
+
+    def _close(self) -> None:
+        """End what the context started (generators, manipulations), last first; called by the runner."""
+        while self._cleanups:
+            cleanup = self._cleanups.pop()
+            try:
+                cleanup()
+            except Exception as e:  # noqa: BLE001 - every cleanup runs
+                self._step('error', f'Cleanup failed: {e}', False)
 
     # Logging and checks
 
@@ -267,6 +278,156 @@ class TestContext:
         """Shared variables of the simulation of the connection (e.g. `t.variables['ignition'] = True`)."""
         return self._runner.variables
 
+    # Stimulus
+
+    def _generator_bank(self):
+        from can_explorer.core.bench.generators import GeneratorBank, SignalSender, database_limits
+
+        if self._generators is None:
+            database = self._runner.runtime.database
+            sender = SignalSender(database, self._runner._send, variables=self.variables)
+            self._generators = GeneratorBank(sender, database_limits(database))
+            self._cleanups.append(sender.stop)
+            self._cleanups.append(self._generators.stop)
+        return self._generators
+
+    def generate(self, target: str, waveform: str = 'sine', **parameters: Any):
+        """Drive a database signal or a shared variable with a waveform until the test case ends.
+
+        `t.generate('EngineData.EngineSpeed', 'ramp', amplitude=3000, period=10)` sends EngineData every cycle time
+        of the database (else every 100 ms) with the ramp in EngineSpeed; `t.generate('var:ignition', 'constant',
+        offset=1)` sets a shared variable. Waveforms: constant, steps, ramp, sine, square, triangle, sawtooth,
+        random_uniform, random_gaussian, table (see the user guide). Values outside the signal's range are clamped;
+        the returned Generator counts them (`clamped`)."""
+        from can_explorer.core.bench.generators import Generator, GeneratorError, Waveform
+
+        bank = self._generator_bank()
+        try:
+            generator = Generator(target, Waveform(kind=waveform, **parameters))
+        except (GeneratorError, TypeError) as e:
+            raise ScriptError(str(e)) from e
+        for old in bank.find(str(generator.target)):
+            bank.remove(old)
+        bank.add(generator)
+        if bank.running:
+            bank.start_generator(generator)
+        else:
+            bank.start()
+        self._step('info', f'Generator {generator.target}: {waveform}')
+        return generator
+
+    def stop_generator(self, target: str) -> None:
+        """Stop the waveform of a target (the last value stays)."""
+        if self._generators is not None:
+            for generator in self._generators.find(target):
+                self._generators.remove(generator)
+                if generator.clamped:
+                    self._step('info', generator.report)
+
+    def replay_signals(
+        self,
+        path: str,
+        signals: List[str],
+        start: Optional[float] = None,
+        end: Optional[float] = None,
+        speed: float = 1.0,
+        loop: bool = False,
+    ) -> List[Any]:
+        """Replay recorded signals ('Message.Signal') of a log file as stimulus: the values change at their recorded
+        times (divided by `speed`), in messages sent like `generate` does; `start`/`end` select a window (seconds
+        from the first frame), `loop` repeats it. Returns the generators (signals missing from the log are left
+        out)."""
+        from can_explorer.core.bench.generators import GeneratorError, recording_stimulus
+
+        bank = self._generator_bank()
+        try:
+            generators = recording_stimulus(path, self._runner.runtime.database, signals, start, end, speed, loop)
+        except (GeneratorError, OSError, ValueError) as e:
+            raise ScriptError(str(e)) from e
+        for generator in generators:
+            bank.add(generator)
+            if bank.running:
+                bank.start_generator(generator)
+            else:
+                bank.start()
+        names = ', '.join(str(generator.target) for generator in generators) or 'no signals'
+        self._step('info', f'Replaying {names} from {path}')
+        return generators
+
+    # Fault injection and network management
+
+    def manipulate(self, name: str, action: str, selector: str = '', **parameters: Any):
+        """Add a fault injection rule to the frames sent on the connection, as a context manager that removes it again,
+        also when the test case fails (rules not used with `with` end with the test case):
+
+        ```python
+        with t.manipulate('frozen counter', 'freeze_signal', 'EngineData', signal='AliveCounter'):
+            await t.expect_signal('EngineStatus.CounterError', 1, timeout=2)
+        t.manipulate('lose 10 %', 'drop', '100-1FF', probability=0.1, seed=7)
+        ```
+
+        Actions: drop, delay, min_cycle, burst, duplicate, reorder, set_signal, offset_signal, freeze_signal,
+        flip_bits, set_dlc (see the user guide). `seed` makes random choices repeatable. Rules apply to every frame
+        the application sends on the connection (also the restbus and the simulation). Returns a handle whose `rule`
+        has the live counters."""
+        from can_explorer.core.bench.manipulation import ManipulationError, ManipulationRule, Manipulator
+
+        session = self._runner.session
+        seed = parameters.pop('seed', None)
+        manipulator = session.manipulator
+        if manipulator is None:
+            manipulator = Manipulator(lambda: self._runner.runtime.database, seed=seed)
+        elif seed is not None:
+            manipulator.reseed(seed)
+        try:
+            rule = manipulator.add(ManipulationRule(name, action, selector, **parameters))
+        except (ManipulationError, TypeError) as e:
+            raise ScriptError(str(e)) from e
+        if session.manipulator is None:
+            session.set_manipulator(manipulator)
+        self._step('info', f'Manipulation {name}: {action} {selector}'.rstrip())
+        context = self
+
+        class Handle:
+            def __init__(self):
+                self.rule = rule
+                self.removed = False
+
+            def remove(self) -> None:
+                if self.removed:
+                    return
+                self.removed = True
+                for frame in manipulator.remove(name):  # Frames held by a reorder rule go out now
+                    session._send_now(frame)
+                if not manipulator.rules and session.manipulator is manipulator:
+                    session.set_manipulator(None)
+                context._step('info', f'Manipulation {name} removed: {rule.applied} of {rule.matched} frames changed')
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc) -> None:
+                self.remove()
+
+        handle = Handle()
+        self._cleanups.append(handle.remove)
+        return handle
+
+    def nm_node(self, node_id: int, nm_id: int, **parameters: Any):
+        """Start an AUTOSAR CanNm node (core/bench/nm_node.py) on the connection until the test case ends; returns its
+        runner: `request()`, `release()`, `repeat_message()`, and `node.state` (bus_sleep, repeat_message,
+        normal_operation, ready_sleep, prepare_bus_sleep)."""
+        from can_explorer.core.bench.nm_node import NmConfig, NmError, NmNode, NmRunner
+
+        try:
+            runner = NmRunner(self._runner.session, NmNode(NmConfig(node_id, nm_id, **parameters)))
+        except (NmError, TypeError) as e:
+            raise ScriptError(str(e)) from e
+        runner.start()
+        self._cleanups.append(runner.stop)
+        self._step('info', f'NM node 0x{node_id:02X} on 0x{nm_id:X}')
+        return runner
+
     # Sending
 
     def message(self, name: str) -> MessageBuffer:
@@ -315,9 +476,9 @@ class TestContext:
             )
             name = f'0x{msg.arbitration_id:X}'
         decoder = self._runner.session.decoder
-        config = decoder.secured_config(msg.arbitration_id, msg.is_extended_id)
-        if secure if secure is not None else (config is not None and isinstance(message, MessageBuffer)):
-            if config is None:
+        secured = decoder.is_secured(msg.arbitration_id, msg.is_extended_id)
+        if secure if secure is not None else (secured and isinstance(message, MessageBuffer)):
+            if not secured:
                 raise ScriptError(f'{name} is not a SecOC secured PDU of the database')
             try:
                 msg = decoder.secure(msg)

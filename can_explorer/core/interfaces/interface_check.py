@@ -5,6 +5,9 @@ points of the package), the python-can interfaces whose packages the installers 
 `usb` extra) and the libusb library they use, and reports each one. It only loads modules and libraries: no adapter
 is needed. The release workflow runs it on every bundle, as import analysis misses modules that are only loaded by
 name, which a build then silently leaves out.
+
+Vendor libraries that CANExplorer cannot ship (TOSUN's libTSCAN) are reported as optional: found or not, they never
+fail the check.
 """
 
 import sys
@@ -28,9 +31,15 @@ class InterfaceCheck:
     name: str
     ok: bool
     detail: str = ''
+    optional: bool = False  # A vendor library the user installs: reported, never a failure
+
+    @property
+    def failed(self) -> bool:
+        return not self.ok and not self.optional
 
     def line(self) -> str:
-        return f'{"ok  " if self.ok else "FAIL"} {self.name}' + (f': {self.detail}' if self.detail else '')
+        status = 'ok  ' if self.ok else ('--  ' if self.optional else 'FAIL')
+        return f'{status} {self.name}' + (f': {self.detail}' if self.detail else '')
 
 
 def own_interfaces() -> List[str]:
@@ -60,23 +69,45 @@ def _libusb() -> InterfaceCheck:
     return InterfaceCheck(LIBUSB, True, str(getattr(backend.lib, '_name', '')))
 
 
+def _tosun_library() -> InterfaceCheck:
+    from can_explorer.core.interfaces import tosun
+
+    name = 'TOSUN libTSCAN (optional)'
+    try:
+        library = tosun.load_library()
+    except Exception as e:  # noqa: BLE001
+        return InterfaceCheck(name, False, f'not found ({str(e).split(". Tried:")[0]})', optional=True)
+    devices = tosun.detect_devices(library)
+    return InterfaceCheck(
+        name, True, f'{getattr(library, "_name", "")}; {len(devices)} channel(s) found', optional=True
+    )
+
+
+def vendor_libraries() -> List[InterfaceCheck]:
+    """The optional vendor libraries: found or not, with the devices they see."""
+    return [_tosun_library()]
+
+
 def check_interfaces(
     interfaces: Optional[List[str]] = None,
     load: Callable[[str], InterfaceCheck] = _load,
     libusb: Callable[[], InterfaceCheck] = _libusb,
+    libraries: Callable[[], List[InterfaceCheck]] = vendor_libraries,
 ) -> List[InterfaceCheck]:
-    """Load each interface (by default CANExplorer's own and `BUNDLED_PYTHON_CAN`) and libusb; one result each."""
+    """Load each interface (by default CANExplorer's own and `BUNDLED_PYTHON_CAN`), libusb and the optional vendor
+    libraries; one result each."""
     names = (own_interfaces() + list(BUNDLED_PYTHON_CAN)) if interfaces is None else interfaces
-    return [load(name) for name in names] + [libusb()]
+    return [load(name) for name in names] + [libusb()] + libraries()
 
 
 def run(out: Optional[TextIO] = None) -> int:
     """Print the check and return the exit code: 0 when everything loads, 1 otherwise."""
     out = out if out is not None else sys.stdout
     checks = check_interfaces()
-    failed = [check for check in checks if not check.ok]
+    required = [check for check in checks if not check.optional]
+    failed = [check for check in required if check.failed]
     lines = [check.line() for check in checks]
-    lines.append(f'{len(checks) - len(failed)} of {len(checks)} loaded' + (', FAILED' if failed else ''))
+    lines.append(f'{len(required) - len(failed)} of {len(required)} loaded' + (', FAILED' if failed else ''))
     if out is not None:  # None in a windowed bundle started without redirected output: the exit code still tells
         out.write('\n'.join(lines) + '\n')
         out.flush()

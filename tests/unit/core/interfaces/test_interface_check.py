@@ -26,7 +26,7 @@ def test_check_covers_own_and_bundled_interfaces_and_libusb():
         loaded.append(name)
         return InterfaceCheck(name, True)
 
-    checks = check_interfaces(load=load, libusb=lambda: InterfaceCheck(LIBUSB, True))
+    checks = check_interfaces(load=load, libusb=lambda: InterfaceCheck(LIBUSB, True), libraries=lambda: [])
     assert loaded == interface_check.own_interfaces() + list(BUNDLED_PYTHON_CAN)
     assert [check.name for check in checks] == loaded + [LIBUSB]
 
@@ -74,3 +74,16 @@ def test_the_command_line_option(monkeypatch):
     with pytest.raises(SystemExit) as exit_info:
         main.main()
     assert exit_info.value.code == 7
+
+
+def test_optional_vendor_libraries_never_fail(monkeypatch):
+    results = [InterfaceCheck('gvret', True), InterfaceCheck('TOSUN libTSCAN (optional)', False, 'not found', True)]
+    monkeypatch.setattr(interface_check, 'check_interfaces', lambda: results)
+    out = io.StringIO()
+    assert interface_check.run(out) == 0
+    assert out.getvalue().splitlines() == ['ok   gvret', '--   TOSUN libTSCAN (optional): not found', '1 of 1 loaded']
+
+
+def test_the_tosun_library_is_reported_as_optional():
+    (check,) = interface_check.vendor_libraries()
+    assert check.optional and check.name.startswith('TOSUN')

@@ -14,6 +14,10 @@ the connections and, for each of them,
 - the test scripts,
 - and which connection was selected.
 
+It also names the security setup the project needs: the key servers, PKCS#11 keys, trusted certificate sets and
+security add-ons of the [Security Manager](security-manager.md#security-setup-in-workspaces), by name, URL or
+fingerprint, never a key or password. Opening the workspace on another computer lists what that key store lacks.
+
 ## Saving and opening
 
 | Command | Shortcut | |

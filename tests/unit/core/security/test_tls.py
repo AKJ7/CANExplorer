@@ -88,7 +88,8 @@ async def connect(context, server_tls):
 
 
 async def test_mutual_tls_doip_session(pki):
-    context = client_context(pki['store'], trusted='CA', client='Tester', check_hostname=True)
+    context = client_context(pki['store'], trusted='CA', client='Tester')
+    assert context.check_hostname  # The default once the entity is verified
     activation = await connect(context, server_context(pki))
     assert activation.entity_address == 0x1000
 
@@ -132,3 +133,58 @@ def test_entry_errors(pki):
     with pytest.raises(KeyStoreError, match='locked'):
         client_context(store, client='Tester')
     assert client_context(store, trusted='CA').verify_mode == ssl.CERT_REQUIRED  # Certificates are public
+
+
+async def test_entity_certificate_for_another_address_is_refused(pki, tmp_path, monkeypatch):
+    records = []
+    monkeypatch.setattr('can_explorer.core.security.audit.record', lambda event, **fields: records.append(event))
+    other = issue('DoIP entity', pki['ca'], ip='10.1.2.3')  # Signed by the trusted CA, but for another address
+    (tmp_path / 'other.pem').write_bytes(pem(other[0]))
+    (tmp_path / 'other.key').write_bytes(key_pem(other[1]))
+    server = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    server.load_cert_chain(tmp_path / 'other.pem', tmp_path / 'other.key')
+    with pytest.raises(DoipError, match='IP address mismatch|hostname'):
+        await connect(client_context(pki['store'], trusted='CA'), server)
+    assert records == []
+    context = client_context(pki['store'], trusted='CA', check_hostname=False)  # The test-bench opt-out
+    assert (await connect(context, server)).entity_address == 0x1000
+    assert records == ['tls host name not checked']
+
+
+async def test_simulated_entity_serves_tls_with_its_own_ca(pki):
+    from can_explorer.core.security.tls import simulated_entity_tls
+
+    setup = simulated_entity_tls()
+    activation = await connect(client_context(trusted_pem=setup.ca_pem), setup.server)
+    assert activation.entity_address == 0x1000
+    # Asked to verify a tester certificate, the simulated entity trusts it directly (not its CA)
+    tester_pem = pki['store'].entries_by_name()['Tester'].params['certificate'].encode()
+    mutual = simulated_entity_tls(client_ca_pem=tester_pem)
+    context = client_context(pki['store'], client='Tester', trusted_pem=mutual.ca_pem)
+    assert (await connect(context, mutual.server)).entity_address == 0x1000
+    with pytest.raises(DoipError):
+        await connect(client_context(trusted_pem=mutual.ca_pem), mutual.server)  # No client certificate
+    named = simulated_entity_tls(addresses=('ecu.example',))
+    with pytest.raises(DoipError):
+        await connect(client_context(trusted_pem=named.ca_pem), named.server)  # 127.0.0.1 is not named
+
+
+def test_pkcs11_provider_uri_pem():
+    from can_explorer.core.security.tls import pkcs11_key_pem, pkcs11_uri
+
+    uri = pkcs11_uri('Workshop card', 'tls;key', '12 34')
+    assert uri == 'pkcs11:token=Workshop%20card;object=tls%3Bkey;type=private?pin-value=12%2034'
+    text = pkcs11_key_pem(uri)
+    assert text.startswith(b'-----BEGIN PKCS#11 PROVIDER URI-----\n')
+    assert text.endswith(b'\n-----END PKCS#11 PROVIDER URI-----\n')
+    import base64
+
+    der = base64.b64decode(b''.join(text.splitlines()[1:-1]))
+    description = b'PKCS#11 Provider URI v1.0'  # DER: SEQUENCE { VisibleString, UTF8String } (uri2pem.py)
+    inner = bytes([0x1A, len(description)]) + description + bytes([0x0C, len(uri)]) + uri.encode()
+    assert der == bytes([0x30, len(inner)]) + inner
+    long_uri = pkcs11_uri('t' * 100, 'k')  # 135 bytes: DER long-form lengths
+    long_der = base64.b64decode(b''.join(pkcs11_key_pem(long_uri).splitlines()[1:-1]))
+    assert long_der[:3] == bytes([0x30, 0x81, 27 + 3 + 135]) and long_der[30:33] == bytes([0x0C, 0x81, 135])
+    with pytest.raises(KeyStoreError, match='type=private'):
+        pkcs11_key_pem('pkcs11:token=x;object=y')

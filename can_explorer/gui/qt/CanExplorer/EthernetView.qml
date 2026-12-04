@@ -110,7 +110,7 @@ ColumnLayout {
                 ToolTip.visible: hovered
                 ToolTip.text: eth.tls_keylog
                     ? qsTr("Decrypting TLS with %1; click to stop").arg(eth.tls_keylog)
-                    : qsTr("Decrypt TLS sessions (e.g. DoIP on port 3496) with a key log file in the SSLKEYLOGFILE format; the capture must include their handshakes")
+                    : qsTr("Decrypt TLS sessions (e.g. DoIP on port 3496) and DTLS 1.2 sessions over UDP (e.g. SOME/IP) with a key log file in the SSLKEYLOGFILE format; the capture must include their handshakes")
             }
         }
         BusyIndicator { running: eth.busy; visible: running; Layout.preferredHeight: 28; Layout.preferredWidth: 28 }

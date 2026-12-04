@@ -147,6 +147,14 @@ The first line of the file keeps the layout, so **Open…** (or **Build Panel…
 the builder again; changes made to the QML by hand are not seen by the builder, which writes the file anew. Panels
 written by hand open in a text editor, not in the builder.
 
+## Generators, FMUs and NM nodes
+
+- `self.generate('EngineData.EngineSpeed', 'sine', amplitude=1000, offset=2000, period=5)` drives a signal (or
+  `'var:name'`) with a waveform until the simulation stops; `self.stop_generator(target)` stops it.
+- `FmuNode` runs an FMI 2.0/3.0 model as a node, and `NmNode` an AUTOSAR NM node controlled by a shared variable.
+
+See [Stimulus and fault injection](stimulus-and-faults.md) for the waveforms, the FMU mapping and the NM node.
+
 ## Timing
 
 Timers and handlers run on the application's event loop. Periodic timers do not drift, but their precision is about

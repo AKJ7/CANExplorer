@@ -83,6 +83,8 @@ all ECUs; `name` overrides the shown name:
 | `program` | `erase_routine` (`null`: no erase) | Erase and download every segment — exactly one per sequence |
 | `reset` | `type` (default 1) | ECUReset |
 | `wait` | `seconds` | A pause |
+| `verify-local` | — | Refuse to start unless the image's [signature](#signed-images) verifies (checked before the first step) |
+| `signature` | `routine` (with `control`, default 1) or `did`; `prefix`, `suffix` (hex) | Sends the signature: RoutineControl option record or WriteDataByIdentifier data = prefix · signature · suffix |
 
 ```json
 {
@@ -103,6 +105,36 @@ all ECUs; `name` overrides the shown name:
 
 `examples/flashing/sequence_quiet_bus.json` is this preset with the restoring steps. A preset is checked when it is
 loaded: unknown steps, missing parameters and even security levels are reported.
+
+### Signed images
+
+Images can be signed with a key the [Security Manager](security-manager.md#signing-flash-images) holds, and the
+signature both checked before flashing and sent to the ECU. A signature file `IMAGE.sig.json` next to the image is
+picked up when the image is loaded; the view shows who signed it. **Trusted** chooses the trusted certificates of the
+Security Manager it is checked against (or only the certificate in the signature).
+
+A sequence preset decides what happens with it:
+
+```json
+{
+  "name": "Signed download",
+  "steps": [
+    {"step": "verify-local"},
+    {"step": "session", "session": "02"},
+    {"step": "security", "level": 1},
+    {"step": "program", "erase_routine": "FF00"},
+    {"step": "signature", "routine": "FF01", "prefix": "01", "name": "Check memory with the signature"},
+    {"step": "reset", "type": 1}
+  ]
+}
+```
+
+`verify-local` refuses an image whose signature does not verify — changed, signed by an untrusted key, or with an
+expired certificate — before anything is sent or erased. `signature` sends the raw signature bytes with the routine
+or DID the ECU expects; which routine (often a *checkMemory* or *checkProgrammingDependencies* routine) and which
+bytes surround the signature are manufacturer specific, so they are settings of the step, not presets. ECUs that
+expect the signature in a container of their own (a signature block in a VBF file, an OEM header) need a security
+add-on that builds it.
 
 ### Compressed or encrypted downloads
 

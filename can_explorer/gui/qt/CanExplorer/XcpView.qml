@@ -387,6 +387,52 @@ ColumnLayout {
                             onClicked: root.applyA2lSettings()
                         }
                     }
+                    // Calibration without an ECU: the A2L with a memory image
+                    RowLayout {
+                        Layout.fillWidth: true
+                        visible: root.xcp.a2l_file.length > 0
+                        TextField {
+                            id: imageBaseField
+                            visible: !root.xcp.offline
+                            text: "0x0"
+                            Layout.preferredWidth: 80
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Start address of a binary image (HEX and S-record files carry their addresses)")
+                        }
+                        Button {
+                            Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
+                            visible: !root.xcp.offline
+                            enabled: !root.connected
+                            text: qsTr("Open image (offline)…")
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Read and change the characteristics in an Intel HEX, S-record or binary file, without an ECU")
+                            onClicked: offlineImageDialog.open()
+                        }
+                        Button {
+                            visible: root.xcp.offline
+                            text: qsTr("Save image")
+                            highlighted: root.xcp.offline_dirty
+                            onClicked: root.report(root.xcp.save_offline(""))
+                        }
+                        Button {
+                            visible: root.xcp.offline
+                            text: qsTr("Save image as…")
+                            onClicked: saveOfflineDialog.open()
+                        }
+                        Button {
+                            visible: root.xcp.offline
+                            text: qsTr("Undo")
+                            onClicked: root.report(root.xcp.undo_offline())
+                        }
+                        Label {
+                            visible: root.xcp.offline
+                            Layout.fillWidth: true
+                            elide: Text.ElideMiddle
+                            color: root.xcp.offline_dirty ? Theme.warning : Theme.muted
+                            text: (root.xcp.offline_dirty ? qsTr("Unsaved: %1") : qsTr("Offline: %1")).arg(root.xcp.offline_file)
+                        }
+                    }
                     // What the slave reported
                     GridLayout {
                         visible: root.connected && root.xcp.details.length > 0
@@ -1256,6 +1302,14 @@ ColumnLayout {
         readonly property real low: numbers.length ? Math.min.apply(null, numbers) : 0
         readonly property real high: numbers.length ? Math.max.apply(null, numbers) : 0
         property int edits: 0  // Cells that differ from the ECU's values
+        property var undoStack: []  // Cell values before each area edit (until written or closed)
+
+        function setCells(values) {
+            for (let i = 0; i < valueCells.count && i < values.length; ++i)
+                valueCells.itemAt(i).text = values[i]
+            countEdits()
+            chart.requestPaint()
+        }
 
         function shade(text) {
             const value = parseFloat(text)
@@ -1300,8 +1354,14 @@ ColumnLayout {
         padding: 16
         width: Math.min(root.width - 40, Math.max(460, grid.implicitWidth + 2 * padding + 24))
         height: Math.min(root.height - 40, editorColumn.implicitHeight + 2 * padding)
-        onClosed: if (root.xcp.editor.name !== undefined) root.xcp.close_editor()
-        onRowsChanged: Qt.callLater(countEdits)
+        onClosed: {
+            undoStack = []
+            if (root.xcp.editor.name !== undefined) root.xcp.close_editor()
+        }
+        onRowsChanged: {
+            undoStack = []
+            Qt.callLater(countEdits)
+        }
 
         Connections {
             target: root.xcp
@@ -1471,6 +1531,121 @@ ColumnLayout {
                 }
             }
 
+            // Area edits and views of curves and maps
+            RowLayout {
+                Layout.fillWidth: true
+                visible: editorPopup.editor.writable === true && (editorPopup.isMap || editorPopup.editor.kind === "CURVE")
+                spacing: 6
+                Label { text: qsTr("Cells"); color: Theme.muted }
+                SpinBox { id: areaX0; from: 0; to: editorPopup.columns - 1; editable: true; Layout.preferredWidth: 90 }
+                SpinBox { id: areaY0; from: 0; to: Math.max(0, editorPopup.rows.length - 1); editable: true; Layout.preferredWidth: 90; visible: editorPopup.isMap }
+                Label { text: "–" }
+                SpinBox { id: areaX1; from: 0; to: editorPopup.columns - 1; value: editorPopup.columns - 1; editable: true; Layout.preferredWidth: 90 }
+                SpinBox { id: areaY1; from: 0; to: Math.max(0, editorPopup.rows.length - 1); value: editorPopup.rows.length - 1; editable: true; Layout.preferredWidth: 90; visible: editorPopup.isMap }
+                ComboBox {
+                    id: areaOperation
+                    model: [
+                        { key: "set", name: qsTr("Set") }, { key: "add", name: qsTr("Add") },
+                        { key: "multiply", name: qsTr("Multiply") }, { key: "interpolate", name: qsTr("Interpolate") },
+                        { key: "smooth", name: qsTr("Smooth") }
+                    ]
+                    textRole: "name"
+                    valueRole: "key"
+                }
+                TextField { id: areaValue; Layout.preferredWidth: 70; enabled: ["set", "add", "multiply"].indexOf(areaOperation.currentValue) >= 0 }
+                Button {
+                    text: qsTr("Apply to area")
+                    onClicked: {
+                        const flat = editorPopup.cells(valueCells)
+                        const rows = []
+                        for (let i = 0; i < flat.length; i += editorPopup.columns)
+                            rows.push(flat.slice(i, i + editorPopup.columns))
+                        const result = root.xcp.edit_area(rows, areaX0.value, areaY0.value, areaX1.value, areaY1.value,
+                                                          areaOperation.currentValue, areaValue.text)
+                        if (result.error) {
+                            root.report(result.error)
+                            return
+                        }
+                        editorPopup.undoStack = editorPopup.undoStack.concat([flat])
+                        editorPopup.setCells([].concat.apply([], result.rows))
+                    }
+                }
+                Button {
+                    text: qsTr("Undo edit")
+                    enabled: editorPopup.undoStack.length > 0
+                    onClicked: {
+                        editorPopup.setCells(editorPopup.undoStack[editorPopup.undoStack.length - 1])
+                        editorPopup.undoStack = editorPopup.undoStack.slice(0, -1)
+                    }
+                }
+                Item { Layout.fillWidth: true }
+                ComboBox {
+                    id: viewMode
+                    model: editorPopup.isMap ? [qsTr("Grid"), qsTr("Lines"), qsTr("3D")] : [qsTr("Grid"), qsTr("Lines")]
+                    onActivated: chart.requestPaint()
+                }
+            }
+
+            Canvas {
+                id: chart
+                visible: viewMode.currentIndex > 0
+                Layout.fillWidth: true
+                Layout.preferredHeight: 260
+                onVisibleChanged: requestPaint()
+                Connections {
+                    target: editorPopup
+                    function onEditsChanged() { chart.requestPaint() }
+                }
+                onPaint: {
+                    const context = getContext("2d")
+                    context.reset()
+                    const flat = editorPopup.cells(valueCells).map(Number)
+                    const columns = editorPopup.columns, rowCount = Math.max(1, Math.ceil(flat.length / columns))
+                    const finite = flat.filter(value => isFinite(value))
+                    if (finite.length < 2)
+                        return
+                    const low = Math.min.apply(null, finite), high = Math.max.apply(null, finite), span = high - low || 1
+                    context.lineWidth = 1.5
+                    if (viewMode.currentIndex === 1) {  // One line per row, along X
+                        for (let row = 0; row < rowCount; ++row) {
+                            context.strokeStyle = Qt.hsla(0.6 - 0.6 * row / Math.max(1, rowCount - 1), 0.7, 0.5, 1)
+                            context.beginPath()
+                            for (let column = 0; column < columns; ++column) {
+                                const x = 10 + column / Math.max(1, columns - 1) * (width - 20)
+                                const y = height - 10 - (flat[row * columns + column] - low) / span * (height - 20)
+                                column ? context.lineTo(x, y) : context.moveTo(x, y)
+                            }
+                            context.stroke()
+                        }
+                        return
+                    }
+                    // 3D: an oblique wireframe of the surface, rows going back
+                    const depthX = (width - 40) * 0.3 / Math.max(1, rowCount - 1), depthY = (height - 40) * 0.3 / Math.max(1, rowCount - 1)
+                    const point = (column, row) => [
+                        20 + column / Math.max(1, columns - 1) * (width - 40) * 0.7 + row * depthX,
+                        height - 20 - row * depthY - (flat[row * columns + column] - low) / span * (height - 40) * 0.7
+                    ]
+                    context.strokeStyle = Theme.accent
+                    for (let row = 0; row < rowCount; ++row) {
+                        context.beginPath()
+                        for (let column = 0; column < columns; ++column) {
+                            const p = point(column, row)
+                            column ? context.lineTo(p[0], p[1]) : context.moveTo(p[0], p[1])
+                        }
+                        context.stroke()
+                    }
+                    context.strokeStyle = Theme.alpha(Theme.accent, 0.5)
+                    for (let column = 0; column < columns; ++column) {
+                        context.beginPath()
+                        for (let row = 0; row < rowCount; ++row) {
+                            const p = point(column, row)
+                            row ? context.lineTo(p[0], p[1]) : context.moveTo(p[0], p[1])
+                        }
+                        context.stroke()
+                    }
+                }
+            }
+
             RowLayout {
                 Layout.fillWidth: true
                 Label {
@@ -1555,10 +1730,27 @@ ColumnLayout {
         onAccepted: root.report(root.xcp.load_image(selectedFile))
     }
     FileChooser {
+        id: offlineImageDialog
+        title: qsTr("Memory image")
+        fileMode: FileChooser.OpenFile
+        nameFilters: [
+            qsTr("Firmware files (*.hex *.ihex *.ihx *.s19 *.s28 *.s37 *.srec *.mot *.bin)"),
+            qsTr("All files (*)"),
+        ]
+        onAccepted: root.report(root.xcp.open_offline(selectedFile, imageBaseField.text))
+    }
+    FileChooser {
+        id: saveOfflineDialog
+        title: qsTr("Save the image as")
+        fileMode: FileChooser.SaveFile
+        nameFilters: [qsTr("Firmware files (*.hex *.s19 *.srec *.bin)"), qsTr("All files (*)")]
+        onAccepted: root.report(root.xcp.save_offline(selectedFile))
+    }
+    FileChooser {
         id: loadDatasetDialog
         title: qsTr("Calibration dataset")
         fileMode: FileChooser.OpenFile
-        nameFilters: [qsTr("Calibration datasets (*.json *.dcm)"), qsTr("All files (*)")]
+        nameFilters: [qsTr("Calibration datasets (*.json *.dcm *.cdfx)"), qsTr("All files (*)")]
         onAccepted: root.report(root.xcp.load_dataset(selectedFile))
     }
 }

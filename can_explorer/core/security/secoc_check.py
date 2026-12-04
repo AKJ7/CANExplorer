@@ -30,7 +30,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Dict, Hashable, List, Optional, Protocol, Tuple
 
-from can_explorer.core.security import audit, keystore
+from can_explorer.core.security import audit, keystore, security_policy
 from can_explorer.core.security.keystore import KeyStore, KeyStoreError
 from can_explorer.core.security.secoc import cmac_aes
 
@@ -484,6 +484,14 @@ class TripResetFreshness:
             )
         return lower
 
+    def describe(self, config: SecOcConfig, value: int) -> str:
+        """The counters of a freshness value, for the trace (the synchronisation message: its trip and reset)."""
+        c = self.config
+        if self._is_sync(config):
+            return f'TripResetSyncMsg trip {value >> c.reset_bits} reset {value & ((1 << c.reset_bits) - 1)}'
+        trip, reset, message, _flag = self.decompose(value)
+        return f'trip {trip} reset {reset} msg {message}'
+
     def _is_sync(self, config: SecOcConfig) -> bool:
         return bool(self.config.sync_pdu) and config.pdu == self.config.sync_pdu
 
@@ -572,8 +580,12 @@ class SecOcCheck:
     synchronised: bool = True
     previous: Optional[int] = None  # The last verified freshness value, when the frame is a replay
     reason: str = ''  # Why the frame was not checked
+    note: str = ''  # The freshness manager's reading of the value, e.g. 'TripResetSyncMsg trip 3 reset 12'
 
     def describe(self) -> str:
+        return self._describe() + (f' ({self.note})' if self.note and self.checked else '')
+
+    def _describe(self) -> str:
         if not self.checked:
             return f'SecOC: not checked ({self.reason})'
         if self.reason:
@@ -701,12 +713,23 @@ class SecOcVerifier:
         except Exception as e:  # A bad key length, or an error in a freshness script
             return SecOcCheck(False, reason=str(e))
         if verified is None:
-            return SecOcCheck(True, False, candidates[0][0], candidates[0][1])
+            value = candidates[0][0]
+            return SecOcCheck(True, False, value, candidates[0][1], note=self._note(config, value))
         freshness = verified[0]
+        note = self._note(config, freshness)
         previous = self.freshness.accepted(config, freshness)
         if previous is not None and freshness <= previous:
-            return SecOcCheck(True, False, freshness, True, previous)
-        return SecOcCheck(True, True, freshness)
+            return SecOcCheck(True, False, freshness, True, previous, note=note)
+        return SecOcCheck(True, True, freshness, note=note)
+
+    def _note(self, config: SecOcConfig, value: int) -> str:
+        describe = getattr(self.freshness, 'describe', None)
+        if not callable(describe):
+            return ''
+        try:
+            return str(describe(config, value) or '')
+        except Exception:  # noqa: BLE001 - a description never breaks a check
+            return ''
 
     def secure(self, config: SecOcConfig, payload: bytes, freshness: Optional[int] = None) -> bytes:
         """The secured PDU for an authentic payload: payload | truncated freshness | truncated MAC. Without
@@ -714,6 +737,10 @@ class SecOcVerifier:
         problem = config.problem
         if problem:
             raise SecOcError(f'Cannot secure {config.pdu}: {problem}')
+        try:
+            security_policy.require(security_policy.SECOC_SEND, {'pdu': config.pdu})
+        except security_policy.PolicyRefused as e:
+            raise SecOcError(f'Cannot secure {config.pdu}: {e}') from e
         key, reason = self.keys.key_for(config)
         if key is None:
             raise SecOcError(f'Cannot secure {config.pdu}: {reason}')

@@ -1647,6 +1647,86 @@ class CanService:
             ]
         }
 
+    def offline_tickets(self, server: str = '') -> Dict[str, Any]:
+        """The offline tickets of the key store (of the key server `server`, or all): issuer, subject, validity, uses,
+        scope, roles and what they can answer. Metadata only: never the ticket or its keys."""
+        from can_explorer.core.security import keystore, offline_tickets, security_profiles
+
+        store = keystore.default_store()
+        try:
+            tickets = offline_tickets.TicketWallet(store).listing(server)
+        except keystore.KeyStoreError as e:
+            return {'error': str(e)}
+        states = {
+            loaded.name: loaded.profile.state
+            for loaded in security_profiles.registry().profiles
+            if isinstance(loaded.profile, security_profiles.KeyServerProfile)
+        }
+        return {'tickets': tickets, 'key_servers': states}
+
+    def security_addons(self) -> Dict[str, Any]:
+        """The installed security add-ons: name, vendor, version, API version, capabilities, the package they came
+        from and its signature state; and those refused, with the reason. Loading runs their code."""
+        from can_explorer.core.security import keystore, security_addon
+
+        signers = security_addon.trusted_signers(keystore.default_store())
+        loaded, refused = security_addon.load_addons(signers=signers)
+        return {
+            'api_version': security_addon.API_VERSION,
+            'addons': [item.as_dict() for item in loaded],
+            'refused': [item.as_dict() for item in refused],
+        }
+
+    def verify_image(
+        self, image: str, signature: str = '', trusted: str = '', base_address: str = '0'
+    ) -> Dict[str, Any]:
+        """Check a flash image's signature (a detached .sig.json file, default: the image's name + .sig.json)
+        against trusted certificates (a key store entry or a PEM file; empty: the embedded certificate only)."""
+        from can_explorer.core.diagnostics.flashing import ImageError, load_image
+        from can_explorer.core.security import image_signing, keystore
+
+        try:
+            loaded = load_image(image, int(base_address, 16))
+            signed = image_signing.ImageSignature.load(signature or f'{image}{image_signing.SUFFIX}')
+            result = image_signing.verify_image(
+                loaded, signed, image_signing.trusted_from(keystore.default_store(), trusted)
+            )
+        except (ImageError, image_signing.ImageSigningError, ValueError, OSError) as e:
+            return {'error': str(e)}
+        return {**result.as_dict(), **signed.metadata()}
+
+    def sign_image(
+        self, image: str, key: str, scheme: str = 'ecdsa-sha256', output: str = '', base_address: str = '0'
+    ) -> Dict[str, Any]:
+        """Sign a flash image with a key store client certificate or 'profile:<name>' (a PKCS#11 token, key
+        server or add-on) and write the detached signature file. Returns where, the digest and the certificate
+        subject; never key material."""
+        from can_explorer.core.diagnostics.flashing import ImageError, load_image
+        from can_explorer.core.security import image_signing
+
+        store = self._auth_store()
+        try:
+            loaded = load_image(image, int(base_address, 16))
+            signer, certificate, description = image_signing.signer_from(store, key)
+            signed = image_signing.sign_image(loaded, signer, scheme, certificate, description)
+            path = signed.save(output or f'{image}{image_signing.SUFFIX}')
+        except (ImageError, image_signing.ImageSigningError, ValueError, OSError) as e:
+            return {'error': str(e)}
+        return {'signature_file': str(path), **signed.metadata()}
+
+    def security_policy(self) -> Dict[str, Any]:
+        """The action policy of the security profiles: each mapped action, the roles or scopes allowing it, and
+        whether the signed-in user may run it now. No tokens."""
+        from can_explorer.core.security import security_policy
+
+        mapped = security_policy.mapped_actions()
+        actions = sorted({action for mapping in mapped.values() for action in mapping})
+        checks = []
+        for action in actions:
+            permitted, reason = security_policy.allowed(action)
+            checks.append({'action': action, 'allowed': permitted, 'reason': reason})
+        return {'profiles': mapped, 'actions': checks}
+
     def request_oem_token(self, provider: str, credentials: str, vin: str = '', make: str = '') -> Dict[str, Any]:
         """Request a diagnostic access token for a vehicle from an OEM right-to-repair portal through a registered
         provider, using the shop login stored in the key store entry `credentials`. Returns the token's metadata
@@ -1669,7 +1749,7 @@ class CanService:
             return {'error': f'Credentials {credentials!r}: {e}'}
         try:
             request = oem_tokens.TokenRequest(vin=vin, make=make)
-            token = chosen.request_token(request, secrets)
+            token = oem_tokens.request_gateway_token(chosen, request, secrets)
         except oem_tokens.OemTokenError as e:
             return {'error': str(e)}
         unlock = chosen.gateway_unlock(token)
