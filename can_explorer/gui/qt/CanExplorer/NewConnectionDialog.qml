@@ -64,6 +64,7 @@ Dialog {
                     id: busBox
                     model: ["CAN", "LIN"]
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                     Layout.columnSpan: 2
                     ToolTip.visible: hovered && dialog.lin
                     ToolTip.text: qsTr("LIN through a SocketCAN LIN driver such as sllin (e.g. channel sllin0), or the virtual interface")
@@ -73,6 +74,7 @@ Dialog {
                 ComboBox {
                     id: interfaceBox
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                     Layout.preferredWidth: 240
                     Layout.columnSpan: 2
                     model: connectionManager.interfaces
@@ -88,6 +90,7 @@ Dialog {
                 ComboBox {
                     id: channelBox
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                     Layout.preferredWidth: 240
                     editable: true
                     model: dialog.detected
@@ -132,6 +135,7 @@ Dialog {
                     wrapMode: Text.Wrap
                     Layout.columnSpan: 3
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                     Layout.preferredWidth: 300
                 }
 
@@ -140,6 +144,7 @@ Dialog {
                     id: protocolBox
                     visible: !dialog.lin
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                     Layout.columnSpan: 2
                     model: connectionManager.protocols
                 }
@@ -149,6 +154,7 @@ Dialog {
                     id: linBaudrateBox
                     visible: dialog.lin
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                     Layout.columnSpan: 2
                     model: connectionManager.lin_baudrates
                     Component.onCompleted: currentIndex = Math.max(0, find("19200"))
@@ -159,6 +165,7 @@ Dialog {
                     id: bitrateBox
                     visible: !dialog.lin
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                     Layout.columnSpan: 2
                     model: connectionManager.bitrates
                     Component.onCompleted: currentIndex = Math.max(0, find("500000"))
@@ -193,6 +200,7 @@ Dialog {
                     visible: !dialog.lin
                     enabled: fdCheckBox.checked
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                     Layout.columnSpan: 2
                     model: connectionManager.data_bitrates
                     Component.onCompleted: currentIndex = Math.max(0, find("2000000"))

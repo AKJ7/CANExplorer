@@ -83,6 +83,7 @@ ColumnLayout {
         text: root.someip.error
         color: Theme.danger
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
         Timer { id: statusTimer; interval: 5000; onTriggered: statusLabel.text = Qt.binding(() => root.someip.error) }
         function show(message) { text = message; statusTimer.restart() }
     }
@@ -93,6 +94,7 @@ ColumnLayout {
         color: Theme.muted
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
     }
 
     // Discovered services
@@ -119,6 +121,7 @@ ColumnLayout {
                         font.pixelSize: 12
                         Layout.preferredWidth: [80, 80, 80, 0, 60][index] || -1
                         Layout.fillWidth: index === 3
+                        Layout.maximumWidth: Infinity
                     }
                 }
             }
@@ -135,7 +138,7 @@ ColumnLayout {
                     Label { text: modelData.service; font.family: "monospace"; color: Theme.text; Layout.preferredWidth: 80 }
                     Label { text: modelData.instance; font.family: "monospace"; color: Theme.text; Layout.preferredWidth: 80 }
                     Label { text: modelData.version; font.family: "monospace"; color: Theme.muted; Layout.preferredWidth: 80 }
-                    Label { text: modelData.endpoints; font.family: "monospace"; color: Theme.text; elide: Text.ElideRight; Layout.fillWidth: true }
+                    Label { text: modelData.endpoints; font.family: "monospace"; color: Theme.text; elide: Text.ElideRight; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                     Label { text: modelData.offers; color: Theme.muted; Layout.preferredWidth: 60 }
                 }
             }
@@ -165,6 +168,7 @@ ColumnLayout {
                         font.pixelSize: 12
                         Layout.preferredWidth: [70, 140, 120, 150, 50, 0][index] || -1
                         Layout.fillWidth: index === 5
+                        Layout.maximumWidth: Infinity
                     }
                 }
             }
@@ -190,7 +194,7 @@ ColumnLayout {
                         Label { text: modelData.id; font.family: "monospace"; font.pixelSize: 12; color: modelData.sd ? Theme.chart[5] : Theme.text; Layout.preferredWidth: 120 }
                         Label { text: modelData.type; font.pixelSize: 12; color: Theme.muted; Layout.preferredWidth: 150; elide: Text.ElideRight }
                         Label { text: modelData.length; font.family: "monospace"; font.pixelSize: 12; color: Theme.muted; Layout.preferredWidth: 50 }
-                        Label { text: modelData.description; font.pixelSize: 12; color: modelData.e2e_failed ? Theme.danger : Theme.text; elide: Text.ElideRight; Layout.fillWidth: true }
+                        Label { text: modelData.description; font.pixelSize: 12; color: modelData.e2e_failed ? Theme.danger : Theme.text; elide: Text.ElideRight; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                     }
                 }
             }

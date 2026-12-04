@@ -61,6 +61,7 @@ ColumnLayout {
         color: Theme.muted
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
     }
 
     ReverseResults {

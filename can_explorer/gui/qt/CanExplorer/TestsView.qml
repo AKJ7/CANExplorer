@@ -128,6 +128,7 @@ RowLayout {
                 color: root.status && root.statusIsError ? Theme.danger : root.status ? Theme.success : Theme.muted
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
 
             // Scripts
@@ -148,6 +149,7 @@ RowLayout {
                         color: modelData.error ? Theme.danger : Theme.muted
                         elide: Text.ElideRight
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                     }
                     ToolButton {
                         text: "✕"
@@ -165,6 +167,7 @@ RowLayout {
                 color: Theme.muted
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
 
             // Modules and test cases
@@ -209,6 +212,7 @@ RowLayout {
                             font.bold: row.isModule
                             elide: Text.ElideRight
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                         Label {
                             text: row.modelData.duration
@@ -262,6 +266,7 @@ RowLayout {
                 color: Theme.muted
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             Label {
                 visible: (root.details.requirements || "") !== ""
@@ -269,6 +274,7 @@ RowLayout {
                 color: Theme.accent
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             Label {
                 visible: root.details.key === undefined
@@ -337,6 +343,7 @@ RowLayout {
                             font.family: modelData.kind === "send" ? "monospace" : Qt.application.font.family
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                     }
                 }

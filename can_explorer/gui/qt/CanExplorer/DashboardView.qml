@@ -127,7 +127,7 @@ ScrollView {
                     rowSpacing: 4
                     columnSpacing: 16
                     Label { text: qsTr("Duration"); color: Theme.muted }
-                    Label { text: sessionCard.totals.duration; font.bold: true; Layout.fillWidth: true }
+                    Label { text: sessionCard.totals.duration; font.bold: true; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                     Label { text: qsTr("Frames"); color: Theme.muted }
                     Label { text: root.count(sessionCard.totals.frames); font.bold: true }
                     Label { text: qsTr("Payload"); color: Theme.muted }
@@ -153,6 +153,7 @@ ScrollView {
                         color: Theme.muted
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                     }
                     RowLayout {
                         visible: coverageCard.coverage.loaded
@@ -213,6 +214,7 @@ ScrollView {
                         text: root.dashboard.brs_share >= 0 ? root.dashboard.brs_share.toFixed(1) + "%" : "–"
                         font.bold: true
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                     }
                     Label { text: qsTr("Data-phase load"); color: Theme.muted }
                     Label {
@@ -272,6 +274,7 @@ ScrollView {
                                     elide: Text.ElideMiddle
                                     font.pixelSize: 12
                                     Layout.fillWidth: true
+                                    Layout.maximumWidth: Infinity
                                 }
                                 ToolButton {
                                     text: "⋯"
@@ -306,6 +309,7 @@ ScrollView {
                                 font.bold: true
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                             }
                             Sparkline {
                                 visible: tile.modelData.style === "sparkline"
@@ -500,6 +504,7 @@ ScrollView {
                 id: kindBox
                 model: [qsTr("Signal"), qsTr("Identifier (frame rate)")]
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             Label { text: kindBox.currentIndex === 0 ? qsTr("Signal") : qsTr("Identifier") }
             StackLayout {
@@ -521,6 +526,7 @@ ScrollView {
                 id: styleBox
                 model: [qsTr("Gauge"), qsTr("Number"), qsTr("Sparkline")]
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             Label {
                 visible: pinDialog.error.length > 0
@@ -529,6 +535,7 @@ ScrollView {
                 wrapMode: Text.Wrap
                 Layout.columnSpan: 2
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
         }
     }

@@ -76,6 +76,7 @@ Popup {
                 font.bold: true
                 elide: Text.ElideRight
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             TextField {
                 id: searchField
@@ -133,8 +134,8 @@ Popup {
                                 onClicked: { root.controller.navigate(modelData.path); searchField.text = "" }
                                 contentItem: ColumnLayout {
                                     spacing: 2
-                                    Label { text: modelData.title; color: Theme.text; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
-                                    Label { text: modelData.snippet; visible: text.length > 0; color: Theme.muted; font.pixelSize: 11; elide: Text.ElideRight; Layout.fillWidth: true }
+                                    Label { text: modelData.title; color: Theme.text; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
+                                    Label { text: modelData.snippet; visible: text.length > 0; color: Theme.muted; font.pixelSize: 11; elide: Text.ElideRight; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                                 }
                             }
                         }

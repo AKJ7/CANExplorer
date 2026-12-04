@@ -60,6 +60,7 @@ ColumnLayout {
             color: Theme.muted
             elide: Text.ElideRight
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
     }
 
@@ -98,6 +99,7 @@ ColumnLayout {
         color: Theme.danger
         wrapMode: Text.WrapAnywhere
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
         Layout.leftMargin: 4
     }
 
@@ -159,6 +161,7 @@ ColumnLayout {
                             font.family: "monospace"
                             wrapMode: Text.WrapAnywhere
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                         Label {
                             text: (modelData.response ? `← ${modelData.response}   ` : "") + modelData.description
@@ -166,6 +169,7 @@ ColumnLayout {
                             color: modelData.positive ? Theme.success : Theme.danger
                             wrapMode: Text.WrapAnywhere
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                     }
                 }

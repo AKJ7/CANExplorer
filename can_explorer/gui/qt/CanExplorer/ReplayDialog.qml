@@ -36,6 +36,7 @@ Dialog {
             model: connectionManager.protocols
             Layout.columnSpan: 2
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
 
         Label { text: qsTr("Speed") }
@@ -46,6 +47,7 @@ Dialog {
             currentIndex: 2
             Layout.columnSpan: 2
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
             ToolTip.visible: hovered
             ToolTip.text: qsTr("Can be changed, and the replay paused, while it runs")
         }

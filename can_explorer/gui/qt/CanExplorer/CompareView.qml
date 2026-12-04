@@ -69,12 +69,14 @@ ColumnLayout {
                             font.bold: true
                             elide: Text.ElideMiddle
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                         Label {
                             text: fileCard.info.error || fileCard.info.text
                             color: fileCard.info.error ? Theme.danger : Theme.muted
                             elide: Text.ElideRight
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                     }
                     Button {
@@ -139,6 +141,7 @@ ColumnLayout {
             color: root.compare.align_error || root.messageIsError ? Theme.danger : Theme.success
             elide: Text.ElideRight
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
         CheckBox {
             id: showSame
@@ -212,7 +215,7 @@ ColumnLayout {
                                 Layout.preferredWidth: modelData[1]
                             }
                         }
-                        Label { text: qsTr("Notes"); color: Theme.muted; font.pixelSize: 12; Layout.fillWidth: true }
+                        Label { text: qsTr("Notes"); color: Theme.muted; font.pixelSize: 12; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                     }
                     ListView {
                         id: idList
@@ -264,6 +267,7 @@ ColumnLayout {
                                     color: Theme.muted
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
+                                    Layout.maximumWidth: Infinity
                                 }
                             }
                         }
@@ -291,7 +295,7 @@ ColumnLayout {
                                 Layout.preferredWidth: modelData[1]
                             }
                         }
-                        Label { text: qsTr("First difference"); color: Theme.muted; font.pixelSize: 12; Layout.fillWidth: true }
+                        Label { text: qsTr("First difference"); color: Theme.muted; font.pixelSize: 12; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                     }
                     ListView {
                         id: signalList
@@ -330,6 +334,7 @@ ColumnLayout {
                                     color: Theme.muted
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
+                                    Layout.maximumWidth: Infinity
                                 }
                             }
                         }

@@ -18,10 +18,13 @@ ScrollView {
         signal activated()
 
         Layout.fillWidth: true
-        Layout.preferredHeight: 170
+        // Taller when the heading or the description wraps in a narrow card
+        Layout.preferredHeight: Math.max(170, cardColumn.implicitHeight + 2 * card.padding)
+        Layout.fillHeight: true  // cards of one row are as tall as the tallest
         color: area.containsMouse ? Qt.lighter(Theme.card, Theme.dark ? 1.12 : 0.98) : Theme.card
 
         ColumnLayout {
+            id: cardColumn
             anchors.fill: parent
             spacing: 8
             Rectangle {
@@ -37,12 +40,13 @@ ScrollView {
                     font.bold: true
                 }
             }
-            Label { text: card.heading; color: Theme.text; font.pixelSize: Theme.titleSize; font.bold: true }
+            Label { text: card.heading; color: Theme.text; font.pixelSize: Theme.titleSize; font.bold: true; wrapMode: Text.WordWrap; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
             Label {
                 text: card.description
                 color: Theme.muted
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             Item { Layout.fillHeight: true }
         }
@@ -82,8 +86,12 @@ ScrollView {
             }
         }
 
-        RowLayout {
-            spacing: Theme.spacing
+        // The cards wrap onto more rows when the window is too narrow for one card per ~160 px
+        GridLayout {
+            id: cardGrid
+            columns: Math.max(1, Math.min(5, Math.floor((root.availableWidth + columnSpacing) / (160 + columnSpacing))))
+            columnSpacing: Theme.spacing
+            rowSpacing: Theme.spacing
             Layout.fillWidth: true
             Layout.topMargin: 12
             ActionCard {
@@ -152,6 +160,7 @@ ScrollView {
                                 color: Theme.muted
                                 elide: Text.ElideMiddle
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                             }
                         }
                     }

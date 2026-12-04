@@ -70,6 +70,7 @@ RowLayout {
         color: root.tools.status === "No match" ? Theme.warning : Theme.muted
         elide: Text.ElideRight
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
     }
 
     Button {
@@ -93,6 +94,7 @@ RowLayout {
                         color: Theme.text
                         font.bold: true
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                     }
                     Button {
                         text: qsTr("Clear all")
@@ -107,6 +109,7 @@ RowLayout {
                     color: Theme.muted
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                 }
                 ListView {
                     clip: true
@@ -139,6 +142,7 @@ RowLayout {
                                     color: Theme.text
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
+                                    Layout.maximumWidth: Infinity
                                 }
                                 ToolButton {
                                     text: "✕"

@@ -154,6 +154,7 @@ Dialog {
                     color: Theme.warning
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                 }
             }
         }
@@ -174,6 +175,7 @@ Dialog {
                     color: dialog.error ? Theme.danger : dialog.mqtt.state === "connected" ? Theme.success : Theme.text
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                 }
                 Label {
                     visible: text.length > 0

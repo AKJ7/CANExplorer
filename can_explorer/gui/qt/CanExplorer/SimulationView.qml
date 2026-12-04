@@ -59,6 +59,7 @@ SplitView {
                                 color: modelData.error ? Theme.danger : palette.text
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                             }
                         }
                         ToolButton {

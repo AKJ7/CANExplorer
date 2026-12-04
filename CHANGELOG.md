@@ -47,6 +47,10 @@ development stages are listed by date and commit, newest first.
 
 ### Changed
 
+- **Controls shrink with the window**: in a narrow window, buttons, tool buttons, labels and combo boxes in a row
+  get narrower instead of keeping their full width and pushing the rest of the row out of view; their text is
+  shortened with "…" (wrapped labels wrap, combo boxes cut their text off). Table columns with a set width keep it,
+  and glyph-only tool buttons keep their size. The welcome page's cards wrap onto more rows.
 - **`can_explorer.core` is grouped into subpackages**: `bus`, `interfaces`, `trace`, `logs`, `analysis`,
   `databases`, `diagnostics`, `calibration`, `security`, `ethernet`, `flexray`, `lin`, `networks`, `bench` and `app`
   (beside `protocols` and `reverse`), e.g. `can_explorer.core.uds` is now `can_explorer.core.diagnostics.uds`.

@@ -38,6 +38,7 @@ ColumnLayout {
                 elide: Text.ElideRight
                 Layout.preferredWidth: modelData.width || -1
                 Layout.fillWidth: !modelData.width
+                Layout.maximumWidth: Infinity
             }
         }
         Item { visible: root.needsFiller; Layout.fillWidth: true }
@@ -86,6 +87,7 @@ ColumnLayout {
                         elide: Text.ElideRight
                         Layout.preferredWidth: modelData.width || -1
                         Layout.fillWidth: !modelData.width
+                        Layout.maximumWidth: Infinity
                         ToolTip.visible: truncated && cellArea.containsMouse
                         ToolTip.text: text
                         MouseArea {

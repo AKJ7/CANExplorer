@@ -49,6 +49,7 @@ Dialog {
             wrapMode: Text.Wrap
             color: Theme.muted
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
 
         Repeater {

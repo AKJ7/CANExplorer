@@ -143,6 +143,7 @@ ColumnLayout {
         color: Theme.danger
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
     }
 
     // Statistics
@@ -219,7 +220,7 @@ ColumnLayout {
                         text: modelData[0]; font.bold: true; Layout.preferredWidth: modelData[1]
                     }
                 }
-                Label { text: qsTr("Info"); font.bold: true; Layout.fillWidth: true }
+                Label { text: qsTr("Info"); font.bold: true; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
             }
             ListView {
                 id: traceList
@@ -245,6 +246,7 @@ ColumnLayout {
                         color: modelData.error ? Theme.danger : Theme.text
                         elide: Text.ElideRight
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                     }
                 }
             }
@@ -263,7 +265,7 @@ ColumnLayout {
                         text: modelData[0]; font.bold: true; Layout.preferredWidth: modelData[1]
                     }
                 }
-                Label { text: qsTr("Last value"); font.bold: true; Layout.fillWidth: true }
+                Label { text: qsTr("Last value"); font.bold: true; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
             }
             ListView {
                 id: slotList
@@ -288,6 +290,7 @@ ColumnLayout {
                         color: modelData.errors > 0 ? Theme.warning : Theme.text
                         elide: Text.ElideRight
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                     }
                 }
             }
@@ -306,6 +309,7 @@ ColumnLayout {
                     color: Theme.muted
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                 }
                 Label { text: qsTr("Channels"); font.bold: true }
                 GridLayout {
@@ -342,6 +346,7 @@ ColumnLayout {
                     color: Theme.muted
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                 }
                 Label { text: root.report.comparison; color: Theme.muted }
                 Repeater {
@@ -400,7 +405,7 @@ ColumnLayout {
                     Label { text: modelData.kind; color: modelData.kind === "error" ? Theme.danger : Theme.muted; Layout.preferredWidth: 60 }
                     Label { text: modelData.channel; font.family: "monospace"; Layout.preferredWidth: 40 }
                     Label { text: modelData.cycle; font.family: "monospace"; Layout.preferredWidth: 40 }
-                    Label { text: modelData.text; elide: Text.ElideRight; Layout.fillWidth: true }
+                    Label { text: modelData.text; elide: Text.ElideRight; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                 }
             }
         }
@@ -485,6 +490,7 @@ ColumnLayout {
                     color: Theme.muted
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                 }
                 Label { text: qsTr("A frame of the description"); font.bold: true }
                 RowLayout {
@@ -526,7 +532,7 @@ ColumnLayout {
                                 root.sendValues = values
                             }
                         }
-                        Label { text: modelData.choices; color: Theme.muted; elide: Text.ElideRight; Layout.fillWidth: true }
+                        Label { text: modelData.choices; color: Theme.muted; elide: Text.ElideRight; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                     }
                 }
                 Label { text: qsTr("Raw bytes in a slot"); font.bold: true }
@@ -603,7 +609,7 @@ ColumnLayout {
                         Label { text: modelData.channels; Layout.preferredWidth: 40 }
                         Label { text: modelData.cycles; Layout.preferredWidth: 160 }
                         Label { text: qsTr("%1 bytes").arg(modelData.length); Layout.preferredWidth: 80 }
-                        Label { text: modelData.signals; color: Theme.muted; elide: Text.ElideRight; Layout.fillWidth: true }
+                        Label { text: modelData.signals; color: Theme.muted; elide: Text.ElideRight; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                     }
                 }
                 Label { visible: root.fr.pdus.length > 0; text: qsTr("PDUs"); font.bold: true }
@@ -625,7 +631,7 @@ ColumnLayout {
                         Label { text: modelData.offset; font.family: "monospace"; Layout.preferredWidth: 50 }
                         Label { text: modelData.length; font.family: "monospace"; Layout.preferredWidth: 60 }
                         Label { text: modelData.update_bit || "–"; font.family: "monospace"; Layout.preferredWidth: 80 }
-                        Label { text: modelData.signals; color: Theme.muted; elide: Text.ElideRight; Layout.fillWidth: true }
+                        Label { text: modelData.signals; color: Theme.muted; elide: Text.ElideRight; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                     }
                 }
             }

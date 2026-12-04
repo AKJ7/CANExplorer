@@ -53,6 +53,7 @@ Card {
                 color: root.trendPositive ? Theme.success : Theme.danger
                 font.bold: true
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             Sparkline {
                 values: root.history

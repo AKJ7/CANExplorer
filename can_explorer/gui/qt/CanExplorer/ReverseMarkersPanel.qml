@@ -124,6 +124,7 @@ ColumnLayout {
             color: Theme.muted
             elide: Text.ElideRight
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
     }
 

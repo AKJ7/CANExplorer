@@ -46,6 +46,7 @@ Dialog {
                       : qsTr("CANExplorer %1 is up to date.").arg(dialog.updates.current_version)
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
         }
 
@@ -62,6 +63,7 @@ Dialog {
                     .arg(dialog.updates.prerelease ? qsTr(" (pre-release)") : "")
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             Frame {
                 Layout.fillWidth: true
@@ -93,6 +95,7 @@ Dialog {
                 color: Theme.muted
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             ColumnLayout {
                 visible: dialog.phase === "downloading" || dialog.phase === "installing"
@@ -116,6 +119,7 @@ Dialog {
             color: Theme.danger
             wrapMode: Text.Wrap
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
 
         // Buttons

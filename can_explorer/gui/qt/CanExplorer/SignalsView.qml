@@ -28,6 +28,7 @@ SplitView {
             padding: 4
             wrapMode: Text.Wrap
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
         TextField {
             id: signalFilter
@@ -57,7 +58,7 @@ SplitView {
         // Math channels: signals derived from others with an expression
         RowLayout {
             Layout.fillWidth: true
-            Label { text: qsTr("Math channels"); font.bold: true; Layout.fillWidth: true }
+            Label { text: qsTr("Math channels"); font.bold: true; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
             Button {
                 text: qsTr("Add…")
                 flat: true
@@ -75,6 +76,7 @@ SplitView {
                     elide: Text.ElideRight
                     font.pixelSize: 12
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                     ToolTip.visible: mathHover.hovered
                     ToolTip.text: text
                     HoverHandler { id: mathHover }
@@ -126,6 +128,7 @@ SplitView {
                 font.pixelSize: 12
                 elide: Text.ElideRight
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
                 Layout.minimumWidth: 0
             }
             Button {
@@ -167,6 +170,7 @@ SplitView {
             elide: Text.ElideRight
             Layout.leftMargin: 4
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
 
         ScrollView {
@@ -361,6 +365,7 @@ SplitView {
                 font.pixelSize: 12
                 elide: Text.ElideRight
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
 
             GridLayout {
@@ -405,6 +410,7 @@ SplitView {
                             horizontalAlignment: index === 0 ? Text.AlignLeft : Text.AlignRight
                             elide: index === 0 ? Text.ElideRight : Text.ElideNone
                             Layout.fillWidth: index === 0
+                            Layout.maximumWidth: Infinity
                             Layout.minimumWidth: index === 0 ? 60 : implicitWidth
                         }
                     }
@@ -455,6 +461,7 @@ SplitView {
                 color: Theme.muted
                 font.pixelSize: 12
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             Label {
                 visible: mathDialog.error.length > 0
@@ -462,6 +469,7 @@ SplitView {
                 color: Theme.danger
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
         }
     }
@@ -553,6 +561,7 @@ SplitView {
                 color: Theme.muted
                 font.pixelSize: 12
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
         }
     }

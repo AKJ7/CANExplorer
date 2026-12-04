@@ -77,6 +77,7 @@ ColumnLayout {
                 text: qsTr("Select an identifier to see its bits over the whole capture")
                 color: Theme.muted
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             BitRaster {
                 id: rasterItem
@@ -94,6 +95,7 @@ ColumnLayout {
                 font.pixelSize: 11
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
         }
     }

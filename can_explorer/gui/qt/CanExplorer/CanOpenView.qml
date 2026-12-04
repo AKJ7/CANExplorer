@@ -219,6 +219,7 @@ ColumnLayout {
                         color: Theme.muted
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                         padding: 4
                     }
                     ListView {
@@ -253,6 +254,7 @@ ColumnLayout {
                                     text: objectItem.modelData.name
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
+                                    Layout.maximumWidth: Infinity
                                 }
                                 Label {
                                     text: objectItem.modelData.type
@@ -350,6 +352,7 @@ ColumnLayout {
                                   : qsTr("Load the object dictionary or read the configuration from the node.")
                             color: Theme.muted
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             wrapMode: Text.Wrap
                         }
                         Button {
@@ -416,6 +419,7 @@ ColumnLayout {
                                             text: modelData.name
                                             elide: Text.ElideRight
                                             Layout.fillWidth: true
+                                            Layout.maximumWidth: Infinity
                                         }
                                         Label {
                                             text: qsTr("%1 bit").arg(modelData.bits)

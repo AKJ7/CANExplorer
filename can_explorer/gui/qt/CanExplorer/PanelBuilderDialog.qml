@@ -351,6 +351,7 @@ Dialog {
                         color: dialog.hasWidget ? Theme.text : Theme.muted
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                     }
                     GridLayout {
                         visible: dialog.hasWidget
@@ -456,6 +457,7 @@ Dialog {
                                 model: field.modelData.type === "color" ? dialog.builder.lamp_colors : dialog.builder.actions
                                 currentIndex: Math.max(0, model.indexOf(field.current))
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                                 onActivated: field.commit(currentText)
                             }
                         }
@@ -497,6 +499,7 @@ Dialog {
             visible: text.length > 0
             wrapMode: Text.Wrap
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
     }
 

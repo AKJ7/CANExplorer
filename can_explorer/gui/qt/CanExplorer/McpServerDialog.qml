@@ -24,6 +24,7 @@ Dialog {
             color: Theme.muted
             wrapMode: Text.Wrap
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
 
         RowLayout {
@@ -67,6 +68,7 @@ Dialog {
             wrapMode: Text.Wrap
             font.pixelSize: 12
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
 
         Label {
@@ -76,6 +78,7 @@ Dialog {
             color: Theme.danger
             wrapMode: Text.Wrap
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
 
         // Connection details, shown while running
@@ -121,6 +124,7 @@ Dialog {
             wrapMode: Text.Wrap
             font.pixelSize: 12
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
     }
 }

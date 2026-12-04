@@ -156,6 +156,7 @@ ColumnLayout {
                 color: Theme.text
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             ToolButton {
                 text: "✕"
@@ -225,6 +226,7 @@ ColumnLayout {
                         text: qsTr("Find ECUs")
                         enabled: root.ready
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                         ToolTip.visible: hovered
                         ToolTip.text: qsTr("Send a functional TesterPresent (0x7DF, or 0x18DB33F1 with 29-bit identifiers) and list the ECUs that answer")
                         onClicked: root.report(root.diagnostics.discover_ecus())
@@ -255,6 +257,7 @@ ColumnLayout {
                     FieldLabel { text: qsTr("Diagnostic description") }
                     Button {
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                         text: root.diagnostics.description_file
                             ? qsTr("Unload %1").arg(root.fileName(root.diagnostics.description_file))
                             : qsTr("Load description (.cdd)…")
@@ -279,6 +282,7 @@ ColumnLayout {
                             textRole: "name"
                             valueRole: "value"
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                         Button {
                             text: qsTr("Change")
@@ -295,6 +299,7 @@ ColumnLayout {
                             textRole: "name"
                             valueRole: "value"
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                         Button {
                             text: qsTr("Reset")
@@ -326,6 +331,7 @@ ColumnLayout {
                             model: root.diagnostics.known_dids.map(entry => `${entry.did}  ${entry.name}`)
                             currentIndex: model.findIndex(text => text.startsWith("F190"))
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                         Button {
                             text: qsTr("Read")
@@ -381,12 +387,14 @@ ColumnLayout {
                             text: qsTr("Define")
                             enabled: root.ready
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             onClicked: root.report(root.diagnostics.define_dynamic(dddidField.text, sourcesField.text))
                         }
                         Button {
                             text: qsTr("Clear")
                             enabled: root.ready
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             ToolTip.visible: hovered
                             ToolTip.text: qsTr("Clear this dynamically defined DID (all of them when the DID field is empty)")
                             onClicked: root.report(root.diagnostics.clear_dynamic(dddidField.text))
@@ -431,12 +439,14 @@ ColumnLayout {
                             text: qsTr("Start")
                             enabled: root.ready && !root.diagnostics.periodic_running
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             onClicked: root.report(root.diagnostics.start_periodic(periodicIdsField.text, rateBox.currentValue, periodicCanField.text))
                         }
                         Button {
                             text: qsTr("Stop")
                             enabled: root.ready && root.diagnostics.periodic_running
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             onClicked: root.report(root.diagnostics.stop_periodic())
                         }
                     }
@@ -459,6 +469,7 @@ ColumnLayout {
                                     color: Theme.text
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
+                                    Layout.maximumWidth: Infinity
                                 }
                             }
                             Label {
@@ -495,6 +506,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                         Button {
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             text: root.diagnostics.key_file
                                 ? qsTr("Key algorithm: %1").arg(root.fileName(root.diagnostics.key_file))
                                 : qsTr("Choose key algorithm…")
@@ -517,6 +529,7 @@ ColumnLayout {
                             textRole: "text"
                             valueRole: "value"
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             ToolTip.visible: hovered
                             ToolTip.text: qsTr("How the ECU's seed is renewed between requests: many ECUs keep a seed until a key is sent")
                         }
@@ -588,6 +601,7 @@ ColumnLayout {
                             id: authMethodBox
                             model: [qsTr("Certificate exchange"), qsTr("Challenge-response")]
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             ToolTip.visible: hovered
                             ToolTip.text: qsTr("Certificate exchange (sub-functions 0x01–0x03) or challenge-response without certificates (0x05–0x07); authenticationConfiguration (0x08) tells which one the ECU offers")
                         }
@@ -600,6 +614,7 @@ ColumnLayout {
                             valueRole: "value"
                             enabled: authSection.credentials.length > 0
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             ToolTip.visible: hovered
                             ToolTip.text: authSection.challengeResponse
                                 ? qsTr("A shared authentication key (the proof is a MAC), a client certificate's private key (a signature), or a security profile, from the Security Manager (unlocked)")
@@ -618,6 +633,7 @@ ColumnLayout {
                             textRole: "name"
                             valueRole: "value"
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             ToolTip.visible: hovered
                             ToolTip.text: qsTr("How the proof of ownership (the signature over the ECU's challenge) is made; the ECU's configuration decides which one it expects")
                         }
@@ -669,6 +685,7 @@ ColumnLayout {
                                 visible: authBidirectionalBox.checked && !(authSection.credential && authSection.credential.symmetric)
                                 model: [qsTr("Not checked")].concat(authSection.trustedSets)
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                                 ToolTip.visible: hovered
                                 ToolTip.text: qsTr("The trusted certificates the ECU's certificate is checked against")
                             }
@@ -691,6 +708,7 @@ ColumnLayout {
                                 color: root.diagnostics.session_key ? Theme.success : Theme.muted
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                             }
                         }
 
@@ -699,6 +717,7 @@ ColumnLayout {
                             text: qsTr("Authenticated")
                             color: Theme.success
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
 
                         // transmitCertificate (0x04): on two lines, the certificate's name needs the width
@@ -708,6 +727,7 @@ ColumnLayout {
                             model: authSection.anyCertificates.length > 0 ? authSection.anyCertificates : [qsTr("none in the Security Manager")]
                             enabled: authSection.anyCertificates.length > 0
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             ToolTip.visible: hovered
                             ToolTip.text: qsTr("A general-purpose certificate to give the ECU with transmitCertificate (0x04), e.g. for secure coding, SecOC or TLS")
                         }
@@ -835,6 +855,7 @@ ColumnLayout {
                             textRole: "text"
                             valueRole: "value"
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                             onActivated: {
                                 if (currentValue === "file")
                                     securedProviderDialog.open()
@@ -925,6 +946,7 @@ ColumnLayout {
                             textRole: "name"
                             valueRole: "value"
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                         TextField {
                             id: routineIdField
@@ -1124,6 +1146,7 @@ ColumnLayout {
                                     font.pixelSize: 11
                                     wrapMode: Text.WordWrap
                                     Layout.fillWidth: true
+                                    Layout.maximumWidth: Infinity
                                 }
                                 Label {
                                     visible: text.length > 0
@@ -1133,6 +1156,7 @@ ColumnLayout {
                                     font.pixelSize: 11
                                     wrapMode: Text.WrapAnywhere
                                     Layout.fillWidth: true
+                                    Layout.maximumWidth: Infinity
                                 }
                             }
                         }
@@ -1244,6 +1268,7 @@ ColumnLayout {
                                     font.bold: true
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
+                                    Layout.maximumWidth: Infinity
                                 }
                                 Label {
                                     text: `#${entry.index + 1}`
@@ -1258,6 +1283,7 @@ ColumnLayout {
                                 font.family: "monospace"
                                 wrapMode: Text.WrapAnywhere
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                                 Layout.leftMargin: 20
                             }
 
@@ -1276,6 +1302,7 @@ ColumnLayout {
                                     color: Theme.text
                                     wrapMode: Text.WordWrap
                                     Layout.fillWidth: true
+                                    Layout.maximumWidth: Infinity
                                 }
                             }
                             Label {
@@ -1285,6 +1312,7 @@ ColumnLayout {
                                 font.family: "monospace"
                                 wrapMode: Text.WrapAnywhere
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                                 Layout.leftMargin: 20
                             }
                         }

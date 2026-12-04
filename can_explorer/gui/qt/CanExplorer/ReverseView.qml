@@ -96,6 +96,7 @@ SplitView {
                                 font.pixelSize: 11
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                             }
                         }
                         Pill {
@@ -218,6 +219,7 @@ SplitView {
                             color: Theme.muted
                             elide: Text.ElideRight
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                         Label {
                             text: root.tools.last_data
@@ -360,6 +362,7 @@ SplitView {
                                 font.pixelSize: 12
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                             }
                         }
                     }
@@ -404,6 +407,7 @@ SplitView {
                                     currentIndex: root.tools.byte_orders.indexOf(root.tools.field.byte_order)
                                     onActivated: index => root.tools.set_field({ byte_order: root.tools.byte_orders[index] })
                                     Layout.fillWidth: true
+                                    Layout.maximumWidth: Infinity
                                 }
                                 CheckBox {
                                     text: qsTr("Signed")
@@ -447,6 +451,7 @@ SplitView {
                                     font.family: root.tools.field_error ? Qt.application.font.family : "monospace"
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
+                                    Layout.maximumWidth: Infinity
                                 }
                                 Button {
                                     text: qsTr("Plot")
@@ -615,6 +620,7 @@ SplitView {
             text: root.status
             color: Theme.warning
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
     }
 }

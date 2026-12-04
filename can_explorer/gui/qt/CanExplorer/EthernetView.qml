@@ -139,6 +139,7 @@ ColumnLayout {
         text: eth.error || eth.status
         color: eth.error.length > 0 ? Theme.danger : Theme.muted
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
         Timer { id: statusTimer; interval: 5000; onTriggered: statusLabel.text = Qt.binding(() => eth.error || eth.status) }
         function show(message) { text = message; statusTimer.restart() }
     }
@@ -149,6 +150,7 @@ ColumnLayout {
         color: Theme.muted
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        Layout.maximumWidth: Infinity
     }
 
     // Protocol breakdown
@@ -193,6 +195,7 @@ ColumnLayout {
                 font.pixelSize: 12
                 Layout.columnSpan: 3
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
                 elide: Text.ElideRight
             }
 
@@ -220,6 +223,7 @@ ColumnLayout {
                 font.pixelSize: 12
                 Layout.columnSpan: 3
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
                 elide: Text.ElideRight
             }
         }
@@ -251,6 +255,7 @@ ColumnLayout {
                         font.pixelSize: 11
                         Layout.preferredWidth: index === 3 ? -1 : 70
                         Layout.fillWidth: index === 3
+                        Layout.maximumWidth: Infinity
                     }
                 }
             }
@@ -263,7 +268,7 @@ ColumnLayout {
                     Label { text: modelData.service; color: Theme.text; font.family: "monospace"; font.pixelSize: 12; Layout.preferredWidth: 70 }
                     Label { text: modelData.instance; color: Theme.text; font.family: "monospace"; font.pixelSize: 12; Layout.preferredWidth: 70 }
                     Label { text: modelData.version; color: Theme.text; font.pixelSize: 12; Layout.preferredWidth: 70 }
-                    Label { text: modelData.endpoints || "—"; color: Theme.text; font.family: "monospace"; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight }
+                    Label { text: modelData.endpoints || "—"; color: Theme.text; font.family: "monospace"; font.pixelSize: 12; Layout.fillWidth: true; Layout.maximumWidth: Infinity; elide: Text.ElideRight }
                     Label { text: String(modelData.offers); color: Theme.muted; font.pixelSize: 12; Layout.preferredWidth: 70 }
                 }
             }
@@ -296,6 +301,7 @@ ColumnLayout {
                         font.pixelSize: 11
                         Layout.preferredWidth: index === 0 ? 170 : 80
                         Layout.fillWidth: index === 1
+                        Layout.maximumWidth: Infinity
                     }
                 }
             }
@@ -306,7 +312,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 16
                     Label { text: modelData.stream; color: Theme.text; font.family: "monospace"; font.pixelSize: 12; Layout.preferredWidth: 170; elide: Text.ElideRight }
-                    Label { text: modelData.format; color: Theme.accent; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight }
+                    Label { text: modelData.format; color: Theme.accent; font.pixelSize: 12; Layout.fillWidth: true; Layout.maximumWidth: Infinity; elide: Text.ElideRight }
                     Label { text: modelData.packets; color: Theme.text; font.family: "monospace"; font.pixelSize: 12; Layout.preferredWidth: 80 }
                     Label { text: modelData.lost; color: modelData.lost > 0 ? Theme.danger : Theme.text; font.family: "monospace"; font.pixelSize: 12; Layout.preferredWidth: 80 }
                     Label { text: modelData.loss; color: modelData.lost > 0 ? Theme.danger : Theme.muted; font.family: "monospace"; font.pixelSize: 12; Layout.preferredWidth: 80 }
@@ -339,6 +345,7 @@ ColumnLayout {
                         font.pixelSize: 12
                         Layout.preferredWidth: [80, 170, 170, 90, 50, 0][index] || -1
                         Layout.fillWidth: index === 5
+                        Layout.maximumWidth: Infinity
                     }
                 }
             }
@@ -367,7 +374,7 @@ ColumnLayout {
                         Label { text: modelData.destination; font.family: "monospace"; font.pixelSize: 12; color: Theme.text; Layout.preferredWidth: 170; elide: Text.ElideRight }
                         Label { text: modelData.protocol; font.pixelSize: 12; color: Theme.accent; Layout.preferredWidth: 90; elide: Text.ElideRight }
                         Label { text: modelData.length; font.family: "monospace"; font.pixelSize: 12; color: Theme.muted; Layout.preferredWidth: 50 }
-                        Label { text: modelData.info; font.pixelSize: 12; color: Theme.text; elide: Text.ElideRight; Layout.fillWidth: true }
+                        Label { text: modelData.info; font.pixelSize: 12; color: Theme.text; elide: Text.ElideRight; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                     }
                 }
             }
@@ -389,6 +396,7 @@ ColumnLayout {
                             text: qsTr("Packet %1 details").arg(root.selectedNumber)
                             color: Theme.muted; font.bold: true; font.pixelSize: 12
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                         Button { text: qsTr("Close"); flat: true; onClicked: root.selectedNumber = 0 }
                     }
@@ -405,7 +413,7 @@ ColumnLayout {
                             spacing: 8
                             Item { Layout.preferredWidth: modelData.depth * 16 }
                             Label { text: modelData.label; color: Theme.accent; font.family: "monospace"; font.pixelSize: 12 }
-                            Label { text: modelData.value; color: Theme.text; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight }
+                            Label { text: modelData.value; color: Theme.text; font.pixelSize: 12; Layout.fillWidth: true; Layout.maximumWidth: Infinity; elide: Text.ElideRight }
                         }
                     }
                 }

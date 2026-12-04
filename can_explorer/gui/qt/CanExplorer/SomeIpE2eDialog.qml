@@ -32,6 +32,7 @@ Dialog {
             color: Theme.muted
             wrapMode: Text.Wrap
             Layout.fillWidth: true
+            Layout.maximumWidth: Infinity
         }
 
         Label {
@@ -54,6 +55,7 @@ Dialog {
                     color: Theme.muted
                     elide: Text.ElideRight
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
                 }
                 Button { text: qsTr("Remove"); flat: true; onClicked: dialog.someip.remove_e2e(index) }
             }
@@ -71,7 +73,7 @@ Dialog {
             TextField { id: methodField; placeholderText: qsTr("hex, e.g. 8001"); font.family: "monospace"; Layout.fillWidth: true }
 
             Label { text: qsTr("Profile") }
-            ComboBox { id: profileBox; model: dialog.someip.e2e_profiles; Layout.fillWidth: true }
+            ComboBox { id: profileBox; model: dialog.someip.e2e_profiles; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
             Label { text: qsTr("Data ID") }
             TextField { id: dataIdField; placeholderText: qsTr("hex"); font.family: "monospace"; Layout.fillWidth: true }
 
@@ -119,6 +121,7 @@ Dialog {
                 id: statusLabel
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             Button { text: qsTr("Import…"); onClicked: importDialog.open() }
             Button {

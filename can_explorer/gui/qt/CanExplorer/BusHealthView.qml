@@ -278,6 +278,7 @@ ScrollView {
                         font.pixelSize: 12
                         elide: Text.ElideRight
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                     }
                     Item { Layout.fillHeight: true }
                 }
@@ -296,6 +297,7 @@ ScrollView {
                         font.pixelSize: 12
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                     }
                     Repeater {
                         model: root.health.preceding_ids
@@ -320,6 +322,7 @@ ScrollView {
                                     color: modelData.name ? Theme.text : Theme.muted
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
+                                    Layout.maximumWidth: Infinity
                                 }
                                 Label {
                                     text: qsTr("%1 errors (%2%)").arg(modelData.count).arg((modelData.share * 100).toFixed(0))
@@ -365,6 +368,7 @@ ScrollView {
                                 color: Theme.muted
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
+                                Layout.maximumWidth: Infinity
                             }
                         }
                     }
@@ -412,6 +416,7 @@ ScrollView {
                         color: Theme.muted
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                     }
                     Repeater {
                         model: root.health.alert_rules
@@ -428,7 +433,7 @@ ScrollView {
                                     root.health.set_alert_rules(rules)
                                 }
                             }
-                            Label { text: modelData.text; elide: Text.ElideRight; Layout.fillWidth: true }
+                            Label { text: modelData.text; elide: Text.ElideRight; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                             ToolButton {
                                 text: "✕"
                                 onClicked: root.health.set_alert_rules(root.health.alert_rules.filter((_, other) => other !== index))
@@ -441,6 +446,7 @@ ScrollView {
                         color: Theme.warning
                         elide: Text.ElideRight
                         Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
                     }
                 }
             }
@@ -478,7 +484,7 @@ ScrollView {
                             color: root.stateColor(modelData.state)
                             visible: modelData.state.length > 0
                         }
-                        Label { text: modelData.text; elide: Text.ElideRight; Layout.fillWidth: true }
+                        Label { text: modelData.text; elide: Text.ElideRight; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
                         Label {
                             visible: modelData.previous_id.length > 0
                             text: qsTr("after %1").arg(modelData.previous_id)
@@ -527,6 +533,7 @@ ScrollView {
                 id: kindBox
                 model: [qsTr("the bus load exceeds"), qsTr("the error frames per second exceed"), qsTr("the error state")]
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
             Label { text: kindBox.currentIndex === 0 ? qsTr("Percent") : kindBox.currentIndex === 1 ? qsTr("Errors/s") : qsTr("State") }
             StackLayout {
@@ -548,6 +555,7 @@ ScrollView {
                 id: actionBox
                 model: [qsTr("notify"), qsTr("notify and start recording")]
                 Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
             }
         }
     }

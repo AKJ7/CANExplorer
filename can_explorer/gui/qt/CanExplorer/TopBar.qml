@@ -100,7 +100,7 @@ Rectangle {
             elide: Text.ElideRight
             Layout.fillWidth: true
             Layout.minimumWidth: Math.min(implicitWidth, 60)
-            Layout.maximumWidth: implicitWidth
+            Layout.maximumWidth: Math.ceil(implicitWidth)
         }
         Label {
             visible: root.connection !== null || root.pageTitle.length > 0
@@ -116,7 +116,7 @@ Rectangle {
             elide: Text.ElideRight
             Layout.fillWidth: true
             Layout.minimumWidth: Math.min(implicitWidth, 60)
-            Layout.maximumWidth: implicitWidth
+            Layout.maximumWidth: Math.ceil(implicitWidth)
         }
 
         Item { Layout.fillWidth: true }
@@ -218,6 +218,7 @@ Rectangle {
                             color: Theme.text
                             font.bold: true
                             Layout.fillWidth: true
+                            Layout.maximumWidth: Infinity
                         }
                         Button {
                             text: qsTr("Clear")
