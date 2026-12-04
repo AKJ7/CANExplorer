@@ -2,8 +2,8 @@ from typing import Any, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, QTimer, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.filters import MessageFilter
-from can_explorer.core.gateway import Gateway, GatewayRule
+from can_explorer.core.trace.filters import MessageFilter
+from can_explorer.core.bench.gateway import Gateway, GatewayRule
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)

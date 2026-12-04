@@ -8,9 +8,9 @@ import pytest
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from PyQt6.QtCore import QUrl
 
-from can_explorer.core import keystore
-from can_explorer.core.keystore import KeyStore
-from can_explorer.core.secoc_check import SecOcConfig, SecOcVerifier, StaticSecOcKeys
+from can_explorer.core.security import keystore
+from can_explorer.core.security.keystore import KeyStore
+from can_explorer.core.security.secoc_check import SecOcConfig, SecOcVerifier, StaticSecOcKeys
 from can_explorer.gui.connection_manager import ConnectionManager
 from can_explorer.gui.doip import SIMULATED, DoipController
 from can_explorer.gui.ethernet import EthernetController
@@ -146,7 +146,7 @@ def test_freshness_script(security, tmp_path):
     script.write_text('def freshness(pdu, data_id, truncated, tx_bits, full_bits):\n    return truncated\n')
     bad = tmp_path / 'bad.py'
     bad.write_text('x = 1\n')
-    from can_explorer.core.decoding import FrameDecoder
+    from can_explorer.core.databases.decoding import FrameDecoder
 
     decoder = FrameDecoder()
     security.attach(decoder)
@@ -213,7 +213,7 @@ def _esp_frame(spi: int, key: bytes) -> bytes:
 
 
 async def test_ethernet_capture_is_decrypted_once_unlocked(security, tmp_path):
-    from can_explorer.core.ethernet import RawPacket, write_pcap
+    from can_explorer.core.ethernet.ethernet import RawPacket, write_pcap
 
     key = KEY + b'salt'
     pcap = tmp_path / 'esp.pcap'
@@ -329,9 +329,9 @@ def test_seed_key_entries_in_diagnostics(security, tmp_path):
 
 
 async def test_diagnostics_unlock_with_a_key_store_algorithm(manager, tmp_path):
-    from can_explorer.core.session import BusSession
-    from can_explorer.core.simulation import UdsEcuSimulator
-    from can_explorer.core.sources import BusConfig, LiveSource
+    from can_explorer.core.bus.session import BusSession
+    from can_explorer.core.bench.simulation import UdsEcuSimulator
+    from can_explorer.core.bus.sources import BusConfig, LiveSource
 
     channel = f'security-{uuid.uuid4().hex}'
     manager.add_connection({'name': 'Bus', 'interface': 'VirtualBus', 'channel': channel})
@@ -409,7 +409,7 @@ async def test_mcp_secoc_status(manager, secoc_arxml):
 
 
 async def test_ethernet_tls_key_log(qapp, tmp_path):
-    from can_explorer.core.ethernet import RawPacket, write_pcap
+    from can_explorer.core.ethernet.ethernet import RawPacket, write_pcap
 
     controller = EthernetController()
     try:
@@ -440,10 +440,10 @@ async def test_diagnostics_authenticate_with_a_key_store_certificate(manager, ce
     from cryptography.hazmat.primitives.asymmetric import ec
     from cryptography.x509.oid import NameOID
 
-    from can_explorer.core.session import BusSession
-    from can_explorer.core.simulation import UdsEcuSimulator, UdsServer
-    from can_explorer.core.sources import BusConfig, LiveSource
-    from can_explorer.core.uds_auth import AuthenticationServer
+    from can_explorer.core.bus.session import BusSession
+    from can_explorer.core.bench.simulation import UdsEcuSimulator, UdsServer
+    from can_explorer.core.bus.sources import BusConfig, LiveSource
+    from can_explorer.core.diagnostics.uds_auth import AuthenticationServer
 
     def issue(common_name, key, issuer=None, issuer_key=None, ca=False):
         now = datetime.datetime.now(datetime.timezone.utc)
@@ -535,7 +535,7 @@ def certificates_ca(certificates):
 
 
 def test_keychain_unlocks_at_start(qapp, tmp_path):
-    from can_explorer.core import keychain
+    from can_explorer.core.security import keychain
 
     path = tmp_path / 'keys.json'
     first = SecurityController(KeyStore(path, scrypt_cost=16))
@@ -576,8 +576,8 @@ def test_export_import_and_test_certificates(security, tmp_path):
 def test_trip_reset_freshness_is_kept_and_applied(qapp, tmp_path):
     from PyQt6.QtCore import QSettings
 
-    from can_explorer.core.decoding import FrameDecoder
-    from can_explorer.core.secoc_check import CounterFreshness, TripResetFreshness
+    from can_explorer.core.databases.decoding import FrameDecoder
+    from can_explorer.core.security.secoc_check import CounterFreshness, TripResetFreshness
 
     settings = QSettings(str(tmp_path / 'settings.ini'), QSettings.Format.IniFormat)
     security = SecurityController(KeyStore(tmp_path / 'keys.json', scrypt_cost=16), settings)
@@ -619,7 +619,7 @@ async def test_connection_security_events(manager, tmp_path):
 
 
 def test_audit_log_of_the_security_manager(security, tmp_path):
-    from can_explorer.core import audit
+    from can_explorer.core.security import audit
 
     assert audit.get_log() is security.audit_log
     assert security.unlock('wrong') != ''  # No store yet
@@ -713,10 +713,10 @@ def test_uds_authentication_key_entries(security):
 
 async def test_diagnostics_with_security_profiles_and_challenge_response(manager, tmp_path):
     """Seed/key from a security profile, and authentication by challenge-response with a shared key or a profile."""
-    from can_explorer.core import uds_auth
-    from can_explorer.core.session import BusSession
-    from can_explorer.core.simulation import UdsEcuSimulator, UdsServer
-    from can_explorer.core.sources import BusConfig, LiveSource
+    from can_explorer.core.diagnostics import uds_auth
+    from can_explorer.core.bus.session import BusSession
+    from can_explorer.core.bench.simulation import UdsEcuSimulator, UdsServer
+    from can_explorer.core.bus.sources import BusConfig, LiveSource
 
     channel = f'security-{uuid.uuid4().hex}'
     manager.add_connection({'name': 'Bus', 'interface': 'VirtualBus', 'channel': channel})
@@ -778,7 +778,7 @@ async def test_key_server_device_sign_in(security, qapp):
     import threading
     from http.server import ThreadingHTTPServer
 
-    from tests.unit.core.test_oauth import IdentityProvider
+    from tests.unit.core.security.test_oauth import IdentityProvider
 
     IdentityProvider.state = {'requests': [], 'issued': 0, 'refresh': '', 'valid_access': set(), 'device_answers': []}
     server = ThreadingHTTPServer(('127.0.0.1', 0), IdentityProvider)
@@ -800,7 +800,7 @@ async def test_key_server_device_sign_in(security, qapp):
         assert security.sign_in['user_code'] == 'WDJB-MJHT'
         assert security.security_profiles[0]['signed_in']
         assert security.store.secrets('Keys')['refresh_token'] == b'refresh-1'
-        from can_explorer.core.uds import load_key_source
+        from can_explorer.core.diagnostics.uds import load_key_source
 
         assert await asyncio.to_thread(load_key_source('profile:Keys'), 1, b'\x01') == bytes.fromhex('abcd')
         security.cancel_sign_in()
@@ -822,7 +822,7 @@ def test_oauth_client_credentials_pkcs11_and_pkcs12_entries(security, tmp_path):
     from cryptography.hazmat.primitives.asymmetric import ec
     from cryptography.hazmat.primitives.serialization import pkcs12
 
-    from tests.unit.core.test_uds_auth import issue
+    from tests.unit.core.diagnostics.test_uds_auth import issue
 
     assert security.create('pw', 'pw') == ''
     assert security.key_server_auths == ['token', 'client-credentials', 'device']
@@ -862,10 +862,10 @@ def test_secured_data_key_entries(security):
 
 async def test_diagnostics_secured_data_transmission(manager):
     """The Diagnostics page's requests in SecuredDataTransmission envelopes, signed with a secured data key."""
-    from can_explorer.core.session import BusSession
-    from can_explorer.core.simulation import UdsEcuSimulator, UdsServer
-    from can_explorer.core.sources import BusConfig, LiveSource
-    from can_explorer.core.uds_secured import MacProvider, SecuredServerConfig
+    from can_explorer.core.bus.session import BusSession
+    from can_explorer.core.bench.simulation import UdsEcuSimulator, UdsServer
+    from can_explorer.core.bus.sources import BusConfig, LiveSource
+    from can_explorer.core.diagnostics.uds_secured import MacProvider, SecuredServerConfig
 
     channel = f'secured-{uuid.uuid4().hex}'
     manager.add_connection({'name': 'Bus', 'interface': 'VirtualBus', 'channel': channel})
@@ -909,11 +909,11 @@ async def test_diagnostics_secured_data_transmission(manager):
 
 async def test_diagnostics_secured_with_session_key(manager):
     """Authentication by challenge-response asking for a session key, then secured requests with it."""
-    from can_explorer.core import uds_auth
-    from can_explorer.core.session import BusSession
-    from can_explorer.core.simulation import UdsEcuSimulator, UdsServer
-    from can_explorer.core.sources import BusConfig, LiveSource
-    from can_explorer.core.uds_secured import SecuredServerConfig, SessionKeyIssuer
+    from can_explorer.core.diagnostics import uds_auth
+    from can_explorer.core.bus.session import BusSession
+    from can_explorer.core.bench.simulation import UdsEcuSimulator, UdsServer
+    from can_explorer.core.bus.sources import BusConfig, LiveSource
+    from can_explorer.core.diagnostics.uds_secured import SecuredServerConfig, SessionKeyIssuer
 
     channel = f'session-{uuid.uuid4().hex}'
     manager.add_connection({'name': 'Bus', 'interface': 'VirtualBus', 'channel': channel})
@@ -962,7 +962,7 @@ async def test_diagnostics_secured_with_session_key(manager):
 
 
 def test_oem_credentials_and_token_request(security):
-    from can_explorer.core.oem_tokens import HttpTokenProvider, OemToken, OemTokenProvider
+    from can_explorer.core.diagnostics.oem_tokens import HttpTokenProvider, OemToken, OemTokenProvider
 
     assert security.create('pw', 'pw') == ''
     assert security.add_oem_credentials('FCA shop', 'autoauth', 'Stellantis', 'shop42', 'secretpw', '') == ''

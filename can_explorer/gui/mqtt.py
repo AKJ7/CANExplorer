@@ -2,7 +2,7 @@ from typing import Any, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, QTimer, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.mqtt import MqttBridge, MqttSettings
+from can_explorer.core.bench.mqtt import MqttBridge, MqttSettings
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)
@@ -26,7 +26,7 @@ def _allowlist(text: str) -> List[str]:
 
 
 class MqttController(QObject):
-    """Publishes a connection to an MQTT broker (see can_explorer.core.mqtt). While enabled, the bridge runs
+    """Publishes a connection to an MQTT broker (see can_explorer.core.bench.mqtt). While enabled, the bridge runs
     whenever the connection is connected."""
 
     changed = pyqtSignal()

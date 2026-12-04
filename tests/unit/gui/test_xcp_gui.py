@@ -5,11 +5,11 @@ from pathlib import Path
 import pytest
 from PyQt6.QtCore import QCoreApplication, QEvent, QUrl
 
-from can_explorer.core.ccp import CcpSlaveSimulator
-from can_explorer.core.session import BusSession
-from can_explorer.core.sources import BusConfig, LiveSource
-from can_explorer.core.xcp import XcpSlaveSimulator
-from can_explorer.core.xcp_slave import example_memory
+from can_explorer.core.calibration.ccp import CcpSlaveSimulator
+from can_explorer.core.bus.session import BusSession
+from can_explorer.core.bus.sources import BusConfig, LiveSource
+from can_explorer.core.calibration.xcp import XcpSlaveSimulator
+from can_explorer.core.calibration.xcp_slave import example_memory
 from can_explorer.gui.application_metadata import ApplicationMetadata
 from can_explorer.gui.connection_manager import ConnectionManager
 from can_explorer.gui.help import HelpController
@@ -248,7 +248,7 @@ async def test_editor_writes_maps(manager, channel, xcp_slave):
 
 
 async def test_seed_and_key_from_a_file(manager, channel, tmp_path):
-    from can_explorer.core.xcp import RESOURCE_CALPAG
+    from can_explorer.core.calibration.xcp import RESOURCE_CALPAG
 
     session = BusSession(LiveSource(BusConfig('virtual', channel)))
     session.start()
@@ -299,7 +299,7 @@ async def test_pages_checksum_and_datasets(manager, channel, xcp_slave, tmp_path
 
 
 async def test_xcp_on_udp(manager):
-    from can_explorer.core.xcp_ethernet import XcpEthernetSlave
+    from can_explorer.core.calibration.xcp_ethernet import XcpEthernetSlave
 
     server = XcpEthernetSlave(memory=example_memory())
     port = await server.start()
@@ -338,7 +338,7 @@ async def test_details_summaries_and_editor_labels(manager, channel, xcp_slave):
 
 
 def _firmware(tmp_path) -> Path:
-    from can_explorer.core.flashing import FlashImage, Segment, intel_hex_text
+    from can_explorer.core.diagnostics.flashing import FlashImage, Segment, intel_hex_text
 
     path = tmp_path / 'firmware.hex'
     path.write_text(intel_hex_text(FlashImage([Segment(0x8000, bytes(range(64))), Segment(0xC000, b'\xa5' * 10)])))

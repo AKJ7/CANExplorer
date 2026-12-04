@@ -6,7 +6,7 @@ import can
 import pytest
 from PyQt6.QtCore import QUrl
 
-from can_explorer.core import ethernet, pcap_live
+from can_explorer.core.ethernet import ethernet, pcap_live
 from can_explorer.gui.ethernet import EthernetController
 
 

@@ -85,3 +85,5 @@ SecOcReversePanel 1.0 SecOcReversePanel.qml
 SecurityDashboard 1.0 SecurityDashboard.qml
 singleton Theme 1.0 Theme.qml
 FileChooser 1.0 FileChooser.qml
+ColorRulesDialog 1.0 ColorRulesDialog.qml
+Gauge 1.0 Gauge.qml

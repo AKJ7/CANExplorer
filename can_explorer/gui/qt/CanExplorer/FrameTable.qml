@@ -14,6 +14,8 @@ ColumnLayout {
     property bool autoScroll: false
     // Clicking a column header calls model.sort_by(column)
     property bool sortable: false
+    // Columns hidden with the column chooser (right click on the header), by index
+    property var hiddenColumns: []
     readonly property alias selectionModel: selection
     readonly property int currentRow: selection.hasSelection ? selection.currentIndex.row : -1
 
@@ -22,6 +24,10 @@ ColumnLayout {
     // showRow() jumped to a row while auto-scrolling; the owner should switch auto-scroll off, or the newest rows
     // would push the shown row out of view at once
     signal autoScrollInterrupted()
+    // The column chooser changed the hidden columns; the owner stores them (e.g. in the preferences)
+    signal hiddenColumnsEdited(var columns)
+    // A row was clicked (not moved by showRow), e.g. to move the shared time cursor
+    signal rowClicked(int row)
 
     // A click on a row, as in a file manager: a click selects the row, Ctrl+click adds or removes it, Shift+click
     // selects the range from the current row (the anchor, which stays put) to it, Ctrl+Shift+click adds that range.
@@ -39,6 +45,20 @@ ColumnLayout {
             selection.setCurrentIndex(index, ItemSelectionModel.ClearAndSelect | ItemSelectionModel.Rows)
         }
         tableView.forceActiveFocus()
+        root.rowClicked(row)
+    }
+
+    function isRowSelected(row) {
+        return row >= 0 && row < tableView.rows && selection.isSelected(root.model.index(row, 0))
+    }
+
+    // Select a row without scrolling or interrupting auto-scroll (another view moved the shared cursor)
+    function markRow(row) {
+        if (row < 0 || row >= tableView.rows)
+            return
+        selection.setCurrentIndex(root.model.index(row, 0), ItemSelectionModel.ClearAndSelect | ItemSelectionModel.Rows)
+        if (!root.autoScroll)
+            tableView.positionViewAtRow(row, TableView.Contain)
     }
 
     // Select a row and scroll to it, e.g. for a search result or a bookmark
@@ -62,8 +82,21 @@ ColumnLayout {
 
     readonly property int minimumColumnWidth: 30
 
+    function isHidden(column) {
+        return root.hiddenColumns.indexOf(column) >= 0
+    }
+
+    function setColumnHidden(column, hidden) {
+        const columns = root.hiddenColumns.filter(other => other !== column)
+        if (hidden)
+            columns.push(column)
+        root.hiddenColumnsEdited(columns.sort((a, b) => a - b))
+    }
+
     // Width of a column: as dragged by the user, else as configured; the filling column takes the rest
     function columnWidth(column) {
+        if (root.isHidden(column))
+            return 0
         const explicit = tableView.explicitColumnWidth(column)
         if (explicit >= 0)
             return explicit
@@ -72,7 +105,7 @@ ColumnLayout {
             return width
         let used = 0
         for (let other = 0; other < root.columnWidths.length; ++other) {
-            if (other !== column) {
+            if (other !== column && !root.isHidden(other)) {
                 const dragged = tableView.explicitColumnWidth(other)
                 used += dragged >= 0 ? dragged : root.columnWidths[other]
             }
@@ -132,6 +165,11 @@ ColumnLayout {
                         root.model.sort_by(headerCell.column)
                 }
             }
+            // Right click: the column chooser
+            TapHandler {
+                acceptedButtons: Qt.RightButton
+                onTapped: columnMenu.popup()
+            }
 
             // Drag the right edge to resize the column; a double click restores its width
             Item {
@@ -175,6 +213,32 @@ ColumnLayout {
         }
     }
 
+    // Shows or hides columns; the last visible column cannot be hidden
+    Menu {
+        id: columnMenu
+        title: qsTr("Columns")
+        Instantiator {
+            model: root.model ? root.model.column_names : []
+            delegate: MenuItem {
+                required property string modelData
+                required property int index
+                text: modelData
+                checkable: true
+                checked: !root.isHidden(index)
+                enabled: !checked || root.hiddenColumns.length < root.columnWidths.length - 1
+                onTriggered: root.setColumnHidden(index, !checked)
+            }
+            onObjectAdded: (index, object) => columnMenu.insertItem(index, object)
+            onObjectRemoved: (index, object) => columnMenu.removeItem(object)
+        }
+        MenuSeparator {}
+        MenuItem {
+            text: qsTr("Show all columns")
+            enabled: root.hiddenColumns.length > 0
+            onTriggered: root.hiddenColumnsEdited([])
+        }
+    }
+
     TableView {
         id: tableView
         model: root.model
@@ -194,6 +258,7 @@ ColumnLayout {
         Connections {
             target: root
             function onColumnWidthsChanged() { tableView.forceLayout() }
+            function onHiddenColumnsChanged() { tableView.forceLayout() }
         }
         // Auto-scroll pins the view to the bottom of the content: moving contentY scrolls incrementally (only the
         // rows coming into view are loaded), where positionViewAtRow() relayouts the table every time and stutters.
@@ -203,6 +268,7 @@ ColumnLayout {
         onHeightChanged: if (root.autoScroll) root.scrollToEnd()
 
         delegate: Rectangle {
+            id: cell
             required property string display
             required property int textAlignment
             required property bool richText
@@ -210,21 +276,72 @@ ColumnLayout {
             required property bool bookmarked
             required property int row
             required property int column
+            // Row roles of the frame models (gui/models.py FrameTableModel)
+            required property string rowColor
+            required property bool muted
+            required property string badge
+            required property int expandState  // 0 none, 1 collapsed, 2 expanded, 3 child row
+            required property string cellColor
+            readonly property bool expandable: column === 0 && (expandState === 1 || expandState === 2)
             implicitHeight: label.implicitHeight + 4
-            color: selected ? Theme.alpha(Theme.accent, 0.35) : row % 2 ? Theme.alpha(Theme.cardAlt, 0.6) : "transparent"
+            color: selected ? Theme.alpha(Theme.accent, 0.35)
+                 : rowColor ? Theme.alpha(rowColor, 0.22)
+                 : expandState === 3 ? Theme.alpha(Theme.cardAlt, 0.35)
+                 : row % 2 ? Theme.alpha(Theme.cardAlt, 0.6) : "transparent"
 
             Label {
                 id: label
                 anchors.fill: parent
                 text: parent.display
                 textFormat: parent.richText ? Text.StyledText : Text.PlainText
-                color: Theme.text
+                color: cell.cellColor === "danger" ? Theme.danger : cell.cellColor === "warning" ? Theme.warning
+                     : cell.cellColor === "success" ? Theme.success : cell.muted ? Theme.muted : Theme.text
+                opacity: cell.muted && !cell.selected ? 0.6 : 1.0
                 font.family: "monospace"
+                font.bold: cell.cellColor !== "" && cell.cellColor !== "success"
                 elide: Text.ElideRight
                 padding: 3
-                leftPadding: 8
+                leftPadding: cell.expandable || cell.badge ? 8 + (cell.expandable ? 16 : 0) : 8
+                rightPadding: cell.badge ? badgePill.width + 6 : 3
                 horizontalAlignment: parent.textAlignment & Qt.AlignHorizontal_Mask
                 verticalAlignment: Text.AlignVCenter
+            }
+
+            // Expands a frame of a database message into its signals
+            Label {
+                id: chevron
+                visible: cell.expandable
+                anchors.left: parent.left
+                anchors.leftMargin: 6
+                anchors.verticalCenter: parent.verticalCenter
+                text: cell.expandState === 2 ? "▾" : "▸"
+                color: Theme.accent
+                font.bold: true
+                TapHandler {
+                    onTapped: root.model.toggle_expanded(cell.row)
+                }
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
+            }
+
+            // E.g. NEW for identifiers first seen after the baseline
+            Rectangle {
+                id: badgePill
+                visible: cell.badge !== ""
+                anchors.right: parent.right
+                anchors.rightMargin: 3
+                anchors.verticalCenter: parent.verticalCenter
+                width: badgeLabel.implicitWidth + 10
+                height: badgeLabel.implicitHeight + 2
+                radius: height / 2
+                color: Theme.alpha(Theme.success, 0.25)
+                Label {
+                    id: badgeLabel
+                    anchors.centerIn: parent
+                    text: cell.badge
+                    color: Theme.success
+                    font.bold: true
+                    font.pixelSize: 10
+                }
             }
 
             // Bookmark marker at the start of the row

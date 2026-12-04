@@ -8,10 +8,10 @@ from typing import Any, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.isotp_client import IsoTpClient
-from can_explorer.core.obd import ECU_RESPONSE, FUNCTIONAL_REQUEST, Dtc, ObdClient, ObdValue
+from can_explorer.core.diagnostics.isotp_client import IsoTpClient
+from can_explorer.core.diagnostics.obd import ECU_RESPONSE, FUNCTIONAL_REQUEST, Dtc, ObdClient, ObdValue
 from can_explorer.core.reverse.obd import PIDS_BY_NUMBER
-from can_explorer.core.uds import UdsClient
+from can_explorer.core.diagnostics.uds import UdsClient
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)

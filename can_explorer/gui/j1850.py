@@ -10,9 +10,9 @@ from typing import Any, Awaitable, Callable, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.elm327_vpw import SessionJ1850Transport
-from can_explorer.core.frames import format_hex, parse_hex_bytes
-from can_explorer.core.j1850 import J1850Client, J1850Error, describe_payload
+from can_explorer.core.interfaces.elm327_vpw import SessionJ1850Transport
+from can_explorer.core.bus.frames import format_hex, parse_hex_bytes
+from can_explorer.core.networks.j1850 import J1850Client, J1850Error, describe_payload
 from can_explorer.core.reverse.obd import PIDS, PIDS_BY_NUMBER
 from can_explorer.sys.log_handler import get_logger
 

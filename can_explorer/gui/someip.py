@@ -7,9 +7,9 @@ from typing import Any, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, QSettings, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.someip import DEFAULT_SD_MULTICAST, DEFAULT_SD_PORT, SomeIpMonitor, describe
-from can_explorer.core.someip_arxml import ArxmlError, load_arxml
-from can_explorer.core.someip_e2e import (
+from can_explorer.core.ethernet.someip import DEFAULT_SD_MULTICAST, DEFAULT_SD_PORT, SomeIpMonitor, describe
+from can_explorer.core.ethernet.someip_arxml import ArxmlError, load_arxml
+from can_explorer.core.ethernet.someip_e2e import (
     PROFILES,
     SomeIpE2eChecker,
     SomeIpE2eConfig,
@@ -17,8 +17,8 @@ from can_explorer.core.someip_e2e import (
     load_configs,
     save_configs,
 )
-from can_explorer.core.someip_fibex import FibexError, load_fibex
-from can_explorer.core.someip_serialization import SomeIpDescription
+from can_explorer.core.ethernet.someip_fibex import FibexError, load_fibex
+from can_explorer.core.ethernet.someip_serialization import SomeIpDescription
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)

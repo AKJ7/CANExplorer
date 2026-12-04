@@ -12,7 +12,7 @@ from PyQt6.QtCore import QObject, QUrl, pyqtSlot
 from PyQt6.QtGui import QGuiApplication
 from PyQt6.QtWidgets import QDialog, QFileDialog
 
-from can_explorer.core.file_dialog_filters import default_suffix, with_default_suffix
+from can_explorer.core.app.file_dialog_filters import default_suffix, with_default_suffix
 
 
 def _exec(dialog: QFileDialog) -> bool:

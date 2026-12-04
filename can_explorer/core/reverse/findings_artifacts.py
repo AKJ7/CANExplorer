@@ -5,7 +5,7 @@ Two conversions:
 - :func:`gateway_map_to_dbc` writes a minimal DBC database naming the request and response message of each ECU
   discovered in a capture, with the services seen listed as comments — a starting point to label unknown traffic
   in the signal views instead of re-deriving the topology by hand.
-- :func:`match_to_script` turns a recovered seed/key :class:`~can_explorer.core.seedkey_crack.Match` into a
+- :func:`match_to_script` turns a recovered seed/key :class:`~can_explorer.core.security.seedkey_crack.Match` into a
   self-contained ``compute_key(level, seed)`` Python script, ready to store as a seed/key entry in the key store
   (``KeyStore.add_seed_key``) and use for security access in the Diagnostics and Flashing views. Only the
   closed-form transforms that fully describe themselves are serialised; a key-dependent or table-based match raises,
@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from can_explorer.core.reverse.gateway_security import GatewayMap
-    from can_explorer.core.seedkey_crack import Match
+    from can_explorer.core.security.seedkey_crack import Match
 
 
 def gateway_map_to_dbc(gateway_map: 'GatewayMap', database_name: str = 'DiscoveredGateway') -> str:

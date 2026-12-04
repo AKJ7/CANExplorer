@@ -6,8 +6,8 @@ from typing import Any, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.decoding import DbcDecoder
-from can_explorer.core.restbus import (
+from can_explorer.core.databases.decoding import DbcDecoder
+from can_explorer.core.bench.restbus import (
     CHECKSUM,
     CHECKSUMS,
     DEFAULT_CYCLE_MS,

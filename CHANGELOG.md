@@ -8,6 +8,114 @@ development stages are listed by date and commit, newest first.
 
 ## [Unreleased]
 
+### Added
+
+- **Overview: cycle-time quality.** *Min*, *Max* and *Jitter* (standard deviation) next to the latest cycle time,
+  counting every interval (also between frames of one batch); *DB [ms]*, the cycle time of the database (DBC
+  `GenMsgCycleTime`, ARXML timing), with a *Status* of **OK**, **LATE** (last interval over 1.5 cycles) or
+  **MISSING** (no frame for 3 cycles, at least 0.5 s). Cyclic messages of the database that were never seen get a
+  greyed-out row marked missing (*Missing messages* hides them). `core/analysis/cycle_check.py`.
+- **Overview: *Age* and *Bus %* columns.** The time since an identifier's last frame (silent identifiers are greyed
+  out), and its share of the bus time. **Set baseline** puts a **NEW** badge on identifiers first seen afterwards.
+- **Decoded signals as child rows** in the overview and the trace: the ▸ of a database message's row shows its
+  signals below it (container frames: per contained PDU). `core/trace/expansion.py`, `core/trace/trace_view.py`.
+- **Trace time modes *Δ same identifier* and *Δ to bookmark*** (bookmark a request, read the response time).
+- **Trace colour rules** (**Colours…**): rows matching a condition are tinted, e.g. `data[1] == 0x7F` in red.
+  `core/trace/color_rules.py`.
+- **Byte tests in conditions**: `data[1] == 0x7F`, `7E8 data[0] & 0xF0 == 0x10`, in the search, triggers, colour
+  rules and overlay triggers.
+- **Column chooser**: a right click on a table header hides or shows columns (kept per table).
+- **Error frames in detail**: the protocol error type (bit, stuff, form, CRC, ACK, overload), TX or RX, the location
+  in the frame, the arbitration bit and transceiver faults, from the public `linux/can/error.h` layout.
+- **Bus health: error types and the identifier before each error**, which usually points at the faulty node; time
+  spent in each state; threshold lines at 96, 128 and 255 on the TEC/REC charts; **node presence** of the database's
+  ECUs; **alerts** (load, error rate, state change) that notify or start a recording; clickable error events open
+  the trace at their time. `core/analysis/alerts.py`.
+- **CAN FD**: the share of frames with bit rate switch and the data-phase load, on the dashboard and in bus health.
+- **Signals: value tables drawn as labelled steps**, **math channels** (`speed = EngineData.EngineSpeed * 0.12`,
+  `der`, `integ`, `lowpass`, `avg`, …; parsed, never `eval`ed; `core/analysis/math_channels.py`), **limit lines and alarms**
+  with shaded out-of-range spans, **X–Y charts**, and the **overlay of a recorded log** aligned on a trigger
+  condition. `core/analysis/signal_analysis.py`.
+- **Dashboard: pinned tiles** (a signal or an identifier as a gauge, number or sparkline; `core/analysis/dashboard_tiles.py`),
+  **database coverage** with the unknown identifiers, **dropped frames**, and **session totals** (duration, frames,
+  bytes, peak frame rate).
+- **Across the views**: one shared time cursor (trace rows, Signals' C1, error events) and one pause state for the
+  dashboard, trace, overview, signals and bus health; clicking an identifier on the dashboard or in bus health opens
+  the overview filtered to it.
+- `IdEntry.cycle_min`/`cycle_max`/`cycle_mean`/`jitter`/`first_seen`/`bits`, `BusStatistics.total_bytes`,
+  `peak_rate`, `brs_share` and `BusSnapshot.data_load`, `DbcDecoder.identifiers()`/`signal_definition()` for scripts.
+
+### Changed
+
+- **`can_explorer.core` is grouped into subpackages**: `bus`, `interfaces`, `trace`, `logs`, `analysis`,
+  `databases`, `diagnostics`, `calibration`, `security`, `ethernet`, `flexray`, `lin`, `networks`, `bench` and `app`
+  (beside `protocols` and `reverse`), e.g. `can_explorer.core.uds` is now `can_explorer.core.diagnostics.uds`.
+  Scripts importing core modules by their old path need the new one; the python-can entry points (`gvret`,
+  `elm327`, `j2534`, …) are unchanged by name but point at `can_explorer.core.interfaces`. Reinstall the package so
+  the entry points are updated.
+- **Receiving is much faster and loses nothing up to 200 000 frames/s** on SocketCAN (laptop, 20 s per rate, Python
+  3.12 and 3.14; frames were lost from 50 000 frames/s before, 31 % at 200 000). The receive pipeline works in
+  batches of frames as numpy columns (`core/bus/frame_batch.py`): the trace, the per-identifier and bus statistics and
+  the plotted signals are updated once per batch instead of once per frame, and `can.Message` objects are only
+  built for the frames something asks for. With J1939 and DBC decoding no frames are lost up to 100 000 frames/s
+  (44 % were lost at 50 000). The pipeline itself handles about 40 % more frames per second.
+- **SocketCAN is read straight into columns** (`core/bus/socketcan_reader.py`), with half the CPU per frame of
+  python-can's receive, decoding the frames exactly as python-can does. The ZLG and Toomoss backends decode their
+  driver's arrays of frames with numpy as well (`recv_batch`, read by `core/bus/batch_reader.py`).
+- **SocketCAN connections ask for an 8 MB receive buffer** (capped by `net.core.rmem_max`), so short pauses of the
+  application no longer overflow the kernel's default of about 300 frames; frames the kernel drops anyway are
+  counted and shown in the status bar (*N frames lost*), and in `BusSnapshot.dropped`.
+- **The trace is always kept as compact columns**: the experimental *Trace storage: compact* preference is gone,
+  and every connection, MCP server and test runner session uses the columnar store (about 38 bytes per frame
+  instead of about 320, no garbage-collection pauses from the trace). A saved setting to turn it off is ignored.
+  `BusSession(columnar_trace=False)` still selects one object per frame, for benchmarks.
+- **Long traces stay in memory, compressed**: the trace keeps the newest frames as rows of 24 bytes (was ~38;
+  CAN FD payloads and descriptions no longer widen every row) and older ones compressed in memory, about 8 bytes
+  a frame on synthetic vehicle traffic, before anything goes to disk. 30 million frames (close to an hour of a
+  fully loaded 1 Mbit/s bus) fit in 256 MB. Compression runs on a background thread. Filtering by identifier skips
+  compressed blocks that cannot match and reads only the index of the others: 10 million frames in about 0.1 s.
+  The history files on disk hold the compressed blocks too (was 92 bytes a frame).
+- **Preferences → Trace memory (MB)** (default 256 per connection) replaces *Trace in memory (frames)*: an eighth for
+  the newest frames, the rest for compressed ones; *Trace history* now counts frames in memory and on disk, and 0
+  keeps what fits in memory without writing to disk. The dashboard shows the trace's memory and its frames as rows,
+  compressed and on disk. `BusSession(memory_budget=..., disk=...)` and `ColumnarTraceStore.batch()`/`columns()`
+  for scripts.
+- **The multi-bus view keeps no copy of the frames**: an index of 15 bytes a frame instead of an object per frame,
+  reading the frames from the connections' traces. The MCP server's frame queries and analyses read the trace's
+  columns instead of building a message for every frame scanned (`collect_batch`).
+- **The overview's per-identifier table takes about an eighth of the memory and is bounded**: kept in numpy
+  arrays (`core/trace/store.py`), about 200 bytes an identifier instead of ~1.5 KB, updated per batch. At most 65 536
+  identifiers are kept; frames of further ones (random or fuzzing traffic) are counted in one *Other* row, so a
+  capture with random 29-bit identifiers stays at about 150 MB instead of growing by ~1.5 KB a frame.
+  `IdStatistics.entries` is now a read-only view; `columns()`, `top()` and `matching_keys()` read it vectorised.
+- **Plotted signals take a quarter of the memory**: 16 bytes per point in numpy arrays instead of 64 in Python lists
+  (`SignalSeries.times`/`values` are now numpy arrays; `extend` appends many points at once).
+- **Message listeners can filter**: `add_message_listener(callback, ids=[...], error_frames=True)` delivers only the
+  frames asked for, and `add_batch_listener` hands over whole `FrameBatch`es. The ISO-TP, TP 2.0, CCP and XCP
+  slave, LIN TP, UDS periodic and CAN command clients, bus health and the security monitor use them, so frames for
+  others cost them nothing.
+- **Recording runs on its own thread**, so writing files no longer holds up receiving or the GUI;
+  `stop_recording` writes what is still waiting.
+- The GUI no longer turns every new frame of the compact trace back into an object on each refresh (the result
+  was thrown away).
+- `tools/benchmark_socketcan.py` reports the frames the kernel dropped, the socket buffer granted, the event loop's
+  lag and, with `--only latency`, how fast a message listener answers a frame; `--store` defaults to `columns`.
+  `tools/benchmark.py` measures the memory of a capture of 1 million frames with 10 plotted signals
+  (`--memory-only`).
+
+### Fixed
+
+- **Synthetic traffic failed for databases with signals of 64 bits** (`tools/synthetic_traffic.py`, the
+  reverse-engineering tests' generator): picking toggle values overflowed.
+- **One J1939 frame could make the decoder allocate gigabytes**: an ETP.RTS (or FD.TP RTS/BAM) announces its size,
+  up to 4 GB, and the decoder allocated it at once. Random or hostile traffic stalled the application for seconds
+  and could exhaust the memory. The buffers now grow with the packets received.
+
+- **gs_usb (candleLight) would not connect**: with the channel left empty, or any channel that is not a plain
+  number (e.g. `can0`), python-can's *GsUsbBus* failed with "'<=' not supported between instances of 'int' and
+  'str'". The channel is now read as the device number (empty means the first adapter, `0`) or as a USB bus and
+  address (`1:5`); anything else gets a message saying what to enter.
+
 ## [1.11.1] – 2026-12-01
 
 ### Added

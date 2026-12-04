@@ -9,7 +9,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 from PyQt6.QtCore import QSettings
 
-from can_explorer.core import updates
+from can_explorer.core.app import updates
 from can_explorer.gui.updates import UpdateController
 
 

@@ -69,14 +69,29 @@ estimated bus load, error frames, the protocol decoder and the loaded database.
 
 ![Dashboard](../assets/screenshots/dashboard.png)
 
-- The four cards show the received and transmitted frames per second, the [bus load](trace-and-overview.md#bus-statistics)
-  and the error frames with the bus state. The small chart of each card covers the last minute; the percentage
-  compares the latest value with the one ten seconds earlier.
+- The cards show the received and transmitted frames per second, the [bus load](trace-and-overview.md#bus-statistics),
+  the error frames with the bus state, the **dropped frames** (frames lost before CANExplorer could read them, as
+  the SocketCAN kernel reports them; 0 where the interface does not report losses) and the **trace memory**: the
+  memory the connection's trace takes, with the frames kept as they are, compressed and on disk
+  ([long recordings](trace-and-overview.md#long-recordings)). The small chart of each rate card covers the last
+  minute; the percentage compares the latest value with the one ten seconds earlier.
+- **Session** shows the duration, the frames and payload bytes so far and the peak frame rate (of a one-second
+  sample).
+- **Database coverage** shows how many of the identifiers seen the loaded database knows, and their share of the
+  frames, with the unknown identifiers that sent the most frames; click one to show it in the overview.
+- **CAN FD** (CAN FD connections) shows the share of FD frames sent with bit rate switch and the *data-phase load*:
+  the share of time spent in data phases at the data bitrate.
+- **Pinned** shows the tiles you pinned: a signal (its latest value) or an identifier (its frames per second) as a
+  **gauge**, a **number** or a **sparkline** of the last minute. **Pin…** pins one; the 📌 of a top identifier, the
+  context menu of an overview row and the menu of a signal in [Signals](signal-plots.md) pin from there. A pinned
+  database signal is plotted while it is pinned. A tile's **⋯** menu changes its style or unpins it. Gauges range
+  over the signal's minimum and maximum in the database, or the values seen.
 - **Bus activity** plots the received plus transmitted frames per second over the last minute.
 - **Traffic breakdown** splits the frames into standard, extended, CAN FD, remote and error frames (headers and
-  responses on LIN).
-- **Top identifiers** lists the eight most frequent identifiers with their database name, direction, share
-  relative to the busiest one, cycle time and frame count.
+  responses on LIN), and frames of identifiers beyond the overview's limit.
+- **Top identifiers** lists the eight most frequent identifiers with their database name, direction, frame count
+  relative to the busiest one, share of the bus time, cycle time and frame count. Click one to show the overview
+  filtered to it.
 
 ## Themes
 

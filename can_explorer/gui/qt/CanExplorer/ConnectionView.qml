@@ -83,6 +83,35 @@ ColumnLayout {
     property string page: "dashboard"
     readonly property string pageTitle: (pages.find(item => item.key === page) || pages[0]).title
     readonly property bool tablePage: page === "trace" || page === "overview"
+    // The views sharing the pause state and the time cursor
+    readonly property bool timePage: ["dashboard", "trace", "overview", "signals", "health"].indexOf(page) >= 0
+    readonly property var appState: connectionManager.app_state
+
+    // Set while a click in the trace moves the cursor: the trace keeps its own selection (e.g. a Shift+click range)
+    property bool cursorFromTrace: false
+
+    // Another view moved the shared cursor: the trace selects the frame at that time, the overview its identifier
+    function followCursor() {
+        const timestamp = root.connection.cursor_time
+        if (isNaN(timestamp))
+            return
+        const row = root.connection.trace.row_at_time(timestamp)
+        if (row >= 0 && !root.cursorFromTrace && !traceTable.isRowSelected(row))
+            traceTable.markRow(row)
+        const identifier = root.connection.trace.identifier_of(row)
+        const overviewRow = identifier ? root.connection.overview.row_of_identifier_text(identifier) : -1
+        if (overviewRow >= 0 && !overviewTable.isRowSelected(overviewRow))
+            overviewTable.markRow(overviewRow)
+    }
+
+    // Click-through from an error event: the trace at its time
+    function openTraceAt(timestamp) {
+        root.page = "trace"
+        root.connection.set_cursor_time(timestamp)
+        const row = root.connection.trace.row_at_time(timestamp)
+        if (row >= 0)
+            traceTable.showRow(row)
+    }
 
     // Table shown on the current page, used by Copy / Select All
     // Bytes that differ from the previous frame of an identifier are shown in this colour in the overview
@@ -130,7 +159,7 @@ ColumnLayout {
     }
 
     RowLayout {
-        visible: root.tablePage || root.page === "signals"
+        visible: root.timePage
         spacing: 8
         Layout.fillWidth: true
 
@@ -139,6 +168,8 @@ ColumnLayout {
             checkable: true
             checked: root.connection.paused
             onToggled: root.connection.set_paused(checked)
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("Freeze the dashboard, trace, overview, signals and bus health; frames are still received")
         }
         Button {
             text: qsTr("Clear")
@@ -251,6 +282,13 @@ ColumnLayout {
             id: timeFormatBox
             visible: root.page === "trace"
         }
+        Button {
+            visible: root.page === "trace"
+            text: qsTr("Colours…")
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("Colour rules: tint the rows matching a condition, e.g. UDS negative responses in red")
+            onClicked: colorRulesDialog.open()
+        }
         CheckBox {
             id: fadeBox
             visible: root.page === "overview"
@@ -260,9 +298,45 @@ ColumnLayout {
             ToolTip.visible: hovered
             ToolTip.text: qsTr("Changed bytes glow and cool over a second, so you can watch which bytes are active")
         }
+        Button {
+            visible: root.page === "overview"
+            text: root.connection.overview.has_baseline ? qsTr("Clear baseline") : qsTr("Set baseline")
+            highlighted: root.connection.overview.has_baseline
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("Identifiers first seen after the baseline get a NEW badge: set it, press the button "
+                               + "in the car, see what is new")
+            onClicked: root.connection.overview.has_baseline ? root.connection.overview.clear_baseline()
+                                                             : root.connection.overview.set_baseline()
+        }
+        CheckBox {
+            visible: root.page === "overview" && root.connection.database_file.length > 0
+            text: qsTr("Missing messages")
+            checked: root.connection.overview.show_missing
+            onToggled: root.connection.overview.set_show_missing(checked)
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("Show the cyclic messages of the database that were never seen, as missing")
+        }
 
         Item { Layout.fillWidth: true }
 
+        // The time cursor shared by the views: set by a trace row, a chart cursor or an error event
+        RowLayout {
+            visible: root.connection.cursor_text.length > 0
+            spacing: 0
+            Pill {
+                text: qsTr("⌖ %1").arg(root.connection.cursor_text)
+                tint: Theme.warning
+                ToolTip.visible: cursorHover.hovered
+                ToolTip.text: qsTr("The time cursor shared by the views; click to show it in the trace")
+                HoverHandler { id: cursorHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: root.openTraceAt(root.connection.cursor_time) }
+            }
+            ToolButton {
+                text: "✕"
+                implicitHeight: 26
+                onClicked: root.connection.clear_cursor()
+            }
+        }
         Pill {
             visible: root.connection.recording
             text: root.connection.recording_triggered ? root.connection.recording_status : qsTr("● REC")
@@ -292,6 +366,7 @@ ColumnLayout {
 
         DashboardView {
             connection: root.connection
+            onShowPage: page => root.page = page
         }
         Card {
             padding: 1
@@ -309,8 +384,15 @@ ColumnLayout {
                     id: traceTable
                     model: root.connection.trace
                     columnWidths: [timeFormatBox.columnWidth, 40, 70, 90, 40, 200, 0]
+                    hiddenColumns: root.appState.hidden_columns.trace || []
+                    onHiddenColumnsEdited: columns => root.appState.set_hidden_columns("trace", columns)
                     autoScroll: autoScrollBox.checked
                     onAutoScrollInterrupted: autoScrollBox.checked = false
+                    onRowClicked: row => {
+                        root.cursorFromTrace = true
+                        root.connection.set_cursor_time(root.connection.trace.timestamp_of_row(row))
+                        root.cursorFromTrace = false
+                    }
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     onContextMenuRequested: row => {
@@ -326,9 +408,15 @@ ColumnLayout {
                 id: overviewTable
                 anchors.fill: parent
                 model: root.connection.overview
-                columnWidths: [90, 40, 70, 80, 90, 40, 200, 0]
+                // ID, Dir, Type, Count, Cycle, Min, Max, Jitter, DB, Status, Age, Bus %, DLC, Data, Info
+                columnWidths: [100, 40, 70, 70, 80, 70, 70, 80, 60, 80, 60, 60, 40, 200, 0]
+                hiddenColumns: root.appState.hidden_columns.overview || []
+                onHiddenColumnsEdited: columns => root.appState.set_hidden_columns("overview", columns)
                 sortable: true
-                onContextMenuRequested: overviewMenu.popup()
+                onContextMenuRequested: row => {
+                    overviewMenu.row = row
+                    overviewMenu.popup()
+                }
             }
         }
         Card {
@@ -339,6 +427,8 @@ ColumnLayout {
         }
         BusHealthView {
             connection: root.connection
+            onShowPage: page => root.page = page
+            onOpenTraceAt: timestamp => root.openTraceAt(timestamp)
         }
         ReverseView {
             connection: root.connection
@@ -536,11 +626,35 @@ ColumnLayout {
         function onRecording_event(text) {
             statusLabel.show(text)
         }
+        function onAlert_raised(text) {
+            statusLabel.show(qsTr("Alert: %1").arg(text))
+        }
+        function onCursor_changed() {
+            root.followCursor()
+        }
+    }
+
+    ColorRulesDialog {
+        id: colorRulesDialog
     }
 
     // Context menu of the overview rows
     Menu {
         id: overviewMenu
+        property int row: -1
+        MenuItem {
+            text: qsTr("Show / hide signals")
+            onTriggered: root.connection.overview.toggle_expanded(overviewMenu.row)
+        }
+        MenuItem {
+            text: qsTr("Pin frame rate to the dashboard")
+            onTriggered: {
+                const identifier = root.connection.overview.identifier_of(overviewMenu.row)
+                if (identifier)
+                    statusLabel.show(root.connection.dashboard.pin_identifier(identifier, "sparkline")
+                                     || qsTr("Pinned %1 to the dashboard").arg(identifier))
+            }
+        }
         MenuItem {
             text: qsTr("Copy selected rows\tCtrl+C")
             onTriggered: overviewTable.copySelection()
@@ -558,6 +672,14 @@ ColumnLayout {
         MenuItem {
             text: qsTr("Bookmark / remove bookmark\tCtrl+B")
             onTriggered: findBar.toggleBookmarks()
+        }
+        MenuItem {
+            text: qsTr("Show / hide signals")
+            onTriggered: root.connection.trace.toggle_expanded(traceMenu.row)
+        }
+        MenuItem {
+            text: qsTr("Collapse all signals")
+            onTriggered: root.connection.trace.collapse_all()
         }
         MenuItem {
             text: qsTr("Copy selected rows\tCtrl+C")

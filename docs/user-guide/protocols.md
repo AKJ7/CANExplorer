@@ -19,7 +19,7 @@ frame in arrival order, so multi-frame transfers are reassembled.
 | LIN | Headers and responses, diagnostic frames, see [LIN](lin.md) |
 | J1587 | SAE J1587 messages (MID and PIDs) of the older heavy-truck bus, with common parameters scaled. J1587 runs over J1708, a 9600-baud serial bus (**not** CAN); decode a live capture through the [J1708 interface](../reference/interfaces.md#sae-j1708), a serial log, or a gateway. Each frame's data is one J1587 message |
 | NM | AUTOSAR Network Management (CAN-NM / UDP-NM): the source node id, the control-bit flags (Repeat Message, Active Wakeup, Sleep Ready, PN Learning) and, when the Partial Network Information bit is set, the requested partial-network clusters. Point it at the bus's NM identifiers; the node-id and control-vector positions are configurable |
-| SecOC | AUTOSAR Secure Onboard Communication: splits a secured PDU into the authentic payload, the truncated freshness value and the truncated MAC. Verifying the MAC (CMAC/AES-128) needs the key and configuration — available as a library (`can_explorer.core.secoc`) |
+| SecOC | AUTOSAR Secure Onboard Communication: splits a secured PDU into the authentic payload, the truncated freshness value and the truncated MAC. Verifying the MAC (CMAC/AES-128) needs the key and configuration — available as a library (`can_explorer.core.security.secoc`) |
 | XCP, CCP | The commands, responses, errors, events and DAQ data of an [XCP or CCP](xcp.md) measurement and calibration session: e.g. `SHORT_UPLOAD 2 @ 0x00001000`, the CONNECT parameters, seed & key, `ERR access locked`, `DAQ PID 3`, the master's `STIM PID 4` and the programming commands. The command/response identifiers are set when the XCP/CCP page connects, or learnt from a CONNECT and its answer; until then only CONNECT candidates are labelled, with a question mark |
 
 !!! tip "Choose the protocol of the traffic"
@@ -119,7 +119,7 @@ is chosen (in the trace, the MCP server or a script):
 
 `source` limits a configuration to one sender (otherwise any). Keys from the key store need it unlocked (the MCP
 server unlocks it with `CANEXPLORER_KEYSTORE_PASSWORD`); a locked store shows `tag not checked`. In scripts,
-`can_explorer.core.j1939_assurance` has the same checks (`AssuranceChecker`) and `protect`, which builds payloads
+`can_explorer.core.networks.j1939_assurance` has the same checks (`AssuranceChecker`) and `protect`, which builds payloads
 with valid trailers for simulations.
 
 Sources: the TOS/TF table, the trailer sizes, Profile 22 for safety data and the J1939-91C tag construction are

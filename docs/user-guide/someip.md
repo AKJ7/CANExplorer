@@ -107,5 +107,5 @@ Limitations:
   transformer of the ISignals serialized into the PDU and the PDU's message id through the socket connection's PDU
   identifiers, a chain CANExplorer does not resolve yet; enter the protections instead.
 - Profiles 1, 2, 5, 11 and 22 (made for CAN-sized PDUs) and the method profiles 4m and 7m are not offered for
-  SOME/IP. Scripts can use all the implemented profiles in `can_explorer.core.e2e` (2, 4, 5, 6, 7 and 22) and
-  the checker in `can_explorer.core.someip_e2e`.
+  SOME/IP. Scripts can use all the implemented profiles in `can_explorer.core.security.e2e` (2, 4, 5, 6, 7 and 22) and
+  the checker in `can_explorer.core.ethernet.someip_e2e`.

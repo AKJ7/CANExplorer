@@ -14,9 +14,9 @@ from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 import can
 
-from can_explorer.core.isotp_client import IsoTpClient
-from can_explorer.core.session import BusSession, SessionError
-from can_explorer.core.uds import UdsClient
+from can_explorer.core.diagnostics.isotp_client import IsoTpClient
+from can_explorer.core.bus.session import BusSession, SessionError
+from can_explorer.core.diagnostics.uds import UdsClient
 from can_explorer.scripting.api import ReceivedMessage, ScriptError
 from can_explorer.scripting.runtime import ScriptRuntime, Variables
 from can_explorer.sys.log_handler import get_logger

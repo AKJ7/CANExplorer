@@ -2,7 +2,7 @@ import asyncio
 
 import pytest
 
-from can_explorer.core.physical_io import SIMULATED, open_device
+from can_explorer.core.bench.physical_io import SIMULATED, open_device
 from can_explorer.gui.physical_io import PhysicalIoController
 
 

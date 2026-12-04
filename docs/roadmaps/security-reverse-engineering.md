@@ -6,14 +6,14 @@
     dependencies of each feature. It is no longer a to-do list.
 
     **Core modules**: `core/reverse/gateway_security.py`, `core/reverse/crypto.py`,
-    `core/active_security_test.py`, `core/reverse/linear.py`, `core/secoc.py`,
-    `core/secoc_check.py`, `core/seedkey_crack.py`, `core/reverse/synthetic.py`.
+    `core/security/active_security_test.py`, `core/reverse/linear.py`, `core/security/secoc.py`,
+    `core/security/secoc_check.py`, `core/security/seedkey_crack.py`, `core/reverse/synthetic.py`.
     **GUI**: `GatewaySecurityPanel.qml`, `ReverseCryptoPanel.qml`,
     `SecOcReversePanel.qml`, `SecurityDashboard.qml`.
     **MCP**: all tools listed below are registered in `mcp/server.py`.
-    **Tests**: `tests/unit/core/test_gateway_security.py`,
-    `tests/unit/core/test_crypto_analysis.py`,
-    `tests/unit/core/test_synthetic_security.py`.
+    **Tests**: `tests/unit/core/reverse/test_gateway_security.py`,
+    `tests/unit/core/reverse/test_crypto_analysis.py`,
+    `tests/unit/core/reverse/test_synthetic_security.py`.
     **Docs**: [Reverse engineering](../user-guide/reverse-engineering.md),
     [SecOC reverse engineering](../user-guide/secoc-reverse-engineering.md),
     [Security manager](../user-guide/security-manager.md).
@@ -59,7 +59,7 @@ base this roadmap extends:
 - MAC pattern classification (truncation length, SecOC CMAC heuristics)
 - Keystream reuse detection (repeated counter values, XOR structure)
 
-### Seed/key cracking (`core/seedkey_crack.py`)
+### Seed/key cracking (`core/security/seedkey_crack.py`)
 
 - Identity, constant XOR, constant ADD/SUB, per-byte XOR/ADD
 - Bit rotation, byte shuffle, per-byte lookup table
@@ -68,7 +68,7 @@ base this roadmap extends:
 - LFSR-based transforms (Berlekamp-Massey)
 - Seed entropy / quality assessment
 
-### Active security tests (`core/active_security_test.py`)
+### Active security tests (`core/security/active_security_test.py`)
 
 - Frame replay test (send tier)
 - MAC forgery test (random MAC bytes, send tier)
@@ -78,7 +78,7 @@ base this roadmap extends:
 - GF(2) Gaussian elimination for affine bit relations
 - Known CRC polynomial matching (AUTOSAR E2E library)
 
-### SecOC verification (`core/secoc.py`, `core/secoc_check.py`)
+### SecOC verification (`core/security/secoc.py`, `core/security/secoc_check.py`)
 
 - CMAC-AES-128 and HMAC-SHA-256 MAC generation and verification
 - Bit-packed trailer splitting (freshness + MAC)
@@ -489,7 +489,7 @@ passive, in `analyse_gateway_filtering`) with an active test:
 
 This is an active test (send tier), for authorised benches only.
 
-**Where**: `core/active_security_test.py` (new `functional_bypass_test`),
+**Where**: `core/security/active_security_test.py` (new `functional_bypass_test`),
 `mcp/server.py`, `mcp/service.py`.
 
 **Depends on**: `analyse_gateway_filtering` (exists, passive detection).
@@ -511,7 +511,7 @@ The existing `timing_window` detection in `analyse_gateway_filtering` finds
 this passively from captured traffic. This feature adds an active,
 controlled test.
 
-**Where**: `core/active_security_test.py` (new `session_race_test`),
+**Where**: `core/security/active_security_test.py` (new `session_race_test`),
 `mcp/server.py`, `mcp/service.py`.
 
 **Depends on**: The existing passive detection in `analyse_gateway_filtering`.
@@ -528,7 +528,7 @@ test:
 - Immediately attempt locked services during the boot-up window.
 - Measure the window duration and which services are accessible.
 
-**Where**: `core/active_security_test.py` (new `reset_bypass_test`),
+**Where**: `core/security/active_security_test.py` (new `reset_bypass_test`),
 `mcp/server.py`, `mcp/service.py`.
 
 **Depends on**: `analyse_reset_behaviour` (exists, passive), `replay_test`
@@ -595,7 +595,7 @@ uses existing UDS tools.
 
 Active test, send tier, authorised benches only.
 
-**Where**: `core/active_security_test.py` (new `dos_resilience_test`),
+**Where**: `core/security/active_security_test.py` (new `dos_resilience_test`),
 `mcp/server.py`, `mcp/service.py`.
 
 **Depends on**: `replay_test` (exists, active framework).
@@ -685,11 +685,11 @@ top findings. Links to the detail panels.
 ### 5.1 Tests for new core functions — P0
 
 **What**: Every new function in `core/reverse/gateway_security.py` and
-`core/reverse/crypto.py` needs unit tests in `tests/unit/core/`. The existing
+`core/reverse/crypto.py` needs unit tests in `tests/unit/core/reverse/`. The existing
 test files (`test_gateway_security.py`, `test_crypto_analysis.py`) provide the
 pattern.
 
-**Where**: `tests/unit/core/`.
+**Where**: `tests/unit/core/reverse/`.
 
 **Depends on**: The features they test.
 
@@ -718,7 +718,7 @@ generate:
 - Gateway traffic with configurable filtering rules and bypass paths.
 - Multi-ECU topologies with shared and independent keys.
 
-**Where**: `core/reverse/synthetic.py`, `tests/unit/core/`.
+**Where**: `core/reverse/synthetic.py`, `tests/unit/core/reverse/`.
 
 **Depends on**: 2.8 (SecOC synthetic traffic).
 

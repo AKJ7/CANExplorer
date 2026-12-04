@@ -44,12 +44,12 @@ dropped.
 
 ## In scripts
 
-`can_explorer.core.gateway` runs the same forwarding over `BusSession` objects, so a script can set up a gateway on
+`can_explorer.core.bench.gateway` runs the same forwarding over `BusSession` objects, so a script can set up a gateway on
 virtual buses without the GUI:
 
 ```python
-from can_explorer.core.filters import MessageFilter
-from can_explorer.core.gateway import Gateway, GatewayRule
+from can_explorer.core.trace.filters import MessageFilter
+from can_explorer.core.bench.gateway import Gateway, GatewayRule
 
 sessions = {'A': session_a, 'B': session_b}
 gateway = Gateway(sessions.get)

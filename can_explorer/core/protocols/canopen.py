@@ -2,7 +2,7 @@ from typing import Optional
 
 import can
 
-from can_explorer.core.frames import format_hex
+from can_explorer.core.bus.frames import format_hex
 
 NMT_COMMANDS = {
     0x01: 'Start',
@@ -54,7 +54,7 @@ class CanOpenDecoder:
         self._pdos: dict = {}
 
     def set_dictionary(self, dictionary, node_id: int) -> None:
-        from can_explorer.core.canopen_tools import pdo_mappings
+        from can_explorer.core.networks.canopen_tools import pdo_mappings
 
         self.dictionary, self.dictionary_node = dictionary, node_id
         self._pdos = {}

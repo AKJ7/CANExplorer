@@ -5,7 +5,7 @@ from typing import Any, Dict, List, Optional
 import can
 from PyQt6.QtCore import QObject, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.compare import (
+from can_explorer.core.logs.compare import (
     ALIGN_ID,
     ALIGN_SEQUENCE,
     ALIGN_START,
@@ -16,9 +16,9 @@ from can_explorer.core.compare import (
     read_recording,
     summary_csv,
 )
-from can_explorer.core.decoding import open_signal_database
-from can_explorer.core.frames import format_hex
-from can_explorer.core.log_formats import file_filters, is_log_file, unsupported_message
+from can_explorer.core.databases.decoding import open_signal_database
+from can_explorer.core.bus.frames import format_hex
+from can_explorer.core.logs.log_formats import file_filters, is_log_file, unsupported_message
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)

@@ -4,7 +4,7 @@ import QtQuick.Layouts 1.15
 import CanExplorer 1.0
 
 // The visual panel builder: drag widgets onto the panel, bind them to signals and variables, and save an ordinary
-// QML panel (core/panel_builder.py writes it). The preview runs it with the simulation's live panel object.
+// QML panel (core/app/panel_builder.py writes it). The preview runs it with the simulation's live panel object.
 Dialog {
     id: dialog
     required property var connection

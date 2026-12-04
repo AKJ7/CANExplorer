@@ -2,8 +2,8 @@ import uuid
 
 import pytest
 
-from can_explorer.core.session import BusSession
-from can_explorer.core.sources import BusConfig, LiveSource
+from can_explorer.core.bus.session import BusSession
+from can_explorer.core.bus.sources import BusConfig, LiveSource
 from can_explorer.mcp.http_server import TokenAuth
 
 

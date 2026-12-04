@@ -23,17 +23,22 @@ Several identifiers and ranges are combined with *or*; keywords and exclusions f
 
 ## Conditions
 
-Searching the trace and triggered recordings use *conditions*, which extend the filter syntax:
+Searching the trace, triggered recordings, the trace's [colour rules](trace-and-overview.md#colour-rules) and the
+trigger of a [log overlay](signal-plots.md#overlaying-a-recorded-log) use *conditions*, which extend the filter
+syntax:
 
 | Condition | Matches |
 |---|---|
 | `7E8`, `100-1FF !123 ext rx` | Frames matching these filter terms |
 | `data=01 ?? FF` | Frames whose data starts with 01, any byte, FF |
 | `7E8 data=03 7F` | Filter terms and a data pattern together |
+| `data[1] == 0x7F` | Frames whose byte 1 compares as given (`==`, `!=`, `<`, `<=`, `>`, `>=`; decimal, `0x` or `0b` values) |
+| `7E8 data[0] & 0xF0 == 0x10` | A byte masked first (here: ISO-TP first frames of 0x7E8); several byte tests must all hold |
 | `EngineData.EngineSpeed > 6000` | Frames of a database message whose signal compares as given: `==`, `!=`, `<`, `<=`, `>`, `>=` with physical values |
 | `EngineData.GearPosition == Second` | Comparing the value table text of a signal (`==` and `!=` only) |
 
-The message of a signal comparison can also be a contained PDU of an AUTOSAR container frame.
+The message of a signal comparison can also be a contained PDU of an AUTOSAR container frame. Bytes count from 0;
+in an ISO-TP single frame byte 0 is the length, so a UDS negative response is `data[1] == 0x7F`.
 
 ## Examples
 
@@ -51,9 +56,9 @@ The same syntaxes are available to Python scripts, e.g. to go through a log file
 ([example](recording-and-replay.md#logs-in-scripts)):
 
 ```python
-from can_explorer.core.conditions import condition_matcher
-from can_explorer.core.decoding import DbcDecoder
-from can_explorer.core.filters import MessageFilter
+from can_explorer.core.trace.conditions import condition_matcher
+from can_explorer.core.databases.decoding import DbcDecoder
+from can_explorer.core.trace.filters import MessageFilter
 
 engine_frames = MessageFilter.parse('100-1FF !123')
 engine_frames.matches(msg)  # True or False for a can.Message

@@ -153,7 +153,7 @@
             <translation>-60 s</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/AreaChart.qml" line="59" />
+            <location filename="../../gui/qt/CanExplorer/AreaChart.qml" line="75" />
             <source>now</source>
             <translation>现在</translation>
         </message>
@@ -161,134 +161,329 @@
     <context>
         <name>BusHealthView</name>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="20" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="28" />
+            <source>%1 h</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="29" />
+            <source>%1 min</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="29" />
+            <source>%1 s</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="38" />
             <source>Error active</source>
             <translation>错误主动</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="20" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="38" />
             <source>Error warning</source>
             <translation>错误警告</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="21" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="39" />
             <source>Error passive</source>
             <translation>错误被动</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="21" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="39" />
             <source>Bus off</source>
             <translation>总线关闭</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="21" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="39" />
             <source>Unknown</source>
             <translation>未知</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="31" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="49" />
             <source>Last</source>
             <translation>最近</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="44" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="62" />
             <source>Reset</source>
             <translation>重置</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="46" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="64" />
             <source>Forget the history and the counts</source>
             <translation>清除历史记录和计数</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="58" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="76" />
             <source>Error state</source>
             <translation>错误状态</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="59" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="77" />
             <source>not reported yet</source>
             <translation>尚未报告</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="65" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="83" />
             <source>Error frames</source>
             <translation>错误帧</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="66" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="84" />
             <source>peak %1/s in the last %2</source>
             <translation>最近 %2 内峰值 %1/s</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="74" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="92" />
             <source>Error counters</source>
             <translation>错误计数器</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="75" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="93" />
             <source>not reported by the interface</source>
             <translation>接口未报告</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="82" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="100" />
             <source>Bus off / error passive</source>
             <translation>总线关闭 / 错误被动</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="83" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="101" />
             <source>bus off occurred</source>
             <translation>发生总线关闭</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="90" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="108" />
             <source>Error state over the last %1</source>
             <translation>最近 %1 的错误状态</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="143" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="168" />
             <source>Bus load [%] (peak %1%)</source>
             <translation>总线负载 [%]（峰值 %1%）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="144" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="169" />
             <source>Frames per second (bitrate unknown)</source>
             <translation>每秒帧数（比特率未知）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="156" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="181" />
             <source>Error frames per %1</source>
             <translation>每 %1 的错误帧</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="156" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="181" />
             <source>%1 s (peak)</source>
             <translation>%1 s（峰值）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="156" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="181" />
             <source>second</source>
             <translation>秒</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="176" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="201" />
             <source>Transmit error counter (TEC)</source>
             <translation>发送错误计数器 (TEC)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="188" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="214" />
             <source>Receive error counter (REC)</source>
             <translation>接收错误计数器 (REC)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="202" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="238" />
+            <source>Error types</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="269" />
+            <source>While transmitting: %1 · while receiving: %2</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="275" />
+            <source>Where: %1</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="287" />
+            <source>Identifier on the bus before the errors</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="294" />
+            <source>The node sending these is the first suspect; click one to show it in the overview</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="325" />
+            <source>%1 errors (%2%)</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="343" />
+            <source>Node presence</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="356" />
+            <source>present</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="357" />
+            <source>partial</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="357" />
+            <source>absent</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="363" />
+            <source>missing: %1</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="364" />
+            <source>%1 cyclic messages</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="377" />
+            <source>CAN FD</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="384" />
+            <source>Frames with bit rate switch</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="386" />
+            <source>Data-phase load</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="388" />
+            <source>data bitrate unknown</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="396" />
+            <source>Alerts</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="401" />
+            <source>Add…</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="411" />
+            <source>Notify or start recording when the load or the error rate exceeds a threshold, or the error state changes</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="440" />
+            <source>Last: %1</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="450" />
             <source>Error events</source>
             <translation>错误事件</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="231" />
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="484" />
+            <source>after %1</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="494" />
             <source>No error frames received</source>
             <translation>未收到错误帧</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="503" />
+            <source>New alert</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="525" />
+            <source>When</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="528" />
+            <source>the bus load exceeds</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="528" />
+            <source>the error frames per second exceed</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="528" />
+            <source>the error state</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="531" />
+            <source>Percent</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="531" />
+            <source>Errors/s</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="531" />
+            <source>State</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="543" />
+            <source>changes</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="543" />
+            <source>is warning or worse</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="543" />
+            <source>is passive or worse</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="543" />
+            <source>is bus off</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="546" />
+            <source>Then</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="549" />
+            <source>notify</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/BusHealthView.qml" line="549" />
+            <source>notify and start recording</source>
+            <translation type="unfinished" />
         </message>
     </context>
     <context>
@@ -545,6 +740,49 @@
             <location filename="../../gui/qt/CanExplorer/CanOpenView.qml" line="444" />
             <source>All files (*)</source>
             <translation>所有文件 (*)</translation>
+        </message>
+    </context>
+    <context>
+        <name>ColorRulesDialog</name>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ColorRulesDialog.qml" line="13" />
+            <source>Trace colour rules</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ColorRulesDialog.qml" line="46" />
+            <source>Conditions as in the trace search: identifiers (7E8, 100-1FF ext), data patterns (data=02 ?? 0D), byte tests (data[1] == 0x7F, data[0] &amp; 0xF0 == 0x10) or signal comparisons (EngineData.EngineSpeed &gt; 3000). The first enabled rule that matches colours the row.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ColorRulesDialog.qml" line="68" />
+            <source>Condition</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ColorRulesDialog.qml" line="105" />
+            <source>No colour rules</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ColorRulesDialog.qml" line="112" />
+            <source>Add rule</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ColorRulesDialog.qml" line="116" />
+            <source>UDS negative responses</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ColorRulesDialog.qml" line="118" />
+            <source>Single frames whose service byte is 0x7F (data[1] after the ISO-TP length byte)</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ColorRulesDialog.qml" line="122" />
+            <source>OBD responses</source>
+            <translation type="unfinished" />
         </message>
     </context>
     <context>
@@ -990,212 +1228,287 @@ B：%3</translation>
             <translation>上次运行失败</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="124" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="153" />
             <source>Replaying %1 on the bus</source>
             <translation>正在总线上回放 %1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="125" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="154" />
             <source> (pass %1)</source>
             <translation>（第 %1 遍）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="138" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="167" />
             <source>Pause view</source>
             <translation>暂停视图</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="144" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="172" />
+            <source>Freeze the dashboard, trace, overview, signals and bus health; frames are still received</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="175" />
             <source>Clear</source>
             <translation>清除</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="148" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="179" />
             <source>● Stop recording</source>
             <translation>● 停止录制</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="148" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="179" />
             <source>Record…</source>
             <translation>录制…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="156" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="187" />
             <source>Replay to bus…</source>
             <translation>回放到总线…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="159" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="190" />
             <source>Transmit the frames of a log file on this bus with their recorded timing</source>
             <translation>以录制时序在此总线上发送日志文件中的帧</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="163" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="194" />
             <source>● MQTT</source>
             <translation>● MQTT</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="163" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="194" />
             <source>MQTT…</source>
             <translation>MQTT…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="168" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="199" />
             <source>Publish the signals and frames to an MQTT broker</source>
             <translation>将信号和帧发布到 MQTT 代理</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="172" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="203" />
             <source>● Agent</source>
             <translation>● 代理</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="172" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="203" />
             <source>Agent…</source>
             <translation>代理…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="177" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="208" />
             <source>Expose this connection to an AI agent over a local MCP server</source>
             <translation>通过本地 MCP 服务器将此连接开放给 AI 代理</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="181" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="212" />
             <source>Export…</source>
             <translation>导出…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="183" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="214" />
             <source>Save the selected trace rows, or all displayed rows, to a log file</source>
             <translation>将所选跟踪行或所有显示的行保存到日志文件</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="187" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="218" />
             <source>Unload database</source>
             <translation>卸载数据库</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="187" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="218" />
             <source>Load database…</source>
             <translation>加载数据库…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="192" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="223" />
             <source>Edit database</source>
             <translation>编辑数据库</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="194" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="225" />
             <source>Open the database in the editor; saving it updates the decoding</source>
             <translation>在编辑器中打开数据库；保存后更新解码</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="200" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="231" />
             <source>All buses</source>
             <translation>所有总线</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="204" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="235" />
             <source>The database describes several buses; decode with the messages of this one</source>
             <translation>该数据库描述了多条总线；使用此总线的报文进行解码</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="211" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="242" />
             <source>E2E: %1 of %2 checked</source>
             <translation>E2E：已检查 %1 / %2</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="214" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="245" />
             <source>AUTOSAR E2E protections from the database; the trace shows the CRC check of each frame:</source>
             <translation>数据库中的 AUTOSAR E2E 保护；跟踪中显示每一帧的 CRC 检查结果：</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="216" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="247" />
             <source>not checked</source>
             <translation>未检查</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="229" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="260" />
             <source>%1 ok, %2 MAC errors, %3 freshness errors, %4 sent</source>
             <translation>正常 %1，MAC 错误 %2，新鲜度错误 %3，已发送 %4</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="233" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="264" />
             <source>SecOC: %1 of %2 checked</source>
             <translation>SecOC：已校验 %1/%2</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="234" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="265" />
             <source>%1 failed</source>
             <translation>%1 个失败</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="237" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="268" />
             <source>AUTOSAR SecOC secured PDUs from the database; the trace shows the MAC and freshness check of each frame. Keys come from the Security Manager:</source>
             <translation>数据库中受 AUTOSAR SecOC 保护的 PDU；跟踪中显示每帧 MAC 与新鲜度的校验结果。密钥来自安全管理器：</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="239" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="270" />
             <source>key %1</source>
             <translation>密钥 %1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="247" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="278" />
             <source>Auto-scroll</source>
             <translation>自动滚动</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="257" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="287" />
+            <source>Colours…</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="289" />
+            <source>Colour rules: tint the rows matching a condition, e.g. UDS negative responses in red</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="295" />
             <source>Fade changes</source>
             <translation>淡出变化</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="261" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="299" />
             <source>Changed bytes glow and cool over a second, so you can watch which bytes are active</source>
             <translation>变化的字节会亮起并在一秒内淡出，以便您查看哪些字节处于活动状态</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="268" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="303" />
+            <source>Clear baseline</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="303" />
+            <source>Set baseline</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="306" />
+            <source>Identifiers first seen after the baseline get a NEW badge: set it, press the button in the car, see what is new</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="313" />
+            <source>Missing messages</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="317" />
+            <source>Show the cyclic messages of the database that were never seen, as missing</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="327" />
+            <source>⌖ %1</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="330" />
+            <source>The time cursor shared by the views; click to show it in the trace</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="342" />
             <source>● REC</source>
             <translation>● REC</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="283" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="357" />
             <source>%1 frames</source>
             <translation>%1 帧</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="545" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="630" />
+            <source>Alert: %1</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="646" />
+            <source>Show / hide signals</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="650" />
+            <source>Pin frame rate to the dashboard</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="655" />
+            <source>Pinned %1 to the dashboard</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="659" />
             <source>Copy selected rows	Ctrl+C</source>
             <translation>复制所选行	Ctrl+C</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="549" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="663" />
             <source>Select all	Ctrl+A</source>
             <translation>全选	Ctrl+A</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="559" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="673" />
             <source>Bookmark / remove bookmark	Ctrl+B</source>
             <translation>添加/移除书签	Ctrl+B</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="569" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="681" />
+            <source>Collapse all signals</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="691" />
             <source>Replay from here</source>
             <translation>从此处回放</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="573" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="695" />
             <source>Find…	Ctrl+F</source>
             <translation>查找…	Ctrl+F</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="602" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="724" />
             <source>Export trace</source>
             <translation>导出跟踪</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="615" />
+            <location filename="../../gui/qt/CanExplorer/ConnectionView.qml" line="737" />
             <source>Load signal database</source>
             <translation>加载信号数据库</translation>
         </message>
@@ -1251,64 +1564,265 @@ B：%3</translation>
     <context>
         <name>DashboardView</name>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="41" />
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="58" />
             <source>Received frames/s</source>
             <translation>接收帧/秒</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="50" />
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="67" />
             <source>Transmitted frames/s</source>
             <translation>发送帧/秒</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="59" />
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="76" />
             <source>Bus load</source>
             <translation>总线负载</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="60" />
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="77" />
             <source>bitrate unknown</source>
             <translation>比特率未知</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="68" />
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="85" />
             <source>Error frames</source>
             <translation>错误帧</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="69" />
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="86" />
             <source>bus %1</source>
             <translation>总线 %1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="81" />
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="94" />
+            <source>Dropped frames</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="95" />
+            <source>frames were lost: lower the load or the filters</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="96" />
+            <source>none lost</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="103" />
+            <source>%1 MB</source>
+            <translation>{'de': '%1 MB', 'fr': '%1 Mo', 'ja': '%1 MB', 'zh': '%1 MB'}</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="104" />
+            <source>Trace memory</source>
+            <translation>{'de': 'Trace-Speicher', 'fr': 'Mémoire de la trace', 'ja': 'トレースのメモリ', 'zh': '跟踪内存'}</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="106" />
+            <source>%1 rows · %2 compressed · %3 on disk</source>
+            <translation>{'de': '%1 Zeilen · %2 komprimiert · %3 auf der Festplatte', 'fr': '%1 lignes · %2 compressées · %3 sur le disque', 'ja': '%1 行 · 圧縮 %2 · ディスク %3', 'zh': '%1 行 · 压缩 %2 · 磁盘 %3'}</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="121" />
+            <source>Session</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="129" />
+            <source>Duration</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="131" />
+            <source>Frames</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="133" />
+            <source>Payload</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="135" />
+            <source>Peak frame rate</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="136" />
+            <source>%1 frames/s</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="144" />
+            <source>Database coverage</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="152" />
+            <source>Load a database to see which identifiers it knows</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="166" />
+            <source>of %1 identifiers known (%2)
+%3% of the frames</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="174" />
+            <source>Unknown (%1), most frames first:</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="191" />
+            <source>%1 frames — click to show it in the overview</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="203" />
+            <source>CAN FD</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="211" />
+            <source>Frames with BRS</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="217" />
+            <source>Data-phase load</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="219" />
+            <source>data bitrate unknown</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="228" />
+            <source>Pinned</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="233" />
+            <source>Pin…</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="237" />
+            <source>Pin a signal or an identifier as a gauge, a number or a sparkline</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="242" />
+            <source>Pin signals or identifiers here (Pin…, the pin of a top identifier, or a chart's menu in Signals)</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="282" />
+            <source>Gauge</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="283" />
+            <source>Number</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="284" />
+            <source>Sparkline</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="286" />
+            <source>Unpin</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="333" />
             <source>Bus activity (frames/s)</source>
             <translation>总线活动（帧/秒）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="92" />
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="344" />
             <source>Traffic breakdown</source>
             <translation>流量明细</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="100" />
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="352" />
             <source>frames</source>
             <translation>帧</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="106" />
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="358" />
             <source>Top identifiers</source>
             <translation>主要标识符</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="116" />
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="368" />
             <source>No frames yet</source>
             <translation>暂无帧</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="116" />
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="368" />
             <source>Connect to see the traffic</source>
             <translation>连接以查看流量</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="388" />
+            <source>Click to show %1 in the overview</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="436" />
+            <source>%1% bus</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="441" />
+            <source>Share of the bus time all frames took</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="460" />
+            <source>Pin its frame rate to the dashboard</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="473" />
+            <source>Pin to the dashboard</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="498" />
+            <source>Pin</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="501" />
+            <source>Signal</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="501" />
+            <source>Identifier (frame rate)</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="504" />
+            <source>Identifier</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="516" />
+            <source>e.g. 7E8 or 18FEF1FE</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/DashboardView.qml" line="519" />
+            <source>As</source>
+            <translation type="unfinished" />
         </message>
     </context>
     <context>
@@ -4166,6 +4680,19 @@ B：%3</translation>
         </message>
     </context>
     <context>
+        <name>FrameTable</name>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/FrameTable.qml" line="219" />
+            <source>Columns</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/FrameTable.qml" line="236" />
+            <source>Show all columns</source>
+            <translation type="unfinished" />
+        </message>
+    </context>
+    <context>
         <name>GatewaySecurityPanel</name>
         <message>
             <location filename="../../gui/qt/CanExplorer/GatewaySecurityPanel.qml" line="27" />
@@ -6304,162 +6831,152 @@ B：%3</translation>
             <translation>首选项</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="56" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="54" />
             <source>Theme</source>
             <translation>主题</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="65" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="63" />
             <source>Previewed at once; OK keeps it, Cancel goes back. System follows the light or dark mode of the operating system</source>
             <translation>立即预览；“确定”保留，“取消”还原。“系统”跟随操作系统的浅色或深色模式</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="73" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="71" />
             <source>In light mode</source>
             <translation>浅色模式下</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="83" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="81" />
             <source>The theme shown while the operating system is in light mode</source>
             <translation>操作系统处于浅色模式时显示的主题</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="87" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="85" />
             <source>In dark mode</source>
             <translation>深色模式下</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="97" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="95" />
             <source>The theme shown while the operating system is in dark mode</source>
             <translation>操作系统处于深色模式时显示的主题</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="100" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="98" />
             <source>Language</source>
             <translation>语言</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="104" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="102" />
             <source>System language</source>
             <translation>系统语言</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="109" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="107" />
             <source>Applies at once to the whole interface; texts without a translation stay in English</source>
             <translation>立即应用于整个界面；未翻译的文本保持英文</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="112" />
-            <source>Trace in memory (frames)</source>
-            <translation>内存中的跟踪（帧）</translation>
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="110" />
+            <source>Trace memory (MB)</source>
+            <translation>{'de': 'Trace-Speicher (MB)', 'fr': 'Mémoire de la trace (Mo)', 'ja': 'トレースのメモリ (MB)', 'zh': '跟踪内存 (MB)'}</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="121" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="120" />
+            <source>Per connection: the newest frames as they are, older ones compressed</source>
+            <translation>{'de': 'Je Verbindung: die neuesten Frames unverändert, ältere komprimiert', 'fr': 'Par connexion : les trames les plus récentes telles quelles, les plus anciennes compressées', 'ja': '接続ごと：最新のフレームはそのまま、古いフレームは圧縮', 'zh': '每个连接：最新的帧保持原样，较早的帧压缩保存'}</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="122" />
             <source>Trace history (frames)</source>
             <translation>跟踪历史（帧）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="130" />
-            <source>Frames kept in total; those beyond the memory limit go to temporary files on disk. 0: memory only.</source>
-            <translation>总共保留的帧；超出内存限制的帧写入磁盘临时文件。0：仅内存。</translation>
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="131" />
+            <source>Frames kept in total; those beyond the trace memory go to temporary files on disk. 0: memory only.</source>
+            <translation>{'de': 'Insgesamt behaltene Frames; was nicht in den Trace-Speicher passt, kommt in temporäre Dateien auf der Festplatte. 0: nur Speicher.', 'fr': 'Trames conservées au total ; celles qui dépassent la mémoire de la trace vont dans des fichiers temporaires sur le disque. 0 : mémoire seulement.', 'ja': '保持するフレームの合計。トレースのメモリを超えた分はディスク上の一時ファイルに保存します。0：メモリのみ。', 'zh': '总共保留的帧数；超出跟踪内存的部分写入磁盘上的临时文件。0：仅内存。'}</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="132" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="133" />
             <source>Trace history directory</source>
             <translation>跟踪历史目录</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="137" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="138" />
             <source>Where the temporary files go; a directory on disk, not in memory (often /tmp)</source>
             <translation>临时文件的存放位置；磁盘上的目录，而非内存（通常为 /tmp）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="139" />
-            <source>Trace storage</source>
-            <translation>跟踪存储方式</translation>
-        </message>
-        <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="143" />
-            <source>Compact (experimental)</source>
-            <translation>紧凑（实验性）</translation>
-        </message>
-        <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="145" />
-            <source>Keeps the frames in memory as compact columns: about a tenth of the memory, much faster filtering and shorter pauses on busy buses</source>
-            <translation>以紧凑的列形式在内存中保存帧：内存约为原来的十分之一，过滤快得多，繁忙总线上的停顿更短</translation>
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="141" />
+            <source>Frames go to disk only once the trace memory is full. Trace settings apply to connections opened afterwards.</source>
+            <translation>{'de': 'Frames kommen erst auf die Festplatte, wenn der Trace-Speicher voll ist. Trace-Einstellungen gelten für danach geöffnete Verbindungen.', 'fr': 'Les trames ne vont sur le disque qu’une fois la mémoire de la trace pleine. Les réglages de la trace s’appliquent aux connexions ouvertes ensuite.', 'ja': 'トレースのメモリがいっぱいになって初めてフレームをディスクに保存します。トレースの設定はその後に開く接続に適用されます。', 'zh': '只有跟踪内存用满后才会将帧写入磁盘。跟踪设置适用于之后打开的连接。'}</translation>
         </message>
         <message>
             <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="148" />
-            <source>About %1 GB of disk at most. Trace settings apply to connections opened afterwards.</source>
-            <translation>最多约占用 %1 GB 磁盘。跟踪设置适用于之后打开的连接。</translation>
-        </message>
-        <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="156" />
             <source>View refresh interval (ms)</source>
             <translation>视图刷新间隔（毫秒）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="166" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="158" />
             <source>GPS map</source>
             <translation>GPS 地图</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="169" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="161" />
             <source>Show map tiles</source>
             <translation>显示地图瓦片</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="171" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="163" />
             <source>Download map tiles for the GPS track in Video &amp; map. The tile server sees the map area shown.</source>
             <translation>为视频 &amp; 地图中的 GPS 轨迹下载地图瓦片。瓦片服务器会看到所显示的地图区域。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="173" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="165" />
             <source>Map tile URL</source>
             <translation>地图瓦片 URL</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="180" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="172" />
             <source>A tile server's URL with {z}, {x} and {y}; follow its usage policy</source>
             <translation>包含 {z}、{x} 和 {y} 的瓦片服务器 URL；请遵守其使用政策</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="183" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="175" />
             <source>Default</source>
             <translation>默认</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="188" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="180" />
             <source>Updates</source>
             <translation>更新</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="191" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="183" />
             <source>Check at start</source>
             <translation>启动时检查</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="195" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="187" />
             <source>Look for new releases on GitHub each time CANExplorer starts</source>
             <translation>每次 CANExplorer 启动时在 GitHub 上检查新版本</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="198" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="190" />
             <source>Pre-releases</source>
             <translation>预发布版</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="202" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="194" />
             <source>Also offer release candidates and other pre-releases</source>
             <translation>同时提供候选发布版和其他预发布版</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="205" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="197" />
             <source>Check now</source>
             <translation>立即检查</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="214" />
+            <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="206" />
             <source>Clear recent connections and files</source>
             <translation>清除最近的连接和文件</translation>
         </message>
@@ -9394,122 +9911,297 @@ EEFF0011:55667788
             <translation>搜索信号</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="68" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="60" />
+            <source>Math channels</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="62" />
+            <source>Add…</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="101" />
             <source>Live window</source>
             <translation>实时窗口</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="73" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="106" />
             <source>%1 s</source>
             <translation>%1 s</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="77" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="110" />
             <source>● Live</source>
             <translation>● 实时</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="77" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="110" />
             <source>Live</source>
             <translation>实时</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="80" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="113" />
             <source>Follow the newest values (double click a chart)</source>
             <translation>跟随最新值（双击图表）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="84" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="117" />
             <source>Fit all</source>
             <translation>适应全部</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="87" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="120" />
             <source>Show everything recorded for the plotted signals</source>
             <translation>显示所绘信号的全部记录内容</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="99" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="132" />
             <source>Clear cursors</source>
             <translation>清除游标</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="104" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="137" />
+            <source>● Overlay</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="137" />
+            <source>Overlay log…</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="141" />
+            <source>Draw the plotted signals of a recorded log over the live data, aligned on a trigger</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="145" />
+            <source>Align again</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="146" />
+            <source>Load another log…</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="147" />
+            <source>Remove the overlay</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="151" />
             <source>Export CSV…</source>
             <translation>导出 CSV…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="129" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="184" />
             <source>No signals selected</source>
             <translation>未选择信号</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="183" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="238" />
             <source>Show in its own chart</source>
             <translation>在单独图表中显示</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="191" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="246" />
             <source>Move to chart %1 (%2)</source>
             <translation>移动到图表 %1 (%2)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="202" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="257" />
+            <source>Limits and alarm…</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="261" />
+            <source>Pin to the dashboard</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="263" />
+            <source>Pinned %1 to the dashboard</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="267" />
             <source>Stop plotting</source>
             <translation>停止绘图</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="211" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="276" />
+            <source>X–Y</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="280" />
+            <source>Plot the other signals against the first one (e.g. torque against speed)</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="284" />
             <source>Separate scales</source>
             <translation>独立刻度</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="281" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="359" />
             <source>Click a chart to set cursor C1, Shift+click or right click for C2; wheel zooms, dragging pans</source>
             <translation>点击图表设置游标 C1，Shift+点击或右键设置 C2；滚轮缩放，拖动平移</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="295" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="373" />
             <source>Signal</source>
             <translation>信号</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="295" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="373" />
             <source>Δ (C2 − C1)</source>
             <translation>Δ (C2 − C1)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="296" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="374" />
             <source>Min (C1–C2)</source>
             <translation>Min (C1–C2)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="296" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="374" />
             <source>Min (visible)</source>
             <translation>最小（可见）</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="297" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="375" />
             <source>Max</source>
             <translation>最大</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="297" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="375" />
             <source>Mean</source>
             <translation>均值</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="297" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="375" />
             <source>Values</source>
             <translation>值</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="338" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="375" />
+            <source>Limits</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="394" />
+            <source>⚠ outside</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="395" />
+            <source>%1× outside</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="420" />
+            <source>Math channel</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="442" />
+            <source>Name</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="443" />
+            <source>e.g. speed_kmh</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="444" />
+            <source>Expression</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="445" />
+            <source>e.g. EngineData.EngineSpeed * 0.12</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="446" />
+            <source>Unit</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="450" />
+            <source>Signals as Message.Signal, or sig("1A0[16|8@1+]") for bit fields; other math channels by name. + − * / ** and comparisons; abs, sqrt, exp, log, sin, cos, min(a, b), max(a, b), clip(x, low, high), where(condition, a, b); der(x) derivative per second, integ(x) integral, lowpass(x, seconds), avg(x, samples).</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="472" />
+            <source>Limits of %1</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="497" />
+            <source>Low</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="498" />
+            <source>none</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="499" />
+            <source>High</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="504" />
+            <source>Use the database range (%1 … %2)</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="511" />
+            <source>No limits</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="525" />
+            <source>Overlay a recorded log</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="537" />
+            <source>Log file</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="541" />
+            <source>Browse…</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="545" />
+            <source>Trigger (optional), e.g. 7E8 data[1] == 0x50 or EngineData.EngineSpeed &gt; 3000</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="549" />
+            <source>The log's first frame matching the trigger is placed on the newest matching frame of the live trace; without a trigger, or before it happened live, the log starts at the start of the session. Align again from the Overlay menu once the trigger happened.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="562" />
+            <source>Log file to overlay</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="570" />
             <source>Export plotted signals</source>
             <translation>导出所绘信号</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="340" />
+            <location filename="../../gui/qt/CanExplorer/SignalsView.qml" line="572" />
             <source>CSV files (*.csv)</source>
             <translation>CSV 文件 (*.csv)</translation>
         </message>
@@ -10094,120 +10786,130 @@ EEFF0011:55667788
     <context>
         <name>TimeFormatBox</name>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TimeFormatBox.qml" line="16" />
+            <location filename="../../gui/qt/CanExplorer/TimeFormatBox.qml" line="17" />
             <source>Relative time</source>
             <translation>相对时间</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TimeFormatBox.qml" line="17" />
+            <location filename="../../gui/qt/CanExplorer/TimeFormatBox.qml" line="18" />
             <source>Delta time</source>
             <translation>差值时间</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TimeFormatBox.qml" line="18" />
+            <location filename="../../gui/qt/CanExplorer/TimeFormatBox.qml" line="19" />
+            <source>Δ same identifier</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/TimeFormatBox.qml" line="20" />
+            <source>Δ to bookmark</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/TimeFormatBox.qml" line="21" />
             <source>Absolute time</source>
             <translation>绝对时间</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TimeFormatBox.qml" line="19" />
+            <location filename="../../gui/qt/CanExplorer/TimeFormatBox.qml" line="22" />
             <source>Unix time</source>
             <translation>Unix 时间</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TimeFormatBox.qml" line="25" />
-            <source>Time column: seconds since the start (relative), since the previous row (delta), the time of day (absolute) or seconds since 1970 (Unix)</source>
-            <translation>时间列：自开始的秒数（相对）、自上一行的秒数（差值）、当天时间（绝对）或自 1970 年的秒数（Unix）</translation>
+            <location filename="../../gui/qt/CanExplorer/TimeFormatBox.qml" line="28" />
+            <source>Time column: seconds since the start (relative), since the previous row (delta), since the previous frame of the same identifier, since the nearest bookmark above (bookmark a request to measure the response time), the time of day (absolute) or seconds since 1970 (Unix)</source>
+            <translation type="unfinished" />
         </message>
     </context>
     <context>
         <name>TopBar</name>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="82" />
+            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="92" />
             <source>Show sidebar (Ctrl+\)</source>
             <translation>显示侧边栏 (Ctrl+\)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="82" />
+            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="92" />
             <source>Hide sidebar (Ctrl+\)</source>
             <translation>隐藏侧边栏 (Ctrl+\)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="87" />
+            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="97" />
             <source>Welcome</source>
             <translation>欢迎</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="117" />
+            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="127" />
             <source>Filter: 100-1FF !123 ext rx fd</source>
             <translation>过滤器：100-1FF !123 ext rx fd</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="140" />
+            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="150" />
             <source>Stop</source>
             <translation>停止</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="140" />
+            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="150" />
             <source>Disconnect</source>
             <translation>断开连接</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="141" />
+            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="151" />
             <source>Replay</source>
             <translation>回放</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="141" />
+            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="151" />
             <source>Connect</source>
             <translation>连接</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="152" />
+            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="162" />
             <source>⬆ Update %1</source>
             <translation>⬆ 更新 %1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="155" />
+            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="165" />
             <source>CANExplorer %1 is available</source>
             <translation>CANExplorer %1 可用</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="164" />
+            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="174" />
             <source>Help for this view (F1)</source>
             <translation>此视图的帮助 (F1)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="174" />
+            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="184" />
             <source>Notifications</source>
             <translation>通知</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="213" />
+            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="223" />
             <source>Clear</source>
             <translation>清除</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="221" />
+            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="231" />
             <source>No notifications</source>
             <translation>无通知</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="271" />
+            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="281" />
             <source>Minimize</source>
             <translation>最小化</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="277" />
+            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="287" />
             <source>Restore</source>
             <translation>还原</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="277" />
+            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="287" />
             <source>Maximize</source>
             <translation>最大化</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="284" />
+            <location filename="../../gui/qt/CanExplorer/TopBar.qml" line="294" />
             <source>Close</source>
             <translation>关闭</translation>
         </message>
@@ -12079,47 +12781,52 @@ EEFF0011:55667788
             <translation>%1 个错误帧</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="506" />
+            <location filename="../../gui/qt/main_window.qml" line="504" />
+            <source>%1 frames lost</source>
+            <translation>丢失 %1 个帧</translation>
+        </message>
+        <message>
+            <location filename="../../gui/qt/main_window.qml" line="508" />
             <source>DB: %1</source>
             <translation>数据库：%1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="508" />
+            <location filename="../../gui/qt/main_window.qml" line="510" />
             <source>● recording to %1</source>
             <translation>● 正在录制到 %1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="561" />
+            <location filename="../../gui/qt/main_window.qml" line="563" />
             <source>Drag to resize, double-click to reset</source>
             <translation>拖动以调整大小，双击以重置</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="674" />
+            <location filename="../../gui/qt/main_window.qml" line="676" />
             <source>Detecting the CAN channels for the system report…</source>
             <translation>正在为系统报告检测 CAN 通道…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="681" />
+            <location filename="../../gui/qt/main_window.qml" line="683" />
             <source>System report copied to the clipboard: paste it into your bug report</source>
             <translation>系统报告已复制到剪贴板：请将其粘贴到您的错误报告中</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="751" />
+            <location filename="../../gui/qt/main_window.qml" line="753" />
             <source>Unsaved database changes</source>
             <translation>未保存的数据库更改</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="759" />
+            <location filename="../../gui/qt/main_window.qml" line="761" />
             <source>Save the changes to %1 before quitting?</source>
             <translation>退出前保存对 %1 的更改吗？</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="763" />
+            <location filename="../../gui/qt/main_window.qml" line="765" />
             <source>Use "Save as" in the database editor first</source>
             <translation>请先在数据库编辑器中使用"另存为"</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="819" />
+            <location filename="../../gui/qt/main_window.qml" line="821" />
             <source>CANExplorer %1 is available: ⋮ → Check for Updates…</source>
             <translation>CANExplorer %1 可用：⋮ → 检查更新…</translation>
         </message>

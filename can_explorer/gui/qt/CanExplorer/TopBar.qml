@@ -22,6 +22,16 @@ Rectangle {
 
     onConnectionChanged: filterField.text = connection ? connection.filter_text : ""
 
+    // The filter set elsewhere (e.g. a click on a dashboard identifier) shows in the field
+    Connections {
+        target: root.connection
+        ignoreUnknownSignals: true
+        function onFilter_changed() {
+            if (!filterField.activeFocus && root.connection)
+                filterField.text = root.connection.filter_text
+        }
+    }
+
     // The window has no title bar: the top bar moves it, and a double click maximizes or restores it
     DragHandler {
         target: null

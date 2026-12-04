@@ -26,7 +26,7 @@ import asyncio
 from dataclasses import dataclass, field
 from typing import Awaitable, Callable, List, Optional, Sequence, Set, Union
 
-from can_explorer.core import audit
+from can_explorer.core.security import audit
 from can_explorer.core.reverse.gateway_security import (
     SID_TESTER_PRESENT,
     BruteForcePlan,

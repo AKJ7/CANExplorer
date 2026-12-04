@@ -4,10 +4,10 @@ import uuid
 import pytest
 from PyQt6.QtCore import QUrl
 
-from can_explorer.core.session import BusSession
-from can_explorer.core.sources import BusConfig, LiveSource
+from can_explorer.core.bus.session import BusSession
+from can_explorer.core.bus.sources import BusConfig, LiveSource
 from can_explorer.gui.connection_manager import ConnectionManager
-from tests.unit.core.test_tp20 import GROUP_1, FakeModule
+from tests.unit.core.diagnostics.test_tp20 import GROUP_1, FakeModule
 from tests.unit.gui.test_main_window import window  # noqa: F401 (fixture)
 from tests.unit.waiting import wait_until
 

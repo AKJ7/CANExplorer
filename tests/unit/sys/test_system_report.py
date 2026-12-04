@@ -3,7 +3,7 @@ import datetime
 import can
 
 from can_explorer.build_info import build_info
-from can_explorer.core.channel_detection import ERROR, FOUND, BackendProbe
+from can_explorer.core.interfaces.channel_detection import ERROR, FOUND, BackendProbe
 from can_explorer.sys.crash_log import PREVIOUS_CRASH_LOG
 from can_explorer.sys.system_report import application_header, system_report
 

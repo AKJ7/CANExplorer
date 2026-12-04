@@ -5,11 +5,17 @@ stack like a real adapter: frames come from a separate process (can-utils `cange
 by a separate process (`candump`, kernel timestamps).
 
 1. Receive: a BusSession on each channel while `cangen` sends at increasing rates. Reports the rate actually sent,
-   the frames the session lost, the CPU this process used (100 % = one core) and the longest garbage collection
-   pause (a pause longer than the kernel's socket buffer can bridge loses frames).
+   the frames the session lost (and how many of them the kernel dropped because its socket buffer was full), the
+   CPU this process used (100 % = one core), the longest garbage collection pause (a pause longer than the
+   kernel's socket buffer can bridge loses frames) and the event-loop lag: how late a 2 ms timer on the event loop
+   fires at the 99th percentile and at worst. The event loop is the GUI thread in the application, so the lag is
+   how long the GUI would freeze.
 2. Transmit timing: a 10 ms periodic frame sent by the session, with software timing (the asyncio loop, as the
    Transmit panel does by default) and with the kernel's broadcast manager (hardware=True), on an idle bus and while
    the session receives background traffic. Reports the measured period, its jitter and late frames.
+3. Reply latency: `cangen` sends a request frame every 20 ms; a message listener of the session answers each with
+   one frame (as an ISO-TP client answers a first frame with a flow control). `candump` timestamps both in the
+   kernel; reports the time from request to answer, idle and under background traffic.
 
 vcan has no bitrate and no arbitration, so this measures CANExplorer's software ceiling, not an adapter's limits.
 
@@ -23,7 +29,7 @@ Usage:
     uv run python tools/benchmark_socketcan.py                       # both benchmarks on vcan0
     uv run python tools/benchmark_socketcan.py --only receive --decoder j1939 --dbc tests/data/example.dbc
     uv run python tools/benchmark_socketcan.py --channels vcan0,vcan1 --json results.json
-    uv run python tools/benchmark_socketcan.py --only receive --store columns    # the columnar trace store
+    uv run python tools/benchmark_socketcan.py --only receive --store objects    # one object per frame in the trace
 
 Without root, a private network namespace works too (the vcan module must be loaded):
 
@@ -47,15 +53,15 @@ import time
 from dataclasses import asdict, dataclass, field
 from itertools import pairwise
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 import can
 
-from can_explorer.core.decoding import DbcDecoder, FrameDecoder
+from can_explorer.core.databases.decoding import DbcDecoder, FrameDecoder
 from can_explorer.core.protocols import create_protocol_decoder
-from can_explorer.core.gc_control import capture_gc
-from can_explorer.core.session import BusSession
-from can_explorer.core.sources import BusConfig, LiveSource
+from can_explorer.core.bus.gc_control import capture_gc
+from can_explorer.core.bus.session import BusSession
+from can_explorer.core.bus.sources import BusConfig, LiveSource
 
 DEFAULT_RATES = [
     1_000,
@@ -71,6 +77,10 @@ FLOOD_FRAMES = 200_000  # Frames of the as-fast-as-possible step
 PERIOD = 0.010  # Transmit timing: 10 ms
 TX_ID = 0x7E5  # Identifier of the timed frame; background traffic avoids it
 BACKGROUND_RATE = 5_000  # Frames per second of the background traffic during the transmit benchmark
+REQUEST_ID, REPLY_ID = 0x7E8, 0x7E0  # Reply latency: the request cangen sends and the session's answer
+REQUEST_GAP_MS = 20
+LATENCY_BACKGROUND = (0, 5_000, 20_000)  # Frames per second of background traffic during the latency runs
+LAG_TICK = 0.002  # Seconds: the event-loop lag probe's timer
 CANDUMP_LINE = re.compile(r'^\((\d+\.\d+)\)\s+\S+\s+([0-9A-Fa-f]+)#')
 
 
@@ -118,12 +128,21 @@ def cangen(channel: str, rate: int, count: int, extended: bool, background: bool
     return subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 
 
-COLUMNAR_TRACE = False  # --store columns: sessions keep their trace in numpy columns (core/trace_columns.py)
+COLUMNAR_TRACE = True  # --store objects: sessions keep one object per frame instead (core/trace/trace_store.py)
+TRACE_MEMORY_MB = 0  # --trace-memory: sessions keep their trace like the application (rows, then compressed)
 
 
 async def open_session(channel: str, decoder: FrameDecoder) -> BusSession:
     config = BusConfig(interface='socketcan', channel=channel)
-    session = BusSession(LiveSource(config), decoder, buffer_size=100_000, columnar_trace=COLUMNAR_TRACE)
+    if TRACE_MEMORY_MB and COLUMNAR_TRACE:
+        from can_explorer.core.trace.trace_columns import UNLIMITED, split_budget
+
+        rows, compressed = split_budget(TRACE_MEMORY_MB * 1024 * 1024)
+        session = BusSession(
+            LiveSource(config), decoder, buffer_size=rows, history_size=UNLIMITED, memory_budget=compressed, disk=False
+        )
+    else:
+        session = BusSession(LiveSource(config), decoder, buffer_size=100_000, columnar_trace=COLUMNAR_TRACE)
     session.start()
     deadline = time.monotonic() + 5
     while not session.is_open:
@@ -171,6 +190,33 @@ class GcPauses:
         return max(self.pauses_ms, default=0.0)
 
 
+class LoopLag:
+    """Measures how late a short timer fires on the event loop: the time the loop (in the application: the GUI
+    thread) is busy with other work at a stretch."""
+
+    def __init__(self):
+        self.lags_ms: List[float] = []
+        self._task: Optional[asyncio.Task] = None
+
+    async def _run(self) -> None:
+        loop = asyncio.get_running_loop()
+        while True:
+            expected = loop.time() + LAG_TICK
+            await asyncio.sleep(LAG_TICK)
+            self.lags_ms.append(max(0.0, (loop.time() - expected) * 1000))
+
+    def __enter__(self) -> 'LoopLag':
+        self._task = asyncio.get_running_loop().create_task(self._run())
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self._task.cancel()
+
+    def percentile(self, fraction: float) -> float:
+        lags = sorted(self.lags_ms)
+        return lags[min(len(lags) - 1, int(fraction * len(lags)))] if lags else 0.0
+
+
 # 1. Receive
 
 
@@ -183,13 +229,17 @@ class ReceiveStep:
     lost_percent: float  # Over all channels
     cpu_percent: float  # Of this process; 100 % = one core
     longest_gc_ms: float  # Longest garbage collection pause during the step
+    kernel_dropped: Optional[int] = None  # Of the lost frames, dropped by the kernel (socket buffer full)
+    receive_buffer: Optional[int] = None  # Bytes the kernel granted the session's socket
+    loop_lag_p99_ms: float = 0.0  # How late a 2 ms event-loop timer fired: 99th percentile ...
+    loop_lag_max_ms: float = 0.0  # ... and at worst
 
 
 async def receive_step(channels, decoder_factory, rate, duration, extended) -> ReceiveStep:
     count = FLOOD_FRAMES if rate == 0 else max(1, int(rate * duration))
     sessions = [await open_session(channel, decoder_factory()) for channel in channels]
     try:
-        with GcPauses() as gc_pauses:
+        with GcPauses() as gc_pauses, LoopLag() as loop_lag:
             cpu_start, wall_start = time.process_time(), time.perf_counter()
             generators = [cangen(channel, rate, count, extended) for channel in channels]
             while any(generator.poll() is None for generator in generators):
@@ -202,6 +252,8 @@ async def receive_step(channels, decoder_factory, rate, duration, extended) -> R
             cpu = time.process_time() - cpu_start
             wall = time.perf_counter() - wall_start
             received = [session.trace.total for session in sessions]
+            drops = [session.dropped_frames for session in sessions]
+            buffers = [getattr(session.source, 'receive_buffer', None) for session in sessions]
     finally:
         for session in sessions:
             session.stop()
@@ -214,6 +266,10 @@ async def receive_step(channels, decoder_factory, rate, duration, extended) -> R
         lost_percent=100 * (total_sent - sum(received)) / total_sent,
         cpu_percent=100 * cpu / wall,
         longest_gc_ms=gc_pauses.longest_ms,
+        kernel_dropped=None if None in drops else sum(drops),
+        receive_buffer=buffers[0],
+        loop_lag_p99_ms=loop_lag.percentile(0.99),
+        loop_lag_max_ms=max(loop_lag.lags_ms, default=0.0),
     )
 
 
@@ -282,6 +338,92 @@ async def timing_run(channel, decoder_factory, duration, hardware, background) -
     return interval_stats(timestamps, 'hardware' if hardware else 'software', background)
 
 
+# 3. Reply latency
+
+
+@dataclass
+class LatencyResult:
+    background_fps: int
+    requests: int
+    answered: int
+    p50_ms: float
+    p99_ms: float
+    max_ms: float
+
+
+def pair_latencies(events: List[Tuple[float, int]]) -> Tuple[int, List[float]]:
+    """(requests, latencies in ms) from (kernel time, identifier) events: each answer pairs with the request
+    before it."""
+    requests, latencies, pending = 0, [], None
+    for timestamp, identifier in events:
+        if identifier == REQUEST_ID:
+            requests += 1
+            pending = timestamp
+        elif identifier == REPLY_ID and pending is not None:
+            latencies.append((timestamp - pending) * 1000)
+            pending = None
+    return requests, latencies
+
+
+async def latency_run(channel, decoder_factory, duration, background) -> LatencyResult:
+    observer = subprocess.Popen(
+        ['candump', '-L', f'{channel},{REQUEST_ID:03X}:7FF,{REPLY_ID:03X}:7FF'],
+        stdout=subprocess.PIPE,
+        text=True,
+        bufsize=1,
+    )
+    session = await open_session(channel, decoder_factory())
+    reply = can.Message(arbitration_id=REPLY_ID, data=bytes([0x30, 0, 0, 0, 0, 0, 0, 0]), is_extended_id=False)
+
+    def answer(msg: can.Message) -> None:
+        if msg.arbitration_id == REQUEST_ID and not msg.is_extended_id:  # python-can marks vcan frames as TX
+            session.send(can.Message(arbitration_id=reply.arbitration_id, data=reply.data, is_extended_id=False))
+
+    add_listener(session, answer, [REQUEST_ID])
+    load = None
+    count = int(duration * 1000 / REQUEST_GAP_MS)
+    try:
+        await asyncio.sleep(0.3)  # Let candump open its socket
+        if background:
+            load = cangen(channel, background, int(background * (duration + 2)), False, background=True)
+        requests = subprocess.Popen(
+            ['cangen', channel, '-I', f'{REQUEST_ID:03X}', '-L', '8', '-D', '1000000000000000', '-n', str(count)]
+            + ['-g', str(REQUEST_GAP_MS)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+        )
+        while requests.poll() is None:
+            await asyncio.sleep(0.05)
+        await asyncio.sleep(0.2)
+    finally:
+        if load is not None:
+            load.terminate()
+            load.wait()
+        session.stop()
+        observer.terminate()
+    output, _ = observer.communicate()
+    events = []
+    for line in output.splitlines():
+        match = CANDUMP_LINE.match(line)
+        if match:
+            events.append((float(match.group(1)), int(match.group(2), 16)))
+    sent, latencies = pair_latencies(events)
+    latencies.sort()
+
+    def at(fraction: float) -> float:
+        return latencies[min(len(latencies) - 1, int(fraction * len(latencies)))] if latencies else math.nan
+
+    return LatencyResult(background, sent, len(latencies), at(0.5), at(0.99), latencies[-1] if latencies else math.nan)
+
+
+def add_listener(session: BusSession, callback, identifiers: List[int]) -> None:
+    """A message listener for these identifiers only, where the session supports filtered listeners."""
+    try:
+        session.add_message_listener(callback, ids=identifiers)
+    except TypeError:  # Before listeners took identifier filters
+        session.add_message_listener(callback)
+
+
 # Report
 
 
@@ -291,6 +433,7 @@ class Results:
     settings: dict = field(default_factory=dict)
     receive: List[ReceiveStep] = field(default_factory=list)
     timing: List[TimingResult] = field(default_factory=list)
+    latency: List[LatencyResult] = field(default_factory=list)
 
 
 def machine_info() -> dict:
@@ -308,12 +451,20 @@ def machine_info() -> dict:
 
 def print_receive(steps: List[ReceiveStep], channels: List[str]) -> None:
     print(f'\n1. Receive ({", ".join(channels)}; per channel)')
-    print(f'   {"target fps":>11} {"sent fps":>10} {"frames":>9} {"lost":>8} {"CPU":>6} {"longest GC":>11}')
+    buffer = steps[0].receive_buffer if steps else None
+    if buffer:
+        print(f'   Socket receive buffer granted by the kernel: {buffer:,} bytes')
+    print(
+        f'   {"target fps":>11} {"sent fps":>10} {"frames":>9} {"lost":>8} {"by kernel":>10} {"CPU":>6} '
+        f'{"longest GC":>11} {"loop lag p99":>13} {"max":>9}'
+    )
     for step in steps:
         target = f'{step.target_fps:,}' if step.target_fps else 'max'
+        kernel = '?' if step.kernel_dropped is None else f'{step.kernel_dropped:,}'
         print(
-            f'   {target:>11} {step.sent_fps:>10,.0f} {step.sent:>9,} {step.lost_percent:>7.2f}% '
-            f'{step.cpu_percent:>5.0f}% {step.longest_gc_ms:>8.1f} ms'
+            f'   {target:>11} {step.sent_fps:>10,.0f} {step.sent:>9,} {step.lost_percent:>7.2f}% {kernel:>10} '
+            f'{step.cpu_percent:>5.0f}% {step.longest_gc_ms:>8.1f} ms {step.loop_lag_p99_ms:>10.1f} ms '
+            f'{step.loop_lag_max_ms:>6.1f} ms'
         )
 
 
@@ -331,6 +482,17 @@ def print_timing(results: List[TimingResult]) -> None:
         )
 
 
+def print_latency(results: List[LatencyResult]) -> None:
+    print(f'\n3. Reply latency (request every {REQUEST_GAP_MS} ms, answered by a message listener; candump)')
+    print(f'   {"background":>10} {"requests":>9} {"answered":>9} {"p50":>8} {"p99":>8} {"max":>8}')
+    for r in results:
+        background = f'{r.background_fps:,} fps' if r.background_fps else 'idle'
+        print(
+            f'   {background:>10} {r.requests:>9} {r.answered:>9} {r.p50_ms:>6.2f}ms {r.p99_ms:>6.2f}ms '
+            f'{r.max_ms:>6.2f}ms'
+        )
+
+
 async def run(args) -> Results:
     channels = [channel.strip() for channel in args.channels.split(',') if channel.strip()]
     check_environment(channels)
@@ -339,14 +501,18 @@ async def run(args) -> Results:
         machine=machine_info(),
         settings={'channels': channels, 'decoder': args.decoder, 'dbc': str(dbc) if dbc else None, 'store': args.store},
     )
-    global COLUMNAR_TRACE
+    global COLUMNAR_TRACE, TRACE_MEMORY_MB
     COLUMNAR_TRACE = args.store == 'columns'
+    TRACE_MEMORY_MB = args.trace_memory
+    results.settings['trace_memory_mb'] = TRACE_MEMORY_MB
     if args.no_gc_control:
         capture_gc.enabled = False
     results.settings['gc_control'] = capture_gc.enabled
     print(f'Machine: {results.machine["cpu"]} ({results.machine["cores"]} cores), kernel {results.machine["kernel"]}')
     print(f'Decoder: {args.decoder}' + (f' + DBC {dbc.name}' if dbc else '') + f', trace store: {args.store}')
-    print(f'Full collections deferred while capturing (core/gc_control.py): {"yes" if capture_gc.enabled else "no"}')
+    print(
+        f'Full collections deferred while capturing (core/bus/gc_control.py): {"yes" if capture_gc.enabled else "no"}'
+    )
 
     def decoder_factory():
         return make_decoder(args.decoder, dbc)
@@ -364,13 +530,17 @@ async def run(args) -> Results:
                 result = await timing_run(channels[0], decoder_factory, args.timing_duration, hardware, background)
                 results.timing.append(result)
         print_timing(results.timing)
+    if args.only in (None, 'latency'):
+        for background in LATENCY_BACKGROUND:
+            results.latency.append(await latency_run(channels[0], decoder_factory, args.timing_duration, background))
+        print_latency(results.latency)
     return results
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('--channels', default='vcan0', help='Comma-separated vcan interfaces (default vcan0)')
-    parser.add_argument('--only', choices=('receive', 'timing'), help='Run one benchmark only')
+    parser.add_argument('--only', choices=('receive', 'timing', 'latency'), help='Run one benchmark only')
     parser.add_argument('--rates', help='Receive rates in frames/s per channel, 0 = max (default 1k..200k,max)')
     parser.add_argument('--duration', type=float, default=3.0, help='Seconds per receive step (default 3)')
     parser.add_argument('--timing-duration', type=float, default=10.0, help='Seconds per timing run (default 10)')
@@ -378,12 +548,19 @@ def main() -> None:
     parser.add_argument('--dbc', help='Also decode with this database')
     parser.add_argument('--extended', action='store_true', help='Send 29-bit identifiers (e.g. for J1939)')
     parser.add_argument(
-        '--store', choices=('objects', 'columns'), default='objects', help='Trace store (default objects)'
+        '--store', choices=('objects', 'columns'), default='columns', help='Trace store (default columns)'
     )
     parser.add_argument(
         '--no-gc-control',
         action='store_true',
         help='Leave full garbage collections automatic while capturing (as on Python 3.14, where they cannot be deferred)',
+    )
+    parser.add_argument(
+        '--trace-memory',
+        type=int,
+        default=0,
+        help='Keep the trace like the application with this memory in MB: rows, then compressed (default: a ring of '
+        '100 000 rows)',
     )
     parser.add_argument('--json', help='Also write the results to this JSON file')
     args = parser.parse_args()

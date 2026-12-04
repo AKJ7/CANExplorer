@@ -140,9 +140,9 @@ on the frames:
 ```python
 import can
 
-from can_explorer.core.conditions import condition_matcher
-from can_explorer.core.decoding import DbcDecoder
-from can_explorer.core.filters import MessageFilter
+from can_explorer.core.trace.conditions import condition_matcher
+from can_explorer.core.databases.decoding import DbcDecoder
+from can_explorer.core.trace.filters import MessageFilter
 
 database = DbcDecoder('vehicle.dbc')
 engine_frames = MessageFilter.parse('100-1FF !123')  # The display filter syntax

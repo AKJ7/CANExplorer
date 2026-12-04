@@ -4,11 +4,11 @@ from typing import Any, Awaitable, Callable, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.diagnostic_description import DiagnosticDescription
-from can_explorer.core.frames import format_hex, parse_can_id, parse_hex_bytes
-from can_explorer.core.isotp_client import IsoTpClient, format_isotp_address, parse_isotp_address
-from can_explorer.core.lin_tp import LinTpClient
-from can_explorer.core.uds import (
+from can_explorer.core.diagnostics.diagnostic_description import DiagnosticDescription
+from can_explorer.core.bus.frames import format_hex, parse_can_id, parse_hex_bytes
+from can_explorer.core.diagnostics.isotp_client import IsoTpClient, format_isotp_address, parse_isotp_address
+from can_explorer.core.lin.lin_tp import LinTpClient
+from can_explorer.core.diagnostics.uds import (
     DATA_IDENTIFIERS,
     RESET_TYPES,
     ROUTINE_CONTROL_TYPES,
@@ -23,10 +23,11 @@ from can_explorer.core.uds import (
     format_did_value,
     load_key_source,
 )
-from can_explorer.core import audit, keystore, uds_auth, uds_dtc, uds_functional, uds_periodic, uds_secured
-from can_explorer.core.uds_shared import SharedIsoTp
-from can_explorer.core.uds_auth import UdsAuthenticationError
-from can_explorer.core.uds_security_test import SecurityTestError
+from can_explorer.core.security import audit, keystore
+from can_explorer.core.diagnostics import uds_auth, uds_dtc, uds_functional, uds_periodic, uds_secured
+from can_explorer.core.diagnostics.uds_shared import SharedIsoTp
+from can_explorer.core.diagnostics.uds_auth import UdsAuthenticationError
+from can_explorer.core.security.uds_security_test import SecurityTestError
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)

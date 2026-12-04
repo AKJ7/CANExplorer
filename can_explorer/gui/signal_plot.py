@@ -7,11 +7,16 @@ from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
 from PyQt6.QtQml import qmlRegisterType
 from PyQt6.QtQuick import QQuickPaintedItem
 
+from can_explorer.core.analysis.signal_analysis import limit_violations, state_segments, xy_pairs
+
 MARGIN_LEFT = 70
 MARGIN_RIGHT = 12
 MARGIN_TOP = 8
 MARGIN_BOTTOM = 20
 TIME_TICKS = 6
+MAX_STEPS = 4  # Value-table signals are drawn as exact steps up to this many points per pixel column
+MAX_LABEL_TICKS = 12  # Value-table names on the value axis, at most
+MAX_XY_POINTS = 20_000  # Points drawn of an X–Y chart; more are thinned out evenly
 
 
 def _format(value: float) -> str:
@@ -53,6 +58,10 @@ class SignalPlot(QQuickPaintedItem):
     Signals share one value scale, or with `separate_scales` each is scaled to its own range (the axis then shows
     the first signal's). Series are reduced to at most two points (min and max) per pixel column, so drawing cost
     does not grow with the number of samples. Cursors of the view are drawn as vertical lines.
+
+    Signals with a value table are drawn as steps with the names of their values; limit lines are dashed, with the
+    spans outside them shaded; the overlay of a recorded log is drawn dashed in the signal's colour. With `xy` the
+    chart shows its other signals against its first one instead of over time.
     """
 
     view_changed = pyqtSignal()
@@ -68,6 +77,8 @@ class SignalPlot(QQuickPaintedItem):
         self._text_color = QColor('#dddddd')
         self._grid_color = QColor('#555555')
         self._cursor_color = QColor('#f39c12')
+        self._alarm_color = QColor('#e74c3c')
+        self._xy = False
         self.setAntialiasing(True)
 
     def _set(self, attribute: str, value, signal) -> None:
@@ -140,6 +151,22 @@ class SignalPlot(QQuickPaintedItem):
     def cursor_color(self, color: QColor):
         self._set('_cursor_color', QColor(color), self.style_changed)
 
+    @pyqtProperty(QColor, notify=style_changed)
+    def alarm_color(self) -> QColor:
+        return self._alarm_color
+
+    @alarm_color.setter
+    def alarm_color(self, color: QColor):
+        self._set('_alarm_color', QColor(color), self.style_changed)
+
+    @pyqtProperty(bool, notify=style_changed)
+    def xy(self) -> bool:
+        return self._xy
+
+    @xy.setter
+    def xy(self, xy: bool):
+        self._set('_xy', bool(xy), self.style_changed)
+
     # Geometry for mouse interaction in QML
 
     def _plot_rect(self) -> QRectF:
@@ -191,15 +218,29 @@ class SignalPlot(QQuickPaintedItem):
         start, end = self._view.time_range()
         if end <= start:
             end = start + 1
+        if self._xy and len(series) >= 2:
+            self._paint_xy(painter, plot, series, start, end)
+            return
         windows = []
+        overlays = {}
         for key, data in series:
             times, values = data.window(start, end)
             windows.append((key, data, np.asarray(times, dtype=float), np.asarray(values, dtype=float)))
+            overlay = self._view.overlay(key) if hasattr(self._view, 'overlay') else None
+            if overlay is not None:
+                first = max(0, int(np.searchsorted(overlay[0], start, 'left')) - 1)
+                last = int(np.searchsorted(overlay[0], end, 'right')) + 1
+                overlays[key] = (overlay[0][first:last], overlay[1][first:last])
         ranges = {}
         for key, _, _, values in windows:
-            finite = values[np.isfinite(values)]
-            if finite.size:
-                ranges[key] = (float(finite.min()), float(finite.max()))
+            candidates = [values, overlays[key][1]] if key in overlays else [values]
+            joined = np.concatenate(candidates)
+            finite = joined[np.isfinite(joined)]
+            limits = [limit for limit in self._limits(key) if limit is not None]
+            if finite.size or limits:
+                low = min([*limits, *([float(finite.min())] if finite.size else [])])
+                high = max([*limits, *([float(finite.max())] if finite.size else [])])
+                ranges[key] = (low, high)
         if not ranges:
             painter.setPen(self._text_color)
             painter.drawText(plot, Qt.AlignmentFlag.AlignCenter, 'No data in this time range')
@@ -219,30 +260,171 @@ class SignalPlot(QQuickPaintedItem):
             common = padded(min(low for low, _ in ranges.values()), max(high for _, high in ranges.values()))
             scales = {key: common for key in ranges}
 
-        # Value axis: the common scale, or the first signal's
+        # Value axis: the common scale, or the first signal's; names of the values for a value-table signal
         axis_key = next(key for key, _ in series if key in scales)
         low, high = scales[axis_key]
-        for fraction in (0.0, 0.25, 0.5, 0.75, 1.0):
-            y = plot.bottom() - fraction * plot.height()
+        labels = self._value_labels(axis_key) if (self._separate_scales or len(scales) == 1) else {}
+        ticks = [(value, name) for value, name in sorted(labels.items()) if low <= value <= high]
+        if not ticks or len(ticks) > MAX_LABEL_TICKS:
+            ticks = [(low + fraction * (high - low), None) for fraction in (0.0, 0.25, 0.5, 0.75, 1.0)]
+        for value, name in ticks:
+            y = plot.bottom() - (value - low) / (high - low) * plot.height()
             painter.setPen(QPen(self._grid_color, 1, Qt.PenStyle.DotLine))
             painter.drawLine(QPointF(plot.left(), y), QPointF(plot.right(), y))
             painter.setPen(self._color(axis_key) if self._separate_scales else self._text_color)
             painter.drawText(
                 QRectF(0, y - 8, MARGIN_LEFT - 6, 16),
                 Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
-                _format(low + fraction * (high - low)),
+                name if name is not None else _format(value),
             )
         self._draw_time_axis(painter, plot, start, end)
 
         painter.save()
         painter.setClipRect(plot)
-        for key, _, times, values in windows:
+        for key, _, times, values in windows:  # Spans outside the limits, under the lines
             if key in scales:
-                path = self._path(plot, times, values, start, end, *scales[key])
-                painter.setPen(QPen(self._color(key), 1.6))
-                painter.drawPath(path)
+                self._draw_limits(painter, plot, key, times, values, start, end, *scales[key])
+        for key, _, times, values in windows:
+            if key not in scales:
+                continue
+            color = self._color(key)
+            if key in overlays:
+                faded = QColor(color)
+                faded.setAlphaF(0.7)
+                pen = QPen(faded, 1.4, Qt.PenStyle.DashLine)
+                painter.setPen(pen)
+                painter.drawPath(self._path(plot, *overlays[key], start, end, *scales[key]))
+            names = self._value_labels(key)
+            painter.setPen(QPen(color, 1.6))
+            if names and times.size <= MAX_STEPS * max(1.0, plot.width()):
+                painter.drawPath(self._step_path(plot, times, values, start, end, *scales[key]))
+                self._draw_state_names(painter, plot, times, values, names, start, end, *scales[key])
+            else:
+                painter.drawPath(self._path(plot, times, values, start, end, *scales[key]))
         painter.restore()
         self._draw_cursors(painter, plot, start, end)
+
+    def _limits(self, key: str):
+        return self._view.limits_of(key) if hasattr(self._view, 'limits_of') else (None, None)
+
+    def _value_labels(self, key: str):
+        return self._view.labels(key) if hasattr(self._view, 'labels') else {}
+
+    def _draw_limits(self, painter, plot, key, times, values, start, end, low, high) -> None:
+        limit_low, limit_high = self._limits(key)
+        if limit_low is None and limit_high is None:
+            return
+        shade = QColor(self._alarm_color)
+        shade.setAlphaF(0.14)
+        x_scale = plot.width() / (end - start)
+        for span_start, span_end in limit_violations(times, values, limit_low, limit_high, end):
+            left = plot.left() + (max(span_start, start) - start) * x_scale
+            right = plot.left() + (min(span_end, end) - start) * x_scale
+            if right > left:
+                painter.fillRect(QRectF(left, plot.top(), max(1.0, right - left), plot.height()), shade)
+        painter.setPen(QPen(self._alarm_color, 1.2, Qt.PenStyle.DashLine))
+        for limit in (limit_low, limit_high):
+            if limit is not None:
+                y = plot.bottom() - (limit - low) / (high - low) * plot.height()
+                painter.drawLine(QPointF(plot.left(), y), QPointF(plot.right(), y))
+
+    @staticmethod
+    def _step_path(plot, times, values, start, end, low, high) -> QPainterPath:
+        """A step function: each value holds until the next point (and the last one until the end)."""
+        x_scale = plot.width() / (end - start)
+        y_scale = plot.height() / (high - low)
+        path = QPainterPath()
+        previous_y = None
+        for time, value in zip(times.tolist(), values.tolist(), strict=True):
+            x = plot.left() + (time - start) * x_scale
+            if not math.isfinite(value):
+                previous_y = None
+                continue
+            y = plot.bottom() - (value - low) * y_scale
+            if previous_y is None:
+                path.moveTo(QPointF(x, y))
+            else:
+                path.lineTo(QPointF(x, previous_y))
+                path.lineTo(QPointF(x, y))
+            previous_y = y
+        if previous_y is not None:
+            path.lineTo(QPointF(plot.right(), previous_y))
+        return path
+
+    def _draw_state_names(self, painter, plot, times, values, names, start, end, low, high) -> None:
+        """The value's name above each state where it fits."""
+        x_scale = plot.width() / (end - start)
+        y_scale = plot.height() / (high - low)
+        metrics = painter.fontMetrics()
+        for segment_start, segment_end, value in state_segments(times, values, end):
+            name = names.get(value)
+            if name is None:
+                continue
+            left = plot.left() + (max(segment_start, start) - start) * x_scale
+            right = plot.left() + (min(segment_end, end) - start) * x_scale
+            if right - left < metrics.horizontalAdvance(name) + 8:
+                continue
+            y = plot.bottom() - (value - low) * y_scale
+            painter.drawText(QRectF(left + 4, y - 16, right - left - 4, 14), Qt.AlignmentFlag.AlignLeft, name)
+
+    def _paint_xy(self, painter: QPainter, plot: QRectF, series, start: float, end: float) -> None:
+        """The other signals against the first one over the visible time range, as points."""
+        x_key, x_data = series[0]
+        pairs = []
+        for key, data in series[1:]:
+            xs, ys = xy_pairs(x_data.times, x_data.values, data.times, data.values, start, end)
+            if xs.size > MAX_XY_POINTS:
+                keep = np.linspace(0, xs.size - 1, MAX_XY_POINTS).astype(np.int64)
+                xs, ys = xs[keep], ys[keep]
+            pairs.append((key, xs, ys))
+        all_x = np.concatenate([xs for _, xs, _ in pairs]) if pairs else np.empty(0)
+        all_y = np.concatenate([ys for _, _, ys in pairs]) if pairs else np.empty(0)
+        if not all_x.size:
+            painter.setPen(self._text_color)
+            painter.drawText(plot, Qt.AlignmentFlag.AlignCenter, f'No values of {x_key} with the other signals here')
+            return
+
+        def padded(values):
+            low, high = float(values.min()), float(values.max())
+            if low == high:
+                low, high = low - 1, high + 1
+            margin = 0.05 * (high - low)
+            return low - margin, high + margin
+
+        (x_low, x_high), (y_low, y_high) = padded(all_x), padded(all_y)
+        for fraction in (0.0, 0.25, 0.5, 0.75, 1.0):
+            y = plot.bottom() - fraction * plot.height()
+            x = plot.left() + fraction * plot.width()
+            painter.setPen(QPen(self._grid_color, 1, Qt.PenStyle.DotLine))
+            painter.drawLine(QPointF(plot.left(), y), QPointF(plot.right(), y))
+            painter.drawLine(QPointF(x, plot.top()), QPointF(x, plot.bottom()))
+            painter.setPen(self._text_color)
+            painter.drawText(
+                QRectF(0, y - 8, MARGIN_LEFT - 6, 16),
+                Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+                _format(y_low + fraction * (y_high - y_low)),
+            )
+            painter.drawText(
+                QRectF(x - 40, plot.bottom() + 2, 80, MARGIN_BOTTOM - 2),
+                Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop,
+                _format(x_low + fraction * (x_high - x_low)),
+            )
+        painter.save()
+        painter.setClipRect(plot)
+        x_scale = plot.width() / (x_high - x_low)
+        y_scale = plot.height() / (y_high - y_low)
+        painter.setPen(Qt.PenStyle.NoPen)
+        for key, xs, ys in pairs:
+            painter.setBrush(self._color(key))
+            px = plot.left() + (xs - x_low) * x_scale
+            py = plot.bottom() - (ys - y_low) * y_scale
+            for x, y in zip(px.tolist(), py.tolist(), strict=True):
+                painter.drawRect(QRectF(x - 1.5, y - 1.5, 3, 3))
+        painter.restore()
+        painter.setPen(self._text_color)
+        painter.drawText(
+            QRectF(plot.left(), plot.top() + 2, plot.width() - 4, 14), Qt.AlignmentFlag.AlignRight, f'X: {x_key}'
+        )
 
     @staticmethod
     def _path(plot: QRectF, times: np.ndarray, values: np.ndarray, start: float, end: float, low: float, high: float):

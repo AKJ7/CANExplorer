@@ -3,8 +3,8 @@ from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
 
 import can
 
-from can_explorer.core.frames import format_hex
-from can_explorer.core.j1939_assurance import AssuranceChecker, AssuredPayload, split_payload
+from can_explorer.core.bus.frames import format_hex
+from can_explorer.core.networks.j1939_assurance import AssuranceChecker, AssuredPayload, split_payload
 
 PGN_ACKNOWLEDGMENT = 0xE800
 PGN_REQUEST = 0xEA00
@@ -108,11 +108,17 @@ class _TpSession:
     next_packet: int = 1  # Absolute number of the next expected packet (1-based)
     offset: int = 0  # ETP: data packet offset of the current block (from DPO)
 
-    def __post_init__(self):
-        self.data = bytearray(b'\xff' * (self.packets * TP_PACKET_BYTES))
-
 
 Complete = Tuple[int, int, int, bytes]  # pgn, source, destination, payload
+
+
+def _write_at(buffer: bytearray, start: int, chunk: bytes) -> None:
+    """Write a received packet into a session's buffer, which grows with the packets received. The size a
+    connection announces is not allocated up front: it is up to 4 GB for ETP, and any frame (garbage, an attack)
+    can announce it."""
+    if start > len(buffer):
+        buffer.extend(b'\xff' * (start - len(buffer)))
+    buffer[start : start + len(chunk)] = chunk
 
 
 class TransportTracker:
@@ -215,7 +221,7 @@ class TransportTracker:
             expected = session.next_packet - session.offset if etp else session.next_packet
             return f'{prefix}.DT #{sequence} (expected #{expected}, session aborted)', None
         start = (packet - 1) * TP_PACKET_BYTES
-        session.data[start : start + TP_PACKET_BYTES] = bytes(data[1:8]).ljust(TP_PACKET_BYTES, b'\xff')
+        _write_at(session.data, start, bytes(data[1:8]).ljust(TP_PACKET_BYTES, b'\xff'))
         session.next_packet = packet + 1
         if packet < session.packets:
             return f'{prefix}.DT #{sequence}' + ('' if etp else f'/{session.packets}'), None
@@ -273,7 +279,7 @@ class J1939Decoder:
     def describe_payload(self, pgn: int, data: bytes) -> Optional[str]:
         """Address claims, acknowledgments, commanded addresses, diagnostic messages and the text of identification
         parameter groups, single frame or reassembled; None for other parameter groups."""
-        from can_explorer.core.j1939_tools import PGN_ADDRESS_CLAIMED, PGN_DM1, PGN_DM2, J1939Name, decode_dm
+        from can_explorer.core.networks.j1939_tools import PGN_ADDRESS_CLAIMED, PGN_DM1, PGN_DM2, J1939Name, decode_dm
 
         if pgn == PGN_ADDRESS_CLAIMED and len(data) >= 8:
             return f'NAME {J1939Name.from_bytes(data).describe()}'
@@ -299,7 +305,7 @@ class J1939Decoder:
 # (j1939/j1939_22.py, MIT licence), which implements them; the C-PG header widths (TOS 3, TF 3, CPGN 18, payload
 # length 8 bits) agree with the escar USA 2025 J1939-91C presentation and the JCOM1939 J1939-22 guide. The assurance
 # data trailers of C-PGs (type of service 1) are split off by their public sizes and checked where the user
-# configured how (core/j1939_assurance.py); FD.TP messages announcing assurance data are only labelled.
+# configured how (core/networks/j1939_assurance.py); FD.TP messages announcing assurance data are only labelled.
 PGN_MULTI_PG = 0x2500  # Multiplexed PG container: several parameter groups (C-PGs) in one CAN FD frame
 PGN_FD_TP_CM = 0x4D00  # FD transport protocol, connection management
 PGN_FD_TP_DT = 0x4E00  # FD transport protocol, data transfer
@@ -384,9 +390,6 @@ class _FdTpSession:
     data: bytearray = field(default_factory=bytearray)
     next_segment: int = 1
 
-    def __post_init__(self):
-        self.data = bytearray(b'\xff' * (self.segments * FD_TP_SEGMENT_BYTES))
-
 
 class FdTransportTracker:
     """Follows the J1939-22 FD transport protocol sessions on a bus (BAM and RTS/CTS, including segments a receiver
@@ -468,7 +471,7 @@ class FdTransportTracker:
             return f'{prefix} (expected #{session.next_segment}, session aborted)', None
         start = (segment - 1) * FD_TP_SEGMENT_BYTES
         chunk = bytes(data[4 : 4 + FD_TP_SEGMENT_BYTES])
-        session.data[start : start + len(chunk)] = chunk
+        _write_at(session.data, start, chunk)
         session.next_segment = segment + 1
         if segment < session.segments:
             return f'{prefix}/{session.segments}', None
@@ -486,7 +489,7 @@ class J1939_22Decoder(J1939Decoder):
     The layouts come from the open python-can-j1939 implementation (see the comment above), as SAE J1939-22 is not
     public. The assurance data trailer of a C-PG is split off its PG data by the public trailer sizes and shown;
     it is checked (E2E Profile 22 safety data, J1939-91C cybersecurity tags) for the parameter groups configured in
-    `assurance` — by default the user's j1939_assurance.json (core/j1939_assurance.py), if there is one.
+    `assurance` — by default the user's j1939_assurance.json (core/networks/j1939_assurance.py), if there is one.
     """
 
     name = 'J1939-22'
@@ -562,7 +565,7 @@ class J1939_22Decoder(J1939Decoder):
 
 def default_assurance_checker() -> AssuranceChecker:
     """The checks of the user's J1939-22 assurance configuration file, if there is one (else none)."""
-    from can_explorer.core import j1939_assurance
+    from can_explorer.core.networks import j1939_assurance
 
     path = j1939_assurance.default_config_path()
     if not path.is_file():

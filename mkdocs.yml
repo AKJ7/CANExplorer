@@ -6,6 +6,13 @@ repo_name: AKJ7/CANExplorer
 edit_uri: edit/develop/docs/
 copyright: Copyright &copy; 2024–2026 AKJ7
 
+# Internal planning documents, kept in the repository but not published
+exclude_docs: |
+  roadmaps/performance/
+  roadmaps/security-manager/
+  roadmaps/diagnostics/
+  roadmaps/protocols-adapters/
+
 theme:
   name: material
   logo: assets/icon.png

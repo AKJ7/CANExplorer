@@ -11,7 +11,7 @@ Supported profiles: 2, 4, 5, 6, 7 and 22.
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from can_explorer.core.e2e import (
+from can_explorer.core.security.e2e import (
     Profile2,
     Profile4,
     Profile5,

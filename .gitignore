@@ -156,3 +156,8 @@ site/
 
 # snapcraft
 *.snap
+
+# Dev tools
+.claude/
+docs/roadmaps/
+CLAUDE.md

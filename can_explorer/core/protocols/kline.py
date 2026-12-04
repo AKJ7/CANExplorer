@@ -15,7 +15,7 @@ from typing import Optional
 
 import can
 
-from can_explorer.core.j1850 import (
+from can_explorer.core.networks.j1850 import (
     NEGATIVE_RESPONSE,
     SERVICES as OBD_SERVICES,
     describe_payload as describe_obd_payload,

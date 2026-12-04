@@ -4,7 +4,7 @@ from typing import Any, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.flashing import (
+from can_explorer.core.diagnostics.flashing import (
     FlashImage,
     FlashJob,
     FlashOptions,
@@ -14,8 +14,8 @@ from can_explorer.core.flashing import (
     load_image,
     load_sequence,
 )
-from can_explorer.core.uds_functional import FunctionalUdsClient
-from can_explorer.core.uds import UdsClient, UdsError, load_key_source
+from can_explorer.core.diagnostics.uds_functional import FunctionalUdsClient
+from can_explorer.core.diagnostics.uds import UdsClient, UdsError, load_key_source
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)

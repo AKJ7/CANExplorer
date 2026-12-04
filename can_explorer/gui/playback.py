@@ -5,12 +5,12 @@ from typing import List, Optional
 
 from PyQt6.QtCore import QObject, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core.breakpoints import Breakpoint, BreakpointSet
-from can_explorer.core.filters import MessageFilter
-from can_explorer.core.playback import SPEEDS, LogPlayer, PlaybackClock, speed_label
-from can_explorer.core.session import SessionState
-from can_explorer.core.log_formats import is_log_file, unsupported_message
-from can_explorer.core.sources import FileSource
+from can_explorer.core.logs.breakpoints import Breakpoint, BreakpointSet
+from can_explorer.core.trace.filters import MessageFilter
+from can_explorer.core.logs.playback import SPEEDS, LogPlayer, PlaybackClock, speed_label
+from can_explorer.core.bus.session import SessionState
+from can_explorer.core.logs.log_formats import is_log_file, unsupported_message
+from can_explorer.core.bus.sources import FileSource
 
 
 def _local_path(url: QUrl | str) -> Path:

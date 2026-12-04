@@ -3,9 +3,9 @@ import asyncio
 import pytest
 from PyQt6.QtCore import QUrl
 
-from can_explorer.core.doip import DoipEntitySimulator
-from can_explorer.core.flashing import FlashImage, Segment, intel_hex_text
-from can_explorer.core.simulation import UdsServer
+from can_explorer.core.diagnostics.doip import DoipEntitySimulator
+from can_explorer.core.diagnostics.flashing import FlashImage, Segment, intel_hex_text
+from can_explorer.core.bench.simulation import UdsServer
 from can_explorer.gui.doip import SIMULATED, DoipController
 
 

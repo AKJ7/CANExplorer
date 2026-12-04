@@ -6,18 +6,18 @@ from typing import Any, Dict, List, Optional, Set
 
 from PyQt6.QtCore import QObject, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core import calibration
-from can_explorer.core.a2l import DATA_TYPES, A2lDocument, A2lVariable, load_a2l
-from can_explorer.core.can_command import CanCommandClient, CanCommandError
-from can_explorer.core.ccp import CcpClient
-from can_explorer.core.flashing import FlashImage, ImageError, load_encoder, load_image
-from can_explorer.core.frames import format_hex, parse_can_id, parse_hex_bytes
+from can_explorer.core.calibration import calibration
+from can_explorer.core.calibration.a2l import DATA_TYPES, A2lDocument, A2lVariable, load_a2l
+from can_explorer.core.calibration.can_command import CanCommandClient, CanCommandError
+from can_explorer.core.calibration.ccp import CcpClient
+from can_explorer.core.diagnostics.flashing import FlashImage, ImageError, load_encoder, load_image
+from can_explorer.core.bus.frames import format_hex, parse_can_id, parse_hex_bytes
 from can_explorer.core.protocols.xcp import CcpDecoder, XcpDecoder
-from can_explorer.core.uds import load_key_source
-from can_explorer.core.xcp import RESOURCE_PGM, RESOURCE_STIM, DaqSignal, XcpClient, resource_names
-from can_explorer.core.xcp_ethernet import DEFAULT_PORT, XcpEthernetTransport
-from can_explorer.core.xcp_flash import ECU_CHECKS, ERASE_MODES, XcpFlashJob, XcpFlashOptions
-from can_explorer.core.xcp_protocol import CLEAR_CODE_AREAS, VERIFY_COMPLETE_FLASH
+from can_explorer.core.diagnostics.uds import load_key_source
+from can_explorer.core.calibration.xcp import RESOURCE_PGM, RESOURCE_STIM, DaqSignal, XcpClient, resource_names
+from can_explorer.core.calibration.xcp_ethernet import DEFAULT_PORT, XcpEthernetTransport
+from can_explorer.core.calibration.xcp_flash import ECU_CHECKS, ERASE_MODES, XcpFlashJob, XcpFlashOptions
+from can_explorer.core.calibration.xcp_protocol import CLEAR_CODE_AREAS, VERIFY_COMPLETE_FLASH
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)

@@ -3,7 +3,7 @@ import uuid
 import pytest
 from click.testing import CliRunner
 
-from can_explorer.core.sources import BusConfig, LiveSource
+from can_explorer.core.bus.sources import BusConfig, LiveSource
 from can_explorer.mcp.__main__ import main
 from can_explorer.mcp.service import CanService
 

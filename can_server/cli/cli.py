@@ -4,7 +4,7 @@ from pathlib import Path
 import click
 from aiohttp import web
 
-from can_explorer.core.mqtt import MqttSettings
+from can_explorer.core.bench.mqtt import MqttSettings
 from can_server import PROJECT_NAME
 from can_server.core.server import BusSpec, CanServer
 

@@ -30,7 +30,7 @@ import numpy as np
 from can_explorer.core.reverse.checksums import find_checksums
 from can_explorer.core.reverse.crypto import test_randomness
 from can_explorer.core.reverse.fields import BitField, _from_motorola_index, _motorola_index
-from can_explorer.core.secoc_check import SecOcConfig
+from can_explorer.core.security.secoc_check import SecOcConfig
 
 IdKey = Tuple[int, bool]
 
@@ -95,6 +95,41 @@ def collect(
         buffer[0].append(msg.timestamp)
         buffer[1].append(bytes(msg.data))
     return {key: IdFrames(key, list(times), list(payloads)) for key, (times, payloads) in buffers.items()}
+
+
+def collect_batch(
+    batch,
+    max_frames: int = MAX_FRAMES,
+    exclude: Optional[Set[IdKey]] = None,
+    skip: Optional[Callable[[IdKey], bool]] = None,
+) -> Dict[IdKey, IdFrames]:
+    """`collect` from a FrameBatch's columns (e.g. `ColumnarTraceStore.batch`), without a message per frame.
+    `skip(key)` leaves identifiers out, as `exclude` does."""
+    from can_explorer.core.bus.frame_batch import ERROR, REMOTE
+
+    flags = batch.flags
+    rows = np.flatnonzero((flags & (REMOTE | ERROR)) == 0)
+    if not rows.size:
+        return {}
+    keys = batch.keys()[rows]
+    order = np.argsort(keys, kind='stable')  # Grouped by key, in time order within each group
+    sorted_keys = keys[order]
+    boundaries = np.flatnonzero(np.diff(sorted_keys)) + 1
+    timestamps, lengths, data = batch.timestamp, batch.length, batch.data
+    result: Dict[IdKey, IdFrames] = {}
+    for group in np.split(order, boundaries):
+        code = int(keys[group[0]])
+        key = (code & 0x1FFFFFFF, bool(code >> 29))
+        if (exclude and key in exclude) or (skip is not None and skip(key)):
+            continue
+        selected = rows[group[-max_frames:]]
+        length_list = lengths[selected].tolist()
+        raw = data[selected]
+        width = raw.shape[1]
+        flat = raw.tobytes()
+        payloads = [flat[i * width : i * width + length] for i, length in enumerate(length_list)]
+        result[key] = IdFrames(key, timestamps[selected].tolist(), payloads)
+    return result
 
 
 @dataclass(frozen=True)

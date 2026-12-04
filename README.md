@@ -2,6 +2,8 @@
 
 <h1 align="center">CANExplorer</h1>
 
+[![canexplorer](https://snapcraft.io/canexplorer/badge.svg)](https://snapcraft.io/canexplorer)
+
 <p align="center">
   CANBus monitoring for the modern man!<br><br>
   Monitor, analyse, diagnose, simulate and test <b>CAN</b>, <b>CAN FD</b> and <b>LIN</b> buses — on Linux,

@@ -1,5 +1,5 @@
 """Camera video and GPS tracks of a connection: recording a camera alongside the CAN log, and showing the video
-and a map in step with a replay. The synchronisation logic is in core/media_sync.py."""
+and a map in step with a replay. The synchronisation logic is in core/logs/media_sync.py."""
 
 import time
 from pathlib import Path
@@ -7,9 +7,9 @@ from typing import Any, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 
-from can_explorer.core import media_sync
-from can_explorer.core.media_sync import GpsTrack, MediaError, MediaManifest, TrackPoint
-from can_explorer.core.sources import FileSource
+from can_explorer.core.logs import media_sync
+from can_explorer.core.logs.media_sync import GpsTrack, MediaError, MediaManifest, TrackPoint
+from can_explorer.core.bus.sources import FileSource
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)

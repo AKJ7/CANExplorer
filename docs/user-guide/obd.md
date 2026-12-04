@@ -48,11 +48,11 @@ run them on an event loop:
 ```python
 import asyncio
 
-from can_explorer.core.obd import ObdClient, FUNCTIONAL_REQUEST, ECU_RESPONSE
-from can_explorer.core.isotp_client import IsoTpClient
-from can_explorer.core.session import BusSession
-from can_explorer.core.sources import BusConfig, LiveSource
-from can_explorer.core.uds import UdsClient
+from can_explorer.core.diagnostics.obd import ObdClient, FUNCTIONAL_REQUEST, ECU_RESPONSE
+from can_explorer.core.diagnostics.isotp_client import IsoTpClient
+from can_explorer.core.bus.session import BusSession
+from can_explorer.core.bus.sources import BusConfig, LiveSource
+from can_explorer.core.diagnostics.uds import UdsClient
 
 
 async def main():

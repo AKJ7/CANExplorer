@@ -1,7 +1,7 @@
 """The system report: what a bug report needs to know about this installation, as text to paste into an issue.
 
 It holds the same header as a crash report (crash_log.py: versions, operating system, Qt platform and theme), what
-each python-can backend reported in the last channel detection (core/channel_detection.py: found channels, or why
+each python-can backend reported in the last channel detection (core/interfaces/channel_detection.py: found channels, or why
 none), and whether the previous run left a crash report.
 """
 
@@ -12,7 +12,7 @@ from typing import Iterable, List, Optional
 import can
 
 from can_explorer.build_info import build_info
-from can_explorer.core.channel_detection import BackendProbe
+from can_explorer.core.interfaces.channel_detection import BackendProbe
 from can_explorer.sys.crash_log import PREVIOUS_CRASH_LOG, crash_log_dir, report_header
 
 

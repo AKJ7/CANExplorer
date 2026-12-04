@@ -69,4 +69,4 @@ and PDOs of the recording.
 
 !!! example "Try it without hardware"
     `examples/canopen/io_module.eds` describes a digital and analogue I/O module. Scripts can simulate it with
-    `CanOpenNodeSimulator` from `can_explorer.core.canopen_tools`, as the documentation screenshots do.
+    `CanOpenNodeSimulator` from `can_explorer.core.networks.canopen_tools`, as the documentation screenshots do.

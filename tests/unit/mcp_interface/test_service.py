@@ -7,8 +7,8 @@ import pytest
 from can_explorer.core.reverse.markers import Marker
 from can_explorer.core.reverse.obd import response as obd_response
 from can_explorer.core.reverse.synthetic import Behaviour, generate
-from can_explorer.core.decoding import open_signal_database
-from can_explorer.core.sources import BusConfig, LiveSource
+from can_explorer.core.databases.decoding import open_signal_database
+from can_explorer.core.bus.sources import BusConfig, LiveSource
 from can_explorer.mcp.service import NOT_CONNECTED, CanService, SendNotAllowed, _parse_id
 
 
@@ -253,7 +253,7 @@ async def test_promote_to_dbc(channel, data_dir, tmp_path):
         assert result['signals'] >= 3 and result['messages'] == 1 and out.is_file()
 
         # The written DBC decodes: the checksum, counter and engine-speed fields are there
-        from can_explorer.core.decoding import open_signal_database as load
+        from can_explorer.core.databases.decoding import open_signal_database as load
 
         database = load(out)
         message = next(m for m in database.messages() if m.frame_id == 0x123)
@@ -460,9 +460,9 @@ async def test_send_message_by_name(channel, data_dir):
 
 
 async def test_obd_diagnostics_against_simulated_ecu(channel):
-    from can_explorer.core.obd import ECU_RESPONSE, FUNCTIONAL_REQUEST, ObdServer
-    from can_explorer.core.session import BusSession
-    from can_explorer.core.simulation import UdsEcuSimulator
+    from can_explorer.core.diagnostics.obd import ECU_RESPONSE, FUNCTIONAL_REQUEST, ObdServer
+    from can_explorer.core.bus.session import BusSession
+    from can_explorer.core.bench.simulation import UdsEcuSimulator
 
     ecu = BusSession(LiveSource(BusConfig('virtual', channel)))
     ecu.start()
@@ -486,8 +486,8 @@ async def test_obd_diagnostics_against_simulated_ecu(channel):
 
 
 async def test_uds_diagnostics_against_simulated_ecu(channel):
-    from can_explorer.core.session import BusSession
-    from can_explorer.core.simulation import UdsEcuSimulator, UdsServer
+    from can_explorer.core.bus.session import BusSession
+    from can_explorer.core.bench.simulation import UdsEcuSimulator, UdsServer
 
     ecu = BusSession(LiveSource(BusConfig('virtual', channel)))
     ecu.start()
@@ -511,9 +511,9 @@ async def test_uds_diagnostics_against_simulated_ecu(channel):
 
 
 async def test_uds_secured_request_against_simulated_ecu(channel, tmp_path):
-    from can_explorer.core.session import BusSession
-    from can_explorer.core.simulation import UdsEcuSimulator, UdsServer
-    from can_explorer.core.uds_secured import SecuredServerConfig, load_provider_file
+    from can_explorer.core.bus.session import BusSession
+    from can_explorer.core.bench.simulation import UdsEcuSimulator, UdsServer
+    from can_explorer.core.diagnostics.uds_secured import SecuredServerConfig, load_provider_file
 
     provider_file = tmp_path / 'provider.py'
     provider_file.write_text(
@@ -543,10 +543,11 @@ async def test_uds_secured_request_against_simulated_ecu(channel, tmp_path):
 
 
 async def test_uds_authentication_tools_against_simulated_ecu(channel, tmp_path):
-    from can_explorer.core import keystore, uds_auth, uds_secured
-    from can_explorer.core.session import BusSession
-    from can_explorer.core.simulation import UdsEcuSimulator, UdsServer
-    from can_explorer.core.test_pki import create_test_pki
+    from can_explorer.core.security import keystore
+    from can_explorer.core.diagnostics import uds_auth, uds_secured
+    from can_explorer.core.bus.session import BusSession
+    from can_explorer.core.bench.simulation import UdsEcuSimulator, UdsServer
+    from can_explorer.core.security.test_pki import create_test_pki
 
     store = keystore.KeyStore(tmp_path / 'keys.json', scrypt_cost=16)
     store.create('pw')
@@ -667,7 +668,7 @@ def test_from_config_without_interface_is_unconnected():
 
 
 async def test_attach_wraps_an_external_session(channel):
-    from can_explorer.core.session import BusSession
+    from can_explorer.core.bus.session import BusSession
 
     session = BusSession(LiveSource(BusConfig('virtual', channel)))
     session.start()
@@ -683,8 +684,8 @@ async def test_attach_wraps_an_external_session(channel):
 def test_flexray_tools(channel, tmp_path):
     from pathlib import Path
 
-    from can_explorer.core import flexray
-    from can_explorer.core.flexray_database import ClusterSimulator, load_database
+    from can_explorer.core.flexray import flexray
+    from can_explorer.core.flexray.flexray_database import ClusterSimulator, load_database
 
     data = Path(__file__).resolve().parents[2] / 'data'
     svc = service_unstarted(channel)
@@ -720,8 +721,8 @@ def test_flexray_tools(channel, tmp_path):
 
 async def test_uds_with_extended_addressing(channel):
     """Identifiers with an address byte ('6F1:12') select extended or mixed addressing for the ISO-TP transport."""
-    from can_explorer.core.session import BusSession
-    from can_explorer.core.simulation import UdsEcuSimulator, UdsServer
+    from can_explorer.core.bus.session import BusSession
+    from can_explorer.core.bench.simulation import UdsEcuSimulator, UdsServer
     from can_explorer.mcp.service import _parse_isotp_id
 
     assert _parse_isotp_id('6F1:12') == (0x6F1, 0x12) and _parse_isotp_id('7E0') == (0x7E0, None)
@@ -744,7 +745,7 @@ async def test_uds_with_extended_addressing(channel):
 
 
 async def test_j1939_request_and_send(channel):
-    from can_explorer.core.j1939_tools import J1939Name, build_can_id
+    from can_explorer.core.networks.j1939_tools import J1939Name, build_can_id
 
     svc = service(channel, allow_send=True)
     peer = can.Bus(interface='virtual', channel=channel, receive_own_messages=False)
@@ -794,9 +795,9 @@ async def test_j1939_clearing_needs_the_control_tier(channel):
 
 
 async def test_xcp_tools(channel, data_dir, tmp_path):
-    from can_explorer.core.flashing import FlashImage, Segment, intel_hex_text
-    from can_explorer.core.xcp_slave import XcpSlaveSimulator, example_memory
-    from can_explorer.core.session import BusSession
+    from can_explorer.core.diagnostics.flashing import FlashImage, Segment, intel_hex_text
+    from can_explorer.core.calibration.xcp_slave import XcpSlaveSimulator, example_memory
+    from can_explorer.core.bus.session import BusSession
 
     a2l = str(data_dir / 'example.a2l')
     listing = service_unstarted(channel).xcp_list_variables(a2l, pattern='Fuel*')
@@ -900,8 +901,8 @@ def test_new_gateway_tools_need_connection(channel):
 async def test_kwp_over_tp20_against_a_module(channel, tmp_path):
     import json
 
-    from can_explorer.core.session import BusSession
-    from tests.unit.core.test_tp20 import GROUP_1, FakeModule
+    from can_explorer.core.bus.session import BusSession
+    from tests.unit.core.diagnostics.test_tp20 import GROUP_1, FakeModule
 
     ecu = BusSession(LiveSource(BusConfig('virtual', channel)))
     ecu.start()
@@ -987,8 +988,8 @@ LABELS = {
 async def test_kwp_scan_and_coding_over_tp20(channel, tmp_path):
     import json
 
-    from can_explorer.core.session import BusSession
-    from tests.unit.core.test_tp20 import FakeModule
+    from can_explorer.core.bus.session import BusSession
+    from tests.unit.core.diagnostics.test_tp20 import FakeModule
 
     labels = tmp_path / 'labels.json'
     labels.write_text(json.dumps(LABELS), encoding='utf-8')

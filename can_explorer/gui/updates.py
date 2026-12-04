@@ -6,7 +6,7 @@ from PyQt6.QtCore import QCoreApplication, QObject, QStandardPaths, QTimer, QUrl
 from PyQt6.QtGui import QDesktopServices
 
 from can_explorer.__version__ import __version__
-from can_explorer.core import updates
+from can_explorer.core.app import updates
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)

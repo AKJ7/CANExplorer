@@ -53,12 +53,12 @@ change of the request/response identifiers. (The ECU also leaves diagnostics by 
 
 ## In scripts
 
-`can_explorer.core.gmlan` drives GMLAN from [test scripts](test-automation.md), over the same transports as UDS
+`can_explorer.core.diagnostics.gmlan` drives GMLAN from [test scripts](test-automation.md), over the same transports as UDS
 (`IsoTpClient`):
 
 ```python
-from can_explorer.core.gmlan import GmlanClient
-from can_explorer.core.isotp_client import IsoTpClient
+from can_explorer.core.diagnostics.gmlan import GmlanClient
+from can_explorer.core.diagnostics.isotp_client import IsoTpClient
 
 client = GmlanClient(IsoTpClient(session, 0x241, 0x641))
 print(await client.read_data_by_identifier(0x90))  # VIN
@@ -67,4 +67,4 @@ for dtc in await client.read_dtcs():
 await client.clear_dtcs()
 ```
 
-`can_explorer.core.simulation.GmlanEcuSimulator` is a simulated GMLAN ECU for trying the page and for test scripts.
+`can_explorer.core.bench.simulation.GmlanEcuSimulator` is a simulated GMLAN ECU for trying the page and for test scripts.

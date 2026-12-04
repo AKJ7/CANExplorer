@@ -281,9 +281,9 @@ with a file meant for that ECU.
 
 Simulated slaves are backed by a byte array:
 
-- `can_explorer.core.xcp_slave.XcpSlaveSimulator` on a CAN session;
-- `can_explorer.core.xcp_ethernet.XcpEthernetSlave` on UDP or TCP;
-- `can_explorer.core.ccp.CcpSlaveSimulator`.
+- `can_explorer.core.calibration.xcp_slave.XcpSlaveSimulator` on a CAN session;
+- `can_explorer.core.calibration.xcp_ethernet.XcpEthernetSlave` on UDP or TCP;
+- `can_explorer.core.calibration.ccp.CcpSlaveSimulator`.
 
 They answer:
 
@@ -311,14 +311,14 @@ with a bit mask and an array, a verbal value, a curve, a map with a common axis,
 
 ## In scripts
 
-`can_explorer.core.xcp` and `can_explorer.core.ccp` drive XCP and CCP from [test scripts](test-automation.md), and
-`can_explorer.core.calibration` reads and writes A2L variables of every kind:
+`can_explorer.core.calibration.xcp` and `can_explorer.core.calibration.ccp` drive XCP and CCP from [test scripts](test-automation.md), and
+`can_explorer.core.calibration.calibration` reads and writes A2L variables of every kind:
 
 ```python
-from can_explorer.core.a2l import load_a2l
-from can_explorer.core.calibration import read_value, write_value
-from can_explorer.core.can_command import CanCommandClient
-from can_explorer.core.xcp import DaqSignal, XcpClient
+from can_explorer.core.calibration.a2l import load_a2l
+from can_explorer.core.calibration.calibration import read_value, write_value
+from can_explorer.core.calibration.can_command import CanCommandClient
+from can_explorer.core.calibration.xcp import DaqSignal, XcpClient
 
 a2l = load_a2l('ecu.a2l')
 client = XcpClient(CanCommandClient(session, 0x7E0, 0x7E1), compute_key=my_compute_key)
@@ -335,8 +335,8 @@ await client.disconnect()
 STIM and programming:
 
 ```python
-from can_explorer.core.flashing import load_image
-from can_explorer.core.xcp_flash import XcpFlashJob, XcpFlashOptions
+from can_explorer.core.diagnostics.flashing import load_image
+from can_explorer.core.calibration.xcp_flash import XcpFlashJob, XcpFlashOptions
 
 target = a2l.variable('IdleTarget')
 stim = await client.start_stimulation([DaqSignal('idle', target.address, target.size, event=0)])
