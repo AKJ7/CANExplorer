@@ -15,6 +15,7 @@ ColumnLayout {
         { key: "trace", title: qsTr("Trace"), icon: "☰" },
         { key: "overview", title: qsTr("Overview"), icon: "▤" },
         { key: "signals", title: qsTr("Signals"), icon: "∿" },
+        { key: "state", title: qsTr("State tracker"), icon: "⊓" },
         { key: "health", title: qsTr("Bus health"), icon: "♥" },
         { key: "security", title: qsTr("Security events"), icon: "⛨" },
         { key: "reverse", title: qsTr("Reverse engineering"), icon: "⌕" },
@@ -25,13 +26,14 @@ ColumnLayout {
      .concat(connection.can_transmit ? [{ key: "uds-scan", title: qsTr("UDS discovery"), icon: "⊚" }] : [])
      .concat(connection.can_transmit ? [{ key: "xcp", title: qsTr("XCP/CCP"), icon: "⟐" }] : [])
      .concat(connection.can_transmit ? [{ key: "gmlan", title: qsTr("GMLAN"), icon: "◈" }] : [])
-     .concat(connection.can_transmit && !connection.is_lin && !connection.is_j1850 ? [{ key: "tp20", title: qsTr("VW TP 2.0"), icon: "⊡" }] : [])
+     .concat(connection.can_transmit && !connection.is_lin && !connection.is_j1850 ? [{ key: "tp20", title: qsTr("KWP2000 & coding"), icon: "⊡" }] : [])
      .concat(connection.is_j1850 ? [{ key: "j1850", title: qsTr("J1850 / Class 2"), icon: "◇" }] : [])
      .concat(connection.protocol === "J1939" ? [{ key: "j1939", title: qsTr("J1939"), icon: "⛟" }] : [])
      .concat(connection.protocol === "CANopen" ? [{ key: "canopen", title: qsTr("CANopen"), icon: "⚙" }] : [])
      .concat(connection.is_lin ? [{ key: "lin", title: qsTr("LIN Schedule"), icon: "⏱" }] : [])
      .concat(connection.can_transmit ? [{ key: "simulation", title: qsTr("Simulation"), icon: "▶" }] : [])
      .concat(connection.can_transmit ? [{ key: "restbus", title: qsTr("Restbus"), icon: "⤭" }] : [])
+     .concat(connection.can_transmit ? [{ key: "bench", title: qsTr("Stimulus & faults"), icon: "↯" }] : [])
      .concat(connection.can_transmit ? [{ key: "tests", title: qsTr("Tests"), icon: "✓" }] : [])
     // What each view is doing, for the mark after it in the sidebar: { key: { status, text } } with status "ok"
     // (running), "warning" or "error" (StatusDot). Kept apart from `pages`, so a change does not rebuild the list.
@@ -72,6 +74,10 @@ ColumnLayout {
             mark("simulation", "ok", qsTr("Simulation running"))
         if (connection.restbus && connection.restbus.running)
             mark("restbus", "ok", qsTr("Restbus running"))
+        if (connection.bench && connection.bench.manipulation_active)
+            mark("bench", "warning", qsTr("Fault injection active"))
+        else if (connection.bench && connection.bench.generators_running)
+            mark("bench", "ok", qsTr("Generators running"))
         const tests = connection.tests
         if (tests && tests.running)
             mark("tests", "ok", qsTr("Running %1").arg(tests.running_case))
@@ -79,12 +85,12 @@ ColumnLayout {
             mark("tests", "error", qsTr("Last run failed"))
         return activity
     }
-    readonly property var pageKeys: ["dashboard", "trace", "overview", "signals", "health", "reverse", "diagnostics", "obd", "flash", "uds-scan", "xcp", "gmlan", "tp20", "j1850", "j1939", "canopen", "lin", "simulation", "restbus", "tests", "media", "security"]
+    readonly property var pageKeys: ["dashboard", "trace", "overview", "signals", "health", "reverse", "diagnostics", "obd", "flash", "uds-scan", "xcp", "gmlan", "tp20", "j1850", "j1939", "canopen", "lin", "simulation", "restbus", "bench", "tests", "media", "security", "state"]
     property string page: "dashboard"
     readonly property string pageTitle: (pages.find(item => item.key === page) || pages[0]).title
     readonly property bool tablePage: page === "trace" || page === "overview"
     // The views sharing the pause state and the time cursor
-    readonly property bool timePage: ["dashboard", "trace", "overview", "signals", "health"].indexOf(page) >= 0
+    readonly property bool timePage: ["dashboard", "trace", "overview", "signals", "state", "health"].indexOf(page) >= 0
     readonly property var appState: connectionManager.app_state
 
     // Set while a click in the trace moves the cursor: the trace keeps its own selection (e.g. a Shift+click range)
@@ -364,6 +370,26 @@ ColumnLayout {
         }
     }
 
+    // Fault injection changes the frames this connection sends: said on every page while it does
+    Rectangle {
+        visible: !!root.connection.bench && root.connection.bench.manipulation_active
+        Layout.fillWidth: true
+        implicitHeight: 30
+        radius: 6
+        color: Theme.danger
+        Label {
+            anchors.centerIn: parent
+            color: "white"
+            font.bold: true
+            text: qsTr("Fault injection is active: the frames this connection sends are being changed")
+        }
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.page = "bench"
+        }
+    }
+
     StackLayout {
         currentIndex: root.pageKeys.indexOf(root.page)
         Layout.fillWidth: true
@@ -559,6 +585,15 @@ ColumnLayout {
                 }
             }
         }
+        Card {
+            Loader {
+                anchors.fill: parent
+                active: root.connection.can_transmit
+                sourceComponent: BenchView {
+                    connection: root.connection
+                }
+            }
+        }
         Loader {
             active: root.connection.can_transmit
             sourceComponent: TestsView {
@@ -580,6 +615,28 @@ ColumnLayout {
         }
         SecurityEventsView {
             connection: root.connection
+        }
+        Card {
+            StateTrackerView {
+                anchors.fill: parent
+                connection: root.connection
+            }
+        }
+    }
+
+    // Keys bound to rows of the transmit panel's signal mode: they send while this connection is shown
+    Instantiator {
+        model: root.connection.can_transmit ? root.connection.generator.keys : []
+        delegate: Shortcut {
+            required property string modelData
+            sequence: modelData
+            enabled: root.visible
+            context: Qt.WindowShortcut
+            onActivated: {
+                const error = root.connection.generator.send_key(modelData)
+                if (error)
+                    statusLabel.show(error)
+            }
         }
     }
 

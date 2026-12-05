@@ -8,7 +8,8 @@ from typing import Any, Callable, Deque, Dict, List, Optional
 
 import can
 
-from can_explorer.core.trace.conditions import Condition, parse_condition
+from can_explorer.core.trace.conditions import Condition, ConditionError, parse_condition
+from can_explorer.core.trace.filters import MessageFilter
 from can_explorer.core.logs.log_formats import log_suffix
 
 SIZE_CHECK_INTERVAL = 512  # Frames between checks of the file size
@@ -19,6 +20,19 @@ def numbered_path(path: Path, number: int) -> Path:
     suffix = log_suffix(path) or path.suffix
     stem = path.name[: len(path.name) - len(suffix)] if suffix else path.name
     return path.with_name(f'{stem}_{number:03d}{suffix}')
+
+
+def free_path(path: Path) -> Path:
+    """`path`, or when that file exists the first free 'trace_2.blf', 'trace_3.blf', … next to it, so that starting
+    a recording block again does not overwrite the previous recording."""
+    if not path.exists():
+        return path
+    suffix = log_suffix(path) or path.suffix
+    stem = path.name[: len(path.name) - len(suffix)] if suffix else path.name
+    number = 2
+    while (candidate := path.with_name(f'{stem}_{number}{suffix}')).exists():
+        number += 1
+    return candidate
 
 
 class Recorder:
@@ -225,3 +239,85 @@ class TriggeredRecorder:
         if self.state in ('recording', 'stopping'):
             return f'triggered, recording to {self.current_path.name if self.current_path else self.path.name}'
         return f'trigger recorded {", ".join(path.name for path in self.files)}'
+
+
+class RecordingBlockError(ValueError):
+    pass
+
+
+@dataclass
+class RecordingBlock:
+    """A recording of its own next to the main one: a file, a display-filter of the frames it keeps, and optionally
+    a trigger and splitting. Several blocks record at the same time, each with its own filter and trigger."""
+
+    name: str
+    path: str
+    filter: str = ''  # Display filter syntax (core/trace/filters.py); '' records every frame
+    trigger: Optional[Trigger] = None
+    split_bytes: int = 0
+    split_seconds: float = 0.0
+
+    def __post_init__(self) -> None:
+        if not self.name.strip():
+            raise RecordingBlockError('A recording needs a name')
+        if not str(self.path).strip():
+            raise RecordingBlockError(f'Recording {self.name}: choose a file')
+        _ = self.message_filter  # Raises for an invalid filter
+        if self.trigger is not None:
+            try:
+                self.trigger.conditions()
+            except ConditionError as e:
+                raise RecordingBlockError(f'Recording {self.name}: invalid trigger condition: {e}') from None
+
+    @property
+    def message_filter(self) -> MessageFilter:
+        try:
+            return MessageFilter.parse(self.filter)
+        except ValueError as e:
+            raise RecordingBlockError(f'Recording {self.name}: {e}') from None
+
+    def to_dict(self) -> Dict[str, Any]:
+        entry: Dict[str, Any] = {'name': self.name, 'path': str(self.path)}
+        if self.filter:
+            entry['filter'] = self.filter
+        if self.trigger is not None:
+            trigger = self.trigger
+            entry['trigger'] = {
+                'start': trigger.start,
+                'stop': trigger.stop,
+                'pre': trigger.pre,
+                'post': trigger.post,
+                'repeat': trigger.repeat,
+            }
+        if self.split_bytes:
+            entry['split_bytes'] = self.split_bytes
+        if self.split_seconds:
+            entry['split_seconds'] = self.split_seconds
+        return entry
+
+    @classmethod
+    def from_dict(cls, entry: Any) -> 'RecordingBlock':
+        if not isinstance(entry, dict):
+            raise RecordingBlockError(f'not a recording: {entry!r}')
+        try:
+            trigger = entry.get('trigger')
+            return cls(
+                str(entry.get('name', '')),
+                str(entry.get('path', '')),
+                str(entry.get('filter', '')),
+                Trigger(
+                    str(trigger.get('start', '')),
+                    str(trigger.get('stop', '')),
+                    max(0.0, float(trigger.get('pre', 1.0))),
+                    max(0.0, float(trigger.get('post', 1.0))),
+                    bool(trigger.get('repeat', False)),
+                )
+                if isinstance(trigger, dict)
+                else None,
+                max(0, int(entry.get('split_bytes', 0))),
+                max(0.0, float(entry.get('split_seconds', 0.0))),
+            )
+        except (TypeError, ValueError, AttributeError) as e:
+            if isinstance(e, RecordingBlockError):
+                raise
+            raise RecordingBlockError(f'recording {entry!r}: {e}') from None

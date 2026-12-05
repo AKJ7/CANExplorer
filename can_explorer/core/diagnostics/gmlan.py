@@ -223,7 +223,9 @@ class GmlanClient:
         seed = (await self.call(bytes([0x27, level])))[2:]
         if not any(seed):
             return False  # A zero seed means the level is already unlocked
-        key = bytes(compute_key(level, bytes(seed)))
+        from can_explorer.core.security.key_server_io import offload
+
+        key = bytes(await offload(compute_key, level, bytes(seed)))
         await self.call(bytes([0x27, level + 1]) + key)
         return True
 

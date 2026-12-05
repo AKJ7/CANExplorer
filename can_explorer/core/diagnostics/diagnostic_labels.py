@@ -26,6 +26,11 @@ A label file is JSON:
       }
     }
 
+A module may also say how it is reached — `"transport": {"kind": "isotp", "request": "7E0", "response": "7E8"}`,
+`{"kind": "kline", "target": "10"}` or `{"kind": "tp20"}` (`core/diagnostics/kwp_transport.py`); without it, the
+transport chosen on the page or in the tool is used. An optional top-level `"version": 1` names the format; a file
+written for a later format is refused rather than half-read.
+
 The values are illustrative only. Module keys are logical addresses in hex (`"01"`, `"0x17"`); the top-level
 `formulas` (and `groups`) apply to every module, a module's own override them. A file with only `formulas` and
 `groups` — a measuring-block formula table (`core/diagnostics/measuring_blocks.py`) — is a label file too. Coding records:
@@ -39,7 +44,10 @@ from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional
 
 from can_explorer.core.diagnostics.coding import CodingError, CodingRecord, parse_record
+from can_explorer.core.diagnostics.kwp_transport import KwpLink, KwpLinkError
 from can_explorer.core.diagnostics.measuring_blocks import FormulaTable, MeasuringBlockError
+
+FORMAT_VERSION = 1  # The label-file format this version reads
 
 
 class LabelError(ValueError):
@@ -52,6 +60,7 @@ class ModuleLabels:
     name: str = ''
     table: FormulaTable = field(default_factory=FormulaTable)
     coding: Dict[str, CodingRecord] = field(default_factory=dict)
+    link: Optional[KwpLink] = None  # How the module is reached, when the file says
 
 
 def _address(key: Any) -> int:
@@ -75,6 +84,14 @@ class LabelFile:
     def from_dict(cls, data: Mapping[str, Any]) -> 'LabelFile':
         if not isinstance(data, Mapping):
             raise LabelError('A label file is a JSON object')
+        version = data.get('version', FORMAT_VERSION)
+        if isinstance(version, bool) or not isinstance(version, int) or version < 1:
+            raise LabelError(f'"version" must be a whole number from 1, got {version!r}')
+        if version > FORMAT_VERSION:
+            raise LabelError(
+                f'The label file is format version {version}; this CANExplorer reads up to {FORMAT_VERSION}. Update '
+                'CANExplorer to use it.'
+            )
         try:
             table = FormulaTable.from_dict({'formulas': data.get('formulas'), 'groups': data.get('groups')})
             modules: Dict[int, ModuleLabels] = {}
@@ -91,8 +108,9 @@ class LabelFile:
                     str(entry.get('name', '')),
                     FormulaTable.from_dict({'formulas': entry.get('formulas'), 'groups': entry.get('groups')}),
                     {str(name): parse_record(str(name), record) for name, record in coding.items()},
+                    KwpLink.from_label(address, entry['transport']) if entry.get('transport') is not None else None,
                 )
-        except (MeasuringBlockError, CodingError) as e:
+        except (MeasuringBlockError, CodingError, KwpLinkError) as e:
             raise LabelError(str(e)) from None
         return cls(table, modules)
 
@@ -113,6 +131,27 @@ class LabelFile:
     def module_name(self, address: int) -> str:
         module = self.modules.get(address)
         return module.name if module else ''
+
+    def link(self, address: int) -> Optional[KwpLink]:
+        """How the label file says module `address` is reached, or None."""
+        module = self.modules.get(address)
+        return module.link if module else None
+
+    def module_for(self, link: KwpLink) -> Optional[int]:
+        """The address of the module whose transport matches `link` (its ISO-TP identifiers, K-Line target or TP 2.0
+        address), so a module found by a scan or opened by identifiers gets its labels."""
+        if link.kind != 'isotp':
+            return link.address if link.address in self.modules else None
+        for address, module in self.modules.items():
+            known = module.link
+            if (
+                known is not None
+                and known.kind == 'isotp'
+                and (known.request_id, known.response_id) == (link.request_id, link.response_id)
+                and (known.request_address, known.response_address) == (link.request_address, link.response_address)
+            ):
+                return address
+        return None
 
     def formula_table(self, address: Optional[int] = None) -> FormulaTable:
         """The measuring-block scaling of a module: the shared formulas and groups, overridden by its own."""

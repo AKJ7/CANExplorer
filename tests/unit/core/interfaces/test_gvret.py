@@ -308,8 +308,8 @@ def test_full_receive_queue_drops_frames_instead_of_growing(device):
     try:
         for i in range(30):
             device.receive(0, 0x100 + i, [i])
-        wait_until(lambda: bus.dropped > 0, timeout=3.0)
+        # The reader may still be working through the frames when the first is dropped: wait for the rest
+        wait_until(lambda: bus.dropped >= 20, timeout=5.0)  # The rest were dropped, not buffered forever
         assert bus._queue.qsize() <= 5  # Bounded: it never grows past the limit
-        assert bus.dropped >= 20  # The rest were dropped, not buffered forever
     finally:
         bus.shutdown()

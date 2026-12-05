@@ -340,18 +340,43 @@ class FrameDecoder:
         """The SecOC configuration of a secured PDU of the database with this identifier, if any."""
         return self._secured.get((arbitration_id, is_extended_id))
 
+    def is_secured(self, arbitration_id: int, is_extended_id: bool) -> bool:
+        """Whether frames with this identifier are secured when sent: a secured PDU, or a container frame
+        carrying secured PDUs."""
+        key = (arbitration_id, is_extended_id)
+        return key in self._secured or key in self._secured_containers
+
     def secure(self, msg: can.Message) -> can.Message:
-        """`msg` with its payload secured (new freshness value and MAC) when it is a secured PDU of the database;
-        other frames are returned unchanged. Raises SecOcError without a key or a usable configuration."""
-        config = self._secured.get((msg.arbitration_id, msg.is_extended_id))
-        if config is None or msg.is_remote_frame:
+        """`msg` with its payload secured (new freshness value and MAC) when it is a secured PDU of the database,
+        or with each secured PDU it contains secured when it is a container frame; other frames are returned
+        unchanged. Raises SecOcError without a key or a usable configuration."""
+        key = (msg.arbitration_id, msg.is_extended_id)
+        config = self._secured.get(key)
+        container = self._secured_containers.get(key) if config is None else None
+        if (config is None and container is None) or msg.is_remote_frame:
             return msg
         if self.secoc is None:
-            raise SecOcError(f'Cannot secure {config.pdu}: no security manager')
-        data = self.secoc.secure(config, bytes(msg.data))
+            raise SecOcError(f'Cannot secure {config.pdu if config else container.name}: no security manager')
+        if config is not None:
+            data = self.secoc.secure(config, bytes(msg.data))
+        else:
+            data = self._secure_container(container, bytes(msg.data))
         msg.data = bytearray(data)
         msg.dlc = len(data)
         return msg
+
+    def _secure_container(self, container, data: bytes) -> bytes:
+        """The container frame with each secured PDU it carries secured, the other PDUs and the padding kept."""
+        try:
+            parts = container.unpack_container(data, allow_truncated=False)
+        except Exception as e:  # noqa: BLE001 - cantools reports a malformed container in several ways
+            raise SecOcError(f'Cannot secure the PDUs of {container.name}: {e}') from e
+        secured = []
+        for contained, raw in parts:
+            config = None if isinstance(contained, int) else secoc_config_of(contained)
+            secured.append((contained, bytes(self.secoc.secure(config, raw)) if config is not None else bytes(raw)))
+        result = container.encode(secured, strict=False)
+        return result + data[len(result) :]  # The bytes after the last PDU (padding) as they were
 
     def full_description(self, frame: Frame) -> str:
         """Protocol and signal database description of a frame, for display."""

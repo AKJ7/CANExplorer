@@ -23,7 +23,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
-from typing import Callable, Dict, Optional
+from typing import Callable, Dict, List, Optional
 
 CLIENT_CREDENTIALS = 'client-credentials'
 DEVICE = 'device'
@@ -128,6 +128,7 @@ class TokenSource:
         self._context = context
         self._clock = clock
         self._access_token = ''
+        self._id_token = ''  # OpenID Connect, when the provider sends one: read for the roles only
         self._expires_at = 0.0
         self._lock = threading.Lock()
 
@@ -150,6 +151,14 @@ class TokenSource:
             else:
                 raise SignInRequired('Sign in to the key server first')
             return self._access_token
+
+    def tokens(self) -> List[str]:
+        """The access and ID tokens held now (no network): their claims carry the user's roles
+        (core/security/security_policy.py). Empty when none is held or the access token expired."""
+        with self._lock:
+            if not self._access_token or self._clock() >= self._expires_at:
+                return []
+            return [token for token in (self._access_token, self._id_token) if token]
 
     def invalidate(self) -> None:
         """Forget the access token (e.g. after the server refused it); the next call gets a new one."""
@@ -174,6 +183,7 @@ class TokenSource:
         if not token or str(answer.get('token_type', 'bearer')).lower() != 'bearer':
             raise OAuthError('The token endpoint returned no bearer token')
         self._access_token = str(token)
+        self._id_token = str(answer.get('id_token') or '')
         expires_in = answer.get('expires_in')
         self._expires_at = self._clock() + (float(expires_in) if expires_in else 3600.0)
         if answer.get('refresh_token') and answer['refresh_token'] != self._refresh_token:
@@ -232,5 +242,5 @@ class TokenSource:
 
     def sign_out(self) -> None:
         with self._lock:
-            self._access_token, self._expires_at = '', 0.0
+            self._access_token, self._id_token, self._expires_at = '', '', 0.0
             self._set_refresh_token('')

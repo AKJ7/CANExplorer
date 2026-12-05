@@ -22,6 +22,7 @@ Dialog {
         { value: "pkcs11", text: qsTr("PKCS#11 token key") },
         { value: "key-server", text: qsTr("Key server") },
         { value: "oem-token", text: qsTr("OEM credentials") },
+        { value: "she-key", text: qsTr("SHE key") },
     ]
     // How the OEM portal login is given: username & password, or a bearer access token
     readonly property bool oemBearer: oemAuthBox.currentIndex === 1
@@ -34,6 +35,8 @@ Dialog {
     property url keyFile
     property url scriptFile
     property var selected: []  // Entry names chosen for export
+    property string serverPanel: ""  // The key server whose offline or settings panel is open
+    property string serverPanelKind: ""  // "offline" or "settings"
 
     title: qsTr("Security Manager")
     modal: true
@@ -62,7 +65,7 @@ Dialog {
                              nameField, secocKeyField, keyPasswordField, encryptionKeyField, integrityKeyField,
                              sakField, sciField, spiField, authKeyField, serverTokenField, clientSecretField,
                              pkcs11PinField, oemProviderField, oemField, oemUsernameField, oemPasswordField,
-                             oemAccessTokenField])
+                             oemAccessTokenField, serverActionsField, serverRolesClaimField, sheKeyField])
             field.text = ""
         certificateFile = ""
         keyFile = ""
@@ -97,11 +100,14 @@ Dialog {
                                                       : security.add_crl(name, certificateFile)
             break
         case "ipsec":
-            error = security.add_ipsec_sa(name, spiField.text, encryptionBox.currentText, encryptionKeyField.text,
-                                          integrityBox.currentText, integrityKeyField.text)
+            error = security.add_ipsec_sa(name, spiField.text, ahBox.checked ? "null" : encryptionBox.currentText,
+                                          ahBox.checked ? "" : encryptionKeyField.text, integrityBox.currentText,
+                                          integrityKeyField.text, ahBox.checked ? "ah" : "esp", esnBox.checked,
+                                          parseInt(icvBox.currentText))
             break
         case "macsec":
-            error = security.add_macsec_sa(name, sakField.text, sciField.text)
+            error = security.add_macsec_sa(name, sakField.text, sciField.text, xpnBox.checked ? ssciField.text : "",
+                                           xpnBox.checked ? saltField.text : "")
             break
         case "seed-key":
             error = scriptFile.toString() === "" ? qsTr("Choose the Python file defining compute_key(level, seed)")
@@ -113,16 +119,18 @@ Dialog {
         case "uds-sdt-key":
             error = security.add_secured_data_key(name, authKeyField.text, authMacBox.currentText)
             break
+        case "she-key":
+            error = security.add_she_key(name, sheKeyField.text, sheSlotBox.currentIndex + 1, sheUidField.text,
+                                         sheFlagsField.text)
+            break
         case "key-server": {
             const trusted = serverTrustedBox.currentIndex > 0 ? serverTrustedBox.currentText : ""
-            if (serverAuth === "token")
-                error = security.add_key_server(name, serverUrlField.text, serverTokenField.text, trusted)
-            else
-                error = security.add_oauth_key_server(name, {
-                    url: serverUrlField.text, trusted: trusted, auth: serverAuth, token_url: tokenUrlField.text,
-                    client_id: clientIdField.text, client_secret: clientSecretField.text, scope: scopeUrlField.text,
-                    device_url: deviceUrlField.text,
-                })
+            error = security.add_oauth_key_server(name, {
+                url: serverUrlField.text, trusted: trusted, auth: serverAuth, token: serverTokenField.text,
+                token_url: tokenUrlField.text, client_id: clientIdField.text, client_secret: clientSecretField.text,
+                scope: scopeUrlField.text, device_url: deviceUrlField.text, timeout: serverTimeoutBox.value,
+                retries: serverRetriesBox.value, actions: serverActionsField.text, roles_claim: serverRolesClaimField.text,
+            })
             break
         }
         case "pkcs11":
@@ -560,11 +568,36 @@ Dialog {
                     font.family: "monospace"
                     Layout.preferredWidth: 220
                 }
-                Label { text: qsTr("Encryption"); visible: dialog.purpose === "ipsec" }
+                Label { text: qsTr("Protocol"); visible: dialog.purpose === "ipsec" }
                 RowLayout {
                     visible: dialog.purpose === "ipsec"
                     Layout.fillWidth: true
+                    CheckBox {
+                        id: ahBox
+                        text: qsTr("AH (authentication only)")
+                        ToolTip.visible: hovered
+                        ToolTip.text: qsTr("An Authentication Header association (RFC 4302) instead of ESP: verified and removed, nothing to decrypt")
+                    }
+                    CheckBox {
+                        id: esnBox
+                        text: qsTr("Extended sequence numbers")
+                        ToolTip.visible: hovered
+                        ToolTip.text: qsTr("The SA uses 64-bit sequence numbers (ESN); their high half is not sent and is recovered from the order of the packets")
+                    }
+                }
+                Label { text: qsTr("Encryption"); visible: dialog.purpose === "ipsec" && !ahBox.checked }
+                RowLayout {
+                    visible: dialog.purpose === "ipsec" && !ahBox.checked
+                    Layout.fillWidth: true
                     ComboBox { id: encryptionBox; model: dialog.security.esp_encryptions; Layout.preferredWidth: 120 }
+                    ComboBox {
+                        id: icvBox
+                        visible: encryptionBox.currentText === "aes-gcm"
+                        model: ["16", "12", "8"]
+                        Layout.preferredWidth: 70
+                        ToolTip.visible: hovered
+                        ToolTip.text: qsTr("Length of the AES-GCM ICV in bytes")
+                    }
                     TextField {
                         id: encryptionKeyField
                         visible: encryptionBox.currentText !== "null"
@@ -609,6 +642,31 @@ Dialog {
                     ToolTip.visible: hovered
                     ToolTip.text: qsTr("Leave empty to try this key on every secure channel. Needed for frames that carry no SCI and do not come from an end station")
                 }
+                Label { text: qsTr("XPN"); visible: dialog.purpose === "macsec" }
+                RowLayout {
+                    visible: dialog.purpose === "macsec"
+                    Layout.fillWidth: true
+                    CheckBox {
+                        id: xpnBox
+                        text: qsTr("Extended packet numbers")
+                        ToolTip.visible: hovered
+                        ToolTip.text: qsTr("GCM-AES-XPN-128/256 (IEEE 802.1AEbw): enter the short SCI and the 12-byte salt, e.g. from ip macsec")
+                    }
+                    TextField {
+                        id: ssciField
+                        visible: xpnBox.checked
+                        placeholderText: qsTr("SSCI, 8 hex digits")
+                        font.family: "monospace"
+                        Layout.preferredWidth: 150
+                    }
+                    TextField {
+                        id: saltField
+                        visible: xpnBox.checked
+                        placeholderText: qsTr("salt, 12 bytes hex")
+                        font.family: "monospace"
+                        Layout.fillWidth: true
+                    }
+                }
 
                 // Seed/key
                 Label { text: qsTr("Script"); visible: dialog.purpose === "seed-key" }
@@ -649,6 +707,43 @@ Dialog {
                             ? qsTr("The signature of a secured message is this MAC over the message (CANExplorer's reference scheme: the standard leaves the algorithm to the manufacturer)")
                             : qsTr("The proof of ownership is this MAC over the ECU's challenge (a choice: the standard leaves it to the manufacturer)")
                     }
+                }
+
+                // SHE key
+                Label { text: qsTr("Key"); visible: dialog.purpose === "she-key" }
+                TextField {
+                    id: sheKeyField
+                    visible: dialog.purpose === "she-key"
+                    echoMode: TextInput.Password
+                    placeholderText: qsTr("16 bytes in hex, kept encrypted")
+                    font.family: "monospace"
+                    Layout.fillWidth: true
+                }
+                Label { text: qsTr("Slot"); visible: dialog.purpose === "she-key" }
+                ComboBox {
+                    id: sheSlotBox
+                    visible: dialog.purpose === "she-key"
+                    model: ["MASTER_ECU_KEY", "BOOT_MAC_KEY", "BOOT_MAC", "KEY_1", "KEY_2", "KEY_3", "KEY_4", "KEY_5",
+                            "KEY_6", "KEY_7", "KEY_8", "KEY_9", "KEY_10", "RAM_KEY"]
+                    currentIndex: 3
+                    Layout.preferredWidth: 200
+                }
+                Label { text: qsTr("UID"); visible: dialog.purpose === "she-key" }
+                TextField {
+                    id: sheUidField
+                    visible: dialog.purpose === "she-key"
+                    placeholderText: qsTr("the ECU's 120-bit UID in hex; empty for the wildcard")
+                    font.family: "monospace"
+                    Layout.fillWidth: true
+                }
+                Label { text: qsTr("Flags"); visible: dialog.purpose === "she-key" }
+                TextField {
+                    id: sheFlagsField
+                    visible: dialog.purpose === "she-key"
+                    text: "0x00"
+                    Layout.preferredWidth: 100
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("WRITE_PROTECTION 0x10, BOOT_PROTECTION 0x08, DEBUGGER_PROTECTION 0x04, KEY_USAGE 0x02 (CMAC), WILDCARD 0x01 (no wildcard updates). Write protection is permanent.")
                 }
 
                 // Key server
@@ -720,6 +815,35 @@ Dialog {
                     Layout.maximumWidth: Infinity
                     ToolTip.visible: hovered
                     ToolTip.text: qsTr("Trusted certificates of the Security Manager to check the key server's HTTPS certificate against")
+                }
+                Label { text: qsTr("Requests"); visible: dialog.purpose === "key-server" }
+                RowLayout {
+                    visible: dialog.purpose === "key-server"
+                    spacing: 8
+                    SpinBox { id: serverTimeoutBox; from: 1; to: 120; value: 5; editable: true }
+                    Label { text: qsTr("s timeout,") }
+                    SpinBox { id: serverRetriesBox; from: 0; to: 10; value: 2; editable: true }
+                    Label { text: qsTr("retries") }
+                    ToolTip.visible: serverRequestsHover.hovered
+                    ToolTip.text: qsTr("Each request may take this long; network errors, 5xx and 429 answers are retried with growing waits (Retry-After honoured). After repeated failures the server is not asked for 30 s and its offline tickets answer.")
+                    HoverHandler { id: serverRequestsHover }
+                }
+                Label { text: qsTr("Action policy"); visible: dialog.purpose === "key-server" }
+                TextField {
+                    id: serverActionsField
+                    visible: dialog.purpose === "key-server"
+                    placeholderText: qsTr("optional, e.g. {\"flash\": [\"role:flash\"], \"0x2E\": [\"role:engineering\"]}")
+                    font.family: "monospace"
+                    Layout.fillWidth: true
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Which roles or scopes of your sign-in allow flash, coding, secoc-send, gateway-unlock or a UDS service (0x2E…). Actions not listed are not restricted. A guard against mistakes, not against a hostile user.")
+                }
+                Label { text: qsTr("Roles claim"); visible: dialog.purpose === "key-server" && dialog.serverAuth !== "token" }
+                TextField {
+                    id: serverRolesClaimField
+                    visible: dialog.purpose === "key-server" && dialog.serverAuth !== "token"
+                    placeholderText: qsTr("roles (the token claim listing your roles)")
+                    Layout.fillWidth: true
                 }
 
                 // PKCS#11 token
@@ -850,6 +974,42 @@ Dialog {
                         text: modelData.signed_in ? qsTr("signed in") : qsTr("not signed in")
                         color: modelData.signed_in ? Theme.success : Theme.warning
                     }
+                    Label {
+                        visible: keyServer && modelData.state === "open"
+                        text: qsTr("unreachable")
+                        color: Theme.warning
+                        ToolTip.visible: unreachableHover.hovered
+                        ToolTip.text: qsTr("The server failed repeatedly and is not asked for a while; its offline tickets answer meanwhile")
+                        HoverHandler { id: unreachableHover }
+                    }
+                    Label {
+                        visible: keyServer
+                        text: modelData.offline_until ? qsTr("offline until %1").arg(modelData.offline_until.replace("T", " ").slice(0, 16))
+                                                      : qsTr("no offline ticket")
+                        color: modelData.offline_until ? Theme.text : Theme.muted
+                    }
+                    Button {
+                        visible: keyServer
+                        text: qsTr("Offline…")
+                        flat: true
+                        onClicked: { dialog.serverPanel = modelData.name; dialog.serverPanelKind = "offline" }
+                        ToolTip.visible: hovered
+                        ToolTip.text: qsTr("Prepare for offline use: fetch a ticket with what a job needs while you are online")
+                    }
+                    Button {
+                        visible: keyServer
+                        text: qsTr("Settings…")
+                        flat: true
+                        onClicked: {
+                            const settings = dialog.security.key_server_settings[modelData.name] || {}
+                            settingsTimeout.value = Number(settings.timeout || 5)
+                            settingsRetries.value = Number(settings.retries || 2)
+                            settingsActions.text = settings.actions || ""
+                            settingsRolesClaim.text = settings.roles_claim || ""
+                            dialog.serverPanel = modelData.name
+                            dialog.serverPanelKind = "settings"
+                        }
+                    }
                     Button {
                         visible: modelData.device_sign_in
                         text: modelData.signed_in ? qsTr("Sign Out") : qsTr("Sign In…")
@@ -862,6 +1022,131 @@ Dialog {
                         flat: true
                         visible: !keyServer && !modelData.source.startsWith("entry point ") && !modelData.source.startsWith("pkcs11 ")
                         onClicked: { dialog.security.remove_profile(modelData.name); dialog.done("", qsTr("Removed %1").arg(modelData.name)) }
+                    }
+                }
+            }
+
+            // Prepare a key server for offline use: the scope and lifetime of the ticket to fetch
+            GridLayout {
+                visible: dialog.serverPanelKind === "offline" && dialog.serverPanel !== ""
+                columns: 2
+                columnSpacing: 8
+                Layout.fillWidth: true
+                Label { text: qsTr("Offline use of %1").arg(dialog.serverPanel); font.bold: true; Layout.columnSpan: 2 }
+                Label { text: qsTr("Vehicles (VIN)") }
+                TextField { id: offlineVin; placeholderText: qsTr("optional, comma separated"); Layout.fillWidth: true }
+                Label { text: qsTr("ECUs") }
+                TextField { id: offlineEcu; placeholderText: qsTr("optional, comma separated"); Layout.fillWidth: true }
+                Label { text: qsTr("SecOC PDUs") }
+                TextField { id: offlinePdus; placeholderText: qsTr("optional, comma separated (all the server allows when empty)"); Layout.fillWidth: true }
+                Label { text: qsTr("Capabilities") }
+                TextField { id: offlineCapabilities; placeholderText: qsTr("optional: secoc_key, certificate, sign, prove_challenge"); Layout.fillWidth: true }
+                Label { text: qsTr("Valid for") }
+                ComboBox {
+                    id: offlineDuration
+                    textRole: "text"
+                    valueRole: "value"
+                    model: [
+                        { value: "PT12H", text: qsTr("12 hours") }, { value: "P1D", text: qsTr("1 day") },
+                        { value: "P3D", text: qsTr("3 days") }, { value: "P7D", text: qsTr("7 days") },
+                    ]
+                    currentIndex: 2
+                }
+                Item { width: 1; height: 1 }
+                RowLayout {
+                    spacing: 8
+                    Button {
+                        text: qsTr("Fetch Ticket")
+                        highlighted: true
+                        onClicked: {
+                            const error = dialog.security.prepare_offline(dialog.serverPanel, {
+                                vin: offlineVin.text, ecu: offlineEcu.text, pdus: offlinePdus.text,
+                                capabilities: offlineCapabilities.text, valid_for: offlineDuration.currentValue,
+                            })
+                            if (error)
+                                dialog.report(error)
+                            else
+                                dialog.serverPanel = ""
+                        }
+                    }
+                    Button { text: qsTr("Cancel"); flat: true; onClicked: dialog.serverPanel = "" }
+                }
+            }
+
+            // A key server's request settings and action policy
+            GridLayout {
+                visible: dialog.serverPanelKind === "settings" && dialog.serverPanel !== ""
+                columns: 2
+                columnSpacing: 8
+                Layout.fillWidth: true
+                Label { text: qsTr("Settings of %1").arg(dialog.serverPanel); font.bold: true; Layout.columnSpan: 2 }
+                Label { text: qsTr("Requests") }
+                RowLayout {
+                    spacing: 8
+                    SpinBox { id: settingsTimeout; from: 1; to: 120; value: 5; editable: true }
+                    Label { text: qsTr("s timeout,") }
+                    SpinBox { id: settingsRetries; from: 0; to: 10; value: 2; editable: true }
+                    Label { text: qsTr("retries") }
+                }
+                Label { text: qsTr("Action policy") }
+                TextField { id: settingsActions; font.family: "monospace"; placeholderText: qsTr("none: nothing restricted"); Layout.fillWidth: true }
+                Label { text: qsTr("Roles claim") }
+                TextField { id: settingsRolesClaim; placeholderText: qsTr("roles"); Layout.fillWidth: true }
+                Item { width: 1; height: 1 }
+                RowLayout {
+                    spacing: 8
+                    Button {
+                        text: qsTr("Apply")
+                        highlighted: true
+                        onClicked: {
+                            if (dialog.done(dialog.security.update_key_server(dialog.serverPanel, {
+                                    timeout: settingsTimeout.value, retries: settingsRetries.value,
+                                    actions: settingsActions.text, roles_claim: settingsRolesClaim.text,
+                                }), qsTr("Settings of %1 changed").arg(dialog.serverPanel)))
+                                dialog.serverPanel = ""
+                        }
+                    }
+                    Button { text: qsTr("Cancel"); flat: true; onClicked: dialog.serverPanel = "" }
+                }
+            }
+
+            // Fetching an offline ticket in the background
+            RowLayout {
+                readonly property var offline: dialog.security.offline
+                visible: offline.server !== undefined
+                spacing: 8
+                Layout.fillWidth: true
+                Label {
+                    text: !parent.offline.server ? ""
+                        : parent.offline.status === "fetching" ? qsTr("Fetching an offline ticket from %1…").arg(parent.offline.server)
+                        : parent.offline.status === "done" ? qsTr("Ready for offline use with %1 until %2").arg(parent.offline.server)
+                                                             .arg((parent.offline.valid_until || "").replace("T", " ").slice(0, 16))
+                        : qsTr("No offline ticket from %1: %2").arg(parent.offline.server).arg(parent.offline.status)
+                    color: parent.offline.status === "fetching" || parent.offline.status === "done" ? Theme.text : Theme.danger
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
+                }
+                Button { text: qsTr("Dismiss"); flat: true; onClicked: dialog.security.dismiss_offline() }
+            }
+
+            // The action policy of the key servers: what the signed-in user may do now
+            Repeater {
+                model: dialog.security.policy
+                delegate: RowLayout {
+                    required property var modelData
+                    spacing: 8
+                    Layout.fillWidth: true
+                    Label { text: modelData.action; font.family: "monospace"; Layout.preferredWidth: 120 }
+                    Label {
+                        text: modelData.allowed ? qsTr("allowed") : modelData.reason
+                        color: modelData.allowed ? Theme.success : Theme.warning
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
+                        ToolTip.visible: policyHover.hovered && !modelData.allowed
+                        ToolTip.text: modelData.reason
+                        HoverHandler { id: policyHover }
                     }
                 }
             }
@@ -901,8 +1186,12 @@ Dialog {
                 Label {
                     text: dialog.security.freshness_mode === "script"
                           ? qsTr("From %1").arg(dialog.security.freshness_script)
+                          : dialog.security.freshness_mode === "trip-reset" && dialog.security.trip_reset_masters
+                          ? qsTr("AUTOSAR trip/reset counters, one FV master per sender: %1").arg(dialog.security.trip_reset_masters)
                           : dialog.security.freshness_mode === "trip-reset"
                           ? qsTr("AUTOSAR trip/reset counters, synchronised by %1").arg(dialog.security.trip_reset.sync_pdu || qsTr("(no synchronisation message)"))
+                          : dialog.security.freshness_mode === "complete"
+                          ? qsTr("AUTOSAR complete freshness value: trip counter | message counter, sent in full")
                           : qsTr("Counters: the high bits continue from the last verified frame of each PDU")
                     color: Theme.muted
                     wrapMode: Text.Wrap
@@ -915,6 +1204,18 @@ Dialog {
                     onClicked: tripResetGrid.visible = !tripResetGrid.visible
                     ToolTip.visible: hovered
                     ToolTip.text: qsTr("Freshness values from a trip counter, a reset counter and a message counter, synchronised by a TripResetSyncMsg (AUTOSAR SecOC, Annex A)")
+                }
+                Button {
+                    text: qsTr("Complete…")
+                    onClicked: completeGrid.visible = !completeGrid.visible
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Trip counter and message counter sent in full, no synchronisation message (AUTOSAR SecOC, Annex A §11.5)")
+                }
+                Button {
+                    text: qsTr("Per PDU…")
+                    onClicked: perPduGrid.visible = !perPduGrid.visible
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Give some PDUs their own freshness manager, e.g. one a security add-on supplies")
                 }
                 Button {
                     text: qsTr("Counters")
@@ -948,6 +1249,16 @@ Dialog {
                 }
                 Label { text: qsTr("Clear acceptance window") }
                 TextField { id: clearWindow; text: String(dialog.security.trip_reset.clear_acceptance_window); validator: IntValidator { bottom: 0 } Layout.fillWidth: true }
+                Label { text: qsTr("FV masters") }
+                TextField {
+                    id: mastersField
+                    text: dialog.security.trip_reset_masters
+                    placeholderText: qsTr("optional: SyncMsgA: Pdu1, Pdu2; SyncMsgB: Pdu3")
+                    Layout.columnSpan: 3
+                    Layout.fillWidth: true
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Multi FV management master method: each sender is the master of its own PDUs and sends its own synchronisation message. Empty: one master (the sync message above).")
+                }
                 Item { Layout.columnSpan: 3; width: 1; height: 1 }
                 Button {
                     text: qsTr("Use")
@@ -956,8 +1267,139 @@ Dialog {
                         if (dialog.done(dialog.security.set_trip_reset({
                             trip_bits: tripBits.text, reset_bits: resetBits.text, message_bits: messageBits.text,
                             flag_bits: flagBits.text, sync_pdu: syncPdu.text, clear_acceptance_window: clearWindow.text,
+                            masters: mastersField.text,
                         }), qsTr("Using the AUTOSAR trip/reset counters")))
                             tripResetGrid.visible = false
+                    }
+                }
+            }
+            GridLayout {
+                id: completeGrid
+                visible: false
+                columns: 4
+                columnSpacing: 8
+                rowSpacing: 6
+                Layout.fillWidth: true
+                Label { text: qsTr("Trip counter (bits)") }
+                TextField { id: completeTripBits; text: String(dialog.security.complete_freshness.trip_bits); validator: IntValidator { bottom: 1; top: 24 } Layout.fillWidth: true }
+                Label { text: qsTr("Message counter (bits)") }
+                TextField { id: completeMessageBits; text: String(dialog.security.complete_freshness.message_bits); validator: IntValidator { bottom: 1; top: 48 } Layout.fillWidth: true }
+                Label { text: qsTr("Clear acceptance window") }
+                TextField { id: completeClearWindow; text: String(dialog.security.complete_freshness.clear_acceptance_window); validator: IntValidator { bottom: 0 } Layout.fillWidth: true }
+                Label { text: qsTr("Out of sequence") }
+                ComboBox {
+                    id: outOfSequenceBox
+                    textRole: "text"
+                    valueRole: "value"
+                    model: [
+                        { value: "", text: qsTr("refused") },
+                        { value: "list", text: qsTr("list of received values") },
+                        { value: "window", text: qsTr("tolerance window") },
+                    ]
+                    currentIndex: Math.max(0, ["", "list", "window"].indexOf(dialog.security.complete_freshness.out_of_sequence))
+                    Layout.fillWidth: true
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("For frames arriving out of order (e.g. several Ethernet paths): accept older values not received yet, within the list of the last received values or a tolerance window")
+                }
+                Label { text: qsTr("List size") }
+                TextField { id: listSize; text: String(dialog.security.complete_freshness.list_size); validator: IntValidator { bottom: 1; top: 255 } Layout.fillWidth: true }
+                Label { text: qsTr("Tolerance window") }
+                TextField { id: toleranceWindow; text: String(dialog.security.complete_freshness.tolerance_window); validator: IntValidator { bottom: 0; top: 255 } Layout.fillWidth: true }
+                Item { Layout.columnSpan: 3; width: 1; height: 1 }
+                Button {
+                    text: qsTr("Use")
+                    highlighted: true
+                    onClicked: {
+                        if (dialog.done(dialog.security.set_complete_freshness({
+                            trip_bits: completeTripBits.text, message_bits: completeMessageBits.text,
+                            clear_acceptance_window: completeClearWindow.text, out_of_sequence: outOfSequenceBox.currentValue,
+                            list_size: listSize.text, tolerance_window: toleranceWindow.text,
+                        }), qsTr("Using the AUTOSAR complete freshness value")))
+                            completeGrid.visible = false
+                    }
+                }
+            }
+            ColumnLayout {
+                id: perPduGrid
+                visible: false
+                spacing: 6
+                Layout.fillWidth: true
+                Label {
+                    text: qsTr("One line per PDU: PDU = manager. Managers: %1").arg(dialog.security.freshness_managers.join(", "))
+                    color: Theme.muted
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: Infinity
+                }
+                TextArea {
+                    id: assignmentsField
+                    text: dialog.security.freshness_assignments
+                    placeholderText: qsTr("SecuredStatus = trip-reset")
+                    font.family: "monospace"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 70
+                }
+                Button {
+                    text: qsTr("Use")
+                    highlighted: true
+                    onClicked: {
+                        if (dialog.done(dialog.security.set_freshness_assignments(assignmentsField.text),
+                                        qsTr("Freshness managers per PDU set")))
+                            perPduGrid.visible = false
+                    }
+                }
+            }
+
+            // Security add-ons: installed packages with manufacturer-specific security
+            RowLayout {
+                spacing: 8
+                Layout.fillWidth: true
+                Label { text: qsTr("Security add-ons"); font.bold: true; Layout.fillWidth: true; Layout.maximumWidth: Infinity }
+                CheckBox {
+                    text: qsTr("Signed only")
+                    checked: dialog.security.require_signed_addons
+                    onToggled: dialog.security.set_require_signed_addons(checked)
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Load only add-ons signed by a trusted signer. This is about provenance, not a sandbox: an add-on runs with your permissions.")
+                }
+                Button { text: qsTr("Trust Signer…"); onClicked: signerChooser.open() }
+            }
+            Label {
+                visible: dialog.security.security_addons.length === 0
+                text: qsTr("None installed. A manufacturer's add-on package (entry point can_explorer.security_addons) brings its keys, algorithms, freshness managers and portal access.")
+                color: Theme.muted
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+                Layout.maximumWidth: Infinity
+            }
+            Repeater {
+                model: dialog.security.security_addons
+                delegate: RowLayout {
+                    required property var modelData
+                    spacing: 8
+                    Layout.fillWidth: true
+                    Label { text: modelData.name; font.bold: true; Layout.preferredWidth: 140; elide: Text.ElideRight }
+                    Label {
+                        text: modelData.refused ? modelData.refused
+                            : qsTr("%1 %2 · API %3 · %4").arg(modelData.vendor).arg(modelData.version)
+                                .arg(modelData.api_version).arg(modelData.capabilities.join(", "))
+                        color: modelData.refused ? Theme.danger : Theme.text
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
+                        Layout.maximumWidth: Infinity
+                        ToolTip.visible: addonHover.hovered
+                        ToolTip.text: qsTr("From %1 %2, installed by %3").arg(modelData.distribution || qsTr("an unknown package"))
+                            .arg(modelData.distribution_version || "").arg(modelData.installer || qsTr("an unknown installer"))
+                            + (modelData.signature_detail ? "\n" + modelData.signature_detail : "")
+                        HoverHandler { id: addonHover }
+                    }
+                    Label {
+                        text: modelData.signature === "signed" ? qsTr("signed by %1").arg(modelData.signature_detail)
+                            : modelData.signature === "unsigned" ? qsTr("unsigned")
+                            : modelData.signature === "not checked" ? qsTr("signature not checked")
+                            : qsTr("signature %1").arg(modelData.signature)
+                        color: modelData.signature === "signed" ? Theme.success
+                            : modelData.signature === "invalid" || modelData.signature === "untrusted" ? Theme.danger : Theme.muted
                     }
                 }
             }
@@ -982,6 +1424,26 @@ Dialog {
                     ToolTip.text: qsTr("Check that no record was changed, removed or reordered (needs the key store unlocked)")
                 }
                 Button { text: qsTr("Export…"); onClicked: auditChooser.open() }
+            }
+            RowLayout {
+                spacing: 8
+                Layout.fillWidth: true
+                Label { text: qsTr("Signed report") }
+                ComboBox {
+                    id: reportSigner
+                    model: dialog.security.entries.filter(entry => entry.purpose === "tls-client").map(entry => entry.name)
+                    Layout.preferredWidth: 180
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("The client certificate whose key signs the report")
+                }
+                ComboBox { id: reportScheme; model: dialog.security.report_schemes; Layout.preferredWidth: 150 }
+                Button {
+                    text: qsTr("Write report…")
+                    enabled: reportSigner.count > 0 && dialog.security.unlocked
+                    onClicked: reportChooser.open()
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("A signed report of this session for ISO/SAE 21434 or UN R155 evidence: the audit log with its chain check and the security events of all views, as JSON (the signed evidence) and a readable HTML view. Evidence from the tool, not a certification")
+                }
             }
             Repeater {
                 model: dialog.security.audit_records.slice(0, 8)
@@ -1025,6 +1487,14 @@ Dialog {
         onAccepted: dialog.scriptFile = selectedFile
     }
     FileChooser {
+        id: reportChooser
+        title: qsTr("Write a signed security report")
+        fileMode: FileChooser.SaveFile
+        defaultSuffix: "json"
+        nameFilters: [qsTr("Security reports (*.json)")]
+        onAccepted: auditStatus.text = dialog.security.export_report(selectedFile, reportSigner.currentText, reportScheme.currentText)
+    }
+    FileChooser {
         id: auditChooser
         title: qsTr("Export the audit log")
         fileMode: FileChooser.SaveFile
@@ -1066,6 +1536,15 @@ Dialog {
         title: qsTr("Security profile")
         nameFilters: [qsTr("Python files (*.py)")]
         onAccepted: dialog.done(dialog.security.load_profile(selectedFile), qsTr("Loaded the security profile"))
+    }
+    FileChooser {
+        id: signerChooser
+        title: qsTr("Add-on signer key")
+        nameFilters: [qsTr("PEM public keys and certificates (*.pem *.crt *.pub)"), qsTr("All files (*)")]
+        onAccepted: {
+            const name = selectedFile.toString().split("/").pop().replace(/\.[^.]*$/, "")
+            dialog.done(dialog.security.add_addon_signer(name, selectedFile), qsTr("Trusted %1 to sign add-ons").arg(name))
+        }
     }
     FileChooser {
         id: freshnessChooser

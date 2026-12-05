@@ -26,6 +26,7 @@ from can_explorer.gui.file_picker import FilePicker
 from can_explorer.gui.qml_network import QmlNetworkFactory
 from can_explorer.desktop import desktop_file_name
 from can_explorer.gui.signal_plot import register_qml_types
+from can_explorer.gui.state_tracker import register_qml_types as register_state_tracker
 from can_explorer.gui.bit_raster import register_bit_raster
 from can_explorer.gui.python_highlighter import register_python_highlighter
 
@@ -55,6 +56,7 @@ def create_qml_engine(
     # Controls drawn with the theme colours on every platform (the native styles cannot be recoloured)
     os.environ.setdefault('QT_QUICK_CONTROLS_STYLE', 'CanExplorerStyle')  # can_explorer/gui/qt/CanExplorerStyle
     register_qml_types()
+    register_state_tracker()
     register_bit_raster()
     register_python_highlighter()
     _preload_multimedia()

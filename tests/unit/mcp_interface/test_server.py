@@ -43,6 +43,8 @@ DIAGNOSTIC_READS = {
     'kwp_read_measuring_block',
     'kwp_read_identification',
     'kwp_scan_modules',
+    'kw1281_read_identification',
+    'kw1281_read_fault_codes',
     'coding_read',
 }
 CONTROL_TOOLS = {
@@ -51,6 +53,8 @@ CONTROL_TOOLS = {
     'uds_routine',
     'uds_request',
     'kwp_request',
+    'kw1281_clear_fault_codes',
+    'kw1281_login',
     'coding_write',
     'uds_secured_request',
     'uds_authenticate',
@@ -60,6 +64,7 @@ CONTROL_TOOLS = {
     'xcp_write_memory',
     'xcp_stimulate',
     'xcp_program',
+    'sign_image',
 }
 SEND_TOOLS = {
     'send_frame',
@@ -72,6 +77,30 @@ SEND_TOOLS = {
     'functional_bypass_test',
     'reset_bypass_test',
     'session_race_test',
+    # Bench: stimulus, fault injection, network management
+    'start_generator',
+    'stop_generator',
+    'replay_signals',
+    'fmu_start',
+    'fmu_stop',
+    'add_manipulation',
+    'clear_manipulations',
+    'nm_start',
+    'nm_command',
+}
+# Files only (offline calibration, CDFX, MF4 recording) and status: every tier
+BENCH_READ_ONLY = {
+    'offline_open',
+    'offline_read',
+    'offline_write',
+    'offline_edit_area',
+    'offline_dataset',
+    'offline_undo',
+    'offline_save',
+    'offline_compare',
+    'cdfx_update',
+    'xcp_record',
+    'bench_status',
 }
 # Security and gateway analysis of captures and findings: read-only, they send nothing
 SECURITY_ANALYSIS = {
@@ -116,12 +145,16 @@ SECURITY_ANALYSIS = {
     'infer_routing_table',
     'map_gateway',
     'oem_token_providers',
+    'offline_tickets',
     'plan_probing',
     'predict_freshness',
     'preview_probe_plan',
     'replay_window',
     'request_oem_token',
     'scan_plan_non_standard',
+    'security_policy',
+    'security_addons',
+    'verify_image',
     'try_secoc_key_recovery',
 }
 
@@ -139,6 +172,7 @@ async def test_tools_registered_read_only():
             'get_frames',
             'decode_frame',
             'decode_protocol',
+            'bap_summary',
             'timing',
             'analyze_identifier',
             'bit_activity',
@@ -161,6 +195,7 @@ async def test_tools_registered_read_only():
             'xcp_list_variables',
         }
         | SECURITY_ANALYSIS
+        | BENCH_READ_ONLY
     )
     # No diagnostics, control or send tools in read-only mode
     assert not (names & (DIAGNOSTIC_READS | CONTROL_TOOLS | SEND_TOOLS))

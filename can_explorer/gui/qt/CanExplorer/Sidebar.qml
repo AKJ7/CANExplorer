@@ -350,6 +350,14 @@ Rectangle {
                     activity: root.toolActivity["gateway"] || null
                     onClicked: root.toolSelected("gateway")
                 }
+
+                NavItem {
+                    text: qsTr("Measurement setup")
+                    glyph: "⊶"
+                    active: root.currentTool === "setup"
+                    activity: root.toolActivity["setup"] || null
+                    onClicked: root.toolSelected("setup")
+                }
             }
         }
 

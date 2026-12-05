@@ -32,12 +32,15 @@ the first column. Install the vendor's driver or library for your adapter first;
 | *Rp1210Bus* | `rp1210` | TMC RP1210 heavy-duty (truck, bus, off-highway) adapters: Nexiq USB-Link, DG Technologies DPA 5, Noregon DLA+, Cummins INLINE … (see [below](#rp1210-heavy-duty-adapters)) | Windows | The adapter's RP1210 driver; the driver is 32-bit, so run CANExplorer as 32-bit Python ([below](#rp1210-heavy-duty-adapters)) | – |
 | *ZlgBus* | `zlg` | ZLG (周立功) USBCAN-II, USBCAN-E-U series and USBCANFD-100U/200U/400U/800U/MINI (see [below](#zlg-interfaces)); **experimental** | Windows | ZLG's driver and its development library (`zlgcan.dll` with `kerneldlls`) | ✓ |
 | *ToomossBus* | `toomoss` | Toomoss (图莫斯) USB2CAN and USB2CANFD adapters (see [below](#toomoss-adapters)); **experimental** | Windows, Linux, macOS | Toomoss's USB2XXX library (`USB2XXX.dll`, `libUSB2XXX.so`, `libUSB2XXX.dylib`) with its libusb | ✓ |
+| *TosunBus* | `tosun` | TOSUN (同星) TC1011, TC1013, TC1016, TC1034, TC1026 and the other libTSCAN devices, CAN and CAN FD (see [below](#tosun-devices)); **experimental** | Windows, Linux (x86-64) | TOSUN's libTSCAN (`pip install tscan.lib`, or `libTSCAN.dll` / `libTSCANApiOnLinux.so`) | ✓ |
 | *PlinBus* | `plin` | **LIN**: PEAK PLIN-USB and the LIN channels of the PCAN-USB Pro (FD), as master or slave (see [below](#lin-adapters)); **experimental** | Windows | PEAK's LIN driver setup (PLIN-API, `PLinApi.dll`) | – |
 | *KvaserLinBus* | `kvaser_lin` | **LIN**: Kvaser LIN Leaf, as master or slave (see [below](#lin-adapters)); **experimental** | Windows, Linux | Kvaser's drivers with LINlib (`linlib.dll`; `liblinlib.so` of the Linux SDK) | – |
 | *VectorLinBus* | `vector_lin` | **LIN**: LIN channels of Vector interfaces (VN1611, VN1630/VN1640 with LINpiggy, VN7640 …), as master or slave (see [below](#lin-adapters)); **experimental** | Windows | Vector XL Driver Library (`vxlapi64.dll`) and the device driver | – |
+| *TosunLinBus* | `tosun_lin` | **LIN**: LIN channels of TOSUN devices, as master or listener (see [below](#tosun-devices)); **experimental** | Windows, Linux (x86-64) | TOSUN's libTSCAN, as for `tosun` | – |
 | *Elm327Bus* | `elm327` | OBD adapters with the ELM327 command set: OBDLink MX+, LX, SX, EX and ELM327 compatibles, over USB, Bluetooth or WiFi; made for diagnostics, with limits (see [below](#elm327-and-obdlink-adapters)) | Windows, Linux, macOS | None: a serial port (`COM7`, `/dev/rfcomm0`), or `socket://IP:35000` for WiFi adapters | – |
 | *Elm327VpwBus* | `elm327_vpw` | **SAE J1850 VPW / GM Class 2** (not CAN): the 10.4 kbit/s bus of 1996–2007 GM vehicles, through an ELM327/OBDLink adapter (see [below](#gm-class-2-sae-j1850-vpw)) | Windows, Linux, macOS | None: the adapter's serial port, as for `elm327` | – |
 | *Elm327KLineBus* | `elm327_kline` | **K-Line** (ISO 9141-2 / ISO 14230 KWP, not CAN): the 10.4 kbit/s diagnostic bus of non-CAN OBD-II vehicles (~1996–2008), through an ELM327/OBDLink adapter (see [below](#k-line-iso-9141-2-iso-14230)) | Windows, Linux, macOS | None: the adapter's serial port, as for `elm327`, with an optional `@3`/`@4`/`@5` protocol suffix | – |
+| *KLineRawBus* | `kline_raw` | **K-Line** (ISO 14230 KWP2000 or VW KW1281, not CAN) through a plain KKL cable — a USB serial chip with a K-Line level shifter and no protocol logic; CANExplorer does the initialisation, timing and framing (see [below](#k-line-through-a-plain-kkl-cable)); **experimental** | Windows, Linux, macOS | None: the cable's serial port, with an optional `@kwp-fast`/`@kwp-slow`/`@kw1281[:baud]` suffix; an FTDI-based cable | – |
 | *J1708Bus* | `j1708` | **SAE J1708** (not CAN): the 9600-baud serial bus of older heavy trucks, carrying J1587; through a USB RS-485/J1708 adapter (see [below](#sae-j1708)) | Windows, Linux, macOS | None: a serial port, with an optional `@<baud>` suffix | – |
 | *SerialBus* | `serial` | Adapters speaking python-can's own serial protocol | Windows, Linux, macOS | None: a serial port | – |
 | *robotellBus* | `robotell` | Robotell USB-CAN adapters | Windows, Linux, macOS | None: a serial port | – |
@@ -162,7 +165,7 @@ real panda, so treat this interface as **experimental**.
 
 ## LIN adapters
 
-*PlinBus* (PEAK), *KvaserLinBus* (Kvaser) and *VectorLinBus* (Vector) open the LIN channel of an adapter through
+*PlinBus* (PEAK), *KvaserLinBus* (Kvaser), *VectorLinBus* (Vector) and *TosunLinBus* (TOSUN) open the LIN channel of an adapter through
 the vendor's API, so LIN works on Windows (and with Kvaser on Linux) without sllin. Create a connection with bus
 type **LIN**, one of these interfaces, and the **Baud rate** of the bus (1000 to 20000; 19200 by default): the
 adapter is set to it. Everything else works as described in [LIN](../user-guide/lin.md).
@@ -172,6 +175,7 @@ adapter is set to it. Everything else works as described in [LIN](../user-guide/
 | `plin` | The PLIN-API hardware handle: `1`, `2`, … (Detect lists them; a PCAN-USB Pro has two LIN channels) |
 | `kvaser_lin` | The CANlib channel number of the LIN Leaf: `0`, `1`, … (as Kvaser Device Guide numbers them) |
 | `vector_lin` | The channel's index in the Vector driver configuration (Detect lists the channels with LIN) |
+| `tosun_lin` | `[SERIAL:]CHANNEL` as for [TOSUN devices](#tosun-devices); Detect lists the LIN channels. `@slave` only listens (see there) |
 
 The adapter is the LIN **master** by default. Add `@slave` to the channel (`1@slave`) to make it a slave:
 
@@ -309,6 +313,48 @@ path.
     layouts checked against them, and tested against a simulated library — not yet on a device. Where Toomoss's own
     Python and C headers differ (the size of `CANFD_INIT_CONFIG.Mode`), the C header is followed.
 
+## TOSUN devices
+
+*TosunBus* opens one CAN or CAN FD channel of a TOSUN device (TC1011, TC1013, TC1016, TC1034, TC1026 and the other
+devices TSMaster and TOSUN's libTSCAN drive), and *TosunLinBus* one of its LIN channels. The channel is
+`[SERIAL:]CHANNEL`, with channels numbered from 0:
+
+| Channel | Meaning |
+|---|---|
+| `0` (or empty) | The first CAN channel of the first TOSUN device |
+| `1` | The second channel of the first device |
+| `A1B2C3D4E5F6:1` | The second channel of the device with that serial number |
+
+**Detect** lists the channels of the connected devices with their serial numbers, and whether they have CAN FD.
+Several connections can use different channels of one device at the same time.
+
+- **CAN FD**: ISO CAN FD; add `fd_non_iso=True` (in a python-can configuration or a script) for non-ISO CAN FD. The
+  bitrate and data bitrate are passed to the library as they are, so any rate the device supports works.
+- **Termination**: the device's 120 Ω resistor is switched on; `termination=False` switches it off.
+- **Listen only**: libTSCAN has no listen-only mode. CANExplorer selects the controller mode TOSUN calls *ACK off*,
+  in which the device sends no acknowledgements, and refuses to send. Whether the controller also stays silent on
+  errors in that mode is not documented.
+- **Receive own messages** uses the device's TX echo; the echoed frames are marked as sent.
+- **Timestamps** come from the device's hardware clock.
+- **Error frames** received by the device appear in the trace. Sending error frames is not possible: libTSCAN
+  documents no way to do it.
+- **LIN**: as master, a sent data frame is published with its response and a sent remote frame is a header only,
+  which a slave answers. TOSUN's published sources do not show how a slave sets its response, so `@slave` opens the
+  channel as a listener (TOSUN's *monitor* node) and sending on it is refused. Frames with a non-zero error status
+  are shown as error frames with the device's code; TOSUN publishes no list of these codes.
+
+**Installing the library**: `pip install tscan.lib` (TOSUN's own package, Apache-2.0) into the Python that runs
+CANExplorer brings the Windows and Linux libraries; CANExplorer finds them there without loading the rest of the
+package. Otherwise put TOSUN's `libTSCAN.dll` (Windows) or `libTSCANApiOnLinux.so` with its `libTSH.so` (Linux)
+where the system finds libraries, or set `CANEXPLORER_TOSUN` to the library's path. On Linux the system needs
+`libusb-1.0` and `libudev`, and USB access for your user: install the udev rule TOSUN ships (`99-tosun.rules`), or
+the connection fails with error 2. `canexplorer --check-interfaces` reports whether the library was found and how
+many channels it sees.
+
+!!! note "Experimental"
+    Written from TOSUN's own Python binding of libTSCAN (`tscan.lib` 1.5.9: function signatures, frame structures
+    and constants) and TOSUN's LIN demo, and tested against a simulated library — not yet on a device.
+
 ## ELM327 and OBDLink adapters
 
 *Elm327Bus* opens the CAN bus at a vehicle's OBD port through an OBD adapter with the ELM327 command set: the
@@ -387,6 +433,55 @@ K-Line is a request/response bus with no free-running traffic, so the trace usua
 tester has started a session — open the [OBD-II](../user-guide/obd.md) or [diagnostics](../user-guide/diagnostics.md)
 page, or send a request; the ELM327 performs the slow or fast initialisation itself on the first request. The
 adapter is half-duplex, so a frame on the bus during a request can be missed.
+
+## K-Line through a plain KKL cable
+
+*KLineRawBus* (`kline_raw`) opens a K-Line through a plain **KKL cable**: a USB serial chip with a K-Line level
+shifter and nothing else (the cheap "VAG KKL 409.1" style cables). Unlike an [ELM327](#k-line-iso-9141-2-iso-14230),
+such a cable has no protocol logic, so CANExplorer initialises the K-Line, times every byte and frames the messages
+itself — so it also speaks K-Line protocols an ELM327 cannot:
+
+| Suffix | Protocol and initialisation |
+|---|---|
+| `@kwp-fast` (default) | KWP2000 on K-Line (ISO 14230-2), fast init: the line held low 25 ms and high 25 ms, then StartCommunication (0x81) |
+| `@kwp-slow` | KWP2000, 5-baud init: the target address sent at 5 bit/s, then the sync byte 0x55, two keywords and their handshake; about 2.5 s |
+| `@kw1281`, `@kw1281:9600` | [VW KW1281](../user-guide/kwp2000-tp20.md#vw-kw1281): the module address with odd parity at 5 bit/s, keywords 01 8A, then blocks with a complement for every byte; 10400 baud unless given (some modules answer at 9600 or 4800) |
+
+**KW1281 mode** differs from the KWP2000 modes: the backend runs the whole link — it wakes the module up on the first
+request to its address (a request to another address ends the link and wakes that one), acknowledges the module's
+blocks, and exchanges ACK blocks while you ask nothing, so the module does not drop the link. Each block is one
+frame (extended identifier `0x12810000 | address`, data = title and block data; blocks a module sends on its own
+after the wake-up have `0x100` added); keep-alive ACKs are not shown, but the ACK or NAK that ends an answer is. Every
+byte is answered with its complement, so a block takes about 5 ms per byte (the pause before each byte, `byte_delay`) plus the USB chip's latency: set an FTDI
+cable's latency timer to 1 ms for faster blocks. Timing is in `Kw1281Timing`
+(`can_explorer.core.interfaces.kw1281_link`); block counter mismatches are counted (`counter_errors`), not refused.
+
+The rest of this section is about the KWP2000 modes.
+
+For example `/dev/ttyUSB0@kwp-slow` or `COM5`. Frames are presented exactly as `elm327_kline` presents them — the
+format, target and source bytes in the extended identifier, the payload as the data — so the
+[KWP2000 & coding page](../user-guide/kwp2000-tp20.md) (transport **K-Line**), the **K-Line** decoder and
+recordings work the same on both.
+
+How it behaves:
+
+- **Initialisation** runs on the first request to a target, again when the target changes, and after more than
+  5 s without traffic (P3max: the module has ended the session). Keep a session open with TesterPresent — the
+  KWP2000 page does this by itself.
+- **Timing**: requests go out at least 55 ms (P3min) after the last byte on the line, their bytes 5 ms apart (P4);
+  10400 bit/s. The values are in `KLineTiming` and can be changed from a script.
+- **Echo**: the K-Line is a single wire, so every byte sent comes back; the backend checks it and reports a
+  mismatch (a collision, or a cable that does not echo).
+- **Checksum**: frames with a wrong checksum are dropped and counted (`checksum_errors`).
+- **Sending does not block**: a request is queued and sent from the backend's own thread. A failed initialisation
+  (no module at that address) is logged, and the client sees no answer.
+
+Limits: **experimental** — checked against a simulated cable and module, not yet against real hardware. The bit
+timing comes from user space, so it is only as good as the USB serial chip and its driver: **FTDI cables** are the
+recommended path; cables with a CH340 chip are known to be unreliable for the 5-baud initialisation on macOS and
+Linux. ISO 9141-2 OBD framing and other K-Line protocols (such as VW KW1281) are not implemented yet. The
+initialisation, StartCommunication request, checksum and header layout follow the open-source OBD9141 library and
+agree with what the ELM327 prints for ISO 14230.
 
 ## SAE J1708
 

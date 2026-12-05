@@ -40,6 +40,7 @@ from can_explorer.core.analysis.busstats import frame_duration
 from can_explorer.core.security.e2e_check import E2eConfig, e2e_config_of
 from can_explorer.core.reverse.checksums import crc8
 from can_explorer.core.security.secoc_check import SecOcError, secoc_config_of
+from can_explorer.core.bench.protection_faults import e2e_frame, secoc_frame
 from can_explorer.core.bus.session import BusSession, PeriodicTransmit, SessionError
 from can_explorer.sys.log_handler import get_logger
 
@@ -310,6 +311,7 @@ class RestbusMessage:
         self._last_sent = float('-inf')  # Loop time of the last on-change frame
         self.problem = ''  # Why it could not start or stopped (set by the simulator)
         self.hardware_timed = False
+        self.protection_fault = None  # A core/bench/protection_faults.ProtectionFault breaking its E2E or SecOC
 
     def _default_counter(self, signal) -> bool:
         return (
@@ -446,8 +448,12 @@ class RestbusMessage:
         frame = bytes(data)
         if self.e2e is not None and not self.e2e.problem:
             try:
-                frame = self.e2e.protect(frame, self._e2e_counter)
-                self._e2e_counter = (self._e2e_counter + 1) % self.e2e.counter_modulus
+                fault = self.protection_fault
+                if fault is not None and fault.is_e2e:
+                    frame, self._e2e_counter = e2e_frame(self.e2e, frame, self._e2e_counter, fault)
+                else:
+                    frame = self.e2e.protect(frame, self._e2e_counter)
+                    self._e2e_counter = (self._e2e_counter + 1) % self.e2e.counter_modulus
             except ValueError as error:
                 logger.debug('Restbus: E2E of %s not computed: %s', self.message.name, error)
         return self._can_message(frame)
@@ -755,8 +761,37 @@ class RestbusSimulator:
         if entry.secured:
             if self.secure is None:
                 raise SecOcError('secured PDU (SecOC), but no security manager to secure it')
+            fault = entry.protection_fault
+            if fault is not None and not fault.is_e2e:
+                return self._faulty_secured(entry, frame, fault)
             frame = self.secure(frame)
         return frame
+
+    def _faulty_secured(self, entry: RestbusMessage, frame: can.Message, fault) -> can.Message:
+        """A SecOC frame broken by a protection fault, secured by the connection's verifier (the decoder whose
+        `secure` this simulator was given)."""
+        decoder = getattr(self.secure, '__self__', None)
+        verifier = getattr(decoder, 'secoc', None)
+        config = decoder.secured_config(*entry.key) if decoder is not None else None
+        if verifier is None or config is None:
+            raise SecOcError(f"{entry.name}: SecOC faults need the connection's security manager")
+        data = secoc_frame(verifier, config, bytes(frame.data), fault)
+        frame.data, frame.dlc = bytearray(data), len(data)
+        return frame
+
+    def set_protection_fault(self, key: IdKey, fault) -> str:
+        """Break the E2E protection or SecOC of a message in the way of a ProtectionFault (None: protect it
+        correctly again). Returns why it cannot, or ''."""
+        entry = self._messages.get(key)
+        if entry is None:
+            return 'unknown message'
+        if fault is not None:
+            if fault.is_e2e and (entry.e2e is None or entry.e2e.problem):
+                return f'{entry.name} has no usable E2E protection' + (f': {entry.e2e.problem}' if entry.e2e else '')
+            if not fault.is_e2e and not entry.secured:
+                return f'{entry.name} is not a SecOC secured PDU'
+        entry.protection_fault = fault
+        return ''
 
     # Running
 
@@ -786,6 +821,13 @@ class RestbusSimulator:
             self._stop_entry(entry)
         self._running = False
 
+    def retime(self) -> None:
+        """Restart the running messages, e.g. after fault injection rules were set or removed, so that frames the
+        hardware timed go through the session (and its rules) again, or back to the hardware."""
+        for entry in self._messages.values():
+            if entry.running:
+                self._restart(entry)
+
     def _restart(self, entry: RestbusMessage) -> None:
         if self._running and entry.enabled:
             self._stop_entry(entry)
@@ -808,7 +850,9 @@ class RestbusSimulator:
         if entry.mode == ON_CHANGE or (entry.mode == IF_ACTIVE and not entry.active):
             return  # Sent when a value changes, or once it becomes active
         period = entry.active_period if entry.mode == IF_ACTIVE else entry.period
-        if self.hardware and not entry.dynamic:
+        # The hardware repeats one frame by itself, past any fault injection rules: software timing while they apply
+        manipulated = getattr(self.session, 'manipulator', None) is not None
+        if self.hardware and not entry.dynamic and not manipulated:
             if delay > 0:
                 entry._pending = asyncio.get_running_loop().call_later(delay, self._start_hardware, entry, period)
                 return

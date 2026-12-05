@@ -4,14 +4,16 @@ import QtQuick.Layouts 1.15
 import CanExplorer 1.0
 
 
-// VW TP 2.0 / KWP2000 diagnostics of Volkswagen-group modules (VW, Audi, Seat, Škoda, roughly 2000–2011): a channel to
-// one module, the module scan, measuring blocks, coding records and raw requests. Names, scaling and coding layouts
-// come from a label file the user loads; none is built in.
+// KWP2000 diagnostics and coding over VW TP 2.0 (Volkswagen-group modules, roughly 2000–2011), KWP2000 on ISO-TP
+// (Mercedes, BMW, Volvo, PSA, Renault, Fiat, Toyota … of the same era) or K-Line: a channel to one module, the module
+// scan, measuring blocks, coding records (KWP2000 or UDS) and raw requests. Names, transports, scaling and coding
+// layouts come from a label file the user loads; none is built in.
 ColumnLayout {
     id: root
     required property var connection
     readonly property var tp20: connection.tp20
     readonly property bool ready: connection.connected && !tp20.busy
+    readonly property bool isotp: tp20.transport === "isotp"
 
     function report(error) {
         errorLabel.text = error || ""
@@ -24,21 +26,68 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.margins: 4
         spacing: 6
-        Label { text: qsTr("VW TP 2.0 / KWP2000"); font.bold: true }
-        Label { text: qsTr("Module") }
+        Label { text: qsTr("KWP2000 & coding"); font.bold: true }
+        ComboBox {
+            id: transportBox
+            objectName: "kwpTransport"
+            model: root.tp20.transports
+            textRole: "name"
+            valueRole: "key"
+            currentIndex: Math.max(0, root.tp20.transports.findIndex(t => t.key === root.tp20.transport))
+            enabled: !root.tp20.channel_open && !root.tp20.scanning
+            Layout.preferredWidth: 190
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("How the module is reached: VW TP 2.0 or KWP2000 on ISO-TP (CAN), K-Line, or VW KW1281 (K-Line, plain cable)")
+            onActivated: index => {
+                const error = root.tp20.set_transport(root.tp20.transports[index].key)
+                root.report(error)
+                if (!error) {
+                    addressesField.text = root.tp20.default_targets
+                    sessionField.text = root.tp20.transport === "tp20" ? "89" : ""
+                    moduleField.text = root.tp20.transport === "kline" ? "33" : (root.isotp ? "" : "01")
+                }
+            }
+        }
+        Label { text: root.isotp ? qsTr("Label key") : qsTr("Module") }
         TextField {
             id: moduleField
-            text: "01"
+            text: root.tp20.transport === "kline" ? "33" : (root.isotp ? "" : "01")
             enabled: !root.tp20.channel_open
             Layout.preferredWidth: 50
             ToolTip.visible: hovered
-            ToolTip.text: qsTr("The module's logical address, hex (01 is the engine)")
+            ToolTip.text: root.tp20.transport === "tp20"
+                          ? qsTr("The module's logical address, hex (01 is the engine)")
+                          : root.tp20.kw1281
+                          ? qsTr("The module's address, hex 00-7F (01 engine, 17 instrument cluster)")
+                          : root.isotp
+                            ? qsTr("Optional: the module's key in the label file, hex; its transport entry gives the identifiers")
+                            : qsTr("The module's K-Line target address, hex (33: all OBD modules, functional)")
+        }
+        Label { text: qsTr("Request"); visible: root.isotp }
+        TextField {
+            id: requestField
+            visible: root.isotp
+            enabled: !root.tp20.channel_open
+            placeholderText: "7E0"
+            Layout.preferredWidth: 90
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("The identifier the tester sends on, hex; 6F1:12 adds an extended-addressing byte")
+        }
+        Label { text: qsTr("Response"); visible: root.isotp }
+        TextField {
+            id: responseField
+            visible: root.isotp
+            enabled: !root.tp20.channel_open
+            placeholderText: "7E8"
+            Layout.preferredWidth: 90
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("The identifier the module answers on, hex")
         }
         Label { text: qsTr("Session") }
         TextField {
             id: sessionField
-            text: "89"
-            enabled: !root.tp20.channel_open
+            text: root.tp20.transport === "tp20" ? "89" : ""
+            enabled: !root.tp20.channel_open && !root.tp20.kw1281
             Layout.preferredWidth: 50
             ToolTip.visible: hovered
             ToolTip.text: qsTr("StartDiagnosticSession sent after opening the channel, hex; empty: none")
@@ -50,7 +99,7 @@ ColumnLayout {
                 if (root.tp20.channel_open)
                     root.tp20.close_channel()
                 else
-                    root.report(root.tp20.open_channel(moduleField.text, sessionField.text))
+                    root.report(root.tp20.open_channel(moduleField.text, sessionField.text, requestField.text, responseField.text))
             }
         }
         Label {
@@ -118,13 +167,19 @@ ColumnLayout {
                 Layout.fillWidth: true
                 Layout.margins: 4
                 spacing: 6
-                Label { text: qsTr("Addresses") }
+                Label { text: root.isotp ? qsTr("Identifiers") : qsTr("Addresses") }
                 TextField {
                     id: addressesField
-                    text: "01-FF"
-                    Layout.preferredWidth: 140
+                    text: root.tp20.default_targets
+                    Layout.preferredWidth: 160
                     ToolTip.visible: hovered
-                    ToolTip.text: qsTr("Hex ranges and addresses, e.g. 01-FF or 01, 17, 56")
+                    ToolTip.text: root.isotp
+                                  ? qsTr("Request identifiers, hex: 7E0-7E7 (answers on +8), or pairs like 7E0/7E8, 6F1:12/612:F1")
+                                  : root.tp20.transport === "kline"
+                                    ? qsTr("Target addresses, hex, e.g. 10, 17 — each needs a K-Line initialisation, so keep the list short")
+                                    : root.tp20.kw1281
+                                    ? qsTr("Module addresses, hex, e.g. 01, 17 — each needs a wake-up of a few seconds, so keep the list short")
+                                    : qsTr("Hex ranges and addresses, e.g. 01-FF or 01, 17, 56")
                 }
                 Label { text: qsTr("Identification") }
                 TextField {
@@ -153,7 +208,9 @@ ColumnLayout {
                 }
             }
             Label {
-                text: qsTr("Close the channel to scan. Each address gets a channel setup, closed again; click a module to use it.")
+                text: root.tp20.transport === "tp20"
+                      ? qsTr("Close the channel to scan. Each address gets a channel setup, closed again; click a module to use it.")
+                      : qsTr("Close the channel to scan. Each target gets a TesterPresent; any answer means a module is there. Click a module to use it.")
                 color: Theme.muted
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
@@ -171,12 +228,18 @@ ColumnLayout {
                     required property var modelData
                     width: scanList.width
                     font.family: "monospace"
-                    text: `0x${modelData.address}  ${modelData.name || "—"}  `
+                    text: (modelData.address ? `0x${modelData.address}  ` : "") + `${modelData.name || "—"}  `
                           + (modelData.tester_transmits_on ? `${modelData.tester_transmits_on}/${modelData.module_transmits_on}  ` : "")
                           + (modelData.identification_text || "")
                           + (modelData.error ? `  ${modelData.error}` : "")
                     enabled: !root.tp20.channel_open
-                    onClicked: moduleField.text = modelData.address
+                    onClicked: {
+                        moduleField.text = modelData.address
+                        if (modelData.request) {
+                            requestField.text = modelData.request
+                            responseField.text = modelData.response
+                        }
+                    }
                 }
             }
         }
@@ -271,13 +334,13 @@ ColumnLayout {
                     Layout.preferredWidth: 200
                     enabled: count > 0
                 }
-                Label { text: qsTr("or local identifier") }
+                Label { text: qsTr("or identifier") }
                 TextField {
                     id: locationField
-                    placeholderText: qsTr("hex, e.g. 9A")
-                    Layout.preferredWidth: 90
+                    placeholderText: qsTr("9A or uds:0600")
+                    Layout.preferredWidth: 120
                     ToolTip.visible: hovered
-                    ToolTip.text: qsTr("Read a record the label file does not describe, as raw bytes")
+                    ToolTip.text: qsTr("Read a record the label file does not describe, as raw bytes: a KWP2000 local identifier (9A) or a UDS data identifier (uds:0600)")
                 }
                 Button {
                     text: qsTr("Read")
@@ -331,12 +394,21 @@ ColumnLayout {
                             onActivated: index => root.report(root.tp20.set_field(modelData.name, modelData.options[index].value))
                         }
                         SpinBox {
-                            visible: modelData.options.length === 0
+                            visible: modelData.options.length === 0 && !modelData.wide
                             from: 0
-                            to: modelData.maximum
-                            value: modelData.value
+                            to: modelData.wide ? 0 : modelData.maximum
+                            value: modelData.wide ? 0 : modelData.value
                             editable: true
                             onValueModified: root.report(root.tp20.set_field(modelData.name, value))
+                        }
+                        TextField {
+                            visible: modelData.options.length === 0 && modelData.wide
+                            text: `${modelData.value}`
+                            font.family: "monospace"
+                            Layout.preferredWidth: 160
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("0-%1, decimal or 0x hex; Enter applies").arg(modelData.maximum)
+                            onAccepted: root.report(root.tp20.set_field_text(modelData.name, text))
                         }
                         Item { Layout.fillWidth: true }
                     }
@@ -398,6 +470,43 @@ ColumnLayout {
         // Security access, raw requests and history
         ColumnLayout {
             RowLayout {
+                visible: root.tp20.kw1281
+                Layout.fillWidth: true
+                Layout.margins: 4
+                spacing: 6
+                Label { text: qsTr("Login code") }
+                TextField {
+                    id: loginField
+                    placeholderText: qsTr("decimal")
+                    Layout.preferredWidth: 90
+                }
+                Label { text: qsTr("Workshop code") }
+                TextField {
+                    id: workshopField
+                    text: "0"
+                    Layout.preferredWidth: 90
+                }
+                Button {
+                    text: qsTr("Login")
+                    enabled: root.ready && root.tp20.channel_open
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("KW1281 Login (0x2B), needed before some adaptations and codings")
+                    onClicked: root.report(root.tp20.login(loginField.text, workshopField.text))
+                }
+                Item { Layout.fillWidth: true }
+                Button {
+                    text: qsTr("Read fault codes")
+                    enabled: root.ready && root.tp20.channel_open
+                    onClicked: root.report(root.tp20.read_fault_codes())
+                }
+                Button {
+                    text: qsTr("Clear fault codes")
+                    enabled: root.ready && root.tp20.channel_open
+                    onClicked: confirmClear.open()
+                }
+            }
+            RowLayout {
+                visible: !root.tp20.kw1281
                 Layout.fillWidth: true
                 Layout.margins: 4
                 spacing: 6
@@ -431,7 +540,7 @@ ColumnLayout {
                 Label { text: qsTr("Raw request") }
                 TextField {
                     id: rawField
-                    placeholderText: qsTr("KWP2000 request, hex, e.g. 21 01")
+                    placeholderText: root.tp20.kw1281 ? qsTr("KW1281 block: title and data, hex, e.g. 29 01") : qsTr("KWP2000 request, hex, e.g. 21 01")
                     Layout.fillWidth: true
                     onAccepted: root.report(root.tp20.raw_request(text))
                 }
@@ -493,7 +602,7 @@ ColumnLayout {
         ColumnLayout {
             width: parent.width
             Label {
-                text: qsTr("This changes the configuration of module 0x%1. The current record is read first and kept as the backup.").arg(root.tp20.module)
+                text: qsTr("This changes the configuration of the module (%1). The current record is read first and kept as the backup.").arg(root.tp20.channel_text)
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
                 Layout.maximumWidth: Infinity
@@ -511,6 +620,20 @@ ColumnLayout {
             }
         }
         onAccepted: root.report(root.tp20.write_coding())
+    }
+
+    Dialog {
+        id: confirmClear
+        title: qsTr("Clear the fault codes?")
+        modal: true
+        anchors.centerIn: Overlay.overlay
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        Label {
+            text: qsTr("This clears the fault memory of the module (%1). Read and note the fault codes first.").arg(root.tp20.channel_text)
+            wrapMode: Text.WordWrap
+            width: Math.min(520, (Overlay.overlay ? Overlay.overlay.width : 520) - 60)
+        }
+        onAccepted: root.report(root.tp20.clear_fault_codes())
     }
 
     FileChooser {

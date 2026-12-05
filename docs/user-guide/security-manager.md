@@ -125,8 +125,29 @@ update the trip and reset counters (an older one is a *FRESHNESS ERROR*; around 
 within the *clear acceptance window* are accepted); the frames of the other secured PDUs are verified with the
 freshness values the specification constructs from them, each candidate in turn (its table 9: the received reset
 flag matched to the latest reset counter ± 0, 1 or 2), and secured with its table 8 when sent. This scheme is an
-application hint of the specification, not a mandatory part of AUTOSAR: check that your network uses it. One
-synchronisation message for all secured PDUs (a single FV management master) is supported.
+application hint of the specification, not a mandatory part of AUTOSAR: check that your network uses it.
+
+With one synchronisation message for all secured PDUs, the system has a single FV management master. In the
+**multi FV management master method** (the same section, figure 20), every sender is the FV management master of
+the secured PDUs it sends and sends its own synchronisation message; a receiver keeps the trip and reset counters of
+each sender. Enter them under **FV masters** as `SyncMsgA: Pdu1, Pdu2; SyncMsgB: Pdu3`: each synchronisation PDU
+with the PDUs whose counters it carries. A lost synchronisation message is bridged as in the single-master case (the
+reset counter ± 2 candidates), and the next one resynchronises that sender only.
+
+**Complete…** uses the other counter scheme of the same annex (§11.5, "multiple freshness counters, complete
+freshness value"): **trip counter | message counter**, sent in full, so there is no synchronisation message and no
+reset counter. A frame verifies when its freshness value is bigger than the previous one of that PDU (across the trip
+counter's wrap, within the *clear acceptance window*, the check is skipped; at the maximum message counter the value
+repeats). For networks whose frames can arrive out of order (several Ethernet paths), **Out of sequence** accepts an
+older value not received yet: within the *list of received values* (the last **List size** values,
+ReceivedFreshnessValueListSize, specification 1 of §11.5.3.3) or the **Tolerance window** below the newest value
+(FreshnessValueToleranceWindow, specification 2). Values to send follow its table 15: the message counter continues
+while the trip counter is unchanged and starts at 1 on a new trip.
+
+**Per PDU…** gives secured PDUs a freshness manager of their own, one line each: `PDU = manager`. The managers are
+`trip-reset` and `complete` (as set above), `script`, `counter` and those [security add-ons](security-addons.md)
+supply; the others keep the scheme chosen above. The trace shows each manager's reading of the freshness value
+after the check, e.g. `SecOC ok, FV 1310724 (trip 5 reset 0 msg 1)` (8-bit counters, 2-bit reset flag) or `(TripResetSyncMsg trip 5 reset 3)`.
 
 Other manufacturer schemes (time-based values, other counter layouts) are proprietary, so give them as a Python
 file with **Script…**:
@@ -162,6 +183,9 @@ Secured PDUs sent by CANExplorer get a new freshness value and MAC in every fram
   sent, and the mark says why. Their freshness and authenticator pseudo-signals are not offered for editing.
 - **Test scripts**: `t.send('SecuredStatus', AliveCounter=3)` secures a secured PDU sent by name; frames given as an
   identifier and bytes are sent as given unless `secure=True`.
+- **Container frames**: a container I-PDU (ARXML) that carries secured PDUs is secured the same way when sent from
+  Transmit or a test script: each secured PDU inside gets its own freshness value and MAC, the other contained PDUs
+  and the padding are sent as given.
 
 The freshness values sent continue from the highest one sent or verified on the connection (or come from the
 freshness script's `next_value`).
@@ -220,16 +244,33 @@ data = verifier.secure(config, payload=b'\x05\x00')  # Payload, truncated freshn
 With **TLS** ticked in the [DoIP](doip.md) tool, two lists appear:
 
 - **Not verified** / trusted certificates: verify the entity's certificate chain against a *Trusted TLS
-  certificates* entry (one or more PEM certificates, e.g. the OEM's or the test lab's CA). The entity's host name
-  is not checked: DoIP entities are reached by IP address and their certificates rarely name it. Without trusted
+  certificates* entry (one or more PEM certificates, e.g. the OEM's or the test lab's CA). Without trusted
   certificates the connection is encrypted but the entity is not verified.
+- **Check host name** (with trusted certificates, on by default): the entity's certificate must name the address
+  connected to, the IP address or the host name, in its subject alternative names. A certificate for another entity,
+  even from the trusted CA, is refused. Untick it only for test benches whose certificates do not name their
+  address: the top bar then shows *TLS, entity verified, host name NOT checked*, and the audit log records it.
+  Key servers with trusted certificates check the host name of their URL the same way.
 - **No client certificate** / a client certificate: present a *TLS client certificate* entry when the entity asks
   for one (mutual TLS). Add it with its PEM certificate (optionally followed by its chain) and its PEM private key;
   an encrypted key file needs its password once, when it is added. A PKCS#12 file (`.p12` or `.pfx`, as browsers,
   Windows and many PKIs export them) holds both: choose it as the certificate, and its password as the file password.
-  Using it needs the store unlocked.
+  Using it needs the store unlocked. The list also offers [PKCS#11 token keys](#pkcs11-tokens), see below.
 
 The top bar shows *TLS, entity verified* when the entity's certificate was verified. TLS 1.2 or newer is used.
+
+**The simulated entity** serves TLS too: tick **TLS** with the simulated entity chosen. It gets a fresh CA and an
+entity certificate for its address on each start, and the connection trusts that CA, so the whole path, including
+the host-name check, can be tried without hardware. When a client certificate is chosen, the simulated entity asks
+for it and accepts that certificate.
+
+**A client key on a PKCS#11 token.** Python's TLS takes keys from files only, so a key that never leaves its token
+needs OpenSSL 3 with the [pkcs11-provider](https://github.com/latchset/pkcs11-provider) loaded in the OpenSSL
+configuration (`OPENSSL_CONF`), pointing at the same PKCS#11 module as the key store entry. CANExplorer then hands
+OpenSSL a "PKCS#11 PROVIDER URI" file naming the key (`pkcs11:token=…;object=…;type=private`, with the PIN), written
+readable by you only and deleted at once, and the certificate read from the token. Without the provider, which is
+the case for the Python builds of the installers, connecting stops with an explanation; the key is never copied off
+the token either way.
 
 To decrypt a DoIP TLS session in a capture (e.g. in Wireshark), set the `SSLKEYLOGFILE` environment variable
 before starting CANExplorer: the session secrets are appended to that file in the NSS key log format. Anyone with
@@ -247,6 +288,12 @@ Without a key log, TLS packets are shown as *TLS* with their record type.
 Supported: TLS 1.2 and 1.3 with AES-GCM or ChaCha20-Poly1305 (the AEAD suites, which TLS 1.3 requires and DoIP
 uses), and TLS 1.3 key updates. The capture must include the session's handshake (its ClientHello and ServerHello).
 A session the key log has no secrets for, or that uses another suite, is reported, not guessed.
+
+The same key log decrypts **DTLS 1.2** over UDP (RFC 6347), e.g. SOME/IP secured with DTLS: a UDP flow is taken as
+DTLS from its ClientHello on, each datagram is decrypted on its own (loss and reordering do not matter), and what a
+record carried is decoded, e.g. SOME/IP messages with their E2E checks, shown as `[DTLS decrypted] …`. Fragmented
+handshake messages are put together. Supported: AES-GCM and ChaCha20-Poly1305, checked against sessions recorded
+from OpenSSL. DTLS 1.3 records are recognised and labelled, not decrypted (see [Limitations](#limitations)).
 
 ## Seed/key algorithms
 
@@ -325,7 +372,8 @@ Where they are used:
 
 - **SecOC**: the profiles are asked for a PDU's key before the key store; the first one with an answer is used. A
   profile computing the authenticator itself verifies and secures frames without giving out the key.
-- **Freshness values**: a profile's freshness value manager replaces the counters (or the trip/reset counters).
+- **Freshness values**: a profile's freshness value manager replaces the counters (or the trip/reset counters);
+  a [security add-on](security-addons.md) can instead offer named managers to choose per PDU.
 - **Seed/key**: **From Security Manager** in the Diagnostics and GMLAN views (and so flashing).
 - **UDS Authentication**: a profile with a certificate appears in the **Certificate** list, signing the proof of
   ownership itself; profiles that prove challenges, or sign, appear in the **Key** list of
@@ -334,7 +382,19 @@ Where they are used:
 
 Using a profile's keys and signatures is recorded in the [audit log](#audit-log).
 
+The profiles are asked in order — **key servers first** (each answering from its
+[offline tickets](#offline-tickets) when it cannot be reached), then the other profiles in the order they were
+loaded, then the key store — and the first answer is taken. When none answers, the error lists why each one did not
+(*no answer*, an error, *unavailable* with the reason), instead of only "no profile". Next to the single profiles,
+**From Security Manager** offers *Any security profile, in turn* (the key source `profile:*`) when several profiles
+compute keys.
+
 ### Writing a profile
+
+!!! note
+    For anything you give to others, write a [security add-on](security-addons.md): one installable package with a
+    versioned API and a conformance kit. Profile files and the `can_explorer.security_profiles` and
+    `can_explorer.oem_token_providers` entry points keep working, but are deprecated for new work.
 
 **Load Profile…** loads a Python file defining `profile` (an object) or `create_profile()` (returning one). It is
 loaded again at the next start, until **Remove**. The object has a `name`, optionally a `description`, and any of
@@ -374,6 +434,12 @@ class Profile:
         """The SecuredDataTransmission provider for an authentication's session key (context: a SessionContext with
         the session key info, challenges, certificates, ephemeral keys), e.g. MacProvider(unwrapped_key, 'aes-cmac')."""
 
+    # Optional: an action policy (see "Roles and action policy")
+    actions = {'flash': ['role:flash']}
+
+    def roles(self) -> set:
+        """What the user may do, e.g. {'role:flash', 'scope:diag.write'}."""
+
 
 profile = Profile()
 ```
@@ -407,6 +473,8 @@ The server answers this REST API (JSON bodies, bytes as hex); it implements the 
 | `POST /auth/sign` | `{"data": "<hex>", "scheme": "ecdsa-sha256"}` | `{"signature": "<hex>"}` |
 | `POST /auth/prove` | `{"challenge": "<hex>", "algorithm_indicator": "<hex>"}` | `{"proof": "<hex>"}` |
 | `POST /auth/verify` | `{"challenge": "<hex>", "proof": "<hex>", "algorithm_indicator": "<hex>"}` | `{"valid": true}` |
+| `POST /tickets` | `{"scope": {"vin": [...], "pdus": [...]}, "valid_for": "P3D"}` | `{"ticket": "<JWS>"}`, see [offline tickets](#offline-tickets) |
+| `GET /tickets/signer` | | `{"certificate": "<PEM>"}`, the certificate tickets are signed with |
 
 Each request carries `Authorization: Bearer <token>` when a token is set. A server without `/auth/prove` makes
 challenge-response proofs with `/auth/sign`. Use `https://`; `http://` is accepted for local test servers only.
@@ -431,6 +499,102 @@ Access tokens are only held in memory. When the key server refuses one (HTTP 401
 request tried once more. Only the standard OAuth parameters are used, so any provider that implements these RFCs
 works (most do: Microsoft Entra ID, Okta, Keycloak, Auth0, Google). The client authenticates with HTTP Basic when it
 has a secret and with its client ID only otherwise.
+
+### Slow or unreachable key servers
+
+Key server requests never freeze the application: they run on a small pool of worker threads, and the diagnostics
+(seed/key, certificate signatures, challenge-response proofs) wait for them without blocking the window. Each key
+server has its own **Requests** settings (when adding it, or with **Settings…** next to it in **Security
+profiles**):
+
+- a **timeout** for one attempt (5 s unless changed);
+- **retries** (2 unless changed) after network errors, HTTP 5xx and HTTP 429, waiting longer each time (0.5 s,
+  then 1 s, …, at most 8 s, with a random addition so that many testers do not retry in step). A `Retry-After` header
+  is honoured, up to 8 s;
+- a **circuit breaker**: after three failed requests in a row the server is not asked for 30 s, so a dead server
+  costs one timeout rather than one per request. Its row shows *unreachable* meanwhile; then one request probes it.
+
+A refusal (HTTP 4xx other than 429) is not retried: the server is up and said no. SecOC keys are fetched ahead in
+the background when a connection starts and when the keys change, so verifying frames never waits for the network.
+
+### Offline tickets
+
+Workshops without network, shielded test benches and test drives can still use a key server's material: **Offline…**
+next to the key server fetches an **offline ticket** while online, and the ticket answers when the server cannot be
+reached, until it expires. Choose what the job needs:
+
+- **Vehicles (VIN)**, **ECUs** and **SecOC PDUs** narrow the ticket (empty: what the server allows);
+- **Capabilities**: `secoc_key`, `certificate`, `sign`, `prove_challenge` (empty: all the server puts in);
+- **Valid for**: 12 hours to 7 days (an ISO 8601 duration for the server, e.g. `P3D`).
+
+A ticket can carry SecOC keys, a (short-lived) tester certificate with a delegated private key for
+[Authentication](diagnostics.md#authentication-0x29) by certificate exchange, and a shared key for challenge-response.
+Seed/key answers cannot be prepared ahead (the seed is random each time): security access needs the server, or a
+security add-on that computes keys from what the ticket carries.
+
+The ticket is kept encrypted in the key store (an *Offline ticket* entry) and listed with its validity; the key
+server's row shows *offline until …*, and a notice warns a day before it expires. Each use is an `offline-use` record
+in the [audit log](#audit-log) (ticket, capability, PDU — never the material); a ticket's SecOC key counts one use
+per PDU, not one per frame. **Remove** deletes a ticket.
+
+How a ticket is checked:
+
+- It is a JWS (RFC 7515) with JWT claims (RFC 7519), signed by the key server with **ES256** (ECDSA P-256) or
+  **EdDSA** (Ed25519). Every other algorithm — `none`, HMAC, RSA — is refused, as is any `crit` header.
+- The signature is checked against the server's ticket-signing certificate, **pinned** in the key server entry when
+  the first ticket is fetched (from `GET /tickets/signer`, over the server's HTTPS connection), and checked again
+  each time the ticket is loaded. An altered ticket, one signed by another key, an expired one (60 s clock leeway)
+  or one not valid yet is refused with the reason.
+- `max_uses`, when the server sets it, is counted here. Like the VIN and ECU scope, it is a guard against
+  mistakes: whoever has the key store password has the ticket's material until it expires.
+
+A key server issues tickets with `POST /tickets`; the ticket's claims are `iss`, `sub`, `jti`, `nbf`, `exp`, the
+`scope` asked for, optional `max_uses` and `roles`, and `material`:
+
+```json
+{
+  "secoc_keys": [{"scope": "SecuredStatus", "key": "<hex>", "algorithm": ""}],
+  "certificate": "<PEM>",
+  "private_key": "<PEM>",
+  "auth_key": {"key": "<hex>", "mac": "hmac-sha256"},
+  "extra": {}
+}
+```
+
+`can_explorer.core.security.offline_tickets.issue(private_key, claims)` signs a ticket, for a server written in
+Python or a test. A server with an HSM keeps the signing key there and only needs the JWS format above.
+
+### Roles and action policy
+
+The back end decides who may flash, code, write or unlock; CANExplorer enforces what it says. A key server's
+**Action policy** (when adding it, or with **Settings…**) maps actions to the roles or scopes that allow them:
+
+```json
+{"flash": ["role:flash"], "coding": ["role:coding"], "0x2E": ["role:engineering", "scope:diag.write"],
+ "secoc-send": ["role:secoc"], "gateway-unlock": ["role:sgw"]}
+```
+
+| Action | Checked when |
+|---|---|
+| `flash` | a flash job starts |
+| `coding` | a coding record is written |
+| `secoc-send` | a secured PDU is secured for sending (transmit, restbus, scripts, attack frames) |
+| `gateway-unlock` | a gateway token is requested from an [OEM portal](#oem-right-to-repair-tokens) |
+| `0x2E`, `0x31`, … | any UDS request of that service, whatever sends it |
+
+A requirement is `role:<name>`, `scope:<name>` or a bare role name; the user needs any one of them. The roles come
+from the OAuth access token or ID token (the claim named in **Roles claim**, `roles` by default; a dotted name such as
+`realm_access.roles` reaches into an object), the scopes from its `scope`/`scp` claim, and the `roles` of the key
+server's valid offline tickets — so the policy holds offline too. Actions no profile maps are not restricted: without
+an action policy nothing changes. A [security profile](#writing-a-profile) may have a policy as well, with an
+`actions` attribute and a `roles()` method; when several profiles map an action, one allowing it is enough.
+
+The Security Manager lists the mapped actions and whether you may run them now. A refused action stops with the
+missing role (*flash is not allowed: OEM requires role:flash*) and is recorded in the audit log (a refusal repeated
+for every frame, once a minute). This is a guard against mistakes — flashing with the wrong account, writing on the
+wrong car — not a defence against a hostile local user: the token's claims are read here without checking its
+signature (the key server checks it), and the code runs on the user's own computer. An opaque (non-JWT) access token
+carries no readable roles; then only the tickets' roles count.
 
 ### A minimal key server
 
@@ -511,7 +675,8 @@ the private key never leaves the token.
 A session is opened for each signature and closed after it, so a token can be removed and inserted again between
 uses. PKCS#11 needs the python-pkcs11 package, which the installers do not contain yet: run from source with
 `uv sync --extra pkcs11`.
-Tokens are used for UDS Authentication only; the TLS of DoIP takes certificates from the key store.
+Tokens are used for UDS Authentication and image signing, and as the client key of DoIP over TLS where OpenSSL has
+the pkcs11-provider (see [TLS for DoIP](#tls-for-doip)).
 
 ## OEM right-to-repair tokens
 
@@ -538,6 +703,67 @@ supplies that recipe itself; without one, the obtained token is handed back for 
 documented mechanism the vehicle uses. The token's secret value never appears in logs, the system report or the
 [MCP interface](mcp.md) — the MCP `oem_token_providers` and `request_oem_token` tools return only a provider list
 and a token's metadata (its OEM, kind, scope and lifetime).
+
+## Signing flash images
+
+Flash images are signed and verified with keys the Security Manager holds: a **TLS client certificate** entry (its
+private key in the key store), or `profile:<name>` — a [PKCS#11 token](#pkcs11-tokens), a key server or a security
+add-on — so the private key can stay on a token or a server.
+
+```bash
+can-sign sign app.hex --key "Release signer" --scheme ecdsa-sha256      # writes app.hex.sig.json
+can-sign verify app.hex --trusted "OEM CA"                              # exit status 0 when it verifies
+```
+
+The MCP tools `sign_image` (control tier) and `verify_image` (read-only) do the same. The schemes are ECDSA
+P-256/SHA-256, Ed25519 and RSA-PSS/SHA-256, and the post-quantum **ML-DSA-44/65/87** (FIPS 204) where the installed
+`cryptography` package provides them (version 46 and newer): extra choices for keys and certificates made for them,
+never the default. What is signed is the SHA-256 digest of the image's memory contents —
+the segments in ascending address order, each as address (8 bytes) | length (8 bytes) | data — so the same contents
+in Intel HEX, S-record or binary give the same signature. The detached signature file (JSON) holds the scheme, the
+digest, the signature and the signer's certificate. Verifying checks the digest, that the certificate is valid now
+and is trusted (one of the trusted certificates, or issued directly by one), and the signature; signing is recorded
+in the [audit log](#audit-log).
+
+The [flash sequence](flashing.md#signed-images) checks the signature before erasing (`verify-local`) and sends it
+to the ECU (`signature`). Where an ECU expects the signature — the routine, the DID, a container format — is
+manufacturer specific; the built-in container is the detached file and the raw signature bytes, and
+[security add-ons](security-addons.md) supply others (`image_container`).
+
+## SHE key provisioning
+
+ECUs with a SHE-compatible HSM (Secure Hardware Extension: many automotive microcontrollers) take new keys — SecOC
+keys among them — through the SHE **memory update protocol**: the tester sends messages M1 (UID, key slot, the
+authorising key's slot), M2 (the new key with its counter and flags, encrypted with a key derived from the
+authorising key) and M3 (a CMAC over both); the ECU answers M4 and M5, which prove that it stored that key with that
+counter. Built in (`core/security/she.py`) from the HIS SHE functional specification v1.1 as republished by AUTOSAR
+(AUTOSAR_TR_SecureHardwareExtensions): the AES Miyaguchi-Preneel key derivation, M1–M5, and the check of the ECU's
+M4/M5. The specification's test vectors (§4.13.2.4, §4.13.2.5, §4.13.2.10, §4.13.2.11) are part of the tests.
+
+A **SHE key** entry (in **Add**) holds a key for one slot (MASTER_ECU_KEY, BOOT_MAC_KEY, KEY_1…KEY_10, RAM_KEY), the
+ECU's UID (empty for the wildcard, which ECUs accept unless the slot's WILDCARD flag forbids it), the protection
+flags and the last counter written. Each update uses a bigger counter — SHE refuses a counter that is not newer —
+and the counter is recorded once the ECU's M4/M5 prove the update. The key that authorises it (usually the
+MASTER_ECU_KEY entry) is another SHE key entry. In a script:
+
+```python
+from can_explorer.core.security import keystore, she
+
+store = keystore.default_store()  # Unlocked
+counter = await she.provision(store, 'SecOC key 1', 'Master ECU key', send=she.routine_transport(uds, 0xF100))
+```
+
+`send(m1, m2, m3)` delivers the messages and returns the ECU's (M4, M5). How an ECU receives them — a
+RoutineControl, a WriteDataByIdentifier, an XCP command or a manufacturer service — is not part of SHE.
+`routine_transport` is a convention (option record M1 | M2 | M3, status record M4 | M5) for ECUs or simulations
+built that way; others need their manufacturer's recipe, typically from a security add-on. A provisioning key server
+can make M1–M5 itself so that neither key reaches this computer: `POST /she/update` with the server's key name, the
+UID, the slot, the authorising slot and the flags, answering `{"m1": …, "m5": …, "counter": …}`
+(`KeyServerProfile.she_update`). Keys never appear in the audit log; updates are recorded with the entry and counter.
+
+!!! warning
+    The WRITE_PROTECTION flag makes a key permanent: the slot can never be written again and the HSM can no longer
+    be reset to its factory state. Only set it when you are certain.
 
 ## Security events
 
@@ -580,7 +806,8 @@ The security manager keeps an audit log of what it was used for: creating, unloc
 entries added, removed, exported and imported, keys used to secure or check SecOC frames, TLS client certificates,
 seed/key algorithms and authentication certificates used, security profiles loaded and the keys, seed/key and
 signatures they supplied (a profile's SecOC key once per PDU), UDS authentications, security access tests, SecOC attack
-frames sent, and revocation lists applied. The Security Manager shows the latest records; **Verify** checks the
+frames sent, revocation lists applied, offline tickets fetched, used (`offline-use`) and removed, ticket signers
+pinned, and actions the policy refused. The Security Manager shows the latest records; **Verify** checks the
 log, **Export…** copies it (JSON lines).
 
 Each record is chained to the one before with an HMAC-SHA-256 under a key kept encrypted in the key store, so a
@@ -589,6 +816,51 @@ while the store is locked — a failed unlock, for instance — cannot be signed
 counted as *unsigned*. The log shows that its recorded history was not altered; it cannot prove that nothing was cut
 off its end, nor that nothing happened that was not recorded. It is stored next to the key store
 (`keystore-audit.jsonl`).
+
+### Signed security reports
+
+**Write report…** under the audit log writes a signed report of the session, as evidence for ISO/SAE 21434 or
+UN R155 work: the audit log with the result of its chain check (and so the security tests, SecOC attack frames and
+authentications it records), and the [security events](#security-events) of every connection and of the Ethernet
+view. Choose the client certificate entry that signs it and the scheme. Two files are written: the JSON document,
+which is the evidence, and a readable HTML view of it (not signed).
+
+The JSON document is CANExplorer's own format: `{"format": "canexplorer-security-report", "version": 1, "report":
+{…}, "signature": {"scheme", "value", "certificate", "signer"}}`; the signature covers the `report` object as
+canonical JSON (sorted keys, no whitespace, UTF-8). `core/security/compliance_report.py` has `verify(document,
+trusted)`, which checks the signature and, with trusted certificates, the signer's certificate as for image
+signatures. The report carries no key or secret. It shows that these records came from the tool and were not
+changed after signing; it is not a certification and claims no conformity.
+
+## Algorithms
+
+Every algorithm the security manager uses, and where (a post-quantum inventory: what to replace when the vehicle
+side moves on):
+
+| Where | Algorithms | Post-quantum |
+|---|---|---|
+| Key store, keychain | scrypt (key derivation), AES-256-GCM (entries), HMAC-SHA-256 (audit chain) | Symmetric: not affected in practice |
+| SecOC | AES-CMAC (128/192/256), HMAC-SHA-256 | Symmetric |
+| SOME/IP and signal E2E | CRC-8/16/32/64 of the AUTOSAR profiles | Not cryptographic |
+| UDS 0x29 certificate exchange and challenge-response | ECDSA P-256/SHA-256 (DER or r ‖ s), Ed25519, RSA-PSS and RSA-PKCS1 v1.5 with SHA-256; HMAC/CMAC for shared keys; HKDF-SHA-256 session keys | ML-DSA-44/65/87 where available |
+| Image signing, signed reports | ECDSA P-256, Ed25519, RSA-PSS (SHA-256) | ML-DSA-44/65/87 where available |
+| Offline tickets | JWS ES256, EdDSA | Not yet: the JOSE names for ML-DSA are still drafts |
+| SHE key update | AES-128 CMAC and Miyaguchi-Preneel KDF (SHE v1.1) | Symmetric |
+| TLS for DoIP, key servers | Whatever OpenSSL negotiates, TLS 1.2+ | OpenSSL 3.5+ offers the hybrid X25519MLKEM768 group in TLS 1.3 by itself |
+| Captured TLS and DTLS 1.2 | AES-GCM, ChaCha20-Poly1305; TLS 1.2 PRF, TLS 1.3 HKDF | Independent of the key exchange |
+| IPsec | AES-GCM (8/12/16-byte ICV), AES-CBC, HMAC-SHA-1-96/-256-128/-384-192/-512-256 | Symmetric |
+| MACsec | GCM-AES-128/256 and the XPN suites | Symmetric |
+| Add-on and ticket signatures | Ed25519/ECDSA (`RECORD.jws`, tickets) | As offline tickets |
+
+ML-KEM (FIPS 203) has no use of CANExplorer's own yet: no key exchange is done outside TLS, where OpenSSL chooses.
+
+## Security setup in workspaces
+
+A [workspace](workspaces.md) saves which key servers (by URL), PKCS#11
+keys (by token and key label), trusted certificate sets (by fingerprint) and security add-ons (by name and version)
+the project uses, never a key, token, PIN or private certificate. Opening it on another computer lists what that
+user's key store lacks or has differently ("Key server 'OEM' (https://…) is not in your key store; add it and sign
+in"); nothing is added automatically, since adding a key server means signing in.
 
 ## IPsec and MACsec in Ethernet captures
 
@@ -603,17 +875,40 @@ the store decrypts an already opened capture again.
 
 | Encryption | Key | Integrity |
 |---|---|---|
-| `aes-gcm` (RFC 4106, 16-byte ICV) | 16, 24 or 32 bytes followed by the 4-byte salt | none (built in) |
-| `aes-cbc` (RFC 3602) | 16, 24 or 32 bytes | `hmac-sha256-128` (RFC 4868) or `hmac-sha1-96` (RFC 2404) |
-| `null` (RFC 2410) | none | `hmac-sha256-128` or `hmac-sha1-96` |
+| `aes-gcm` (RFC 4106, 8, 12 or 16-byte ICV) | 16, 24 or 32 bytes followed by the 4-byte salt | none (built in) |
+| `aes-cbc` (RFC 3602) | 16, 24 or 32 bytes | `hmac-sha256-128`, `hmac-sha384-192`, `hmac-sha512-256` (RFC 4868) or `hmac-sha1-96` (RFC 2404) |
+| `null` (RFC 2410) | none | as for `aes-cbc` |
 
-Tunnel mode (an inner IPv4 or IPv6 packet) and transport mode both work. On Linux, `ip xfrm state` shows the
-SPIs and keys of the associations of a test setup (`aead rfc4106(gcm(aes)) 0x<key and salt> 128` for AES-GCM).
+Tunnel mode (an inner IPv4 or IPv6 packet) and transport mode both work, over IPv4 and over IPv6, also behind
+IPv6 extension headers (hop-by-hop, routing, destination options; the details pane lists them). On Linux,
+`ip xfrm state` shows the SPIs and keys of the associations of a test setup (`aead rfc4106(gcm(aes)) 0x<key and
+salt> 128` for AES-GCM with a 16-byte ICV, `… 64` or `96` for the shorter ones).
+
+**Extended sequence numbers** (ESN, RFC 4303 §2.2.1; `flag esn` in `ip xfrm state`): tick *Extended sequence
+numbers*. Only the low 32 bits of the 64-bit sequence number are sent; the high half is recovered from the order of
+the packets (RFC 4303 Appendix A) and confirmed by the integrity check, which covers it, so a capture that crosses a
+wrap of the low half keeps decrypting. The label shows the full number (`seq 4294967298`).
+
+**AH** (Authentication Header, RFC 4302): tick *AH (authentication only)* and choose the integrity algorithm and
+key. AH packets are verified, with the fields that change on the way (TTL or hop limit, IPv4 TOS and fragment
+fields, IPv6 traffic class and flow label, IPv6 options marked as changing) left out as RFC 4302 §3.3.3.1 says, and
+the AH header is removed; AH in front of ESP is undone in turn. ESN works for AH too.
 
 **MACsec** associations take the SAK (16 bytes for GCM-AES-128, 32 for GCM-AES-256) and optionally the SCI (the
 sender's MAC address and port, 16 hex digits) to use it for one secure channel only. Encrypted and integrity-only
 frames are both handled. A frame without an SCI from an end station uses the sender's address and port 1; other
 frames without an SCI need an association with the SCI entered.
+
+**MACsec XPN** (the extended packet number suites GCM-AES-XPN-128/256, IEEE 802.1AEbw): tick *Extended packet
+numbers* and enter the 32-bit short SCI (SSCI) and the 12-byte salt of the association, as configured with
+`ip macsec … ssci … salt …`. The frame carries the low 32 bits of the 64-bit packet number; the high half is
+recovered like an ESN. The IV is (SSCI | packet number) XOR salt, as IEEE 802.1AEbw specifies and Linux implements
+it; no public XPN test vectors exist, so this path is tested against frames built independently, not against
+vectors from the standard.
+
+**A VLAN tag in front of the SecTAG** (an option of some PHYs and switches, "VLAN in clear", not part of 802.1AE)
+is accepted: the integrity check is tried with the tag authenticated and without it, and the label says which one
+held (`VLAN tag in clear, authenticated`). The decrypted frame keeps the tag.
 
 Nothing here sets up IPsec or MACsec connections: IKE and MKA, which negotiate these keys, are the job of the
 operating system or the network equipment. The keys are entered by hand. The capture does show the **MKA** (MACsec
@@ -624,20 +919,47 @@ the parameter sets such as *Distributed SAK* — but the keys they distribute ar
 
 - SecOC: the authentication and freshness algorithms are manufacturer-specific; CMAC/AES and HMAC-SHA-256 are
   built in, and freshness schemes other than a counter need a script. Secured PDUs inside container frames are
-  checked but not secured when sent, and hardware-timed periodic sending cannot secure frames.
-- TLS: the entity's host name is not checked; the DoIP tool's simulated entity does not use TLS. Captured TLS: no
-  CBC suites, early data (0-RTT), renegotiation or sessions whose handshake was not captured.
-- IPsec: extended sequence numbers (ESN), ESP after IPv6 extension headers, AH, and algorithms other than those
-  listed are not supported; AES-GCM expects a 16-byte ICV.
-- MACsec: the extended packet number (XPN) cipher suites and a VLAN tag in front of the SecTAG are not supported.
-- One key store per user; it is not part of a [workspace](workspaces.md) (move entries with key bundles).
+  secured when sent from Transmit and test scripts, not by the restbus simulation, and hardware-timed periodic
+  sending cannot secure frames. SOME/IP events and methods do not take their SecOC or E2E configuration from an
+  ARXML yet (SOME/IP E2E is configured by hand): the ARXML structure is not implemented without a real sample to
+  check it against.
+- TLS: a client key on a PKCS#11 token needs OpenSSL with the pkcs11-provider configured, which the installers'
+  Python does not have; tested only up to that point (not against a real token through the provider). Captured TLS:
+  no CBC suites, early data (0-RTT), renegotiation or sessions whose handshake was not captured.
+- DTLS: only DTLS 1.2 is decrypted, and only from captures (CANExplorer has no DTLS client: Python's `ssl` has no
+  DTLS, and pyOpenSSL was not judged worth a new dependency for it). DTLS 1.3 (RFC 9147) records are recognised and
+  labelled: their record number encryption could not be checked against an implementation (OpenSSL has no DTLS 1.3).
+  No CBC suites, renegotiation (epochs above 1) or connection IDs (RFC 9146).
+- IPsec: algorithms other than those listed (e.g. AES-GMAC, ChaCha20-Poly1305) are not supported; AH with IPv4
+  options or behind an IPv6 routing header is not verified (their mutability rules depend on each option); fragmented
+  IPsec packets are not reassembled. ESN recovery needs the capture in order around a wrap of the low half.
+- MACsec: the XPN suites are checked against independently built frames only (no public test vectors); the salt and
+  SSCI are entered, not derived from MKA.
+- One key store per user: a [workspace](workspaces.md) names the shared setup but carries no keys (move entries with
+  key bundles, or share them through a key server and its offline tickets). A key store held on a team server is not
+  offered.
 - OEM tokens: CANExplorer obtains and manages the portal token (the OAuth 2.0 and REST building blocks are built
   in); the vehicle-side gateway unlock is provider-supplied and not guessed, so a portal with no provider yields a
   token for you to present by a documented mechanism, not an automatic gateway unlock.
-- Security profiles: one profile answers a request (the first able to). Key servers are reached synchronously, with a
-  5-second timeout.
-- PKCS#11: tested against a simulated token, not yet against real cards; DoIP TLS cannot use a token's key.
+- Key servers: offline tickets cannot answer seed/key (security access needs the server or an add-on), nor check an
+  ECU's proof (trusted certificates do that offline). A ticket's VIN and ECU scope is checked against the request only
+  where the caller passes them. `can-mcp` on its own does not load key servers; attached to the application it uses
+  the application's.
+- Action policy: a guard against mistakes, not against a hostile local user; roles are read from JWT access or ID
+  tokens and tickets only (no user-info endpoint).
+- PKCS#11: tested against a simulated token, not yet against real cards; DoIP TLS uses a token's key only through
+  the OpenSSL pkcs11-provider (see TLS above).
   OAuth: the authorization code grant (a browser redirect back to the application) is not offered; use the device
   grant.
-- Trip/reset freshness: the multi-master method (several synchronisation messages) and the scheme with a complete
-  (not truncated) freshness value (Annex A §11.5) are not built in; use a freshness script.
+- Trip/reset and complete freshness values: CANExplorer acts as a slave (and as a sender in the multi-master
+  method); `TripResetMaster` in `core/security/freshness.py` gives a script the master's counters, but there is no
+  periodic synchronisation message sender in the GUI. Trip counters are not stored across starts.
+- SHE key updates: the transport to the ECU (which service carries M1–M3) is manufacturer specific; the built-in
+  `routine_transport` is a convention (option record M1 | M2 | M3, status record M4 | M5), not a standard.
+- Image signatures: the built-in container is a detached file and the raw signature bytes; VBF signature blocks
+  and OEM containers are not built in (add-ons supply containers).
+- CAN XL and CANsec: no backend delivers CAN XL frames yet. `core/bus/canxl.py` decodes the SocketCAN CAN XL frame
+  layout and labels frames with the SEC bit (a CANsec, CiA 613-2, or segmentation, CiA 613-3, header in front of the
+  payload); those headers are not expanded or verified, since the CiA specifications are not public.
+- Post-quantum: ML-DSA needs `cryptography` 46 or newer; offline tickets and the 0x29 algorithm indicators of the
+  simulated ECU stay classical until the JOSE and OID assignments settle.

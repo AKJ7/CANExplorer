@@ -202,8 +202,53 @@ CCP checksum algorithm is ECU specific, so CCP only shows the value.
 file (the DAMOS format: `FESTWERT`, `FESTWERTEBLOCK`, `KENNLINIE`, `KENNFELD`, `TEXTSTRING`,
 `STUETZSTELLENVERTEILUNG`) by its `.dcm` extension.
 
+**CDFX** (ASAM CDF 2.x, `.cdfx`) datasets can be loaded, compared and written like the others: values, axes, units
+and the quality history (maturity) are read. The ASAM schema of CDF is available to ASAM members only, so the
+elements are read by name in any order, and CANExplorer does **not** create new CDFX files. To hand values back in
+CDFX, write them into a CDFX file your calibration tool made (`cdfx_update` over MCP, or
+`can_explorer.core.calibration.cdfx.update_cdfx` in a script): only the values change, the rest of the file —
+maturity, history, special data, comments — stays as it was. A square map stored without value groups is reported,
+because its orientation cannot be told without the schema.
+
 **Compare…** loads such a file and lists the values that differ from the ECU. **Write dataset to the ECU** writes it to the ECU,
 with the points of standard axes, and compares again.
+
+### Area edits and map views
+
+In the editor of a curve or map, select an area of **Cells** (from–to, columns and for maps rows) and **Apply to area**
+one of:
+
+- **Set**, **Add**, **Multiply** with the value;
+- **Interpolate**: the cells of the area linearly between its corner values (bilinear for maps);
+- **Smooth**: each cell the mean of itself and its neighbours.
+
+An edit that would put any value outside the A2L limits is refused as a whole. **Undo edit** goes back one edit;
+the cells are written, as typed ones are, with **Write**. Next to the grid, **Lines** draws one line per row and
+**3D** a wireframe of the map's surface.
+
+## Calibration without an ECU
+
+With an A2L loaded and no ECU connected, **Open image (offline)…** opens an Intel HEX, S-record or binary file (a
+binary file at the address in the field next to the button). The characteristics are then read from and written to
+the image, with the same editors, limits and datasets as on an ECU. Characteristics whose memory is not in the
+image are listed in the log, never filled in.
+
+- **Save image** writes the file back in its own format. In HEX and S-record files only the records holding changed
+  bytes are rewritten (with new checksums); every other line, and the line endings, stay as they were. **Save image as…**
+  writes a copy.
+- **Undo** takes back the last write (a dataset written to the image is one step).
+- **Compare…** with a dataset, or `offline_compare` over MCP for two images, lists the differences by
+  characteristic, not by byte.
+- The saved image can be programmed with [XCP flash programming](#flash-programming) or [UDS flashing](flashing.md).
+- **Disconnect** closes the image.
+
+## Measurement and calibration in one MF4
+
+A recording of a calibration session holds the measured values and every calibration change, with times, in one
+ASAM MF4 file (the `mf4` extra). In scripts: `session.start_recording()`, then `measure` and `write` as usual, then
+`session.save_recording('session.mf4')` (`can_explorer.core.calibration.calibration_session.CalibrationSession`);
+over MCP: `xcp_record`. Each measurement and each changed scalar characteristic is a channel; a text channel
+`CalibrationEvents` lists every change, including curves and maps, as `name = value`.
 
 ## Flash programming
 

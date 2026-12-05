@@ -366,6 +366,8 @@ class TestRunner:
         teardown = TestContext(self, instance)
         self.current = f'{module.name} (teardown)'
         teardown_error = await self._call(instance.teardown, teardown, timeout=60.0)
+        teardown._close()
+        setup._close()  # Generators and manipulations started in setup ran for the whole module
         if teardown_error and cases:
             last = results[cases[-1].key]
             last.steps += teardown.steps
@@ -414,6 +416,8 @@ class TestRunner:
             t._step('error', result.error, False)
         else:
             result.verdict = Verdict.FAILED if t.failed_checks else Verdict.PASSED
+        finally:
+            t._close()  # Generators and manipulations of the test case end with it, also when it fails
         result.duration = time.monotonic() - started
         self._changed()
 

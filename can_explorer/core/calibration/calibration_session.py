@@ -71,6 +71,25 @@ class CalibrationSession:
         self.transport = None
         self.document: Optional[A2lDocument] = None
         self.protocol = ''
+        self.recorder = None  # A session_recording.CalibrationRecorder: measurements and changes into one MF4
+
+    def start_recording(self) -> Dict[str, Any]:
+        """Record the measurements (measure) and calibration changes (write) from now on, for save_recording."""
+        from can_explorer.core.calibration.session_recording import CalibrationRecorder, RecordingError
+
+        try:
+            self.recorder = CalibrationRecorder()
+        except RecordingError as e:
+            raise CalibrationSessionError(str(e)) from e
+        return {'recording': True}
+
+    def save_recording(self, path: str) -> Dict[str, Any]:
+        """Write the recording to an MF4 file and stop recording."""
+        if self.recorder is None:
+            raise CalibrationSessionError('Not recording: start a recording first')
+        recorder, self.recorder = self.recorder, None
+        saved = recorder.save(path)
+        return {'file': str(saved), 'measurements': len(recorder.measurements), 'changes': len(recorder.events)}
 
     @property
     def connected(self) -> bool:
@@ -205,7 +224,10 @@ class CalibrationSession:
         if isinstance(value, str) and not variable.compu.is_verbal and variable.kind != 'ASCII':
             value = calibration.parse_value(variable, value)
         await calibration.write_value(self.client, variable, value, self.document, axes)
-        return {'written': name, 'now': (await calibration.read_value(self.client, variable, self.document)).as_dict()}
+        now = (await calibration.read_value(self.client, variable, self.document)).as_dict()
+        if self.recorder is not None:
+            self.recorder.calibration(name, now.get('value'), variable.unit)
+        return {'written': name, 'now': now}
 
     async def write_memory(self, address: Any, data: str, extension: int = 0) -> Dict[str, Any]:
         self._require()
@@ -229,6 +251,10 @@ class CalibrationSession:
                 series[variable.name].append(float(value))
             elif isinstance(value, str):
                 series[variable.name].append(variable.raw_value(raw, self._order(variable)))
+            else:
+                return
+            if self.recorder is not None:
+                self.recorder.sample(variable.name, series[variable.name][-1], variable.unit, variable.description)
 
         method = 'polling'
         if event is None and self.document is not None and self.document.events:
@@ -268,6 +294,8 @@ class CalibrationSession:
                     result = await calibration.read_value(self.client, variable, self.document)
                     if isinstance(result.value, (int, float)):
                         series[variable.name].append(float(result.value))
+                        if self.recorder is not None:
+                            self.recorder.sample(variable.name, float(result.value), variable.unit)
                 await asyncio.sleep(0.01)
         summary = {}
         for variable in variables:

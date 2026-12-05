@@ -24,4 +24,5 @@ Shortcuts follow the conventions of the platform; on macOS use ++cmd++ instead o
 | ++ctrl+comma++ | Preferences (where the platform defines this shortcut, e.g. macOS) |
 | ++ctrl+q++ | Exit |
 | ++enter++ | In the transmit fields and the raw diagnostic request: send |
+| Keys you choose, e.g. ++f5++ | Send a row of the transmit panel's [signal mode](../user-guide/transmitting.md#signals), while its connection is shown; pick keys not listed here, e.g. ++f5++ to ++f12++ or ++ctrl+1++ to ++ctrl+9++ |
 | ++shift++ / ++ctrl++ + click | Extend the row selection |

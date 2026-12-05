@@ -344,6 +344,7 @@ def test_key_server_profile(key_server):
         'sign',
         'prove_challenge',
         'verify_challenge',
+        'she_update',
     ]
     assert profile.secoc_key('SecuredStatus', 18) == (KEY, '')  # Named for the PDU: wins over '*'
     assert profile.secoc_key('Other', 19) == (bytes(16), '')

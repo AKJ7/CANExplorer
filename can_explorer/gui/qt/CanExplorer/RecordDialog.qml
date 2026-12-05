@@ -3,19 +3,37 @@ import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
 import CanExplorer 1.0
 
-// Start a recording: file, splitting into several files, and optionally a trigger.
+// Start a recording: file, splitting into several files, and optionally a trigger. With `block` set it adds a
+// recording block instead (Measurement setup): a further recording with a name and a filter of its own, next to the
+// main recording; `blockConnection` is the index of its connection.
 Dialog {
     id: dialog
     required property var connection
     property url selectedFile
     property string error: ""
+    property bool block: false
+    property int blockConnection: -1
+    readonly property var cameras: dialog.connection ? dialog.connection.media.cameras : []
 
-    title: qsTr("Record")
+    title: block ? qsTr("Add a recording") : qsTr("Record")
     modal: true
     anchors.centerIn: Overlay.overlay
     standardButtons: Dialog.Ok | Dialog.Cancel
 
     function start() {
+        if (dialog.block)
+            return connectionManager.measurement_setup.add_recording(dialog.blockConnection, dialog.selectedFile, {
+                name: nameField.text,
+                filter: filterField.text,
+                split_mb: splitBox.checked && sizeField.text ? Number(sizeField.text) : 0,
+                split_minutes: splitBox.checked && minutesField.text ? Number(minutesField.text) : 0,
+                trigger: triggerBox.checked,
+                start: startField.text,
+                stop: stopField.text,
+                pre: Number(preField.text || 0),
+                post: Number(postField.text || 0),
+                repeat: repeatBox.checked,
+            })
         return dialog.connection.record(dialog.selectedFile, {
             split_mb: splitBox.checked && sizeField.text ? Number(sizeField.text) : 0,
             split_minutes: splitBox.checked && minutesField.text ? Number(minutesField.text) : 0,
@@ -25,12 +43,13 @@ Dialog {
             pre: Number(preField.text || 0),
             post: Number(postField.text || 0),
             repeat: repeatBox.checked,
-            camera: cameraBox.currentIndex > 0 ? dialog.connection.media.cameras[cameraBox.currentIndex - 1].id : "",
+            camera: cameraBox.currentIndex > 0 ? dialog.cameras[cameraBox.currentIndex - 1].id : "",
         })
     }
 
     onAboutToShow: {
-        dialog.connection.media.refresh_cameras()
+        if (!dialog.block)
+            dialog.connection.media.refresh_cameras()
         error = ""
         standardButton(Dialog.Ok).text = qsTr("Start")
         standardButton(Dialog.Ok).enabled = Qt.binding(() => dialog.selectedFile.toString().length > 0
@@ -72,8 +91,29 @@ Dialog {
             }
         }
 
+        GridLayout {
+            visible: dialog.block
+            columns: 2
+            columnSpacing: 10
+            rowSpacing: 8
+            Layout.fillWidth: true
+            Label { text: qsTr("Name") }
+            TextField {
+                id: nameField
+                placeholderText: qsTr("default: the file name")
+                Layout.fillWidth: true
+            }
+            Label { text: qsTr("Filter") }
+            TextField {
+                id: filterField
+                placeholderText: qsTr("frames to keep, as in the trace filter, e.g. 100-1FF !123 ext; empty: every frame")
+                Layout.fillWidth: true
+            }
+        }
+
         GroupBox {
             title: qsTr("Camera")
+            visible: !dialog.block
             Layout.fillWidth: true
             ColumnLayout {
                 anchors.fill: parent
@@ -82,11 +122,11 @@ Dialog {
                     spacing: 10
                     ComboBox {
                         id: cameraBox
-                        model: [qsTr("No video")].concat(dialog.connection.media.cameras.map(camera => camera.name))
+                        model: [qsTr("No video")].concat(dialog.cameras.map(camera => camera.name))
                         Layout.preferredWidth: 320
                     }
                     Label {
-                        visible: dialog.connection.media.cameras.length === 0
+                        visible: dialog.cameras.length === 0
                         text: qsTr("No camera found")
                         color: Theme.muted
                     }

@@ -3,6 +3,10 @@
 <h1 align="center">CANExplorer</h1>
 
 <p align="center">
+  CANBus monitoring for the modern man!
+</p>
+
+<p align="center">
   <a href="https://github.com/AKJ7/CANExplorer/actions/workflows/build.yaml"><img src="https://github.com/AKJ7/CANExplorer/actions/workflows/build.yaml/badge.svg?branch=develop" alt="Build"></a>
   <a href="https://github.com/AKJ7/CANExplorer/actions/workflows/docs.yaml"><img src="https://github.com/AKJ7/CANExplorer/actions/workflows/docs.yaml/badge.svg?branch=develop" alt="Docs"></a>
   <a href="https://github.com/AKJ7/CANExplorer/releases/latest"><img src="https://img.shields.io/github/v/release/AKJ7/CANExplorer" alt="Latest release"></a>
@@ -18,7 +22,6 @@
 </p>
 
 <p align="center">
-  CANBus monitoring for the modern man!<br><br>
   Monitor, analyse, diagnose, simulate and test <b>CAN</b>, <b>CAN FD</b> and <b>LIN</b> buses — on Linux,
   Windows and macOS, with any adapter python-can supports, or without hardware on a virtual bus.
 </p>
@@ -52,7 +55,8 @@
 - Agent skill: a Claude Code plugin teaches an agent the reverse-engineering workflow over `can-mcp`
   (`/plugin marketplace add AKJ7/CANExplorer`, then `/plugin install canexplorer@canexplorer`)
 - Signal plots with zoom and pan over the whole buffer, two cursors with values and statistics, several signals per
-  chart and CSV export
+  chart and CSV export; a state tracker below them shows value-table and bit signals, variables, conditions, error
+  frames and diagnostic requests as a timing diagram
 - Reverse engineering: bit and byte statistics per identifier and a notch; automatic detection of checksums,
   counters, multiplexers and values; matching fields to database signals, CSV/GPS logs or polled OBD-II values;
   grouping fields that carry the same signal across messages; event markers; frame-interval (Δt) and per-byte
@@ -117,7 +121,8 @@
   keeping the secrets on this computer
 - XCP (CAN, CAN FD, Ethernet) and CCP measurement and calibration: measurements polled or by DAQ and plotted,
   calibration values, curves and maps by name from an A2L file, seed & key, calibration pages, checksums and
-  datasets (JSON, DCM), XCP STIM and flash programming, with simulated slaves for trying it without hardware
+  datasets (JSON, DCM, CDFX), XCP STIM and flash programming, with simulated slaves for trying it without hardware;
+  offline calibration of an Intel HEX, S-record or binary image with its A2L, without an ECU
 - GMLAN (GMW3110) diagnostics for GM/Opel vehicles — data identifiers, modes, security access and trouble codes —
   over CAN, including single-wire (SWCAN, 33.3 kbit/s) buses; a simulated ECU works without hardware
 - GM Class 2 (SAE J1850 VPW) for the pre-CAN GM vehicles of 1996–2007 (e.g. the 99–06 P01/P59 PCMs): monitor the
@@ -128,7 +133,8 @@
 - VW TP 2.0 and KWP2000 for Volkswagen-group vehicles (VW, Audi, Seat, Škoda) of roughly 2000–2011: open a
   channel to a module, scan for the modules on the bus, read measuring blocks once or live, edit coding records
   field by field (read back, with the previous coding kept as a backup), security access and raw requests — module
-  names, scaling and coding layouts come from label files you supply; KWP2000 also over ISO-TP and K-Line
+  names, scaling and coding layouts come from label files you supply; KWP2000 also over ISO-TP and K-Line, UDS
+  coding records, and VW KW1281 on K-Line through a plain KKL cable (experimental)
 - J1708: a live capture of the 9600-baud serial bus of older heavy trucks through a USB RS-485/J1708 adapter,
   decoded as J1587 in the trace
 - J1939: nodes with their address claims, DM1/DM2 trouble codes and lamps, clearing codes, requests and sending
@@ -141,13 +147,19 @@
   from the tool or test scripts; needs the `io` extra, a simulated device works without
 - Decoding of ISO-TP, UDS, KWP2000, K-Line (ISO 9141-2 / ISO 14230), VW TP 2.0, J1939, J1939-22 (J1939 on
   CAN FD), NMEA 2000 (marine, with Fast Packet), CANopen, LIN, J1587, AUTOSAR Network Management, SecOC, XCP and
-  CCP frames in the trace
+  CCP frames in the trace; VW BAP (infotainment and comfort units) with names from your label file
 - LIN master schedule tables
 
 **Simulation and test automation**
 - Simulated ECUs written in Python, controlled from QML panels
 - Restbus simulation: transmit a connection's database messages periodically at their cycle times — with per-message
   signal values and node exclusion — so an ECU on the bench sees the rest of the bus
+- Transmit by signal: edit database messages by physical value and send them once, cyclically, in bursts or on a key
+- Stimulus and faults: signal generators (steps, ramps, sine, square, random, tables …), FMI 2.0/3.0 co-simulation
+  FMUs as simulation nodes (the `fmi` extra), AUTOSAR NM nodes, and fault injection — dropped, delayed, duplicated or
+  reordered frames, forced signals, broken E2E counters and CRCs or SecOC MACs
+- Measurement setup: one graph of the buses, everything that sends onto them, the filters, the recordings (several
+  at once) and the views, to start, stop and edit them
 - ECU test scripts with checks, timing measurements and UDS requests; pass/fail verdicts in the Tests view or
   headless with `can-test`, with HTML, JUnit and Markdown reports for CI; parametrised test cases and requirement
   traceability
@@ -182,6 +194,7 @@ uv sync                  # Add --extra mf4 for ASAM MF4 log files (installs asam
                          # --extra ethercat for EtherCAT adapters (installs pysoem),
                          # --extra io for USB I/O adapters (installs pyusb and libusb),
                          # --extra pkcs11 for PKCS#11 tokens in the security manager,
+                         # --extra fmi for FMI co-simulation (installs FMPy),
                          # --extra drivers for the python-can interfaces marked ¹ below
 uv run canexplorer
 ```
@@ -223,10 +236,12 @@ support and the Linux kernel drivers.
 | J2534 (`j2534`) | J2534 pass-thru devices: Mongoose, CarDAQ, OpenPort 2.0, Bosch, Autel …; 32-bit drivers through a bridge process | Windows |
 | RP1210 (`rp1210`) | TMC RP1210 heavy-duty (truck/bus/off-highway) adapters: Nexiq USB-Link, DG DPA 5, Noregon DLA+, Cummins INLINE …; 32-bit Windows drivers | Windows |
 | ZLG (`zlg`) | ZLG USBCAN-II, USBCAN-E-U and USBCANFD series (experimental) | Windows |
+| TOSUN (`tosun`, `tosun_lin`) | TOSUN TC1011, TC1013, TC1016, TC1034, TC1026 …: CAN, CAN FD and LIN through libTSCAN (experimental) | Windows, Linux |
 | Toomoss (`toomoss`) | Toomoss USB2CAN and USB2CANFD adapters (experimental) | Windows, Linux, macOS |
 | ELM327 / OBDLink (`elm327`) | OBDLink MX+, LX, SX, EX and ELM327 compatible OBD adapters over USB, Bluetooth or WiFi, for diagnostics | Windows, Linux, macOS |
 | J1850 VPW / GM Class 2 (`elm327_vpw`) | GM "Class 2" 10.4 kbit/s single-wire bus of 1996–2007 GM vehicles, through an ELM327/OBDLink adapter (not CAN) | Windows, Linux, macOS |
 | K-Line (`elm327_kline`) | ISO 9141-2 / ISO 14230 (KWP2000) K-Line diagnostic bus of non-CAN OBD-II vehicles (~1996–2008), through an ELM327/OBDLink adapter (not CAN); `@3`/`@4`/`@5` chooses the protocol | Windows, Linux, macOS |
+| K-Line, plain KKL cable (`kline_raw`) | ISO 14230 KWP2000 or VW KW1281 on K-Line through a plain USB KKL cable (FTDI recommended): CANExplorer does the initialisation, timing and framing; `@kwp-fast`/`@kwp-slow`/`@kw1281[:baud]` channel suffix; experimental | Windows, Linux, macOS |
 | J1708 (`j1708`) | SAE J1708 9600-baud serial (RS-485) bus of older heavy trucks, carrying J1587; through a USB RS-485/J1708 adapter (not CAN) | Windows, Linux, macOS |
 | python-can serial (`serial`) | Adapters with python-can's serial protocol | Windows, Linux, macOS |
 | Robotell (`robotell`) | Robotell USB-CAN | Windows, Linux, macOS |

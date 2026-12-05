@@ -48,7 +48,6 @@ something else).
 
 import hashlib
 import hmac
-import inspect
 import os
 import struct
 from dataclasses import dataclass, field
@@ -308,18 +307,34 @@ SIGNATURE_SCHEMES = {
     'rsa-pss-sha256': 'RSASSA-PSS with SHA-256',
     'rsa-pkcs1-sha256': 'RSASSA-PKCS1-v1_5 with SHA-256',
 }
+_KEY_KINDS = {
+    'ecdsa-sha256': (ec.EllipticCurvePrivateKey, ec.EllipticCurvePublicKey),
+    'ecdsa-sha256-raw': (ec.EllipticCurvePrivateKey, ec.EllipticCurvePublicKey),
+    'ed25519': (ed25519.Ed25519PrivateKey, ed25519.Ed25519PublicKey),
+    'rsa-pss-sha256': (rsa.RSAPrivateKey, rsa.RSAPublicKey),
+    'rsa-pkcs1-sha256': (rsa.RSAPrivateKey, rsa.RSAPublicKey),
+}
+# ML-DSA (FIPS 204), post-quantum: extra choices, offered only where `cryptography` (46+, with its OpenSSL)
+# provides it. A signature is ML-DSA over the data with an empty context (FIPS 204 §5.2, "pure" ML-DSA).
+ML_DSA_SCHEMES: Tuple[str, ...] = ()
+try:
+    from cryptography.hazmat.primitives.asymmetric import mldsa
+
+    mldsa.MLDSA44PrivateKey.generate()  # The classes exist but the backend may lack the algorithm
+except Exception:  # noqa: BLE001 - ImportError, or UnsupportedAlgorithm from the backend
+    pass
+else:
+    for _level in (44, 65, 87):
+        _scheme = f'ml-dsa-{_level}'
+        SIGNATURE_SCHEMES[_scheme] = f'ML-DSA-{_level} (FIPS 204), post-quantum'
+        _KEY_KINDS[_scheme] = (getattr(mldsa, f'MLDSA{_level}PrivateKey'), getattr(mldsa, f'MLDSA{_level}PublicKey'))
+    ML_DSA_SCHEMES = ('ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87')
 
 
 def check_scheme(scheme: str, key) -> None:
     if scheme not in SIGNATURE_SCHEMES:
         raise UdsAuthenticationError(f'Unknown signature scheme {scheme!r}; one of {", ".join(SIGNATURE_SCHEMES)}')
-    kind = {
-        'ecdsa-sha256': (ec.EllipticCurvePrivateKey, ec.EllipticCurvePublicKey),
-        'ecdsa-sha256-raw': (ec.EllipticCurvePrivateKey, ec.EllipticCurvePublicKey),
-        'ed25519': (ed25519.Ed25519PrivateKey, ed25519.Ed25519PublicKey),
-        'rsa-pss-sha256': (rsa.RSAPrivateKey, rsa.RSAPublicKey),
-        'rsa-pkcs1-sha256': (rsa.RSAPrivateKey, rsa.RSAPublicKey),
-    }[scheme]
+    kind = _KEY_KINDS[scheme]
     if not isinstance(key, kind):
         raise UdsAuthenticationError(f'The certificate key does not fit the signature scheme {scheme}')
 
@@ -327,7 +342,7 @@ def check_scheme(scheme: str, key) -> None:
 def sign(private_key, data: bytes, scheme: str) -> bytes:
     """A proof of ownership: the signature over `data` (the peer's challenge)."""
     check_scheme(scheme, private_key)
-    if scheme == 'ed25519':
+    if scheme == 'ed25519' or scheme in ML_DSA_SCHEMES:
         return private_key.sign(data)
     if scheme.startswith('ecdsa'):
         signature = private_key.sign(data, ec.ECDSA(hashes.SHA256()))
@@ -345,7 +360,7 @@ def verify(public_key, signature: bytes, data: bytes, scheme: str) -> bool:
     """Whether `signature` proves ownership of the key over `data`."""
     check_scheme(scheme, public_key)
     try:
-        if scheme == 'ed25519':
+        if scheme == 'ed25519' or scheme in ML_DSA_SCHEMES:
             public_key.verify(signature, data)
         elif scheme.startswith('ecdsa'):
             if scheme == 'ecdsa-sha256-raw':
@@ -496,10 +511,9 @@ async def authenticate(
         subject = server_certificate.subject.rfc4514_string()
         result.steps.append(f'ECU certificate {subject} ' + ('trusted and ' if trusted else '') + 'proven')
     if callable(private_key):  # A signer (e.g. a security profile or a key server) instead of a key
-        proof = private_key(response.challenge, scheme)
-        if inspect.isawaitable(proof):
-            proof = await proof
-        proof = bytes(proof)
+        from can_explorer.core.security.key_server_io import offload
+
+        proof = bytes(await offload(private_key, response.challenge, scheme))
     else:
         proof = sign(private_key, response.challenge, scheme)
     ephemeral = (
@@ -892,9 +906,9 @@ async def authenticate_challenge_response(
     used = response.algorithm_indicator  # The ECU's algorithm
     if used != bytes(indicator) and any(used):
         result.steps.append(f'the ECU uses algorithm {used.rstrip(bytes(1)).hex(" ").upper()}')
-    proof = prove(response.challenge, used)
-    if inspect.isawaitable(proof):
-        proof = await proof
+    from can_explorer.core.security.key_server_io import offload
+
+    proof = await offload(prove, response.challenge, used)
     our_challenge = random(challenge_length) if bidirectional else b''
     result.client_challenge, result.algorithm_indicator = our_challenge, used
     task = VERIFY_PROOF_OF_OWNERSHIP_BIDIRECTIONAL if bidirectional else VERIFY_PROOF_OF_OWNERSHIP_UNIDIRECTIONAL
@@ -915,7 +929,7 @@ async def authenticate_challenge_response(
     if bidirectional and result.authenticated:
         if verify_server is None:
             result.steps.append("the ECU's proof was not checked")
-        elif not verify_server(our_challenge, final.proof_of_ownership, used):
+        elif not await offload(verify_server, our_challenge, final.proof_of_ownership, used):
             raise UdsAuthenticationError("The ECU's proof of ownership does not verify: it may not be the ECU")
         else:
             result.steps.append("the ECU's proof verified")
@@ -1265,7 +1279,9 @@ def credentials(store, name: str):
         from can_explorer.core.security import audit
 
         audit.record('authentication certificate used', profile=name)
-        return certificate, lambda data, scheme: _profile_call(profile, 'sign', data, scheme)
+        from can_explorer.core.security.key_server_io import remote
+
+        return certificate, remote(lambda data, scheme: _profile_call(profile, 'sign', data, scheme))
     info = store.entries_by_name().get(name)
     if info is None or info.purpose != keystore.TLS_CLIENT:
         raise UdsAuthenticationError(f'No client certificate named {name!r} in the Security Manager')
@@ -1330,6 +1346,9 @@ def challenge_response_credentials(
             raise UdsAuthenticationError(f'The security profile {source!r} cannot prove a challenge')
         fallback = trusted_verifier()
 
+        from can_explorer.core.security.key_server_io import remote
+
+        @remote  # May wait for a key server: run off the event loop
         def prove(challenge: bytes, indicator: bytes) -> bytes:
             proof = _profile_call(profile, 'prove_challenge', challenge, indicator) if can_prove else None
             if proof is None:  # No proof of its own: a signature over the challenge
@@ -1342,6 +1361,7 @@ def challenge_response_credentials(
                 proof = _profile_call(profile, 'sign', challenge, scheme)
             return bytes(proof)
 
+        @remote
         def verify_with_profile(challenge: bytes, proof: bytes, indicator: bytes) -> bool:
             valid = _profile_call(profile, 'verify_challenge', challenge, proof, indicator)
             if valid is None:

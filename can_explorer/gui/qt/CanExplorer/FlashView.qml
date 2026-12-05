@@ -180,6 +180,27 @@ ColumnLayout {
         }
         RowLayout {
             Layout.columnSpan: 2
+            Label {
+                text: root.flashing.signature || qsTr("No signature (IMAGE.sig.json)")
+                color: root.flashing.signature ? Theme.text : Theme.muted
+                elide: Text.ElideRight
+                Layout.maximumWidth: 320
+                ToolTip.visible: signatureHover.hovered
+                ToolTip.text: qsTr("A detached signature next to the image (made with can-sign or the MCP sign_image tool) is sent by \"signature\" steps and checked by \"verify-local\" steps of a sequence preset")
+                HoverHandler { id: signatureHover }
+            }
+            Label { text: qsTr("Trusted") }
+            ComboBox {
+                id: trustedBox
+                model: [qsTr("Certificate in the signature")].concat(connectionManager.security.entries
+                    .filter(entry => entry.purpose === "tls-ca").map(entry => entry.name))
+                Layout.preferredWidth: 220
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Trusted certificates of the Security Manager the signature is checked against before anything is erased")
+            }
+        }
+        RowLayout {
+            Layout.columnSpan: 2
             Button {
                 text: root.flashing.sequence_name
                     ? qsTr("Unload sequence %1").arg(root.flashing.sequence_name)
@@ -211,6 +232,7 @@ ColumnLayout {
                 pre_programming: preBox.checked,
                 communication_type: communicationField.text,
                 data_format: formatField.text,
+                trusted: trustedBox.currentIndex > 0 ? trustedBox.currentText : "",
             }))
         }
         Button {

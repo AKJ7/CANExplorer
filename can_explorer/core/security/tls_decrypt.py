@@ -293,6 +293,15 @@ class TlsDecryptor:
     def __init__(self, keylog: KeyLog):
         self.keylog = keylog
         self._sessions: Dict[FrozenSet, _Session] = {}
+        self._dtls = None
+
+    def feed_datagram(self, flow: Tuple, payload: bytes) -> List[TlsRecord]:
+        """The DTLS records of one UDP datagram (core/security/dtls_decrypt.py), with the same key log."""
+        if self._dtls is None:
+            from can_explorer.core.security.dtls_decrypt import DtlsDecryptor
+
+            self._dtls = DtlsDecryptor(self.keylog)
+        return self._dtls.feed(flow, payload)
 
     def feed(self, flow: Tuple, seq: int, payload: bytes) -> List[TlsRecord]:
         """The records completed by one TCP segment of direction `flow` (src, src port, dst, dst port)."""

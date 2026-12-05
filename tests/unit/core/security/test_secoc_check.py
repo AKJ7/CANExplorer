@@ -247,3 +247,22 @@ def test_secured_pdus_inside_a_container(secoc_container_arxml):
     monitor.on_message(forged)
     [event] = monitor.rows()
     assert event['kind'] == 'secoc' and event['identifier'] == '200'
+
+
+def test_sending_a_container_secures_its_secured_pdus(secoc_container_arxml):
+    database = DbcDecoder(secoc_container_arxml)
+    sender = FrameDecoder(database=database, secoc=verifier())
+    receiver = FrameDecoder(database=DbcDecoder(secoc_container_arxml), secoc=verifier())
+    bundle = database.database.get_message_by_name('Bundle')
+    secured = bundle.get_contained_message_by_name('SecuredStatus')
+    assert sender.is_secured(0x200, False) and sender.secured_config(0x200, False) is None
+    checks = []
+    for _ in range(3):  # Each frame gets the next freshness value
+        unsecured = bundle.encode([(secured, b'\x05\x00' + bytes(4))])
+        msg = can.Message(arbitration_id=0x200, is_extended_id=False, is_fd=True, data=unsecured)
+        sent = sender.secure(msg)
+        assert bytes(sent.data) != unsecured and len(sent.data) == len(unsecured)
+        checks.append(receiver.describe(sent))
+    assert checks == [f'[SecuredStatus: SecOC ok, FV {value}]' for value in (1, 2, 3)]
+    with pytest.raises(SecOcError, match='no security manager'):
+        FrameDecoder(database=database).secure(can.Message(arbitration_id=0x200, is_extended_id=False, data=unsecured))

@@ -204,7 +204,7 @@ async def test_kline_transport_header(sessions):
 
 async def test_kline_transport_limits(sessions):
     tester_session, _ = sessions
-    with KLineTransport(tester_session, target=0x33, functional=True) as transport:
+    with KLineTransport(tester_session, target=0x33, functional=True, first_timeout=0) as transport:
         with pytest.raises(KwpError, match='1-63'):
             await transport.send(bytes(64))
         await transport.send(b'\x3e')
@@ -276,3 +276,19 @@ async def test_keep_alive_waits_while_requests_keep_the_session_busy():
         assert b'\x3e' not in transport.sent
     finally:
         keep_alive.stop()
+
+
+async def test_kline_transport_waits_longer_for_the_first_answer(sessions):
+    tester_session, ecu_session = sessions
+    with KLineTransport(tester_session, target=0x10, first_timeout=0.3) as transport:
+        start = asyncio.get_running_loop().time()
+        with pytest.raises(KwpError, match='Timeout'):
+            await transport.receive(0.01)
+        assert asyncio.get_running_loop().time() - start >= 0.25  # The first wait covers an initialisation
+
+        ecu_session.send(can.Message(arbitration_id=0x81F110, is_extended_id=True, data=b'\x7e'))
+        assert await transport.receive(1.0) == b'\x7e'
+        start = asyncio.get_running_loop().time()
+        with pytest.raises(KwpError, match='Timeout'):
+            await transport.receive(0.01)
+        assert asyncio.get_running_loop().time() - start < 0.25  # Answered once: the short wait again

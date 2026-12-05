@@ -16,6 +16,7 @@ from can_explorer.core.diagnostics.flashing import (
 )
 from can_explorer.core.diagnostics.uds_functional import FunctionalUdsClient
 from can_explorer.core.diagnostics.uds import UdsClient, UdsError, load_key_source
+from can_explorer.core.security import image_signing, keystore
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)
@@ -48,6 +49,8 @@ class FlashController(QObject):
         super().__init__(parent)
         self._diagnostics = diagnostics
         self._image: Optional[FlashImage] = None
+        self._signature: Optional[image_signing.ImageSignature] = None  # The image's detached signature, if any
+        self._signature_error = ''
         self._job: Optional[FlashJob] = None
         self._task: Optional[asyncio.Task] = None
         self._state = ''
@@ -88,9 +91,27 @@ class FlashController(QObject):
             return f'Could not read {Path(path).name}: {e.strerror or e}'
         self._image = image
         self._job, self._state = None, ''
+        self._signature, self._signature_error = None, ''
+        signature_file = Path(f'{path}{image_signing.SUFFIX}')
+        if signature_file.is_file():  # The detached signature next to the image (can-sign, sign_image)
+            try:
+                self._signature = image_signing.ImageSignature.load(signature_file)
+            except image_signing.ImageSigningError as e:
+                self._signature_error = str(e)
         self.image_changed.emit()
         self.changed.emit()
         return ''
+
+    @pyqtProperty(str, notify=image_changed)
+    def signature(self) -> str:
+        """The image's detached signature (IMAGE.sig.json), as text; '' when there is none."""
+        if self._signature_error:
+            return f'signature file unreadable: {self._signature_error}'
+        if self._signature is None:
+            return ''
+        shown = self._signature.metadata()
+        who = shown['certificate_subject'] or shown['signer'] or 'an unnamed key'
+        return f'signed ({shown["scheme"]}) by {who}'
 
     @pyqtProperty(str, notify=image_changed)
     def file(self) -> str:
@@ -216,7 +237,14 @@ class FlashController(QObject):
             if not diagnostics.key_file:
                 raise ValueError('Choose the key algorithm in the Diagnostics view for security access')
             compute_key = load_key_source(diagnostics.key_file)
+        trusted = str(options.get('trusted') or '')
+        try:
+            trusted_certificates = image_signing.trusted_from(keystore.default_store(), trusted) if trusted else []
+        except image_signing.ImageSigningError as e:
+            raise ValueError(str(e)) from e
         return FlashOptions(
+            image_signature=self._signature,
+            trusted=trusted_certificates,
             programming_session=bool(options.get('session', True)),
             security_level=level,
             compute_key=compute_key,

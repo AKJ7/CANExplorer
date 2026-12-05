@@ -7,12 +7,22 @@ the connections and, for each of them,
 - whether it was connected (it connects again when the workspace is opened),
 - the signal database and its bus, and a CANdelaStudio diagnostic description,
 - the display filter and the plotted signals, with their charts, [math channels](signal-plots.md) and limit lines,
+- the rows of the [state tracker](state-tracker.md),
+- the rows of the transmit panel's [signal mode](transmitting.md#signals), with their values and keys,
+- the further [recordings](measurement-setup.md#several-recordings-at-once) with their filters and triggers (stopped),
 - the tiles pinned on the [dashboard](index.md#dashboard),
 - the simulation scripts and panels, and whether the simulation was running,
 - the [restbus](restbus.md#workspaces) setup (enabled messages, send modes, values, counters and checksums), and
   whether it was running,
 - the test scripts,
 - and which connection was selected.
+
+It also saves the [bus gateway](bus-gateway.md) rules between the connections; forwarding stays off until it is
+switched on.
+
+It also names the security setup the project needs: the key servers, PKCS#11 keys, trusted certificate sets and
+security add-ons of the [Security Manager](security-manager.md#security-setup-in-workspaces), by name, URL or
+fingerprint, never a key or password. Opening the workspace on another computer lists what that key store lacks.
 
 ## Saving and opening
 

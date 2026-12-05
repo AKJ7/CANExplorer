@@ -1,5 +1,6 @@
 """Workspace files (.cxw): connections with their databases, filters, plots (charts, math channels, limit lines),
-pinned dashboard tiles, simulation and test scripts.
+state tracker rows, transmit panel generator rows, recording blocks, gateway rules, pinned dashboard tiles, simulation and test scripts, and the security setup the project needs (key servers, PKCS#11
+keys, trusted certificates and add-ons by name, never a secret: core/security/security_setup.py).
 
 Paths are stored relative to the workspace file, so a workspace can be moved or shared together with its files.
 """
@@ -13,6 +14,7 @@ from PyQt6.QtCore import QUrl
 
 from can_explorer.core.analysis.math_channels import PREFIX as MATH_PREFIX
 from can_explorer.core.reverse.fields import BitField
+from can_explorer.core.security import security_setup
 
 if TYPE_CHECKING:
     from can_explorer.gui.connection_manager import CanConnection, ConnectionManager
@@ -74,6 +76,15 @@ def describe_connection(connection: 'CanConnection', base: Path) -> Optional[Dic
     entry['limits'] = connection.plot_view.limits_to_list()
     entry['tiles'] = connection.dashboard.tile_set.to_list()
     entry['charts'] = connection.plot_view.layout_to_list()
+    blocks = connection.recording_blocks_to_list()
+    if blocks:
+        entry['recordings'] = [{**block, 'path': _relative(block['path'], base)} for block in blocks]
+    generator = connection.generator.to_list()
+    if generator:
+        entry['generator'] = generator
+    state_rows = connection.state_tracker.to_list()
+    if state_rows:
+        entry['state_tracker'] = state_rows
     simulation = connection.simulation
     entry['simulation'] = {
         'scripts': [_relative(str(script.path), base) for script in simulation.runtime.scripts],
@@ -84,6 +95,9 @@ def describe_connection(connection: 'CanConnection', base: Path) -> Optional[Dic
     restbus = connection.restbus.to_dict()
     if restbus:
         entry['restbus'] = restbus
+    bench = connection.bench.to_dict()
+    if bench:
+        entry['bench'] = bench
     return entry
 
 
@@ -96,6 +110,14 @@ def save_workspace(manager: 'ConnectionManager', path: Path, current: int = -1) 
         'current': current,
         'connections': [entry for entry in connections if entry is not None],
     }
+    gateway = getattr(manager, '_gateway', None)
+    if gateway is not None and gateway.to_dict():
+        data['gateway'] = gateway.to_dict()
+    security = getattr(manager, '_security', None)
+    if security is not None:
+        setup = security_setup.describe(security.store, security.addons)
+        if setup:
+            data['security'] = setup
     path.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')
 
 
@@ -121,6 +143,12 @@ def open_workspace(manager: 'ConnectionManager', path: Path) -> List[str]:
     problems: List[str] = []
     while manager._connections:
         manager.remove_connection(0)
+    security = getattr(manager, '_security', None)
+    if data.get('security') and security is not None:
+        problems += [
+            f'Security: {problem}'
+            for problem in security_setup.check(data['security'], security.store, security.addons)
+        ]
 
     for entry in data.get('connections', []):
         name = entry.get('name', '?')
@@ -144,6 +172,9 @@ def open_workspace(manager: 'ConnectionManager', path: Path) -> List[str]:
         connection = manager._connections[-1]
         problems += _restore(connection, entry, base)
 
+    gateway = getattr(manager, '_gateway', None)
+    if gateway is not None:  # After the connections: the rules name them
+        problems += [f'Gateway: {problem}' for problem in gateway.apply(data.get('gateway') or {})]
     return problems
 
 
@@ -201,8 +232,21 @@ def _restore(connection: 'CanConnection', entry: Dict[str, Any], base: Path) -> 
         problems += [f'{name}: {problem}' for problem in connection.dashboard.restore(entry.get('tiles', []))]
         if 'charts' in entry:  # Last: every signal of the charts is tracked by now
             connection.plot_view.restore_layout(entry['charts'])
+        if entry.get('recordings'):
+            blocks = [
+                {**block, 'path': str(_absolute(str(block.get('path', '')), base))}
+                if isinstance(block, dict)
+                else block
+                for block in entry['recordings']
+            ]
+            problems += [f'{name}: {problem}' for problem in connection.restore_recording_blocks(blocks)]
+        if entry.get('generator'):
+            problems += [f'{name}: {problem}' for problem in connection.generator.restore(entry['generator'])]
+        if entry.get('state_tracker'):
+            problems += [f'{name}: {problem}' for problem in connection.state_tracker.restore(entry['state_tracker'])]
         restbus = entry.get('restbus') or {}
         problems += [f'{name}: {problem}' for problem in connection.restbus.apply(restbus)]
+        problems += [f'{name}: {problem}' for problem in connection.bench.apply(entry.get('bench') or {})]
 
         simulation = entry.get('simulation', {})
         for relative in simulation.get('scripts', []):

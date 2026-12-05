@@ -445,6 +445,19 @@ def did_name(did: int) -> str:
     return DATA_IDENTIFIERS.get(did, f'DID 0x{did:04X}')
 
 
+def _policy_refusal(payload: bytes) -> str:
+    """Why the action policy (core/security/security_policy.py) refuses this request's service, or ''."""
+    if not payload:
+        return ''
+    from can_explorer.core.security import security_policy
+
+    try:
+        security_policy.require(f'0x{payload[0]:02X}')
+    except security_policy.PolicyRefused as e:
+        return str(e)
+    return ''
+
+
 KEYSTORE_PREFIX = 'keystore:'  # A key source naming a seed/key entry of the key store instead of a file
 
 
@@ -461,10 +474,11 @@ def load_key_source(source: str, store=None) -> Callable[[int, bytes], bytes]:
             raise UdsError(str(e)) from e
         if not callable(getattr(profile, 'compute_key', None)):
             raise UdsError(f'The security profile {name!r} has no seed/key algorithm')
-        from can_explorer.core.security import audit
+        from can_explorer.core.security import audit, key_server_io
 
         audit.record('seed/key algorithm used', profile=name)
 
+        @key_server_io.remote  # May wait for a key server: security_access runs it off the event loop
         def compute_key(level: int, seed: bytes) -> bytes:
             try:
                 key = profile.compute_key(level, seed)
@@ -611,6 +625,9 @@ class UdsClient:
         Never raises: transport errors are reported in the result.
         """
         payload = bytes(payload)
+        refusal = _policy_refusal(payload)
+        if refusal:
+            return UdsResult(payload, None, refusal)
         suppressed = (
             len(payload) >= 2 and payload[0] in SUBFUNCTION_SERVICES and payload[1] & SUPPRESS_POSITIVE_RESPONSE
         )
@@ -681,7 +698,9 @@ class UdsClient:
         seed = (await self.call(bytes([0x27, level])))[2:]
         if not any(seed):
             return False  # A zero seed means the level is already unlocked
-        key = bytes(compute_key(level, bytes(seed)))
+        from can_explorer.core.security.key_server_io import offload
+
+        key = bytes(await offload(compute_key, level, bytes(seed)))
         await self.call(bytes([0x27, level + 1]) + key)
         return True
 

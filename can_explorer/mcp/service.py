@@ -20,7 +20,7 @@ from can_explorer.core.databases.database_io import DatabaseFormatError, WRITE_S
 from can_explorer.core.databases.decoding import DbcDecoder, FrameDecoder, open_signal_database
 from can_explorer.core.bus.frames import parse_hex_bytes
 from can_explorer.core.diagnostics.isotp_client import IsoTpClient
-from can_explorer.core.diagnostics.kwp2000_client import KwpClient, KwpError
+from can_explorer.core.diagnostics.kwp2000_client import KwpError
 from can_explorer.core.diagnostics.coding import CodingError, CodingRecord, write_record
 from can_explorer.core.diagnostics.diagnostic_labels import LabelFile
 from can_explorer.core.diagnostics.measuring_blocks import MeasuringBlockError, read_measuring_block
@@ -45,8 +45,10 @@ from can_explorer.core.security.secoc_check import KeyStoreSecOcKeys, SecOcVerif
 from can_explorer.core.bus.session import BusSession, SessionError
 from can_explorer.core.calibration.calibration_session import CalibrationSession, a2l_path
 from can_explorer.core.bus.sources import BusConfig, LiveSource, MessageSource
-from can_explorer.core.diagnostics.tp20 import Tp20Client, Tp20Error
-from can_explorer.core.diagnostics.tp20_scan import SETUP_TIMEOUT, parse_addresses, scan_modules
+from can_explorer.core.protocols import bap
+from can_explorer.core.diagnostics.kwp_scan import DEFAULT_TARGETS, parse_targets, scan_links
+from can_explorer.core.diagnostics.kwp_transport import KwpChannel, KwpLink, parse_transport
+from can_explorer.core.diagnostics.tp20 import Tp20Error
 from can_explorer.core.diagnostics.uds import UdsClient, UdsError, load_key_source
 from can_explorer.sys.log_handler import get_logger
 
@@ -920,7 +922,8 @@ class CanService:
     # Protocol decoding and more reverse engineering
 
     def decode_protocol(self, protocol: str, identifier: Any, data: str, extended: bool = False) -> Dict[str, Any]:
-        """Interpret a frame with a protocol decoder (J1939, J1939-22, NMEA 2000, CANopen, ISO-TP, UDS, KWP2000, LIN, J1587, NM, SecOC), without
+        """Interpret a frame with a protocol decoder (J1939, J1939-22, NMEA 2000, CANopen, ISO-TP, UDS, KWP2000, LIN, J1587, NM, SecOC,
+        VW KW1281, VW BAP), without
         a database. Sends nothing."""
         if protocol not in PROTOCOL_DECODERS:
             return {'error': f'Unknown protocol {protocol!r}; use one of {", ".join(PROTOCOL_DECODERS)}'}
@@ -935,6 +938,26 @@ class CanService:
             'protocol': protocol,
             'description': decoder.describe(message),
         }
+
+    def bap_summary(self, ids: str = '', labels: str = '', skeleton: bool = False) -> Dict[str, Any]:
+        """The VW BAP functions in the recent frames: one row per LSG and function (count, opcodes, identifiers,
+        last payload), from the identifiers `ids` (hex, comma-separated; default: the label file's, or every frame).
+        `labels` is a BAP label file; `skeleton` adds a label file listing what was seen, to fill in. Sends
+        nothing."""
+        if self.session is None:
+            return {'error': NOT_CONNECTED}
+        try:
+            label_file = bap.BapLabels.load(labels) if str(labels).strip() else bap.NO_LABELS
+            wanted = {_parse_id(part) for part in str(ids).replace(';', ',').split(',') if part.strip()}
+        except ValueError as e:
+            return {'error': str(e)}
+        frames = [frame.message for frame in self._recent(None, None, SCAN_FRAMES)]
+        found = list(bap.messages(frames, wanted or label_file.ids or None, label_file))
+        rows = bap.summarize(found, label_file)
+        result: Dict[str, Any] = {'frames_scanned': len(frames), 'messages': len(found), 'functions': rows}
+        if skeleton:
+            result['label_skeleton'] = bap.label_skeleton(rows, label_file)
+        return result
 
     def timing(
         self, identifier: Optional[Any] = None, extended: bool = False, series: bool = False
@@ -1647,6 +1670,86 @@ class CanService:
             ]
         }
 
+    def offline_tickets(self, server: str = '') -> Dict[str, Any]:
+        """The offline tickets of the key store (of the key server `server`, or all): issuer, subject, validity, uses,
+        scope, roles and what they can answer. Metadata only: never the ticket or its keys."""
+        from can_explorer.core.security import keystore, offline_tickets, security_profiles
+
+        store = keystore.default_store()
+        try:
+            tickets = offline_tickets.TicketWallet(store).listing(server)
+        except keystore.KeyStoreError as e:
+            return {'error': str(e)}
+        states = {
+            loaded.name: loaded.profile.state
+            for loaded in security_profiles.registry().profiles
+            if isinstance(loaded.profile, security_profiles.KeyServerProfile)
+        }
+        return {'tickets': tickets, 'key_servers': states}
+
+    def security_addons(self) -> Dict[str, Any]:
+        """The installed security add-ons: name, vendor, version, API version, capabilities, the package they came
+        from and its signature state; and those refused, with the reason. Loading runs their code."""
+        from can_explorer.core.security import keystore, security_addon
+
+        signers = security_addon.trusted_signers(keystore.default_store())
+        loaded, refused = security_addon.load_addons(signers=signers)
+        return {
+            'api_version': security_addon.API_VERSION,
+            'addons': [item.as_dict() for item in loaded],
+            'refused': [item.as_dict() for item in refused],
+        }
+
+    def verify_image(
+        self, image: str, signature: str = '', trusted: str = '', base_address: str = '0'
+    ) -> Dict[str, Any]:
+        """Check a flash image's signature (a detached .sig.json file, default: the image's name + .sig.json)
+        against trusted certificates (a key store entry or a PEM file; empty: the embedded certificate only)."""
+        from can_explorer.core.diagnostics.flashing import ImageError, load_image
+        from can_explorer.core.security import image_signing, keystore
+
+        try:
+            loaded = load_image(image, int(base_address, 16))
+            signed = image_signing.ImageSignature.load(signature or f'{image}{image_signing.SUFFIX}')
+            result = image_signing.verify_image(
+                loaded, signed, image_signing.trusted_from(keystore.default_store(), trusted)
+            )
+        except (ImageError, image_signing.ImageSigningError, ValueError, OSError) as e:
+            return {'error': str(e)}
+        return {**result.as_dict(), **signed.metadata()}
+
+    def sign_image(
+        self, image: str, key: str, scheme: str = 'ecdsa-sha256', output: str = '', base_address: str = '0'
+    ) -> Dict[str, Any]:
+        """Sign a flash image with a key store client certificate or 'profile:<name>' (a PKCS#11 token, key
+        server or add-on) and write the detached signature file. Returns where, the digest and the certificate
+        subject; never key material."""
+        from can_explorer.core.diagnostics.flashing import ImageError, load_image
+        from can_explorer.core.security import image_signing
+
+        store = self._auth_store()
+        try:
+            loaded = load_image(image, int(base_address, 16))
+            signer, certificate, description = image_signing.signer_from(store, key)
+            signed = image_signing.sign_image(loaded, signer, scheme, certificate, description)
+            path = signed.save(output or f'{image}{image_signing.SUFFIX}')
+        except (ImageError, image_signing.ImageSigningError, ValueError, OSError) as e:
+            return {'error': str(e)}
+        return {'signature_file': str(path), **signed.metadata()}
+
+    def security_policy(self) -> Dict[str, Any]:
+        """The action policy of the security profiles: each mapped action, the roles or scopes allowing it, and
+        whether the signed-in user may run it now. No tokens."""
+        from can_explorer.core.security import security_policy
+
+        mapped = security_policy.mapped_actions()
+        actions = sorted({action for mapping in mapped.values() for action in mapping})
+        checks = []
+        for action in actions:
+            permitted, reason = security_policy.allowed(action)
+            checks.append({'action': action, 'allowed': permitted, 'reason': reason})
+        return {'profiles': mapped, 'actions': checks}
+
     def request_oem_token(self, provider: str, credentials: str, vin: str = '', make: str = '') -> Dict[str, Any]:
         """Request a diagnostic access token for a vehicle from an OEM right-to-repair portal through a registered
         provider, using the shop login stored in the key store entry `credentials`. Returns the token's metadata
@@ -1669,7 +1772,7 @@ class CanService:
             return {'error': f'Credentials {credentials!r}: {e}'}
         try:
             request = oem_tokens.TokenRequest(vin=vin, make=make)
-            token = chosen.request_token(request, secrets)
+            token = oem_tokens.request_gateway_token(chosen, request, secrets)
         except oem_tokens.OemTokenError as e:
             return {'error': str(e)}
         unlock = chosen.gateway_unlock(token)
@@ -3240,40 +3343,33 @@ class CanService:
 
         return await self._with_uds(request, response, operation, control=True)
 
-    # KWP2000 (VW TP 2.0 or ISO-TP)
+    # KWP2000 (VW TP 2.0, ISO-TP or K-Line)
 
     async def _with_kwp(
         self, transport, module, request_id, response_id, session, operation, control: bool = False
     ) -> Dict[str, Any]:
-        """Run `operation(KwpClient)` over a TP 2.0 channel to `module` (opened and closed around it) or over ISO-TP,
-        after StartDiagnosticSession `session` (hex; '' skips it)."""
+        """Run `operation(KwpClient)` over a channel to the module (`core/diagnostics/kwp_transport.py`): a TP 2.0
+        channel to `module`, ISO-TP `request_id`/`response_id`, or the K-Line target `module` — opened and closed
+        around it, after StartDiagnosticSession `session` (hex; '' skips it)."""
         (self._require_control if control else self._require_diagnostics)()
         if self.session is None:
             return {'error': NOT_CONNECTED}
-        kind = str(transport).strip().lower().replace('.', '').replace(' ', '')
-        if kind not in ('tp20', 'isotp'):
-            return {'error': f'Unknown KWP2000 transport {transport!r}; use "tp20" or "isotp"'}
         try:
-            session_byte = _parse_id(session) if str(session).strip() else None
-            if kind == 'tp20':
-                channel = Tp20Client(self.session, _parse_id(module))
-                await channel.open()
-            else:
-                channel = self._isotp(request_id, response_id)
-        except (Tp20Error, ValueError) as e:
+            link = KwpLink.build(transport, module, request_id, response_id)
+            # KW1281 has no diagnostic sessions: the tools' default session is not sent to it
+            session_byte = _parse_id(session) if str(session).strip() and link.kind != 'kw1281' else None
+            channel = await KwpChannel(self.session, link).open()
+        except (Tp20Error, ValueError) as e:  # KwpLinkError is a ValueError
             return {'error': str(e)}
         try:
-            client = KwpClient(channel)
+            client = channel.client
             if session_byte is not None:
                 await client.start_diagnostic_session(session_byte)
             return await operation(client)
         except (KwpError, Tp20Error, MeasuringBlockError, UdsError, OSError, ValueError) as e:
             return {'error': str(e)}
         finally:
-            if kind == 'tp20':
-                await channel.disconnect()
-            else:
-                channel.close()
+            await channel.aclose()
 
     async def kwp_read_measuring_block(
         self,
@@ -3344,33 +3440,80 @@ class CanService:
 
     async def kwp_scan_modules(
         self,
-        addresses: str = '01-FF',
+        addresses: str = '',
         identification: Any = '',
         session: Any = '89',
         labels: str = '',
-        setup_timeout: float = SETUP_TIMEOUT,
+        setup_timeout: Optional[float] = None,
+        transport: str = 'tp20',
     ) -> Dict[str, Any]:
-        """Scan logical addresses for VW TP 2.0 modules: a channel setup to each, closed again. With
-        `identification` (an option, hex), each found module is asked for ReadECUIdentification after
-        StartDiagnosticSession `session`; `labels` names the modules."""
+        """Scan for KWP2000 modules (`core/diagnostics/kwp_scan.py`): TP 2.0 logical addresses (a channel setup to
+        each), ISO-TP identifier pairs or K-Line target addresses (a TesterPresent to each). `addresses` defaults to
+        the transport's usual targets. With `identification` (an option, hex), each found module is asked for
+        ReadECUIdentification after StartDiagnosticSession `session`; `labels` names the modules."""
         self._require_diagnostics()
         if self.session is None:
             return {'error': NOT_CONNECTED}
         try:
-            targets = parse_addresses(addresses)
+            kind = parse_transport(transport)
+            targets = parse_targets(kind, str(addresses).strip() or DEFAULT_TARGETS[kind])
             option = _parse_id(identification) if str(identification).strip() else None
             session_byte = _parse_id(session) if option is not None and str(session).strip() else None
             label_file = LabelFile.load(labels) if str(labels).strip() else None
         except ValueError as e:
             return {'error': str(e)}
+        probe = float(setup_timeout) if setup_timeout is not None else None
         found = [
             result.as_dict()
-            async for result in scan_modules(
-                self.session, targets, float(setup_timeout), option, session_byte, label_file
-            )
+            async for result in scan_links(self.session, targets, probe, option, session_byte, label_file)
             if result.found
         ]
-        return {'scanned': len(targets), 'modules': found}
+        return {'transport': kind, 'scanned': len(targets), 'modules': found}
+
+    # VW KW1281
+
+    async def _with_kw1281(self, module, operation, control: bool = False) -> Dict[str, Any]:
+        return await self._with_kwp('kw1281', module, '', '', '', operation, control)
+
+    async def kw1281_read_identification(self, module: Any = '01') -> Dict[str, Any]:
+        """A KW1281 module's identification: part number, component, coding, workshop code and further texts."""
+
+        async def operation(client):
+            return (await client.read_identification()).as_dict()
+
+        return await self._with_kw1281(module, operation)
+
+    async def kw1281_read_fault_codes(self, module: Any = '01') -> Dict[str, Any]:
+        """A KW1281 module's fault codes (code, status byte). Meanings are the manufacturer's: none is built in."""
+
+        async def operation(client):
+            codes = await client.read_fault_codes()
+            return {
+                'module': f'{_parse_id(module):02X}',
+                'count': len(codes),
+                'fault_codes': [c.as_dict() for c in codes],
+            }
+
+        return await self._with_kw1281(module, operation)
+
+    async def kw1281_clear_fault_codes(self, module: Any = '01') -> Dict[str, Any]:
+        """Clear a KW1281 module's fault codes. Active: requires --allow-control."""
+
+        async def operation(client):
+            await client.clear_fault_codes()
+            return {'module': f'{_parse_id(module):02X}', 'cleared': True}
+
+        return await self._with_kw1281(module, operation, control=True)
+
+    async def kw1281_login(self, code: int, module: Any = '01', workshop_code: int = 0) -> Dict[str, Any]:
+        """Log in to a KW1281 module (block 0x2B) with its login code, e.g. before adaptation or coding. Active:
+        requires --allow-control."""
+
+        async def operation(client):
+            await client.login(int(code), int(workshop_code))
+            return {'module': f'{_parse_id(module):02X}', 'logged_in': True}
+
+        return await self._with_kw1281(module, operation, control=True)
 
     # Coding records (KWP2000 local identifiers or UDS data identifiers)
 
@@ -3388,8 +3531,10 @@ class CanService:
         self, record: CodingRecord, transport, module, request_id, response_id, session, key, level, operation,
         control: bool = False,
     ) -> Dict[str, Any]:  # fmt: skip
-        """Run `operation(client)` with the client of the record's protocol: KwpClient (TP 2.0 or ISO-TP) or UdsClient
-        (ISO-TP), after the session `session` and, with `key`, security access at `level`."""
+        """Run `operation(client)` with the client of the record's protocol: KwpClient (TP 2.0, ISO-TP or K-Line) or,
+        for a UDS record, UdsClient on the ISO-TP `request_id`/`response_id` — after the session `session` and, with
+        `key`, security access at `level`. On K-Line a UDS record is read with the KWP2000 client (0x22/0x2E share
+        the layout)."""
         try:
             compute_key = load_key_source(key) if str(key).strip() else None
         except UdsError as e:
@@ -3400,8 +3545,18 @@ class CanService:
                 await client.security_access(int(level), compute_key)
             return await operation(client)
 
-        if record.protocol == 'kwp':
-            return await self._with_kwp(transport, module, request_id, response_id, session, prepared, control)
+        try:
+            kind = parse_transport(transport)
+        except ValueError as e:
+            return {'error': str(e)}
+        if kind == 'kw1281':
+            return {
+                'error': "KW1281 keeps a module's coding in its identification (kw1281_read_identification); "
+                'recoding (block 0x10) has no structured tool because its layout is confirmed by one source only — '
+                'send it with kwp_request if your documentation gives the bytes'
+            }
+        if record.protocol == 'kwp' or kind == 'kline':
+            return await self._with_kwp(kind, module, request_id, response_id, session, prepared, control)
 
         async def uds_operation(uds):
             if str(session).strip():

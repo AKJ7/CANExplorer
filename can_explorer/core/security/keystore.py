@@ -47,8 +47,8 @@ _CHECK = b'canexplorer-keystore'
 SECOC = 'secoc'  # A SecOC key: secrets {'key'}; params scope ('*', PDU names or Data IDs), algorithm
 TLS_CLIENT = 'tls-client'  # A TLS client certificate: params certificate (PEM) …; secrets {'private_key'} (PEM)
 TLS_CA = 'tls-ca'  # Trusted TLS certificates (PEM), no secrets
-IPSEC = 'ipsec'  # An IPsec ESP security association: params spi, encryption, integrity; secrets the keys
-MACSEC = 'macsec'  # A MACsec secure association: params sci ('' for any); secrets {'sak'}
+IPSEC = 'ipsec'  # An IPsec ESP/AH SA: params spi, encryption, integrity (protocol, esn, icv); secrets the keys
+MACSEC = 'macsec'  # A MACsec secure association: params sci ('' for any), cipher (ssci); secrets sak (salt)
 SEED_KEY = 'seed-key'  # A UDS seed/key algorithm: params file (its original name); secrets {'script'} (Python)
 CRL = 'crl'  # A certificate revocation list (public): params issuer, updated, next_update, revoked, crl (PEM)
 KEY_SERVER = 'key-server'  # A key server (core/security/security_profiles.py): params url, trusted (a tls-ca entry); secrets token
@@ -56,6 +56,11 @@ AUTH_KEY = 'uds-auth-key'  # A shared key for UDS Authentication by challenge-re
 SECURED_DATA_KEY = 'uds-sdt-key'  # A shared key for UDS SecuredDataTransmission (0x84): params mac; secrets {'key'}
 PKCS11 = 'pkcs11'  # A key on a PKCS#11 token (smart card, HSM): params module, token, key; secrets {'pin'}
 OEM_TOKEN = 'oem-token'  # Right-to-repair portal credentials (core/diagnostics/oem_tokens.py): params provider, oem; secrets the login
+SHE_KEY = 'she-key'  # A key for a SHE slot (core/security/she.py): params slot, uid, flags, counter; secrets {'key'}
+ADDON_SIGNER = (
+    'addon-signer'  # A trusted signer of security add-ons (core/security/security_addon.py): params public_key
+)
+OFFLINE_TICKET = 'offline-ticket'  # A key server's offline ticket (core/security/offline_tickets.py): secrets {'token'}
 PURPOSES = (
     SECOC,
     TLS_CLIENT,
@@ -69,6 +74,9 @@ PURPOSES = (
     PKCS11,
     KEY_SERVER,
     OEM_TOKEN,
+    OFFLINE_TICKET,
+    SHE_KEY,
+    ADDON_SIGNER,
 )
 KEY_SERVER_AUTH = (
     'token',
@@ -80,7 +88,9 @@ EXPIRY_WARNING_DAYS = 30  # Certificates expiring within this many days are anno
 SECOC_ALGORITHMS = ('', 'cmac-aes', 'hmac-sha256')  # '' takes the algorithm named in the ARXML
 AUTH_KEY_MACS = ('hmac-sha256', 'aes-cmac')  # core/uds_auth.PROOF_MACS
 ESP_ENCRYPTIONS = ('aes-gcm', 'aes-cbc', 'null')
-ESP_INTEGRITIES = ('none', 'hmac-sha256-128', 'hmac-sha1-96')
+ESP_INTEGRITIES = ('none', 'hmac-sha256-128', 'hmac-sha384-192', 'hmac-sha512-256', 'hmac-sha1-96')
+IPSEC_PROTOCOLS = ('esp', 'ah')
+GCM_ICV_LENGTHS = (16, 12, 8)  # RFC 4106 §3: the ICV is 8, 12 or 16 bytes
 
 
 class KeyStoreError(Exception):
@@ -388,6 +398,36 @@ class KeyStore:
         merged.update({key: bytes(value) for key, value in secrets.items()})
         self.add(name, info.purpose, info.params, merged, replace=True)
 
+    def update_params(self, name: str, **params: str) -> KeyInfo:
+        """Change some public settings of an entry, keeping its secrets (re-encrypted: the settings are their
+        associated data). Needs the store unlocked when the entry has secrets."""
+        info = self.entries_by_name().get(name)
+        if info is None:
+            raise KeyStoreError(f'No entry named {name!r}')
+        merged = dict(info.params)
+        merged.update({key: str(value) for key, value in params.items()})
+        secrets = self.secrets(name) if info.secret_names else {}
+        return self.add(name, info.purpose, merged, secrets, replace=True)
+
+    def update_key_server(
+        self,
+        name: str,
+        timeout: float = 5.0,
+        retries: int = 2,
+        ticket_signer: Optional[str] = None,
+        actions: str = '',
+        roles_claim: str = '',
+    ) -> KeyInfo:
+        """Change a key server's request settings, action map and roles claim (and its pinned ticket signer, when
+        given), keeping its address and credentials."""
+        info = self.entries_by_name().get(name)
+        if info is None or info.purpose != KEY_SERVER:
+            raise KeyStoreError(f'No key server named {name!r}')
+        signer = info.params.get('ticket_signer', '') if ticket_signer is None else ticket_signer
+        settings = _key_server_settings(timeout, retries, signer, actions, roles_claim)
+        params = {key: value for key, value in info.params.items() if key not in _KEY_SERVER_SETTINGS}
+        return self.add(name, KEY_SERVER, {**params, **settings}, self.secrets(name), replace=True)
+
     # Bundles: entries exported for another computer or a colleague
 
     def export_bundle(self, path: Path, names: Sequence[str], passphrase: str) -> int:
@@ -508,11 +548,21 @@ class KeyStore:
         client_secret: str = '',
         scope: str = '',
         device_url: str = '',
+        timeout: float = 5.0,
+        retries: int = 2,
+        ticket_signer: str = '',
+        actions: str = '',
+        roles_claim: str = '',
     ) -> KeyInfo:
         """A key server answering the REST API of core/security/security_profiles.py, optionally with the trusted certificates
         its HTTPS certificate is checked against. `auth` is 'token' (a static bearer token, kept encrypted), or OAuth
         2.0 (core/security/oauth.py): 'client-credentials' (the client secret kept encrypted) or 'device' (the user signs in;
-        the refresh token is kept encrypted)."""
+        the refresh token is kept encrypted).
+
+        `timeout` (seconds per attempt) and `retries` (on network errors, 5xx and 429) shape its requests;
+        `ticket_signer` pins the PEM certificate its offline tickets are signed with (otherwise pinned when the
+        first ticket is fetched); `actions` (JSON) maps CANExplorer actions to the roles allowing them and
+        `roles_claim` names the token claim holding the roles (core/security/security_policy.py)."""
         url = url.strip()
         if not url.startswith(('https://', 'http://')):
             raise KeyStoreError('A key server URL starts with https:// (or http:// for local tests)')
@@ -522,7 +572,12 @@ class KeyStore:
             raise KeyStoreError(f'No trusted certificates named {trusted!r}')
         if auth not in KEY_SERVER_AUTH:
             raise KeyStoreError(f'Unknown key server authentication {auth!r}; one of {", ".join(KEY_SERVER_AUTH)}')
-        params = {'url': url, 'trusted': trusted, 'auth': auth}
+        params = {
+            'url': url,
+            'trusted': trusted,
+            'auth': auth,
+            **_key_server_settings(timeout, retries, ticket_signer, actions, roles_claim),
+        }
         if auth == 'token':
             return self.add(name, KEY_SERVER, params, {'token': token.encode('utf-8')}, replace)
         from can_explorer.core.security import oauth
@@ -634,43 +689,84 @@ class KeyStore:
         integrity: str = 'none',
         integrity_key: bytes = b'',
         replace: bool = False,
+        protocol: str = 'esp',
+        esn: bool = False,
+        icv_length: int = 16,
     ) -> KeyInfo:
-        """An IPsec ESP security association for decrypting captures. `aes-gcm` takes the key followed by the
-        4-byte salt (RFC 4106: 20, 28 or 36 bytes) and no separate integrity; `aes-cbc` (RFC 3602) and `null`
-        (RFC 2410) need an integrity algorithm (RFC 4868 HMAC-SHA-256-128, or RFC 2404 HMAC-SHA-1-96)."""
+        """An IPsec security association for decrypting captures.
+
+        ESP (`protocol='esp'`): `aes-gcm` takes the key followed by the 4-byte salt (RFC 4106: 20, 28 or 36 bytes),
+        an ICV of `icv_length` 8, 12 or 16 bytes and no separate integrity; `aes-cbc` (RFC 3602) and `null` (RFC 2410)
+        need an integrity algorithm (RFC 4868 HMAC-SHA-256-128/-384-192/-512-256, or RFC 2404 HMAC-SHA-1-96).
+        AH (`protocol='ah'`, RFC 4302) authenticates only: encryption `null` and an integrity algorithm.
+        `esn`: the SA uses 64-bit extended sequence numbers (RFC 4303 §2.2.1), whose high half is not sent."""
         if not 0 < spi <= 0xFFFFFFFF:
             raise KeyStoreError('The SPI is a 32-bit number other than 0')
+        if protocol not in IPSEC_PROTOCOLS:
+            raise KeyStoreError(f'Unknown IPsec protocol {protocol!r}; one of {", ".join(IPSEC_PROTOCOLS)}')
         if encryption not in ESP_ENCRYPTIONS:
             raise KeyStoreError(f'Unknown ESP encryption {encryption!r}; one of {", ".join(ESP_ENCRYPTIONS)}')
         if integrity not in ESP_INTEGRITIES:
             raise KeyStoreError(f'Unknown ESP integrity {integrity!r}; one of {", ".join(ESP_INTEGRITIES)}')
+        if protocol == 'ah' and encryption != 'null':
+            raise KeyStoreError('AH does not encrypt; choose null encryption and an integrity algorithm')
         if encryption == 'aes-gcm':
             if len(encryption_key) not in (20, 28, 36):
                 raise KeyStoreError('An AES-GCM key is 16, 24 or 32 bytes followed by the 4-byte salt')
             if integrity != 'none':
                 raise KeyStoreError('AES-GCM authenticates by itself; choose no integrity algorithm')
+            if icv_length not in GCM_ICV_LENGTHS:
+                raise KeyStoreError(f'An AES-GCM ICV has 8, 12 or 16 bytes, not {icv_length}')
         elif encryption == 'aes-cbc' and len(encryption_key) not in (16, 24, 32):
             raise KeyStoreError(f'An AES-CBC key has 16, 24 or 32 bytes, not {len(encryption_key)}')
         elif encryption == 'null' and encryption_key:
             raise KeyStoreError('NULL encryption has no key')
         if encryption != 'aes-gcm':
             if integrity == 'none':
-                raise KeyStoreError(f'ESP with {encryption} encryption needs an integrity algorithm')
+                raise KeyStoreError(f'{protocol.upper()} with {encryption} encryption needs an integrity algorithm')
             if not integrity_key:
                 raise KeyStoreError('The integrity algorithm needs a key')
         params = {'spi': f'0x{spi:08X}', 'encryption': encryption, 'integrity': integrity}
+        if protocol != 'esp':
+            params['protocol'] = protocol
+        if esn:
+            params['esn'] = 'yes'
+        if encryption == 'aes-gcm' and icv_length != 16:
+            params['icv'] = str(icv_length)
         secrets = {'encryption_key': bytes(encryption_key), 'integrity_key': bytes(integrity_key)}
         return self.add(name, IPSEC, params, secrets, replace)
 
-    def add_macsec_sa(self, name: str, sak: bytes, sci: Optional[int] = None, replace: bool = False) -> KeyInfo:
+    def add_macsec_sa(
+        self,
+        name: str,
+        sak: bytes,
+        sci: Optional[int] = None,
+        replace: bool = False,
+        ssci: Optional[int] = None,
+        salt: bytes = b'',
+    ) -> KeyInfo:
         """A MACsec secure association key (GCM-AES-128 with 16 bytes, GCM-AES-256 with 32) for the secure
-        channel `sci` (64 bits), or any channel when None."""
+        channel `sci` (64 bits), or any channel when None. With a 12-byte `salt` and the 32-bit `ssci` the SA uses
+        the extended packet number cipher suites GCM-AES-XPN-128/256 (IEEE 802.1AEbw)."""
         if len(sak) not in (16, 32):
             raise KeyStoreError(f'A MACsec SAK has 16 (GCM-AES-128) or 32 bytes (GCM-AES-256), not {len(sak)}')
         if sci is not None and not 0 <= sci <= 0xFFFFFFFFFFFFFFFF:
             raise KeyStoreError('The SCI is a 64-bit number')
-        params = {'sci': f'{sci:016X}' if sci is not None else '', 'cipher': f'gcm-aes-{len(sak) * 8}'}
-        return self.add(name, MACSEC, params, {'sak': bytes(sak)}, replace)
+        xpn = bool(salt) or ssci is not None
+        if xpn:
+            if len(salt) != 12:
+                raise KeyStoreError(f'An XPN salt has 12 bytes, not {len(salt)}')
+            if ssci is None or not 0 <= ssci <= 0xFFFFFFFF:
+                raise KeyStoreError('An XPN association needs the 32-bit short SCI (SSCI)')
+        params = {
+            'sci': f'{sci:016X}' if sci is not None else '',
+            'cipher': f'gcm-aes-{"xpn-" if xpn else ""}{len(sak) * 8}',
+        }
+        secrets = {'sak': bytes(sak)}
+        if xpn:
+            params['ssci'] = f'{ssci:08X}'
+            secrets['salt'] = bytes(salt)  # Not secret by itself, but kept with the key it belongs to
+        return self.add(name, MACSEC, params, secrets, replace)
 
     def add_seed_key(self, name: str, script: bytes, file_name: str = '', replace: bool = False) -> KeyInfo:
         """A UDS seed/key algorithm: Python source defining `compute_key(level: int, seed: bytes) -> bytes`, kept
@@ -695,6 +791,39 @@ class KeyStore:
         if mac == 'aes-cmac' and len(key) not in (16, 24, 32):
             raise KeyStoreError(f'An AES-CMAC key has 16, 24 or 32 bytes, not {len(key)}')
         return self.add(name, AUTH_KEY, {'mac': mac}, {'key': bytes(key)}, replace)
+
+    def add_she_key(
+        self, name: str, key: bytes, slot: int, uid: str = '', flags: int = 0, counter: int = 0, replace: bool = False
+    ) -> KeyInfo:
+        """A 128-bit key for a SHE memory slot (0x1 MASTER_ECU_KEY … 0xD KEY_10, 0xE RAM_KEY), written into ECUs with
+        the memory update protocol (core/security/she.py). `uid` is the ECU's 120-bit UID in hex ('' for the
+        wildcard), `flags` the 5 protection flags, `counter` the last counter written (updates use a bigger one)."""
+        if len(key) != 16:
+            raise KeyStoreError(f'A SHE key has 16 bytes (AES-128), not {len(key)}')
+        if not 0x1 <= int(slot) <= 0xE:
+            raise KeyStoreError('A SHE key slot is 0x1 (MASTER_ECU_KEY) to 0xE (RAM_KEY)')
+        uid = uid.strip().replace(' ', '')
+        if uid and (len(uid) != 30 or not all(c in '0123456789abcdefABCDEF' for c in uid)):
+            raise KeyStoreError('The UID has 120 bits: 30 hex digits (empty for the wildcard)')
+        if not 0 <= int(flags) <= 0x1F or not 0 <= int(counter) < 1 << 28:
+            raise KeyStoreError('The flags have 5 bits and the counter 28')
+        params = {
+            'slot': f'0x{int(slot):X}',
+            'uid': uid.lower(),
+            'flags': f'0x{int(flags):02X}',
+            'counter': str(counter),
+        }
+        return self.add(name, SHE_KEY, params, {'key': bytes(key)}, replace)
+
+    def add_addon_signer(self, name: str, public_key_pem: bytes, replace: bool = False) -> KeyInfo:
+        """A key trusted to sign security add-ons (Ed25519 or ECDSA P-256, PEM public key or certificate)."""
+        from can_explorer.core.security import security_addon
+
+        try:
+            pem = security_addon.load_signer_key(public_key_pem)
+        except security_addon.AddonError as e:
+            raise KeyStoreError(str(e)) from e
+        return self.add(name, ADDON_SIGNER, {'public_key': pem}, {}, replace)
 
     def add_secured_data_key(self, name: str, key: bytes, mac: str = 'hmac-sha256', replace: bool = False) -> KeyInfo:
         """A key shared with ECUs for UDS SecuredDataTransmission (0x84) with CANExplorer's reference scheme: the
@@ -722,6 +851,42 @@ def default_store() -> KeyStore:
 def set_default_store(store: KeyStore) -> None:
     global _default_store
     _default_store = store
+
+
+_KEY_SERVER_SETTINGS = ('timeout', 'retries', 'ticket_signer', 'actions', 'roles_claim')
+
+
+def _key_server_settings(
+    timeout: float, retries: int, ticket_signer: str, actions: str, roles_claim: str
+) -> Dict[str, str]:
+    try:
+        timeout, retries = float(timeout), int(retries)
+    except (TypeError, ValueError):
+        raise KeyStoreError('The timeout is a number of seconds and the retries a whole number') from None
+    if not 0 < timeout <= 120:
+        raise KeyStoreError('The key server timeout is between 0 and 120 seconds')
+    if not 0 <= retries <= 10:
+        raise KeyStoreError('The key server retries are between 0 and 10')
+    settings = {'timeout': f'{timeout:g}', 'retries': str(retries)}
+    if ticket_signer and ticket_signer.strip():
+        from can_explorer.core.security import offline_tickets
+
+        try:
+            offline_tickets.load_signer(ticket_signer)
+        except offline_tickets.TicketError as e:
+            raise KeyStoreError(str(e)) from e
+        settings['ticket_signer'] = ticket_signer.strip()
+    if actions and actions.strip():
+        from can_explorer.core.security import security_policy
+
+        try:
+            parsed = security_policy.parse_actions(actions)
+        except security_policy.PolicyError as e:
+            raise KeyStoreError(str(e)) from e
+        settings['actions'] = json.dumps(parsed, sort_keys=True)
+    if roles_claim and roles_claim.strip():
+        settings['roles_claim'] = roles_claim.strip()
+    return settings
 
 
 def _load_certificates(pem: bytes) -> Sequence[x509.Certificate]:

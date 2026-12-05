@@ -3,7 +3,7 @@ import QtQuick.Controls 2.15
 import CanExplorer 1.0
 
 // Chooses a seed/key algorithm kept in the Security Manager: one of its key store or a security profile computing
-// keys (e.g. a key server). Emits `chosen` with the key source: "keystore:<entry>" or "profile:<name>".
+// keys (e.g. a key server). Emits `chosen` with the key source: "keystore:<entry>", "profile:<name>" or "profile:*" (each profile in turn).
 Button {
     id: button
     signal chosen(string source)
@@ -13,6 +13,8 @@ Button {
         .concat(connectionManager.security.security_profiles
             .filter(profile => profile.capabilities.indexOf("compute_key") >= 0)
             .map(profile => ({ source: "profile:" + profile.name, text: qsTr("%1 (profile)").arg(profile.name) })))
+        .concat(connectionManager.security.security_profiles.filter(profile => profile.capabilities.indexOf("compute_key") >= 0).length > 1
+            ? [{ source: "profile:*", text: qsTr("Any security profile, in turn") }] : [])
 
     text: qsTr("From Security Manager")
     enabled: sources.length > 0

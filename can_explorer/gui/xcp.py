@@ -10,6 +10,8 @@ from can_explorer.core.calibration import calibration
 from can_explorer.core.calibration.a2l import DATA_TYPES, A2lDocument, A2lVariable, load_a2l
 from can_explorer.core.calibration.can_command import CanCommandClient, CanCommandError
 from can_explorer.core.calibration.ccp import CcpClient
+from can_explorer.core.calibration.map_edit import Area, MapEditError, edit_area
+from can_explorer.core.calibration.offline import OfflineCalibration
 from can_explorer.core.diagnostics.flashing import FlashImage, ImageError, load_encoder, load_image
 from can_explorer.core.bus.frames import format_hex, parse_can_id, parse_hex_bytes
 from can_explorer.core.protocols.xcp import CcpDecoder, XcpDecoder
@@ -82,6 +84,7 @@ class XcpController(QObject):
         self._dataset_file = ''
         self._differences: List[Dict[str, Any]] = []
         self._editor: Dict[str, Any] = {}
+        self._offline: Optional[OfflineCalibration] = None  # An A2L with a memory image instead of an ECU
         self._timer = QTimer(self)
         self._timer.setInterval(DEFAULT_POLL_MS)
         self._timer.timeout.connect(self._poll)
@@ -456,6 +459,7 @@ class XcpController(QObject):
             self._close_transport()
 
     def _close_transport(self):
+        self._offline = None
         self._measurement = None
         if self._transport is not None:
             self._transport.close()
@@ -463,6 +467,99 @@ class XcpController(QObject):
         self._client = None
         self._info = {}
         self.changed.emit()
+
+    # Offline calibration: an A2L with a memory image (Intel HEX, S-record, binary) instead of an ECU
+
+    @pyqtProperty(bool, notify=changed)
+    def offline(self) -> bool:
+        return self._offline is not None
+
+    @pyqtProperty(str, notify=changed)
+    def offline_file(self) -> str:
+        return str(self._offline.image_path) if self._offline is not None else ''
+
+    @pyqtProperty(bool, notify=variables_changed)
+    def offline_dirty(self) -> bool:
+        return self._offline is not None and self._offline.dirty
+
+    @pyqtSlot(QUrl, str, result=str)
+    def open_offline(self, url: QUrl, base_address: str = '0') -> str:
+        """Work on a memory image through the loaded A2L, without an ECU: reading, writing, the editors and the
+        datasets then work on the image. Returns an error, or ''."""
+        if self._document is None:
+            return 'Load the A2L first'
+        if self._client is not None and self._offline is None:
+            return 'Disconnect from the ECU first'
+        path = url.toLocalFile() if url.isLocalFile() else url.toString()
+        try:
+            offline = OfflineCalibration(self._document, path, int(base_address or '0', 0))
+        except (ImageError, OSError, ValueError, calibration.CalibrationError) as e:
+            return f'Could not open {Path(path).name}: {e}'
+        client = offline.client
+        client.connected, client.resources = True, 0
+
+        async def disconnect() -> None:
+            return None
+
+        client.disconnect = disconnect
+        self._offline, self._client = offline, client
+        self._info = {'image': offline.image.describe()}
+        self._values = {}
+        self._note(f'Opened {Path(path).name} offline: {offline.image.describe()}')
+
+        async def report_missing() -> None:
+            missing = await offline.missing_async()
+            if missing:
+                self._note(f'Not in the image: {", ".join(missing)}', error=True)
+
+        self._start(report_missing())
+        self.changed.emit()
+        self.variables_changed.emit()
+        return ''
+
+    @pyqtSlot(QUrl, result=str)
+    def save_offline(self, url: QUrl) -> str:
+        """Save the changed image in its original format (only the changed records are rewritten)."""
+        if self._offline is None:
+            return 'Open an image first'
+        path = (url.toLocalFile() if url.isLocalFile() else url.toString()) if url and not url.isEmpty() else None
+        try:
+            saved = self._offline.save(path)
+        except OSError as e:
+            return str(e)
+        if path is None or Path(path) == self._offline.image_path:
+            client = self._offline.client
+            client.connected, client.resources = True, 0
+            client.disconnect = self._client.disconnect
+            self._client = client
+        self._note(f'Saved {saved.name}')
+        self.variables_changed.emit()
+        return ''
+
+    @pyqtSlot(result=str)
+    def undo_offline(self) -> str:
+        if self._offline is None or not self._offline.undo():
+            return 'Nothing to undo'
+        self._values = {}
+        if self._editor.get('name'):
+            self.open_editor(self._editor['name'])
+        self._note('Undone')
+        self.variables_changed.emit()
+        return ''
+
+    @pyqtSlot('QVariantList', int, int, int, int, str, str, result='QVariantMap')
+    def edit_area(self, rows, x0: int, y0: int, x1: int, y1: int, operation: str, value: str) -> Dict[str, Any]:
+        """The editor's cells after an area edit (set, add, multiply, interpolate, smooth), within the A2L limits;
+        {'rows': …} or {'error': …}. The cells are written with Write, as typed ones are."""
+        variable = self._variable(self._editor.get('name', ''))
+        try:
+            numbers = [[float(str(cell)) for cell in row] for row in rows]
+            operand = float(value) if str(value).strip() else None
+            limits = (variable.minimum, variable.maximum) if variable is not None else (None, None)
+            result = edit_area(numbers, Area.of(x0, y0, x1, y1), operation, operand, limits)
+        except (ValueError, MapEditError) as e:
+            return {'error': str(e)}
+        return {'rows': [[calibration.format_value(cell) for cell in row] for row in result]}
 
     # Seed & key
 
@@ -709,6 +806,8 @@ class XcpController(QObject):
 
     async def _write(self, variable: A2lVariable, value: Any, axes=None):
         try:
+            if self._offline is not None:
+                self._offline.client.begin()  # One undo step per write
             await calibration.write_value(self._client, variable, value, self._document, axes)
             result = await self._read_variable(variable)  # Read back
             self._note(f'{variable.name} = {calibration.format_value(result.value, variable.unit)}')
@@ -1080,6 +1179,8 @@ class XcpController(QObject):
             return 'Connect and load the A2L first'
 
         async def run():
+            if self._offline is not None:
+                self._offline.client.begin()  # The dataset is one undo step
             errors = await calibration.write_dataset(self._client, self._document, self._dataset)
             for name, error in errors.items():
                 self._note(f'{name}: {error}', error=True)

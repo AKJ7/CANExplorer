@@ -42,6 +42,10 @@ A rule whose source or destination connection has been closed or removed is mark
 forwards nothing until the connection is back; frames that cannot be sent (the destination is closed) count as
 dropped.
 
+The rules are saved in the [workspace](workspaces.md); opening it restores them with the gateway off, since forwarding
+sends frames on a bus. The [Measurement setup](measurement-setup.md) shows each rule between its two connections and
+switches it on or off.
+
 ## In scripts
 
 `can_explorer.core.bench.gateway` runs the same forwarding over `BusSession` objects, so a script can set up a gateway on

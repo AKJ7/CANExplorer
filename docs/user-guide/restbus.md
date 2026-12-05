@@ -126,5 +126,7 @@ connection is connected.
   (e.g. signal-level send types) is not simulated.
 - A container message whose default values do not form a valid layout is sent as all-zero bytes of the right
   length, so the identifier is still present on the bus.
-- Network management (NM) messages are sent like any other message; there is no NM state machine.
+- Network management (NM) messages of the database are sent like any other message. An AUTOSAR NM node with its state
+  machine runs on the [Stimulus & faults](stimulus-and-faults.md#network-management-node) page instead.
+- Fault injection rules and broken E2E/SecOC protection: see [Stimulus and fault injection](stimulus-and-faults.md).
 - Transmission needs a connection that is connected and can send (not a replayed log file).

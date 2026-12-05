@@ -366,9 +366,38 @@ def test_key_servers(store):
     with pytest.raises(KeyStoreError, match="No trusted certificates named 'OEM'"):
         store.add_key_server('Server', 'https://keys.example.com', 'token', 'OEM')
     info = store.add_key_server('Server', ' https://keys.example.com/api ', 'bearer-s3cr3t')
-    assert info.params == {'url': 'https://keys.example.com/api', 'trusted': '', 'auth': 'token'}
+    assert info.params == {
+        'url': 'https://keys.example.com/api',
+        'trusted': '',
+        'auth': 'token',
+        'timeout': '5',
+        'retries': '2',
+    }
     assert store.secrets('Server') == {'token': b'bearer-s3cr3t'}  # The token is a secret, kept encrypted
     assert 'bearer-s3cr3t' not in store.path.read_text()
+
+
+def test_key_server_settings(store):
+    store.add_key_server('Server', 'https://keys.example.com', 'bearer-s3cr3t')
+    info = store.update_key_server(
+        'Server', timeout=2.5, retries=0, actions='{"Flash": ["flash"], "0x2e": "scope:diag.write"}', roles_claim='grp'
+    )
+    assert info.params['timeout'] == '2.5' and info.params['retries'] == '0' and info.params['roles_claim'] == 'grp'
+    assert json.loads(info.params['actions']) == {'flash': ['role:flash'], '0x2E': ['scope:diag.write']}
+    assert store.secrets('Server') == {'token': b'bearer-s3cr3t'}  # Credentials kept
+    info = store.update_key_server('Server')  # Cleared again
+    assert 'actions' not in info.params and 'roles_claim' not in info.params
+    for kwargs, message in (
+        ({'timeout': 0}, 'between 0 and 120'),
+        ({'retries': 11}, 'between 0 and 10'),
+        ({'actions': '{"reboot": ["x"]}'}, 'Unknown action'),
+        ({'actions': 'not json'}, 'not JSON'),
+        ({'ticket_signer': 'not a certificate'}, 'ticket-signing certificate'),
+    ):
+        with pytest.raises(KeyStoreError, match=message):
+            store.update_key_server('Server', **kwargs)
+    with pytest.raises(KeyStoreError, match='No key server'):
+        store.update_key_server('Nothing')
 
 
 def test_add_oem_credentials_keeps_the_login_encrypted(store):

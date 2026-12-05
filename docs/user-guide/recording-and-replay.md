@@ -56,6 +56,12 @@ frames before the trigger are kept in memory only for the given time.
 If writing fails, e.g. because the disk is full, the recording stops and an error is shown; the connection
 keeps running.
 
+### Several recordings at once
+
+Further recordings, each with its own filter, trigger and splitting, run next to this one: add them in the
+[Measurement setup](measurement-setup.md#several-recordings-at-once). For instance, the main recording keeps every
+frame while another file keeps only the engine identifiers.
+
 ## Replay
 
 **⋮ → Replay Log File…** (++ctrl+o++) or the welcome page opens a recording as a new connection:

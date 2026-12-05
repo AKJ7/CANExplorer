@@ -142,7 +142,6 @@ async def test_channel_blocks_coding_and_requests(manager, channel, ecu, labels,
 
         # Coding: read, edit, write (denied, then after security access)
         assert tp20.coding_records == ['Coding', 'Unified']
-        assert 'UDS record' in tp20.read_coding('Unified', '')
         assert tp20.read_coding('Coding', '') == ''
         await idle(tp20)
         assert tp20.coding_hex == '01 30 07' and not tp20.coding_modified
@@ -178,7 +177,8 @@ async def test_channel_blocks_coding_and_requests(manager, channel, ecu, labels,
         await idle(tp20)
         assert tp20.coding_record == 'local identifier 0x9A (KWP2000 local identifier 0x9A)'
         assert tp20.coding_fields == []
-        assert 'use MCP' in tp20.read_coding('', 'uds:0600')
+        assert tp20.read_coding('', 'uds:zz') == 'The data identifier is hex, e.g. uds:0600'
+        assert tp20.read_coding('', 'xcp:01').startswith('Give a local identifier')
 
         # Raw request and history
         assert tp20.raw_request('21 02') == ''
@@ -298,6 +298,11 @@ async def test_page_renders_with_data_without_warnings(window, qapp, qtbot, chan
             qtbot.wait(50)
         tp20.close_channel()
         qtbot.wait(50)
+        for kind in ('isotp', 'kline', 'kw1281', 'tp20'):  # The fields and texts of each transport
+            assert tp20.set_transport(kind) == ''
+            for index in range(4):
+                tab_bar.setProperty('currentIndex', index)
+                qtbot.wait(20)
         assert warnings == []
     finally:
         module.close()
@@ -327,3 +332,168 @@ async def test_close_channel_leaves_no_background_task(manager, channel, ecu):
         assert await wait_until(lambda: module.channel is not None and not module.channel.open)
     finally:
         module.close()
+
+
+async def test_transport_choice(manager, channel):
+    connection = open_connection(manager, channel)
+    tp20 = connection.tp20
+    assert tp20.transport == 'tp20' and tp20.default_targets == '01-FF'
+    assert [t['key'] for t in tp20.transports] == ['tp20', 'isotp', 'kline', 'kw1281']
+    assert tp20.set_transport('most').startswith('Unknown KWP2000 transport')
+    assert tp20.set_transport('ISO-TP') == '' and tp20.transport == 'isotp' and tp20.default_targets == '7E0-7E7'
+    assert tp20.set_transport('isotp') == ''
+    assert tp20.open_channel('', '', '', '7E8') == 'Enter the request identifier, e.g. 7E0'
+    assert tp20.open_channel('10', '', '', '').startswith('Enter the request and response identifiers')
+    assert tp20.set_transport('kline') == '' and tp20.default_targets == '33'
+
+
+async def test_isotp_module_with_uds_coding_and_wide_fields(manager, channel, ecu, tmp_path):
+    from tests.unit.core.diagnostics.kwp_fakes import IsoTpModule
+
+    coding = bytearray(b'\x01\x02\x03\x04')
+
+    def handler(request):
+        if request == b'\x3e':
+            return b'\x7e'
+        if request == b'\x10\x86':
+            return b'\x50\x86'
+        if request == b'\x22\x06\x00':
+            return b'\x62\x06\x00' + bytes(coding)
+        if request[:3] == b'\x2e\x06\x00':
+            coding[:] = request[3:]
+            return b'\x6e\x06\x00'
+        return b'\x7f' + request[:1] + b'\x11'
+
+    labels = tmp_path / 'labels.json'
+    labels.write_text(
+        json.dumps(
+            {
+                'version': 1,
+                'modules': {
+                    '10': {
+                        'name': 'Engine',
+                        'transport': {'kind': 'isotp', 'request': '7E0', 'response': '7E8'},
+                        'coding': {
+                            'Long coding': {
+                                'protocol': 'uds',
+                                'identifier': '0x0600',
+                                'fields': [
+                                    {'name': 'Wide', 'byte': 0, 'width': 24},
+                                    {'name': 'Last', 'byte': 3, 'bit': 0},
+                                ],
+                            }
+                        },
+                    }
+                },
+            }
+        ),
+        encoding='utf-8',
+    )
+    module = IsoTpModule(ecu, 0x7E0, 0x7E8, handler)
+    connection = open_connection(manager, channel)
+    tp20 = connection.tp20
+    try:
+        assert tp20.load_labels(QUrl.fromLocalFile(str(labels))) == ''
+        assert tp20.set_transport('isotp') == ''
+        assert tp20.scan('7E0-7E1', '', '') == ''
+        assert await wait_until(lambda: not tp20.scanning)
+        assert [(r['address'], r['name'], r['request']) for r in tp20.scan_results] == [('10', 'Engine', '7E0')]
+        assert tp20.scan_progress == '2 of 2 identifier pairs, 1 module(s) found'
+
+        # The label key alone: the identifiers come from the label file
+        assert tp20.open_channel('10', '86') == ''
+        await idle(tp20)
+        assert tp20.channel_open and not tp20.error and tp20.module_name == 'Engine'
+        assert tp20.channel_text == 'ISO-TP 7E0 → 7E8'
+        assert tp20.set_transport('tp20') == 'Close the channel before changing the transport'
+        assert tp20.coding_records == ['Long coding']
+        assert tp20.read_coding('Long coding', '') == ''
+        await idle(tp20)
+        fields = {field['name']: field for field in tp20.coding_fields}
+        assert fields['Wide']['value'] == 0x010203 and fields['Wide']['wide']
+        assert fields['Wide']['location'] == 'bytes 0-2' and not fields['Last']['wide']
+        assert tp20.set_field_text('Wide', 'zz').startswith('Wide: enter a whole number')
+        assert tp20.set_field_text('Wide', '0xABCDEF') == ''
+        assert tp20.coding_hex == 'AB CD EF 04'
+        assert tp20.write_coding() == ''
+        await idle(tp20)
+        assert bytes(coding) == b'\xab\xcd\xef\x04' and 'kept the new coding' in tp20.coding_status
+        tp20.close_channel()
+
+        # By identifiers, without the label file's help
+        tp20.unload_labels()
+        assert tp20.open_channel('', '', '7E0', '7E8') == ''
+        await idle(tp20)
+        assert tp20.channel_open and tp20.module == '' and tp20.coding_records == []
+        assert tp20.read_coding('Long coding', '') == 'Load a label file, or enter the identifier of the record'
+        assert tp20.read_coding('', 'uds:0600') == ''
+        await idle(tp20)
+        assert tp20.coding_hex == 'AB CD EF 04'
+        tp20.close_channel()
+    finally:
+        module.close()
+
+
+async def test_kline_module(manager, channel, ecu):
+    from tests.unit.core.diagnostics.kwp_fakes import KLineModule
+
+    module = KLineModule(ecu, 0x10)
+    connection = open_connection(manager, channel)
+    tp20 = connection.tp20
+    try:
+        assert tp20.set_transport('kline') == ''
+        assert tp20.open_channel('10', '') == ''
+        await idle(tp20)
+        assert tp20.channel_text == 'K-Line target 0x10 from 0xF1'
+        assert tp20.raw_request('1A 9B') == ''
+        await idle(tp20)
+        assert tp20.history[-1]['positive'] and module.requests == [b'\x1a\x9b']
+        tp20.close_channel()
+    finally:
+        module.close()
+
+
+async def test_kw1281_module(manager, channel, ecu):
+    from tests.unit.core.diagnostics.kwp_fakes import Kw1281Module
+
+    module = Kw1281Module(ecu, 0x17)
+    connection = open_connection(manager, channel)
+    tp20 = connection.tp20
+    try:
+        assert tp20.set_transport('kw1281') == '' and tp20.kw1281 and tp20.default_targets == '01'
+        assert tp20.login('1', '0') == 'Open a channel to the module first'
+        assert tp20.open_channel('17', '89') == ''  # The session is ignored: KW1281 has none
+        await idle(tp20)
+        assert not tp20.error, tp20.error
+        assert tp20.channel_text.startswith('KW1281 module 0x17 — 1J0920905L | KOMBI | coding 00400')
+        assert tp20._keep_alive is None  # The interface keeps the link alive
+
+        assert tp20.read_group('1') == ''
+        await idle(tp20)
+        assert tp20.block['group'] == 1 and len(tp20.block['values']) == 2
+
+        assert tp20.read_fault_codes() == ''
+        await idle(tp20)
+        assert tp20.history[-1]['description'] == '2 fault code(s): 00500 (status 0x23), 00640 (status 0xA3)'
+        assert tp20.clear_fault_codes() == ''
+        await idle(tp20)
+        assert tp20.history[-1]['positive'] and tp20.history[-1]['request_description'] == 'ClearFaultCodes'
+        assert tp20.login('x', '0') == 'The login code and workshop code are decimal numbers'
+        assert tp20.login('70000', '0').startswith('The login code is 0-65535')
+        assert tp20.login('12345', '99999') == ''
+        await idle(tp20)
+        assert tp20.history[-1]['positive']
+        assert tp20.raw_request('21 01') == ''  # Adaptation: a raw block
+        await idle(tp20)
+        assert not tp20.history[-1]['positive'] and tp20.history[-1]['description'] == 'NAK'
+        assert tp20.history[-1]['request_description'] == 'AdaptationRead: 01'
+
+        assert tp20.read_coding('', '9A').startswith('KW1281 keeps')
+        assert tp20.security_access('01', 'x').startswith('KW1281 has no seed & key')
+        tp20.close_channel()
+        assert await wait_until(lambda: module.requests[-1] == (0x06, b''))
+    finally:
+        module.close()
+    tp20.set_transport('tp20')
+    assert tp20.login('1', '0') == 'Login is a KW1281 service'
+    assert tp20.read_fault_codes().startswith('Fault codes are read here for KW1281')

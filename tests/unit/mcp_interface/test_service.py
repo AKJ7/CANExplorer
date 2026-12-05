@@ -922,7 +922,7 @@ async def test_kwp_over_tp20_against_a_module(channel, tmp_path):
         assert raw['response'] == '7F 21 31' and 'requestOutOfRange' in raw['description']
         assert 'requestOutOfRange' in (await svc.kwp_read_measuring_block(2))['error']
         assert 'did not answer' in (await svc.kwp_read_measuring_block(1, module='17'))['error']
-        assert 'Unknown KWP2000 transport' in (await svc.kwp_read_measuring_block(1, transport='can'))['error']
+        assert 'Unknown KWP2000 transport' in (await svc.kwp_read_measuring_block(1, transport='most'))['error']
         assert 'Cannot read' in (await svc.kwp_read_measuring_block(1, formulas=str(tmp_path / 'none.json')))['error']
         # Every call closed its channel: the module saw a disconnect after each
         await wait_until(lambda: module.channel is not None and not module.channel.open)
@@ -1026,6 +1026,115 @@ async def test_kwp_scan_and_coding_over_tp20(channel, tmp_path):
         svc.stop()
         for module in modules:
             module.close()
+        ecu.stop()
+
+
+async def test_kwp_over_isotp_and_kline(channel, tmp_path):
+    from can_explorer.core.bus.session import BusSession
+    from tests.unit.core.diagnostics.kwp_fakes import IsoTpModule, KLineModule
+
+    ecu = BusSession(LiveSource(BusConfig('virtual', channel)))
+    ecu.start()
+    svc = service(channel, allow_control=True)
+    coding = bytearray(b'\x12\x34\x56')
+
+    def handler(request):
+        if request == b'\x22\x06\x00':
+            return b'\x62\x06\x00' + bytes(coding)
+        if request[:3] == b'\x2e\x06\x00':
+            coding[:] = request[3:]
+            return b'\x6e\x06\x00'
+        from tests.unit.core.diagnostics.kwp_fakes import default_handler
+
+        return default_handler(request)
+
+    isotp = IsoTpModule(ecu, 0x7E0, 0x7E8)
+    kline = KLineModule(ecu, 0x10, handler)
+    try:
+        scan = await svc.kwp_scan_modules('7E0-7E1', identification='9B', session='', transport='isotp')
+        assert scan['transport'] == 'isotp' and scan['scanned'] == 2
+        assert [(m['request'], m['identification_text']) for m in scan['modules']] == [('7E0', '4B0907551K  ENGINE')]
+        identification = await svc.kwp_read_identification('9B', transport='isotp', request='7E0', response='7E8')
+        assert identification['text'] == '4B0907551K  ENGINE'
+        block = await svc.kwp_read_measuring_block(1, transport='isotp', session='')
+        assert block['group'] == 1
+
+        kline_scan = await svc.kwp_scan_modules('10-11', transport='kline', setup_timeout=0.1)
+        assert [m['address'] for m in kline_scan['modules']] == ['10']
+        assert (await svc.kwp_read_identification('9B', module='10', transport='kline', session=''))['text'] == (
+            '4B0907551K  ENGINE'
+        )
+        # A UDS record on K-Line goes through the KWP2000 client (0x22/0x2E)
+        read = await svc.coding_read('10', 'uds:0600', transport='kline')
+        assert read['data'] == '12 34 56'
+        written = await svc.coding_write('10', 'uds:0600', data='12 34 57', transport='kline')
+        assert written['verified'] and bytes(coding) == b'\x12\x34\x57'
+        assert 'Unknown KWP2000 transport' in (await svc.coding_read('10', 'uds:0600', transport='most'))['error']
+        assert 'Unknown KWP2000 transport' in (await svc.kwp_scan_modules(transport='most'))['error']
+    finally:
+        svc.stop()
+        isotp.close()
+        kline.close()
+        ecu.stop()
+
+
+async def test_kw1281_tools(channel):
+    from can_explorer.core.bus.session import BusSession
+    from tests.unit.core.diagnostics.kwp_fakes import Kw1281Module
+
+    ecu = BusSession(LiveSource(BusConfig('virtual', channel)))
+    ecu.start()
+    module = Kw1281Module(ecu, 0x17)
+    svc = service(channel, allow_control=True)
+    try:
+        ident = await svc.kw1281_read_identification('17')
+        assert ident['part_number'] == '1J0920905L' and ident['coding'] == '00400' and ident['workshop_code'] == '99999'
+        faults = await svc.kw1281_read_fault_codes('17')
+        assert faults['count'] == 2 and faults['fault_codes'][0] == {'code': '00500', 'status': '23'}
+        assert (await svc.kw1281_clear_fault_codes('17'))['cleared']
+        assert (await svc.kw1281_login(12345, '17', 99999))['logged_in']
+        assert 'NAK' in (await svc.kw1281_login(1, '17'))['error']
+        # The KWP2000 tools with transport="kw1281": the default session is not sent
+        block = await svc.kwp_read_measuring_block(1, module='17', transport='kw1281')
+        assert block['group'] == 1 and block['values'][0]['formula'] == '0x01'
+        raw = await svc.kwp_request('07', module='17', transport='kw1281')
+        assert raw['response'].startswith('FC 01 F4 23') and 'FaultCodes' in raw['description']
+        assert (await svc.kwp_read_identification('00', module='17', transport='kw1281'))['text'].startswith(
+            '1J0920905L'
+        )
+        scan = await svc.kwp_scan_modules('17', transport='kw1281', setup_timeout=2.0)
+        assert [m['address'] for m in scan['modules']] == ['17']
+        assert 'KW1281 keeps' in (await svc.coding_read('17', 'kwp:9A', transport='kw1281'))['error']
+        assert not any(title == 0x10 for title, _ in module.requests)  # No session request reached the module
+    finally:
+        svc.stop()
+        module.close()
+        ecu.stop()
+
+
+async def test_bap_summary(channel, tmp_path):
+    import json
+
+    from can_explorer.core.bus.session import BusSession
+
+    ecu = BusSession(LiveSource(BusConfig('virtual', channel)))
+    ecu.start()
+    svc = service(channel)
+    try:
+        for data, can_id in ((b'\x41\xd4\x01', 0x6DD), (b'\x80\x06\x41\xd4\x01\x02\x03\x04', 0x6DD),
+                             (b'\xc0\x05\x06', 0x6DD), (b'\x00\x00', 0x3C0)):  # fmt: skip
+            ecu.send(can.Message(arbitration_id=can_id, is_extended_id=False, data=data))
+        await wait_until(lambda: svc.bap_summary('6DD')['messages'] == 2)
+        summary = svc.bap_summary('6DD', skeleton=True)
+        assert summary['functions'][0]['lsg'] == '07' and summary['functions'][0]['longest'] == 6
+        assert summary['label_skeleton']['ids'] == ['6DD']
+        labels = tmp_path / 'bap.json'
+        labels.write_text(json.dumps({'ids': ['6DD'], 'lsg': {'07': {'name': 'Tyre pressure'}}}), encoding='utf-8')
+        named = svc.bap_summary(labels=str(labels))  # The label file's identifiers
+        assert named['messages'] == 2 and named['functions'][0]['name'].startswith('Tyre pressure')
+        assert 'Cannot read' in svc.bap_summary(labels=str(tmp_path / 'none.json'))['error']
+    finally:
+        svc.stop()
         ecu.stop()
 
 

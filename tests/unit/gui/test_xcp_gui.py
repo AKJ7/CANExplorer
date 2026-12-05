@@ -425,3 +425,36 @@ async def test_stim_timeouts_are_reported(manager, channel):
     finally:
         slave.stop()
         session.stop()
+
+
+async def test_offline_image_editing(manager, channel, tmp_path):
+    from can_explorer.core.diagnostics.flashing import FlashImage, Segment, intel_hex_text
+
+    image = tmp_path / 'cal.hex'
+    image.write_text(intel_hex_text(FlashImage([Segment(0x2000, bytes(example_memory()[0x2000:0x2600]))])))
+    connection = open_connection(manager, channel)
+    xcp = connection.xcp
+    assert 'A2L' in xcp.open_offline(QUrl.fromLocalFile(str(image)), '0')
+    assert xcp.load_a2l(QUrl.fromLocalFile(str(a2l_path()))) == ''
+    assert xcp.open_offline(QUrl.fromLocalFile(str(image)), '0') == ''
+    assert xcp.offline and xcp.connected and xcp.offline_file.endswith('cal.hex')
+    assert xcp.write_variable('IdleTarget', '900') == ''
+    await wait_until(lambda: xcp.offline_dirty)
+    assert xcp.open_editor('FuelMap') == ''
+    await wait_until(lambda: xcp.editor.get('name') == 'FuelMap')
+    rows = xcp.editor['rows']
+    edited = xcp.edit_area(rows, 0, 0, 1, 0, 'add', '1')
+    assert float(edited['rows'][0][0]) == float(rows[0][0]) + 1 and edited['rows'][1] == rows[1]
+    assert 'limits' in xcp.edit_area(rows, 0, 0, 0, 0, 'set', '1000')['error']
+    assert xcp.write_editor(edited['rows'], xcp.editor['x'], xcp.editor['y']) == ''
+    await wait_until(lambda: xcp.editor['rows'][0][0] == edited['rows'][0][0])
+    assert xcp.save_offline(QUrl.fromLocalFile(str(tmp_path / 'tuned.hex'))) == ''
+    assert xcp.undo_offline() == ''  # The map write
+    await wait_until(lambda: xcp.editor.get('rows') and xcp.editor['rows'][0][0] == rows[0][0])
+    from can_explorer.core.calibration.offline import compare_images_async
+
+    report = await compare_images_async(a2l_path(), image, tmp_path / 'tuned.hex')
+    assert sorted(entry['name'] for entry in report['differences']) == ['FuelMap', 'IdleTarget']
+    xcp.disconnect_slave()
+    await wait_until(lambda: not xcp.connected)
+    assert not xcp.offline

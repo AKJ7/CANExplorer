@@ -368,14 +368,37 @@ def _decode_ipv4(packet: EthernetPacket, data: bytes, offset: int, nm_port: Opti
     _decode_l4(packet, protocol, data, offset + ihl, nm_port)
 
 
+IPV6_EXTENSION_HEADERS = {0: 'Hop-by-hop options', 43: 'Routing', 44: 'Fragment', 60: 'Destination options'}
+
+
+def ipv6_extension_headers(data: bytes, offset: int) -> Tuple[int, int, List[Tuple[int, int, int]]]:
+    """(upper-layer protocol, its offset, [(type, offset, length) of each extension header]) of the IPv6 packet at
+    `offset`, past hop-by-hop, routing, destination options and a whole-packet fragment header (RFC 8200 §4). A
+    fragment other than offset 0 stops the walk at the fragment header (its upper layer is not decoded)."""
+    next_header, position, headers = data[offset + 6], offset + 40, []
+    for _ in range(16):
+        if next_header not in IPV6_EXTENSION_HEADERS or position + 8 > len(data):
+            break
+        if next_header == 44:
+            length = 8
+            if struct.unpack('>H', data[position + 2 : position + 4])[0] & 0xFFF8:
+                headers.append((next_header, position, length))
+                return 44, position, headers  # A later fragment: no upper-layer header in it
+        else:
+            length = (data[position + 1] + 1) * 8
+        headers.append((next_header, position, length))
+        next_header, position = data[position], position + length
+    return next_header, position, headers
+
+
 def _decode_ipv6(packet: EthernetPacket, data: bytes, offset: int, nm_port: Optional[int] = None) -> None:
     if len(data) < offset + 40:
         return
     packet.l3 = 'IPv6'
-    next_header = data[offset + 6]
+    next_header, l4, _ = ipv6_extension_headers(data, offset)
     packet.src = socket.inet_ntop(socket.AF_INET6, data[offset + 8 : offset + 24])
     packet.dst = socket.inet_ntop(socket.AF_INET6, data[offset + 24 : offset + 40])
-    _decode_l4(packet, next_header, data, offset + 40, nm_port)
+    _decode_l4(packet, next_header, data, l4, nm_port)
 
 
 def _decode_l4(packet: EthernetPacket, protocol: int, data: bytes, offset: int, nm_port: Optional[int] = None) -> None:
@@ -724,10 +747,9 @@ def _l4_stream(data: bytes) -> Optional[Tuple[str, Tuple, Optional[int], bytes]]
         ip_end = offset + int.from_bytes(data[offset + 2 : offset + 4], 'big')
         l4 = offset + ihl
     elif ethertype == ETH_IPV6 and len(data) >= offset + 40:
-        protocol = data[offset + 6]
+        protocol, l4, _ = ipv6_extension_headers(data, offset)
         src, dst = data[offset + 8 : offset + 24], data[offset + 24 : offset + 40]
         ip_end = offset + 40 + int.from_bytes(data[offset + 4 : offset + 6], 'big')
-        l4 = offset + 40
     else:
         return None
     ip_end = min(ip_end, len(data))
@@ -811,6 +833,8 @@ class StreamDecoder:
                 pass
             if self.tls is not None and stream[0] == 'TCP':
                 self._decrypt_tls(packet, stream[1], stream[2], stream[3])
+            elif self.tls is not None and stream[0] == 'UDP' and stream[3]:
+                self._decrypt_dtls(packet, stream[1], stream[3])
         if decrypted:
             packet.info = f'[{result.describe()}] {packet.info}'.rstrip()
         elif result is not None:  # Protected, but not decrypted: say why next to what the frame is
@@ -887,6 +911,32 @@ class StreamDecoder:
         errors = [record.error for record in records if record.error]
         packet.info = (
             f'TLS: {errors[0]}' if errors else ', '.join(dict.fromkeys(record.describe() for record in records))
+        )
+
+    def _decrypt_dtls(self, packet: EthernetPacket, flow: Tuple, payload: bytes) -> None:
+        """DTLS over UDP (core/security/dtls_decrypt.py, with the TLS key log): decode the datagrams it carried."""
+        records = self.tls.feed_datagram(flow, payload)
+        if not records:
+            return
+        packet.tls_records = records
+        for record in records:
+            if record.error.startswith('decryption failed'):
+                packet.security.append(('tls', f'{packet.src} → {packet.dst}', f'{record.sender}: {record.error}'))
+        packet.protocol, packet.info = 'DTLS', ''
+        datagrams = [record.plaintext for record in records if record.content_type == 23 and record.plaintext]
+        if datagrams:
+            for data in datagrams:  # Each record is one datagram of the protected service, e.g. SOME/IP
+                if someip.DEFAULT_SD_PORT in {packet.src_port, packet.dst_port} or _looks_like_someip(data):
+                    self._surface(packet, someip.parse_messages(data))
+                else:
+                    _decode_application(packet, data, self.nm_port)
+            if packet.protocol == 'DTLS':
+                packet.info = f'{sum(len(data) for data in datagrams)} bytes of application data'
+            packet.info = f'[DTLS decrypted] {packet.info}'
+            return
+        errors = [record.error for record in records if record.error]
+        packet.info = (
+            f'DTLS: {errors[0]}' if errors else ', '.join(dict.fromkeys(record.describe() for record in records))
         )
 
     def _reassemble(self, packet: EthernetPacket, l4: str, flow: Tuple, seq: Optional[int], payload: bytes) -> None:
@@ -1129,7 +1179,10 @@ def _dissect_l3(
         node.add('Hop limit', str(data[offset + 7]), offset + 7, 1)
         node.add('Source', packet.src, offset + 8, 16)
         node.add('Destination', packet.dst, offset + 24, 16)
-        _dissect_l4(root, packet, next_header, data, offset + 40, nm_port)
+        upper, l4, extensions = ipv6_extension_headers(data, offset)
+        for kind, position, length in extensions:
+            node.add(IPV6_EXTENSION_HEADERS[kind], f'next header {data[position]}', position, length)
+        _dissect_l4(root, packet, upper, data, l4, nm_port)
         return
     if ethertype == ETH_EAPOL and len(data) >= offset + 4:
         eapol = parse_eapol(data[offset:])
