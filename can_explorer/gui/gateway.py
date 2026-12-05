@@ -211,6 +211,32 @@ class GatewayController(QObject):
             rule.reset_counters()
         self.rules_changed.emit()
 
+    # Workspaces
+
+    def to_dict(self) -> Dict[str, Any]:
+        """The rules in their saved form (a workspace); {} without rules."""
+        if not self._rules:
+            return {}
+        keys = ('name', 'source', 'destination', 'filter', 'new_id', 'id_offset', 'min_interval_ms', 'enabled')
+        rules = []
+        for index, rule in enumerate(self._rules):
+            entry = self._rule_dict(index, rule)
+            rules.append({key: entry[key] for key in keys if entry[key] not in ('', 0) or key == 'enabled'})
+        return {'rules': rules}
+
+    def apply(self, config: Dict[str, Any]) -> List[str]:
+        """Rules from `to_dict`, replacing the current ones. Forwarding stays off: it sends frames on a bus, so it is
+        started on purpose, not by opening a workspace. Returns problems with rules."""
+        problems, rules = [], []
+        for entry in config.get('rules') or []:
+            try:
+                rules.append(self._build_rule(entry))
+            except (ValueError, TypeError, AttributeError) as e:
+                problems.append(f'rule {entry.get("name") if isinstance(entry, dict) else entry!r}: {e}')
+        self._rules = rules
+        self._push()
+        return problems
+
     def _push(self):
         self._gateway.set_rules(self._rules)
         self.changed.emit()

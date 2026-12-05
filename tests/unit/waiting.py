@@ -7,6 +7,7 @@ a test waits until the condition holds (a deadline only ends a wait that would o
 """
 
 import asyncio
+import time
 from typing import Callable, Optional
 
 TIMEOUT = 5.0  # Seconds; only reached when the condition never holds
@@ -27,3 +28,13 @@ async def wait_until(
         if loop.time() >= deadline:
             return False
         await asyncio.sleep(0.01)
+
+
+def wait_until_sync(predicate: Callable[[], object], timeout: float = TIMEOUT) -> bool:
+    """`wait_until` for tests without an event loop, e.g. a bus backend running its own thread."""
+    deadline = time.monotonic() + timeout
+    while not predicate():
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.01)
+    return True

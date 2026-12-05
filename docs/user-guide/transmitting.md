@@ -1,6 +1,9 @@
 # Transmitting
 
-The transmit panel below the trace and the overview sends frames on live connections.
+The transmit panel below the trace and the overview sends frames on live connections, as raw bytes (**Bytes**) or
+built from signal values (**Signals**).
+
+## Bytes
 
 | Field | Description |
 |---|---|
@@ -26,8 +29,36 @@ time and **Stop all** ends them. Disconnecting stops them as well.
 Frames sent by CANExplorer appear in the trace as `Tx`. With *Self-Reception*, they appear when the interface
 reports them instead.
 
-For sequences, reactions to received frames and frames built from signal values, use a
-[simulation script](simulation.md).
+## Signals
+
+**Signals** sends database messages edited by signal instead of by byte (it needs a loaded
+[signal database](signal-databases.md)). **Add message** adds a row for a message; ▸ shows its signals:
+
+| Per signal | |
+|---|---|
+| Value | A physical value (`1000` rpm), or a value-table text from the list (`Second`); values outside the signal's range, or that do not fit into its bits, are refused |
+| Role | *value*: sent as set; *counter*: counts for every frame (from the signal's minimum to its maximum, then again); *checksum*: CRC-8 SAE J1850 over the other bytes, for a signal of one whole byte |
+
+Frames are built by the [restbus](restbus.md) code, the same way the restbus sends them: counters count (signals named
+like `Counter` or `AliveCounter` are counters by default), checksums are computed, AUTOSAR E2E protected PDUs of an
+ARXML get their counter and CRC, and SecOC secured PDUs a new freshness value and MAC (with the **SecOC** setting of
+the byte mode). Unused bits are sent as ones.
+
+A multiplexed message is edited one page at a time: choose the multiplexer value in the row; its signals are listed
+and that page is sent.
+
+| Per row | |
+|---|---|
+| **Send** | Send one frame |
+| ms, **Cycle** / **Stop** | Send every so many milliseconds; edits apply to the next frame |
+| count, **Burst** | Send that many frames back to back, each built afresh (counters count) |
+| key | A key that sends the row once, e.g. ++f5++ or ++ctrl+1++, while the main window has focus and the connection is shown; choose keys the application does not use (see [Keyboard shortcuts](../reference/keyboard-shortcuts.md)) |
+| ✕ | Remove the row |
+
+The rows, their values, pages, cycle times, bursts and keys are saved in the [workspace](workspaces.md). Rows whose
+message is not in the loaded database are kept aside and come back with a database that has it.
+
+For sequences and reactions to received frames, use a [simulation script](simulation.md).
 
 ## From scripts
 

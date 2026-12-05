@@ -14,6 +14,7 @@ fmpy = pytest.importorskip('fmpy')
 from can_explorer.core.bench import fmu  # noqa: E402
 from can_explorer.core.bench.fmu import FmuCoSimulation, FmuError, FmuMapping, FmuModel, check_mappings  # noqa: E402
 from can_explorer.core.bench.generators import Target  # noqa: E402
+from tests.unit.waiting import wait_until  # noqa: E402
 
 DBC = Path(__file__).parents[3] / 'data' / 'example.dbc'
 
@@ -58,7 +59,10 @@ ME_ONLY = FMI2.replace('<CoSimulation modelIdentifier="Gain" canHandleVariableCo
 def build_fmu(path: Path, description: str, platform: str = '') -> Path:
     with zipfile.ZipFile(path, 'w') as archive:
         archive.writestr('modelDescription.xml', description)
-        archive.writestr(f'binaries/{platform or fmpy.platform}/Gain.so', b'not loaded: the slave is simulated')
+        archive.writestr(
+            f'binaries/{platform or fmpy.platform}/Gain{fmpy.sharedLibraryExtension}',
+            b'not loaded: the slave is simulated',
+        )
     return path
 
 
@@ -253,12 +257,12 @@ def test_real_time_stepping_counts_overruns(fmi2, slave):
     async def run():
         simulation = FmuCoSimulation(FmuModel(fmi2), [], step_size=0.002, max_catch_up=3)
         simulation.start()
-        await asyncio.sleep(0.05)
+        assert await wait_until(lambda: simulation.status.steps > 10)  # Windows sleeps ~15 ms: fewer steps per second
         loop = asyncio.get_running_loop()
         blocked_until = loop.time() + 0.03  # Block the loop: the model falls behind
         while loop.time() < blocked_until:
             pass
-        await asyncio.sleep(0.02)
+        assert await wait_until(lambda: simulation.status.max_lateness >= 0.02)
         simulation.stop()
         return simulation.status
 

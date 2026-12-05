@@ -48,8 +48,9 @@ A recording can drive chosen signals instead of a waveform. The values change at
 stimulus for one ECU while the restbus simulates the others. From scripts and MCP:
 
 ```python
-t.replay_signals('drive.blf', ['EngineData.EngineSpeed', 'VehicleSpeed.WheelSpeed'], start=30, end=90, speed=2,
-                 loop=True)
+t.replay_signals(
+    'drive.blf', ['EngineData.EngineSpeed', 'VehicleSpeed.WheelSpeed'], start=30, end=90, speed=2, loop=True
+)
 ```
 
 `start` and `end` select a window in seconds from the first frame. `speed` makes the replay faster (2) or slower (0.5). Signals that are not in the
@@ -67,12 +68,12 @@ from can_explorer.scripting import FmuNode
 
 
 class Vehicle(FmuNode):
-    fmu = 'models/vehicle.fmu'            # Relative to the script
-    step = 0.001                          # Seconds; default: the FMU's default experiment
+    fmu = 'models/vehicle.fmu'  # Relative to the script
+    step = 0.001  # Seconds; default: the FMU's default experiment
     inputs = {'throttle': 'EngineControl.Throttle', 'grade': 'var:road_grade'}
     outputs = {'speed': 'VehicleSpeed.WheelSpeed', 'rpm': 'var:engine_rpm'}
-    parameters = {'mass': 1500}           # Set before initialisation
-    scaling = {'speed': (3.6, 0)}         # m/s → km/h: value · scale + offset
+    parameters = {'mass': 1500}  # Set before initialisation
+    scaling = {'speed': (3.6, 0)}  # m/s → km/h: value · scale + offset
 ```
 
 When the simulation starts, the mapping is checked against the model description and the database: unknown
@@ -153,7 +154,7 @@ from can_explorer.scripting import NmNode
 class BodyNm(NmNode):
     node_id = 0x21
     nm_id = 0x521
-    request_variable = 'body_awake'   # 1: requested, 0: released
+    request_variable = 'body_awake'  # 1: requested, 0: released
     cycle_time, timeout = 0.5, 2.0
 ```
 

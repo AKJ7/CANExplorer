@@ -5,7 +5,7 @@ import asyncio
 import csv
 import math
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import numpy as np
 from PyQt6.QtCore import QObject, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
@@ -72,6 +72,7 @@ class PlotView(QObject):
         self._overlay_series: Dict[str, Tuple[np.ndarray, np.ndarray]] = {}
         self._overlay_status = ''
         self._overlay_task: Optional[asyncio.Future] = None
+        self._range_sources: List[Callable[[], Optional[Tuple[float, float]]]] = []  # E.g. the state tracker
         self._readout_timer = QTimer(self)
         self._readout_timer.setSingleShot(True)
         self._readout_timer.setInterval(READOUT_INTERVAL_MS)
@@ -95,9 +96,19 @@ class PlotView(QObject):
 
     # Time range
 
+    def add_range_source(self, source: Callable[[], Optional[Tuple[float, float]]]) -> None:
+        """Another view sharing this time axis (the state tracker): its data counts for following the newest values
+        and for fitting everything."""
+        self._range_sources.append(source)
+
     def _data_range(self) -> Optional[Tuple[float, float]]:
         firsts = [series.first[0] for series in self.tracker.series.values() if series.first]
         lasts = [series.last[0] for series in self.tracker.series.values() if series.last]
+        for source in self._range_sources:
+            extent = source()
+            if extent is not None:
+                firsts.append(extent[0])
+                lasts.append(extent[1])
         return (min(firsts), max(lasts)) if firsts else None
 
     def time_range(self) -> Tuple[float, float]:
@@ -155,6 +166,14 @@ class PlotView(QObject):
         """Move the visible range by `seconds` (positive: later)."""
         start, end = self.time_range()
         self._set_range(start + seconds, end + seconds)
+
+    @pyqtSlot(float)
+    def show_time(self, time: float):
+        """Bring a time into view (keeping the visible span) unless it is visible already."""
+        start, end = self.time_range()
+        if math.isfinite(time) and not start <= time <= end:
+            half = (end - start) / 2
+            self._set_range(time - half, time + half)
 
     @pyqtSlot()
     def fit_all(self):

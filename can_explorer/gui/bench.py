@@ -258,7 +258,7 @@ class BenchController(QObject):
         restbus = self._restbus()
         if restbus is None:
             return []
-        return [entry.name for entry in restbus.messages if entry.secured or (entry.e2e is not None)]
+        return [entry.name for entry in restbus.messages() if entry.secured or (entry.e2e is not None)]
 
     @pyqtProperty('QVariantMap', notify=changed)
     def faults(self) -> Dict[str, str]:

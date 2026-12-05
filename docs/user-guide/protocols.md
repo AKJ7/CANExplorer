@@ -10,8 +10,10 @@ frame in arrival order, so multi-frame transfers are reassembled.
 | UDS | ISO-TP, plus the UDS services in the reassembled payloads |
 | KWP2000 | ISO-TP, plus the Keyword Protocol 2000 (ISO 14230) services — the diagnostic protocol that preceded UDS, in vehicles from roughly 1996–2006; same ISO-TP transport and request/response convention, the older ISO 14230-3 service set |
 | ISO-TP (extended), UDS (extended), KWP2000 (extended) | The same with ISO-TP **extended or mixed addressing**: the first data byte of every frame is an address byte (the target address N_TA, or the address extension N_AE of mixed addressing), shown in brackets, e.g. `ISO-TP [12] SF`. Transfers to different addresses on one identifier are reassembled separately |
-| K-Line | KWP2000 (ISO 14230) and OBD-II/J1979 services on a [K-Line bus](../reference/interfaces.md#k-line-iso-9141-2-iso-14230) (the `elm327_kline` interface), where each frame already carries one bare service payload (no ISO-TP). Use this rather than KWP2000, which expects ISO-TP on CAN |
+| K-Line | KWP2000 (ISO 14230) and OBD-II/J1979 services on a [K-Line bus](../reference/interfaces.md#k-line-iso-9141-2-iso-14230) (the `elm327_kline` or `kline_raw` interface), where each frame already carries one bare service payload (no ISO-TP). Use this rather than KWP2000, which expects ISO-TP on CAN |
 | VW TP 2.0 | Volkswagen-group transport protocol 2.0, the CAN transport of VW, Audi, Seat and Škoda diagnostics before UDS (roughly 2000–2011): channel setups on 0x200 (request) and 0x200 + module (response), the channel parameters with block size and timing, channel tests, ACKs and disconnects, and the data packets reassembled into KWP2000 messages, e.g. `TP2.0 0x01 to tester data #4 (last, ACK requested) | KWP Positive response to ReadDataByLocalIdentifier: 01 …`. The channel's identifiers are learnt from the module's setup response; see [VW TP 2.0 and KWP2000](kwp2000-tp20.md) |
+| VW KW1281 | The blocks of a VW KW1281 K-Line session through a plain cable (the [`kline_raw` interface](../reference/interfaces.md#k-line-through-a-plain-kkl-cable) with `@kw1281`): block titles, identification text with the coding and workshop code, fault codes and measuring-group values, e.g. `KW1281 module 0x17 → FaultCodes: 00500 (status 0x23)`; see [KW1281](kwp2000-tp20.md#vw-kw1281) |
+| VW BAP | Volkswagen-group *Bedien- und Anzeigeprotokoll*, the function protocol of cluster, infotainment, climate and comfort units: the opcode, logical control unit (LSG) and function of single frames, and long messages reassembled per identifier and channel, e.g. `BAP LSG 0x07 · fn 0x14 · op 4 [39 B in 6 frames, ch 0]: …`. Every frame is read as BAP: use it on the BAP identifiers (see [VW BAP](#vw-bap)) |
 | J1939 | Priority, PGN with names of common PGNs, source and destination address, requests, acknowledgments (ACK, NACK, access denied, cannot respond), address claims and commanded addresses with the NAME, DM1/DM2 lamps and trouble codes, identification text (software, component, vehicle), the transport protocol (BAM and RTS/CTS, including packets a receiver asks for again) and the extended transport protocol (ETP, messages over 1785 bytes) with reassembly, and the reasons of connection aborts; see also the [J1939 view](j1939.md) |
 | J1939-22 | SAE J1939-22 (J1939-FD): J1939 on CAN FD. Single-PG frames decode like J1939 on the longer FD payload; multiplexed-PG (Multi-PG) frames are split into their parameter groups, and FD transport (FD.TP) messages, BAM and RTS/CTS, are reassembled. [Assurance data trailers](#j1939-22-assurance-data) are split off and, where configured, checked |
 | NMEA 2000 | The marine protocol, built on J1939: PGN with names of common marine PGNs, source address, Fast Packet reassembly, and fields of the common PGNs (engine, position, COG/SOG, heading, wind, depth, speed, battery) in marine units |
@@ -127,6 +129,47 @@ shown in New Eagle's public *J1939-91C in Practice* presentation (Raptor Innovat
 whose trailer split the tests reproduce; Profile 22 itself (including its offset) follows the AUTOSAR E2E protocol
 specification and is tested against its examples.
 
+## VW BAP
+
+BAP carries the functions of Volkswagen-group units — tyre pressures, climate settings, navigation and phone texts
+on the cluster — on the comfort and infotainment CAN: 11-bit identifiers on PQ cars, 29-bit ones on MQB cars. Each
+message has a 16-bit header — an **opcode** (3 bits), the **LSG** (logical control unit, 6 bits) and the
+**function** (6 bits) — and its data; up to six bytes fit a single frame, longer messages are split into a start
+frame (with the length and the first four bytes) and continuation frames of seven, on one of four channels per
+identifier.
+
+Which identifiers carry BAP, and what the LSGs, functions and opcodes are called, differ per car and are not
+built in: the decoder reads **every** frame of the connection as BAP, so look at it with a trace filter on the BAP
+identifiers. In scripts and over MCP (`bap_summary`), name them, and give your names in a **BAP label file**:
+
+```json
+{
+  "version": 1,
+  "ids": ["6DD", "17330710"],
+  "opcodes": {"4": "Status"},
+  "lsg": {"07": {"name": "Tyre pressure", "functions": {"14": "Pressures"}}}
+}
+```
+
+The values above are illustrative. To find out what a car sends, `bap_summary` (MCP) lists each LSG and function
+seen in the recent frames — count, opcodes, identifiers, the longest and last payload — and with `skeleton` returns
+a label file of exactly those, to fill in. From a script:
+
+```python
+from can_explorer.core.protocols import bap
+
+labels = bap.BapLabels.load('bap.json')
+found = bap.messages(frames, labels.ids, labels)  # Frames in order, e.g. from a log file
+for row in bap.summarize(found, labels):
+    print(row['lsg'], row['function'], row['name'], row['count'], row['last_payload'])
+```
+
+Sources: the frame layout is what four independent open implementations agree on — norly/revag-bap, tmbinc/kisim,
+the BAP decoder of phnahes/can-bus-analyzer and MIGINC/BAP_RE's protocol notes. Only BAP_RE describes a sequence
+counter in continuation frames: a mismatch is shown, not used to drop the message. Only BAP_RE names the opcodes
+(another source names them differently), so names come from your label file — BAP_RE's notes are a good place to
+start one.
+
 ## Decoding in scripts
 
 The decoders work on any frames, e.g. those of a log file. Each keeps the state of multi-frame transfers, so feed it
@@ -175,11 +218,18 @@ with can.LogReader('diagnostics.asc') as log:
   bytes. A live J1708 bus is captured through the [J1708 interface](../reference/interfaces.md#sae-j1708); the
   decoder works on each frame's J1587 message bytes.
 - K-Line: the named KWP2000 and OBD-II/J1979 services are described; an unrecognised payload is left blank. It
-  expects a bare service payload (as the `elm327_kline` interface delivers), not ISO-TP frames.
+  expects a bare service payload (as the `elm327_kline` and `kline_raw` interfaces deliver), not ISO-TP frames.
 - VW TP 2.0: the data packets are only recognised after the channel setup response that assigns their identifiers
   (typically 0x300 and 0x740), so start the capture before the tester opens the channel. Broadcast frames (0x23 /
   0x24) are labelled but not expanded, and a refused setup (0xD6–0xD8) carries no reason: TP 2.0 has no public
   specification, and the [community description](https://jazdw.net/tp20) it follows documents neither.
+- VW KW1281: decodes the block frames of the `kline_raw` interface's KW1281 mode only (a K-Line byte capture is not
+  decoded). Adaptation, recoding, basic settings and output tests are named, but their data is shown raw: their
+  layouts are confirmed by one source only.
+- VW BAP: every frame is read as BAP — BAP frames have no signature of their own. The payloads are not interpreted
+  (their meaning is per unit and function). A single frame is taken with all its bytes; one source reports a cluster
+  that pads single frames, so trailing bytes may be padding. On MQB, LSG numbers above 0x3F do not fit the header's
+  six bits, and no source explains how they are carried.
 - NM: AUTOSAR NM (the PDU shared by CAN-NM and UDP-NM); the older OSEK/VDX direct NM is not decoded.
 - SecOC: the decoder shows the secured-PDU structure of any frame, with byte-aligned trailer lengths it is given.
   With an ARXML database, the secured PDUs it describes are checked (MAC and freshness) with the keys of the

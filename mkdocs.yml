@@ -14,6 +14,7 @@ exclude_docs: |
   roadmaps/protocols-adapters/
   roadmaps/tool-parity/
   roadmaps/car-hacking-community/
+  roadmaps/oem-diagnostics/
 
 theme:
   name: material
@@ -62,6 +63,7 @@ nav:
       - Video and GPS map: user-guide/video-and-map.md
       - Several buses: user-guide/multi-bus.md
       - Bus gateway: user-guide/bus-gateway.md
+      - Measurement setup: user-guide/measurement-setup.md
       - Restbus simulation: user-guide/restbus.md
       - Stimulus and fault injection: user-guide/stimulus-and-faults.md
       - Remote buses: user-guide/remote-buses.md
@@ -70,6 +72,7 @@ nav:
       - Signal databases: user-guide/signal-databases.md
       - Database editor: user-guide/database-editor.md
       - Signal plots: user-guide/signal-plots.md
+      - State tracker: user-guide/state-tracker.md
       - Transmitting: user-guide/transmitting.md
       - Protocol decoding: user-guide/protocols.md
       - Diagnostics (UDS): user-guide/diagnostics.md
@@ -77,7 +80,7 @@ nav:
       - Flashing: user-guide/flashing.md
       - UDS discovery: user-guide/uds-discovery.md
       - XCP/CCP: user-guide/xcp.md
-      - VW TP 2.0 / KWP2000: user-guide/kwp2000-tp20.md
+      - KWP2000 and coding: user-guide/kwp2000-tp20.md
       - GMLAN: user-guide/gmlan.md
       - J1850 / Class 2: user-guide/j1850.md
       - DoIP: user-guide/doip.md

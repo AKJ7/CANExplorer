@@ -43,7 +43,7 @@ def _min_max_columns(
     return columns[segments], np.minimum.reduceat(values, segments), np.maximum.reduceat(values, segments)
 
 
-def _nice_step(span: float, ticks: int) -> float:
+def nice_step(span: float, ticks: int) -> float:
     """A round step (1, 2 or 5 times a power of ten) giving about `ticks` ticks over `span`."""
     raw = span / max(1, ticks)
     magnitude = 10 ** math.floor(math.log10(raw)) if raw > 0 else 1.0
@@ -496,7 +496,7 @@ class SignalPlot(QQuickPaintedItem):
 
     def _draw_time_axis(self, painter: QPainter, plot: QRectF, start: float, end: float) -> None:
         offset = self._view.time_offset if self._view is not None else 0.0
-        step = _nice_step(end - start, TIME_TICKS)
+        step = nice_step(end - start, TIME_TICKS)
         tick = math.ceil((start - offset) / step) * step
         while tick + offset <= end:
             x = plot.left() + (tick + offset - start) / (end - start) * plot.width()

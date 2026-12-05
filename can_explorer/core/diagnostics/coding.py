@@ -29,9 +29,19 @@ class CodingError(ValueError):
     pass
 
 
+MAX_FIELD_WIDTH = 32
+BYTE_ORDERS = ('big', 'little')
+
+
 @dataclass(frozen=True, slots=True)
 class CodingField:
-    """A value in `width` bits of byte `byte` from bit `bit` (0 = least significant), with optional value names."""
+    """A value of `width` bits starting at bit `bit` (0 = least significant) of the bytes from `byte`, with optional
+    value names.
+
+    A field within one byte has `bit + width <= 8`. A wider field spans the `ceil((bit + width) / 8)` bytes from
+    `byte`, read as one integer in `byte_order` ('big': byte `byte` is the most significant, 'little': the least)
+    of which `bit` counts from the least significant end — e.g. `{"byte": 2, "width": 16}` is bytes 2-3, big-endian.
+    """
 
     name: str
     byte: int
@@ -39,12 +49,23 @@ class CodingField:
     width: int = 8
     values: Mapping[int, str] = field(default_factory=dict)
     description: str = ''
+    byte_order: str = 'big'
 
     def __post_init__(self):
         if self.byte < 0:
             raise CodingError(f'Field {self.name!r}: the byte must be 0 or more')
-        if not (0 <= self.bit <= 7 and 1 <= self.width <= 8 and self.bit + self.width <= 8):
-            raise CodingError(f'Field {self.name!r}: bits {self.bit}..{self.bit + self.width - 1} do not fit one byte')
+        if not (0 <= self.bit <= 7 and 1 <= self.width <= MAX_FIELD_WIDTH):
+            raise CodingError(
+                f'Field {self.name!r}: the bit is 0-7 and the width 1-{MAX_FIELD_WIDTH}, got bit {self.bit} width '
+                f'{self.width}'
+            )
+        if self.byte_order not in BYTE_ORDERS:
+            raise CodingError(f'Field {self.name!r}: the byte order is "big" or "little", not {self.byte_order!r}')
+
+    @property
+    def size(self) -> int:
+        """The number of bytes the field touches."""
+        return (self.bit + self.width + 7) // 8
 
     @property
     def mask(self) -> int:
@@ -55,24 +76,40 @@ class CodingField:
         return (1 << self.width) - 1
 
     def location(self) -> str:
+        if self.size > 1:
+            where = f'bytes {self.byte}-{self.byte + self.size - 1}'
+            if self.byte_order == 'little':
+                where += ' (little-endian)'
+            if self.bit == 0 and self.width == self.size * 8:
+                return where
+            return f'{where} bits {self.bit}-{self.bit + self.width - 1}'
         if self.width == 8:
             return f'byte {self.byte}'
         if self.width == 1:
             return f'byte {self.byte} bit {self.bit}'
         return f'byte {self.byte} bits {self.bit}-{self.bit + self.width - 1}'
 
+    def _check(self, data: bytes) -> None:
+        if self.byte + self.size > len(data):
+            raise CodingError(f'Field {self.name!r} is at {self.location()}, but the record has {len(data)} bytes')
+
+    def fits(self, data: bytes) -> bool:
+        return self.byte + self.size <= len(data)
+
     def decode(self, data: bytes) -> int:
-        if self.byte >= len(data):
-            raise CodingError(f'Field {self.name!r} is at byte {self.byte}, but the record has {len(data)} bytes')
-        return (data[self.byte] & self.mask) >> self.bit
+        self._check(data)
+        raw = int.from_bytes(data[self.byte : self.byte + self.size], self.byte_order)
+        return (raw & self.mask) >> self.bit
 
     def encode(self, data: bytes, value: int) -> bytes:
         if not 0 <= value <= self.maximum:
             raise CodingError(f'Field {self.name!r} takes 0-{self.maximum}, got {value}')
-        if self.byte >= len(data):
-            raise CodingError(f'Field {self.name!r} is at byte {self.byte}, but the record has {len(data)} bytes')
+        self._check(data)
+        end = self.byte + self.size
+        raw = int.from_bytes(data[self.byte : end], self.byte_order)
+        raw = (raw & ~self.mask) | (value << self.bit)
         result = bytearray(data)
-        result[self.byte] = (result[self.byte] & ~self.mask & 0xFF) | (value << self.bit)
+        result[self.byte : end] = raw.to_bytes(self.size, self.byte_order)
         return bytes(result)
 
     def text(self, value: int) -> str:
@@ -132,7 +169,7 @@ class CodingRecord:
 
     def decode(self, data: bytes) -> List[FieldValue]:
         """The fields that the data covers (a field beyond a short record is left out)."""
-        return [FieldValue(f, f.decode(data)) for f in self.fields if f.byte < len(data)]
+        return [FieldValue(f, f.decode(data)) for f in self.fields if f.fits(data)]
 
     def apply(self, data: bytes, changes: Mapping[str, int]) -> bytes:
         """The data with fields set: {field name: value}."""
@@ -236,7 +273,8 @@ async def write_record(
 
 
 def parse_field(definition: Mapping[str, Any]) -> CodingField:
-    """A field from its label-file definition: name, byte, and either bit (+ width, default 1) or a whole byte."""
+    """A field from its label-file definition: name, byte, and either bit (+ width, default 1) or whole bytes (width,
+    default 8); `byte_order` ("big", the default, or "little") for a field wider than one byte."""
     if not isinstance(definition, Mapping) or not str(definition.get('name', '')).strip():
         raise CodingError('A coding field needs a "name"')
     name = str(definition['name'])
@@ -252,7 +290,8 @@ def parse_field(definition: Mapping[str, Any]) -> CodingField:
         }
     except (TypeError, ValueError) as e:
         raise CodingError(str(e)) from None
-    return CodingField(name, byte, bit, width, values, str(definition.get('description', '')))
+    byte_order = str(definition.get('byte_order', 'big')).strip().lower()
+    return CodingField(name, byte, bit, width, values, str(definition.get('description', '')), byte_order)
 
 
 def parse_record(name: str, definition: Mapping[str, Any]) -> CodingRecord:

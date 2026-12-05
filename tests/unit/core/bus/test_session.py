@@ -271,3 +271,49 @@ async def test_unsupported_recording_format(channel, tmp_path):
     session = live_session(channel)
     with pytest.raises(SessionError):
         session.start_recording(tmp_path / 'recording.txt')
+
+
+async def test_recording_blocks_with_their_own_filters_run_together(channel, peer, tmp_path):
+    from can_explorer.core.logs.recording import RecordingBlock, Trigger
+
+    session = live_session(channel)
+    session.start()
+    session.start_recording(tmp_path / 'main.asc')  # The main recording, unfiltered, alongside
+    engine = session.start_block(RecordingBlock('Engine', str(tmp_path / 'engine.asc'), '100-1FF'))
+    everything = session.start_block(RecordingBlock('All', str(tmp_path / 'all.asc')))
+    triggered = session.start_block(
+        RecordingBlock('Fault', str(tmp_path / 'fault.asc'), trigger=Trigger('7DF', pre=0.0, post=0.0))
+    )
+    assert set(session.blocks) == {engine, everything, triggered}
+    for can_id in (0x100, 0x200, 0x150, 0x300):
+        peer.send(can.Message(arbitration_id=can_id, is_extended_id=False, data=b'\x01'))
+    await wait_until(lambda: session.trace.total == 4)
+    assert session.blocks[engine].frames == 2 and session.blocks[everything].frames == 4
+    session.stop_block(engine)
+    assert set(session.blocks) == {everything, triggered}
+    # Started again: a new file, the earlier one is kept
+    again = session.start_block(RecordingBlock('Engine', str(tmp_path / 'engine.asc'), '100-1FF'))
+    assert session.blocks[again].path.name == 'engine_2.asc'
+    session.stop()  # Stops every block
+    assert session.blocks == {}
+    assert [m.arbitration_id for m in can.LogReader(tmp_path / 'engine.asc')] == [0x100, 0x150]
+    assert len(list(can.LogReader(tmp_path / 'all.asc'))) == 4
+    assert len(list(can.LogReader(tmp_path / 'main.asc'))) == 4
+
+
+async def test_invalid_recording_blocks(channel, tmp_path):
+    from can_explorer.core.logs.recording import RecordingBlock, RecordingBlockError
+
+    with pytest.raises(RecordingBlockError, match='Invalid filter term'):
+        RecordingBlock('Bad', str(tmp_path / 'x.asc'), 'zz')
+    with pytest.raises(RecordingBlockError, match='name'):
+        RecordingBlock(' ', str(tmp_path / 'x.asc'))
+    session = live_session(channel)
+    with pytest.raises(SessionError):
+        session.start_block(RecordingBlock('Bad', str(tmp_path / 'x.unknown')))
+    block = RecordingBlock.from_dict(
+        {'name': 'T', 'path': 'a.blf', 'filter': '7E8', 'trigger': {'start': '7E0', 'pre': 2}, 'split_seconds': 60}
+    )
+    assert block.trigger.pre == 2.0 and RecordingBlock.from_dict(block.to_dict()) == block
+    with pytest.raises(RecordingBlockError):
+        RecordingBlock.from_dict({'name': 'T', 'path': 'a.blf', 'trigger': {'start': 'EngineData.'}})

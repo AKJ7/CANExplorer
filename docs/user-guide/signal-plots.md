@@ -90,6 +90,8 @@ The time of both cursors and their distance are shown above the table. **Clear c
 C1 is the [time cursor shared](trace-and-overview.md#time-cursor-and-click-through) by the views: setting it selects
 the frame at that time in the trace, and clicking a trace row or an error event moves it here.
 
+The [State tracker](state-tracker.md) shows states and events on the same time axis, with the same cursors.
+
 ## Overlaying a recorded log
 
 **Overlay log…** draws the plotted signals of a recorded log over the live data, dashed in each signal's colour, to

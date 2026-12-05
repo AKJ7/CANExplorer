@@ -70,6 +70,7 @@ def test_dashboard_pages_and_themes_render_without_warnings(window, qtbot):
         'trace',
         'overview',
         'signals',
+        'state',
         'health',
         'security',
         'reverse',
@@ -83,6 +84,7 @@ def test_dashboard_pages_and_themes_render_without_warnings(window, qtbot):
         'tp20',
         'simulation',
         'restbus',
+        'bench',
         'tests',
     ]
     for page in pages:
@@ -496,6 +498,56 @@ def test_sidebar_resizing_and_dialog_dragging(window, qtbot):
     assert (round(dialog.property('x')), round(dialog.property('y'))) == (round(x), round(y))
     dialog.close()
     qtbot.wait(100)
+    assert warnings == []
+
+
+async def test_generator_key_sends_while_the_connection_is_shown(window, qapp, qtbot, data_dir):
+    """A key bound to a row of the transmit panel's signal mode sends it from anywhere in the main window."""
+    import can
+    from PyQt6 import sip
+    from PyQt6.QtCore import Qt, QUrl
+    from PyQt6.QtQuick import QQuickWindow
+    from PyQt6.QtTest import QTest
+
+    engine, manager, warnings = window
+    channel = f'qml-{uuid.uuid4().hex}'
+    manager.add_connection({'name': 'Bus', 'interface': 'VirtualBus', 'channel': channel})
+    connection = manager.connections[-1]
+    connection.load_database(QUrl.fromLocalFile(str(data_dir / 'example.dbc')))
+    connection.open()
+    peer = can.Bus(interface='virtual', channel=channel)
+    try:
+        assert connection.generator.add_row('EngineData') == ''
+        assert connection.generator.set_key(0, 'F5') == ''
+        view = sip.cast(engine.rootObjects()[0], QQuickWindow)
+        view.resize(1200, 800)
+        view.show()
+        view.requestActivate()
+        qtbot.wait(100)
+        QTest.keyClick(view, Qt.Key.Key_F5)
+        received = []
+        assert await wait_until(
+            lambda: received.extend(iter(lambda: peer.recv(timeout=0), None)) or received, pump=qapp.processEvents
+        )
+        assert received[0].arbitration_id == 0x100
+        assert warnings == []
+    finally:
+        peer.shutdown()
+
+
+def test_measurement_setup_tool_renders_without_warnings(window, qtbot):
+    from PyQt6 import sip
+    from PyQt6.QtQuick import QQuickWindow
+
+    engine, manager, warnings = window
+    manager.add_connection({'name': 'Bus', 'interface': 'VirtualBus', 'channel': f'qml-{uuid.uuid4().hex}'})
+    root = sip.cast(engine.rootObjects()[0], QQuickWindow)
+    root.setProperty('tool', 'setup')
+    qtbot.wait(100)
+    assert manager.measurement_setup.active
+    root.setProperty('tool', '')
+    qtbot.wait(50)
+    assert not manager.measurement_setup.active
     assert warnings == []
 
 

@@ -142,3 +142,26 @@ async def test_view_renders_without_warnings(qapp):
         connection.bench.shutdown()
         peer.shutdown()
         connection.session.stop()
+
+
+async def test_with_a_restbus(qapp):
+    from can_explorer.gui.restbus import RestbusController
+
+    connection, peer = _connection()
+    connection.restbus = RestbusController(connection)
+    bench = connection.bench
+    try:
+        assert bench.protected_messages == []  # example.dbc has no E2E or SecOC
+        assert 'no usable E2E' in bench.set_protection_fault('EngineData', 'wrong_crc')
+        assert 'Unknown protection fault' in bench.set_protection_fault('EngineData', 'melt')
+        assert bench.add_generator('EngineData.EngineSpeed', 'constant', '{"offset": 700}') == ''
+        connection.restbus.set_enabled('EngineData', True)
+        assert connection.restbus.start() == ''
+        assert bench.start_generators() == ''
+        await wait_until(lambda: connection.restbus._sim.by_name('EngineData').values['EngineSpeed'] == 700)
+        assert bench.add_rule('{"name": "slow", "action": "min_cycle", "cycle": 0.5}') == ''  # Retimes the restbus
+    finally:
+        bench.shutdown()
+        connection.restbus.shutdown()
+        peer.shutdown()
+        connection.session.stop()

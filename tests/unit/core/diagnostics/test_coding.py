@@ -62,11 +62,36 @@ def test_field_bits():
         field.encode(bytes(2), 16)
     with pytest.raises(CodingError, match='record has 1 bytes'):
         field.decode(b'\x00')
-    for bit, width in ((7, 2), (8, 1), (0, 0), (0, 9)):
-        with pytest.raises(CodingError, match='do not fit'):
+    for bit, width in ((8, 1), (0, 0), (0, 33)):
+        with pytest.raises(CodingError, match='the bit is 0-7'):
             CodingField('X', 0, bit, width)
     with pytest.raises(CodingError):
         CodingField('X', -1)
+    with pytest.raises(CodingError, match='byte order'):
+        CodingField('X', 0, width=16, byte_order='middle')
+
+
+def test_multi_byte_fields():
+    big = CodingField('Wide', 1, width=16)
+    assert big.size == 2 and big.maximum == 0xFFFF and big.location() == 'bytes 1-2'
+    assert big.decode(bytes([0xAA, 0x12, 0x34, 0xBB])) == 0x1234
+    assert big.encode(bytes([0xAA, 0x12, 0x34, 0xBB]), 0xBEEF) == bytes([0xAA, 0xBE, 0xEF, 0xBB])
+    little = CodingField('Wide', 1, width=16, byte_order='little')
+    assert little.location() == 'bytes 1-2 (little-endian)'
+    assert little.decode(bytes([0xAA, 0x12, 0x34])) == 0x3412
+    assert little.encode(bytes(3), 0x3412) == bytes([0x00, 0x12, 0x34])
+    # Bits across a byte boundary: bits 4-11 of bytes 0-1 (big-endian), the rest left alone
+    straddle = CodingField('Straddle', 0, 4, 8)
+    assert straddle.size == 2 and straddle.location() == 'bytes 0-1 bits 4-11'
+    assert straddle.decode(bytes([0xAB, 0xCD])) == 0xBC
+    assert straddle.encode(bytes([0xAB, 0xCD]), 0x12) == bytes([0xA1, 0x2D])
+    assert CodingField('Bit', 0, 7, 2).location() == 'bytes 0-1 bits 7-8'
+    with pytest.raises(CodingError, match='bytes 1-2, but the record has 2 bytes'):
+        big.decode(bytes(2))
+    record = CodingRecord('Long', 'uds', 0x0600, (big, CodingField('Last', 3)))
+    assert [v.field.name for v in record.decode(bytes(3))] == ['Wide']  # Last is beyond the short record
+    field = parse_field({'name': 'W', 'byte': 2, 'width': 24, 'byte_order': 'Little'})
+    assert field.size == 3 and field.byte_order == 'little' and field.maximum == 0xFFFFFF
 
 
 def test_field_text():

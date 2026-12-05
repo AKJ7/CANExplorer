@@ -46,7 +46,9 @@ DIAGNOSTICS_TIER = ' Diagnostics tier (--allow-diagnostics): puts a request on t
 CONTROL_TIER = ' Control tier (--allow-control): changes the state of the ECU.'
 KWP_TRANSPORT = (
     'transport "tp20" (VW TP 2.0: a channel to the logical address `module`, e.g. "01" engine, opened and closed '
-    'around the call) or "isotp" (the `request`/`response` identifiers). '
+    'around the call), "isotp" (KWP2000 on ISO-TP: the `request`/`response` identifiers, e.g. "7E0"/"7E8" or '
+    '"6F1:12"/"612:F1"), "kline" (a K-Line connection: the target address `module`, e.g. "10") or "kw1281" (VW '
+    'KW1281 on a kline_raw connection in KW1281 mode: the module address, 00-7F; no sessions). '
 )
 KWP_SESSION_89 = (
     '`session` is the StartDiagnosticSession sent first (hex; "89" by default, as on VW-group modules; "" skips it).'
@@ -121,14 +123,29 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
         title='Decode with a protocol',
         description='Interpret a payload with a protocol decoder (J1939, J1939-22, "NMEA 2000", CANopen, ISO-TP, '
         'UDS, KWP2000, "ISO-TP (extended)", "UDS (extended)", "KWP2000 (extended)" (extended or mixed addressing: '
-        'the first data byte is an address byte), "K-Line", "VW TP 2.0", LIN, J1587, NM, SecOC, XCP, CCP), without a '
-        'database. '
+        'the first data byte is an address byte), "K-Line", "VW TP 2.0", "VW KW1281", "VW BAP", LIN, J1587, NM, '
+        'SecOC, XCP, CCP), without a database. "VW KW1281" reads the block frames of a kline_raw KW1281 connection '
+        '(identifier 0x12810000 | address); "VW BAP" decodes any frame as BAP (single frames fully; a long message '
+        'needs its continuations — use bap_summary on a trace). '
         'A single XCP or CCP frame is only labelled when it is a CONNECT (the decoder learns the identifier pair '
         'from a session start), and VW TP 2.0 data only after the channel setup response that assigns its '
         'identifiers. Sends nothing.',
     )
     async def decode_protocol(protocol: str, identifier: str, data: str, extended: bool = False) -> Dict[str, Any]:
         return service.decode_protocol(protocol, identifier, data, extended)
+
+    @mcp.tool(
+        name='bap_summary',
+        title='Summarise VW BAP traffic',
+        description='Reassemble the VW BAP messages (Volkswagen-group infotainment/comfort function protocol) in the '
+        'recent frames and list each LSG (logical control unit) and function seen: count, opcodes, identifiers, '
+        'longest and last payload. `ids`: the identifiers that carry BAP (hex, comma-separated; default the label '
+        "file's, else every frame — BAP has no signature, so give them on a mixed bus). `labels`: a BAP label file "
+        'with your names (none are built in). `skeleton`: also return a label file of what was seen, to fill in. '
+        'Sends nothing.',
+    )
+    async def bap_summary(ids: str = '', labels: str = '', skeleton: bool = False) -> Dict[str, Any]:
+        return service.bap_summary(ids, labels, skeleton)
 
     @mcp.tool(
         name='timing',
@@ -1101,7 +1118,7 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
         ) -> Dict[str, Any]:
             return await service.j1939_request(pgn, destination, source, timeout)
 
-        # KWP2000 (VW TP 2.0, ISO-TP)
+        # KWP2000 (VW TP 2.0, ISO-TP, K-Line)
 
         @mcp.tool(
             name='kwp_read_measuring_block',
@@ -1143,21 +1160,46 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
 
         @mcp.tool(
             name='kwp_scan_modules',
-            title='Scan for VW TP 2.0 modules',
-            description='Find the VW TP 2.0 modules on the bus: a channel setup to each logical address of '
-            '`addresses` (hex ranges, e.g. "01-FF" or "01, 17"; about 0.1 s per silent address), closed again. '
-            'With `identification` (a ReadECUIdentification option, hex; none is assumed) each module found is also '
-            'asked for it after StartDiagnosticSession `session`. `labels` (a label file) names the modules: which '
-            'address is which module is not built in.' + DIAGNOSTICS_TIER,
+            title='Scan for KWP2000 modules',
+            description='Find the KWP2000 modules on the bus. transport "tp20": a VW TP 2.0 channel setup to each '
+            'logical address of `addresses` (hex ranges, default "01-FF"; about 0.1 s per silent address), closed '
+            'again. "isotp": a TesterPresent to each identifier pair (`addresses` "7E0-7E7" answers on +8, or pairs '
+            '"7E0/7E8, 6F1:12/612:F1"; default "7E0-7E7"). "kline": a TesterPresent to each target address (default '
+            '"33"; every target needs a K-Line initialisation, up to about 3 s, so keep the list short). "kw1281": a '
+            'wake-up and the identification of each module address (default "01"; about 3-6 s each). '
+            '`setup_timeout` overrides the wait per target. With `identification` (a ReadECUIdentification option, '
+            'hex; none is assumed) each module found is also asked for it after StartDiagnosticSession `session`. '
+            '`labels` (a label file) names the modules: which address is which module is not built in.'
+            + DIAGNOSTICS_TIER,
         )
         async def kwp_scan_modules(
-            addresses: str = '01-FF',
+            addresses: str = '',
             identification: str = '',
             session: str = '89',
             labels: str = '',
-            setup_timeout: float = 0.1,
+            setup_timeout: Optional[float] = None,
+            transport: str = 'tp20',
         ) -> Dict[str, Any]:
-            return await service.kwp_scan_modules(addresses, identification, session, labels, setup_timeout)
+            return await service.kwp_scan_modules(addresses, identification, session, labels, setup_timeout, transport)
+
+        @mcp.tool(
+            name='kw1281_read_identification',
+            title='Read a KW1281 identification',
+            description='The identification of a VW KW1281 module (K-Line, kline_raw connection in KW1281 mode): '
+            'part number, component, soft coding, workshop code and further texts. `module` is its address (hex, '
+            '00-7F, e.g. "01" engine, "17" cluster).' + DIAGNOSTICS_TIER,
+        )
+        async def kw1281_read_identification(module: str = '01') -> Dict[str, Any]:
+            return await service.kw1281_read_identification(module)
+
+        @mcp.tool(
+            name='kw1281_read_fault_codes',
+            title='Read KW1281 fault codes',
+            description='The fault codes of a VW KW1281 module: each code (five digits) and its status byte. What a '
+            "code means is the manufacturer's and not built in." + DIAGNOSTICS_TIER,
+        )
+        async def kw1281_read_fault_codes(module: str = '01') -> Dict[str, Any]:
+            return await service.kw1281_read_fault_codes(module)
 
         @mcp.tool(
             name='coding_read',
@@ -1165,7 +1207,8 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
             description="Read a module's coding (or another configuration record) and decode its fields. The record "
             'comes from a label file you supply (`labels`, `record` by name; where a module keeps its coding and what '
             'its bits mean are not built in), or is given raw as "kwp:<local identifier>" or "uds:<DID>" (hex). KWP '
-            'records use the transport (TP 2.0 to `module`, or ISO-TP); UDS records use ISO-TP `request`/`response`. '
+            'records use the transport (TP 2.0 to `module`, ISO-TP or K-Line); UDS records use ISO-TP '
+            '`request`/`response` (on transport "kline": the K-Line target `module`). Fields may span bytes. '
             '`session` (hex) is sent first; `key` and `level` unlock security access if needed.' + DIAGNOSTICS_TIER,
         )
         async def coding_read(
@@ -1423,6 +1466,24 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
             session: str = '',
         ) -> Dict[str, Any]:
             return await service.kwp_request(payload, module, transport, request, response, session)
+
+        @mcp.tool(
+            name='kw1281_clear_fault_codes',
+            title='Clear KW1281 fault codes',
+            description='Clear the fault codes of a VW KW1281 module (block 0x05).' + CONTROL_TIER,
+        )
+        async def kw1281_clear_fault_codes(module: str = '01') -> Dict[str, Any]:
+            return await service.kw1281_clear_fault_codes(module)
+
+        @mcp.tool(
+            name='kw1281_login',
+            title='KW1281 login',
+            description='Log in to a VW KW1281 module (block 0x2B) with its login code (decimal, 0-65535) and a '
+            'workshop code, as needed before some adaptations and codings. Login codes are not built in.'
+            + CONTROL_TIER,
+        )
+        async def kw1281_login(code: int, module: str = '01', workshop_code: int = 0) -> Dict[str, Any]:
+            return await service.kw1281_login(code, module, workshop_code)
 
         @mcp.tool(
             name='coding_write',

@@ -23,7 +23,7 @@ ApplicationWindow {
         currentIndex >= 0 && currentIndex < connectionViews.count ? connectionViews.itemAt(currentIndex) : null
     property var notifications: []
     // A tool shown instead of the connections: "", "database-editor", "multi-bus", "compare", "ethercat", "physical-io",
-    // "doip", "someip", "ethernet", "flexray" or "gateway"
+    // "doip", "someip", "ethernet", "flexray", "gateway" or "setup"
     property string tool: ""
     property bool closeConfirmed: false
     property int connectionCount: 0  // Tracks additions, to leave the welcome page when a connection is added
@@ -104,7 +104,7 @@ ApplicationWindow {
                                     ["physical-io", qsTr("Physical I/O")], ["doip", qsTr("DoIP")],
                                     ["someip", qsTr("SOME/IP")], ["ethernet", qsTr("Ethernet capture")],
                                     ["flexray", qsTr("FlexRay")],
-                                    ["gateway", qsTr("Bus gateway")]])
+                                    ["gateway", qsTr("Bus gateway")], ["setup", qsTr("Measurement setup")]])
             add(qsTr("Tool"), title, () => mainWindow.tool = key)
         for (const theme of connectionManager.app_state.themes)
             add(qsTr("Theme"), theme, () => connectionManager.app_state.set_theme(theme))
@@ -344,6 +344,7 @@ ApplicationWindow {
                     : mainWindow.tool === "ethernet" ? qsTr("Ethernet capture")
                     : mainWindow.tool === "flexray" ? qsTr("FlexRay")
                     : mainWindow.tool === "gateway" ? qsTr("Bus gateway")
+                    : mainWindow.tool === "setup" ? qsTr("Measurement setup")
                     : mainWindow.tool === "multi-bus" ? qsTr("Multi-bus trace") : ""
                 pageTitle: mainWindow.tool === "database-editor" ? connectionManager.database_editor.file_name
                     : mainWindow.tool === "compare" ? compareView.pageTitle
@@ -354,6 +355,7 @@ ApplicationWindow {
                     : mainWindow.tool === "ethernet" ? ethernetView.pageTitle
                     : mainWindow.tool === "flexray" ? flexRayView.pageTitle
                     : mainWindow.tool === "gateway" ? gatewayView.pageTitle
+                    : mainWindow.tool === "setup" ? setupView.pageTitle
                     : mainWindow.tool === "multi-bus" ? multiBusView.pageTitle
                     : (mainWindow.tool === "" && mainWindow.currentConnectionView)
                         ? mainWindow.currentConnectionView.pageTitle : ""
@@ -442,6 +444,21 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.margins: 24
+            }
+
+            MeasurementSetupView {
+                id: setupView
+                visible: mainWindow.tool === "setup"
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.margins: 24
+                onShowTool: tool => mainWindow.tool = tool
+                onShowPage: (connection, page) => {
+                    mainWindow.selectedIndex = connection
+                    mainWindow.tool = ""
+                    if (mainWindow.currentConnectionView)
+                        mainWindow.currentConnectionView.page = page
+                }
             }
 
             // A plain Item with anchored, visibility-toggled views rather than a StackLayout: a StackLayout does

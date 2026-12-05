@@ -33,9 +33,9 @@ def test_analysis_findings():
     assert 'seed bytes 0, 1, 2 never change' in counter.findings  # 1000 to 1015: 0x0003E8 to 0x0003F7
     jittery = analyse_seeds(1, [(5000 + 37 * index + index % 3).to_bytes(4, 'big') for index in range(20)])
     assert 'seeds grow by small steps (a counter or timer, not random)' in jittery.findings
-    zero = analyse_seeds(1, [bytes(4), os.urandom(4)])
+    zero = analyse_seeds(1, [bytes(4), b'\x11\x22\x33\x44'])  # Fixed: random bytes could share a constant byte
     assert zero.findings == ['1 zero seeds (the level was unlocked)']
-    mixed = analyse_seeds(1, [os.urandom(4), os.urandom(6)])
+    mixed = analyse_seeds(1, [b'\x01\x02\x03\x04', b'\x05\x06\x07\x08\x09\x0a'])
     assert mixed.findings == ['seed lengths vary: 4, 6 bytes']
 
 

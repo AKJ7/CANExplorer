@@ -11,6 +11,7 @@ import pytest
 
 from can_explorer.core.bench import generators as g
 from can_explorer.core.bench.generators import Generator, GeneratorBank, GeneratorError, Target, Waveform
+from tests.unit.waiting import wait_until
 
 DBC = Path(__file__).parents[3] / 'data' / 'example.dbc'
 
@@ -149,10 +150,11 @@ def test_bank_runs_on_the_event_loop():
     async def run():
         received = []
         bank = GeneratorBank(lambda target, value: received.append(value), sample_period=0.005)
-        bank.add(Generator('var:x', Waveform(g.RAMP, amplitude=1, period=0.05)))
+        # A ramp runs once: long enough for several samples where sleeps last ~15 ms (Windows)
+        bank.add(Generator('var:x', Waveform(g.RAMP, amplitude=1, period=0.2)))
         bank.start()
         assert bank.running
-        await asyncio.sleep(0.12)
+        assert await wait_until(lambda: received and received[-1] == 1)
         bank.stop()
         return received
 

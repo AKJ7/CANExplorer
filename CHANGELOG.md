@@ -8,6 +8,9 @@ development stages are listed by date and commit, newest first.
 
 ## [Unreleased]
 
+
+## [1.13.0] – 2026-12-05
+
 ### Added
 
 - **TOSUN interfaces** (experimental): `tosun` for CAN and CAN FD and `tosun_lin` for LIN on TOSUN devices (TC1011,
@@ -135,9 +138,56 @@ development stages are listed by date and commit, newest first.
   Security Manager guide lists every algorithm it uses and where.
 - **CAN XL frame decoding** for the SocketCAN layout, with the SEC bit (CANsec or segmentation header) labelled, not
   expanded (the CiA specifications are not public). No backend delivers CAN XL yet. `core/bus/canxl.py`.
+- **State tracker**: a timing diagram on the time axis and cursors of the signal plots. Value-table and bit signals,
+  simulation variables and trigger conditions as labelled bands or levels; messages, error frames, bus-off, the NM
+  network state and diagnostic requests/responses as ticks. Edges are counted between C1 and C2, and each cursor
+  jumps to a row's next or previous edge. Rows are computed from frame columns with numpy, filled from the trace when
+  added, and saved in workspaces. `core/analysis/state_tracker.py`.
+- **Measurement setup** tool: one graph of what sends onto each bus (simulation nodes, restbus, generators, NM,
+  gateway rules), the buses and playbacks, the display filters, the recordings and the views. Its boxes start and
+  stop things, edit filters and open the existing settings. `core/app/measurement_setup.py`.
+- **Several recordings at once**: recording blocks with their own filter, trigger and splitting run next to the main
+  recording (`BusSession.start_block`), are added in the Measurement setup, never overwrite an earlier file, and are
+  saved in workspaces.
+- **Transmit by signal**: the transmit panel's *Signals* mode edits database messages by physical value or value-table
+  text, multiplexed messages page by page, with counters, checksums, E2E and SecOC computed by the restbus code. Each
+  row is sent once, cyclically, in bursts or on a key of your choice; rows are saved in workspaces.
+  `core/bench/interactive_generator.py`.
+- **Bus gateway rules are saved in workspaces**, restored with forwarding off.
+- **KWP2000 on every transport**: the TP 2.0 page is now the *KWP2000 & coding* page and reaches a module over VW
+  TP 2.0, **KWP2000 on ISO-TP** (request/response identifiers, extended addressing, 29-bit; Mercedes, BMW, Volvo,
+  PSA, Renault, Fiat, Toyota … of the same era) or **K-Line**. The module scan works on all three (TesterPresent to
+  each ISO-TP identifier pair or K-Line target). Label files can say how each module is reached (`"transport"`) and
+  carry a format `"version"`. MCP: `transport="kline"` for the KWP2000 and coding tools, `transport` for
+  `kwp_scan_modules`. `core/diagnostics/kwp_transport.py`, `core/diagnostics/kwp_scan.py`.
+- **UDS coding records on the page**: the Coding tab reads and writes UDS data identifiers (e.g. long coding at
+  0x0600) as well as KWP2000 local identifiers, through the page's own client (KWP2000 0x22/0x2E share UDS's layout).
+- **Coding fields across bytes**: up to 32 bits, big- or little-endian (`byte_order`); fields wider than 16 bits are
+  edited as text (decimal or 0x hex).
+- **K-Line through a plain KKL cable** (experimental): the `kline_raw` interface drives a USB serial K-Line cable
+  with no protocol logic — CANExplorer does the 5-baud or fast initialisation, the P3/P4 timing, the echo check and
+  the ISO 14230 framing itself (`@kwp-fast`, `@kwp-slow`). Frames look exactly like `elm327_kline`'s, so the KWP2000
+  page and the K-Line decoder work on both. Written from the open-source OBD9141 library; FTDI cables recommended.
+- **VW KW1281** (experimental): the K-Line protocol of Volkswagen-group modules before KWP2000, through a plain KKL
+  cable (`kline_raw` with `@kw1281`, optional baud rate `@kw1281:9600`). The interface runs the link — 5-baud wake-up
+  with odd parity, a complement for every byte, block counters, ACK keep-alive — and shows each block as a frame.
+  The KWP2000 & coding page gains the transport *VW KW1281*: identification with soft coding and workshop code,
+  measuring groups scaled by label files, fault codes (read, clear after a confirmation), login and raw blocks; also
+  the module scan, the **VW KW1281** trace decoder and MCP (`kw1281_read_identification`, `kw1281_read_fault_codes`,
+  `kw1281_clear_fault_codes`, `kw1281_login`, `transport="kw1281"`). Built from what kw1281test, the vwradio
+  firmware, AndrOBD and blafusel.de agree on; adaptation, basic settings, recoding and output tests are raw blocks,
+  as their layouts are confirmed by one source only.
+- **VW BAP decoder**: the *Bedien- und Anzeigeprotokoll* of cluster, infotainment, climate and comfort units — opcode,
+  LSG and function, long messages reassembled per identifier and channel. Names and BAP identifiers come from a BAP
+  label file (none are built in); MCP `bap_summary` lists the LSGs and functions in a trace and returns a label file
+  skeleton to fill in. The layout is what four open implementations agree on.
 
 ### Changed
 
+- **K-Line clients wait longer for their first answer** (3.5 s): the adapter initialises the K-Line for a new target
+  before the request, which takes about 2.5 s with the 5-baud initialisation.
+- **The KWP2000 trouble-code services stay raw requests**: a new search found no two agreeing open sources for the
+  layouts of 0x18, 0x17 and 0x14 (ISO 14230-3 is paywalled), so they are still not structured.
 - **DoIP over TLS checks the entity's host name** (the address connected to must be in its certificate) whenever
   the entity is verified, and so do key servers with trusted certificates. **Check host name** switches it off for
   test benches, shown as *host name NOT checked* and recorded in the audit log. `client_context(check_hostname=…)`
@@ -2044,7 +2094,8 @@ Called "Milestone 0.1.0" in the commit message and the README roadmap.
 - Qt Widgets user interface: main window, new connection dialog, about dialog and a raw CAN frame table.
 - Pipenv based project setup, VS Code development container, Dockerfile and a CI workflow skeleton.
 
-[Unreleased]: https://github.com/AKJ7/CANExplorer/compare/v1.12.0...HEAD
+[Unreleased]: https://github.com/AKJ7/CANExplorer/compare/v1.13.0...HEAD
+[1.13.0]: https://github.com/AKJ7/CANExplorer/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/AKJ7/CANExplorer/compare/v1.11.1...v1.12.0
 [1.11.1]: https://github.com/AKJ7/CANExplorer/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/AKJ7/CANExplorer/compare/v1.10.0...v1.11.0

@@ -1,6 +1,6 @@
 [project]
 name = "canexplorer-full"
-version = "1.12.0"
+version = "1.13.0"
 description = "Monitor, analyse, diagnose, simulate and test CAN, CAN FD and LIN buses"
 authors = [{ name = "AKJ7", email = "akj123429@gmail.com" }]
 license = "MIT"
@@ -83,6 +83,8 @@ elm327 = "can_explorer.core.interfaces.elm327:Elm327Bus"
 elm327_vpw = "can_explorer.core.interfaces.elm327_vpw:Elm327VpwBus"
 # K-Line (ISO 9141-2 / ISO 14230 KWP) through an ELM327 adapter, usable as python-can interface "elm327_kline"
 elm327_kline = "can_explorer.core.interfaces.elm327_kline:Elm327KLineBus"
+# K-Line (ISO 14230 KWP2000) through a plain KKL / FTDI cable, usable as python-can interface "kline_raw"
+kline_raw = "can_explorer.core.interfaces.kline_raw:KLineRawBus"
 # SAE J1708 serial bus (RS-485) of older heavy trucks, usable as python-can interface "j1708"
 j1708 = "can_explorer.core.interfaces.j1708:J1708Bus"
 # J2534 pass-thru devices (SAE J2534-1 04.04 drivers), usable as python-can interface "j2534"

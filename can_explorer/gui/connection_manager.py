@@ -40,7 +40,7 @@ from can_explorer.core.lin.ldf import LdfDecoder
 from can_explorer.core.lin.lin import DEFAULT_BAUDRATE, LIN_BAUDRATES, MAX_FRAME_ID
 from can_explorer.core.lin.lin_schedule import LinScheduler
 from can_explorer.core.protocols import PROTOCOL_DECODERS, create_protocol_decoder
-from can_explorer.core.logs.recording import Trigger, TriggeredRecorder
+from can_explorer.core.logs.recording import RecordingBlock, RecordingBlockError, Trigger, TriggeredRecorder
 from can_explorer.core.reverse.fields import BitField
 from can_explorer.core.bus.session import BusSession, SessionError, SessionState
 from can_explorer.core.logs.log_formats import file_filters
@@ -78,6 +78,9 @@ from can_explorer.gui.playback import BusReplay, ReplayPlayback
 from can_explorer.gui.mcp_server import McpServerController
 from can_explorer.gui.mqtt import MqttController
 from can_explorer.gui.security import SecurityController
+from can_explorer.gui.interactive_generator import GeneratorController
+from can_explorer.gui.measurement_setup import MeasurementSetupController
+from can_explorer.gui.state_tracker import StateTrackerController
 from can_explorer.gui.simulation import SimulationController
 from can_explorer.gui.plot_view import PlotView
 from can_explorer.gui.reverse import ReverseController
@@ -198,6 +201,8 @@ class CanConnection(QObject):
         self._secure_transmit = True
         self._frame_count = 0
         self._recording_status = ''
+        self._blocks: List[RecordingBlock] = []  # Recording blocks (measurement setup), saved in workspaces
+        self._block_runs: Dict[int, int] = {}  # Index of a block -> its session recording, while it records
         self.origin: Dict[str, Any] = {}  # How the connection was created, for workspaces
         self._scheduler: Optional[LinScheduler] = None
         self._history: deque = deque(maxlen=HISTORY_SECONDS)
@@ -222,6 +227,8 @@ class CanConnection(QObject):
         self._simulation = SimulationController(self, parent=self)
         self._restbus = RestbusController(self, parent=self)
         self._bench = BenchController(self, parent=self)  # Generators, fault injection, NM
+        self._generator = GeneratorController(self, parent=self)  # The signal mode of the transmit panel
+        self._state_tracker = StateTrackerController(self, parent=self)  # After the simulation: shows its variables
         self._panel_builder = PanelBuilderController(self, parent=self)
         self._mqtt = MqttController(self, parent=self)
         self._mcp_server = McpServerController(self, parent=self)
@@ -552,7 +559,9 @@ class CanConnection(QObject):
         self._restbus.shutdown()
         self._reverse.shutdown()
         self._mcp_server.shutdown()
-        self.session.stop()
+        self._generator.stop_all()
+        self.session.stop()  # Stops the recording blocks as well
+        self._block_runs.clear()
         self._media.stop_camera()
 
     def set_refresh_interval(self, interval_ms: int):
@@ -613,6 +622,7 @@ class CanConnection(QObject):
         self._clock_anchor = None
         self.clear_cursor()
         self._reverse.clear()
+        self._state_tracker.clear()
         self._trace.rebuild()
         self._overview.rebuild()
         self._frame_count = 0
@@ -686,6 +696,133 @@ class CanConnection(QObject):
         if camera_error:
             self.error_occurred.emit(camera_error)  # The CAN recording runs anyway
         return ''
+
+    # Recording blocks: further recordings with their own filters and triggers, running next to the main one
+
+    @staticmethod
+    def _block_from_options(options: Dict[str, Any]) -> RecordingBlock:
+        """name, path (or url), filter, split_mb, split_minutes, and trigger (bool) with start, stop, pre, post,
+        repeat."""
+        trigger = None
+        if options.get('trigger'):
+            trigger = Trigger(
+                start=str(options.get('start', '')),
+                stop=str(options.get('stop', '')),
+                pre=max(0.0, float(options.get('pre') or 0)),
+                post=max(0.0, float(options.get('post') or 0)),
+                repeat=bool(options.get('repeat')),
+            )
+        url = options.get('url')
+        path = str(_local_path(url)) if url else str(options.get('path') or '')
+        return RecordingBlock(
+            str(options.get('name') or '').strip() or (Path(path).stem if path else ''),
+            path,
+            str(options.get('filter') or '').strip(),
+            trigger,
+            int(float(options.get('split_mb') or 0) * 1_000_000),
+            float(options.get('split_minutes') or 0) * 60,
+        )
+
+    @pyqtProperty('QVariantList', notify=recording_changed)
+    def recording_blocks(self) -> List[Dict[str, Any]]:
+        blocks = self.session.blocks
+        rows = []
+        for index, block in enumerate(self._blocks):
+            running = blocks.get(self._block_runs.get(index, -1))
+            rows.append(
+                {
+                    'index': index,
+                    'name': block.name,
+                    'path': block.path,
+                    'file': running.path.name if running is not None else Path(block.path).name,
+                    'filter': block.filter,
+                    'trigger': block.trigger.start if block.trigger is not None else '',
+                    'active': running is not None,
+                    'status': running.describe() if running is not None else '',
+                    'frames': running.frames if running is not None else 0,
+                }
+            )
+        return rows
+
+    @pyqtSlot('QVariantMap', result=str)
+    def add_recording_block(self, options: Dict[str, Any]) -> str:
+        """Add a recording block (options as in `_block_from_options`) and, with record_now=True, start it. Returns an
+        error, or ''."""
+        try:
+            block = self._block_from_options(options)
+        except (RecordingBlockError, TypeError, ValueError) as e:
+            return str(e)
+        self._blocks.append(block)
+        self.recording_changed.emit()
+        if options.get('record_now'):
+            return self.start_recording_block(len(self._blocks) - 1)
+        return ''
+
+    @pyqtSlot(int)
+    def remove_recording_block(self, index: int):
+        if 0 <= index < len(self._blocks):
+            self.stop_recording_block(index)
+            del self._blocks[index]
+            self._block_runs = {(i if i < index else i - 1): run for i, run in self._block_runs.items() if i != index}
+            self.recording_changed.emit()
+
+    @pyqtSlot(int, result=str)
+    def start_recording_block(self, index: int) -> str:
+        if not 0 <= index < len(self._blocks):
+            return 'No such recording'
+        if not self.connected:
+            return 'Connect first'
+        if index in self._block_runs and self._block_runs[index] in self.session.blocks:
+            return ''
+        try:
+            self._block_runs[index] = self.session.start_block(self._blocks[index], on_event=self._on_recording_event)
+        except SessionError as e:
+            return str(e)
+        finally:
+            self.recording_changed.emit()
+        return ''
+
+    @pyqtSlot(int)
+    def stop_recording_block(self, index: int):
+        run = self._block_runs.pop(index, None)
+        if run is not None:
+            self.session.stop_block(run)
+            self.recording_changed.emit()
+
+    @pyqtSlot(int, str, result=str)
+    def set_recording_block_filter(self, index: int, text: str) -> str:
+        """Change a block's filter; a block that is recording keeps only the matching frames from now on."""
+        if not 0 <= index < len(self._blocks):
+            return 'No such recording'
+        block = self._blocks[index]
+        try:
+            changed = RecordingBlock(
+                block.name, block.path, text.strip(), block.trigger, block.split_bytes, block.split_seconds
+            )
+        except RecordingBlockError as e:
+            return str(e)
+        self._blocks[index] = changed
+        running = self.session.blocks.get(self._block_runs.get(index, -1))
+        if running is not None:
+            running.block, running.message_filter = changed, changed.message_filter
+        self.recording_changed.emit()
+        return ''
+
+    def recording_blocks_to_list(self) -> List[Dict[str, Any]]:
+        return [block.to_dict() for block in self._blocks]
+
+    def restore_recording_blocks(self, entries: Any) -> List[str]:
+        """Blocks from their saved form (paths as given), stopped."""
+        for run in list(self._block_runs.values()):
+            self.session.stop_block(run)
+        self._blocks, self._block_runs, problems = [], {}, []
+        for entry in entries if isinstance(entries, list) else []:
+            try:
+                self._blocks.append(RecordingBlock.from_dict(entry))
+            except RecordingBlockError as e:
+                problems.append(str(e))
+        self.recording_changed.emit()
+        return problems
 
     def _on_recording_event(self, text: str) -> None:
         self.recording_event.emit(text)
@@ -1058,6 +1195,14 @@ class CanConnection(QObject):
         return self._mcp_server
 
     @pyqtProperty(QObject, constant=True)
+    def generator(self) -> GeneratorController:
+        return self._generator
+
+    @pyqtProperty(QObject, constant=True)
+    def state_tracker(self) -> StateTrackerController:
+        return self._state_tracker
+
+    @pyqtProperty(QObject, constant=True)
     def plot_view(self) -> PlotView:
         """Time range, cursors and charts of the signal plots."""
         return self._plot_view
@@ -1203,6 +1348,7 @@ class ConnectionManager(QObject):
         self._someip = SomeIpController(self._app_state.settings, parent=self)
         self._ethernet = EthernetController(security=self._security, someip=self._someip, parent=self)
         self._gateway = GatewayController(self, parent=self)
+        self._measurement_setup = MeasurementSetupController(self, parent=self)
         self._updates = UpdateController(self._app_state.settings, parent=self)
         self._database_editor.saved.connect(self._reload_database)
         self._security.notice.connect(self.error_occurred)  # Notifications, e.g. certificates about to expire
@@ -1309,6 +1455,11 @@ class ConnectionManager(QObject):
     def physical_io(self) -> PhysicalIoController:
         """Digital lines and analogue inputs of an I/O adapter."""
         return self._physical_io
+
+    @pyqtProperty(QObject, constant=True)
+    def measurement_setup(self) -> MeasurementSetupController:
+        """The graph of all connections, their senders, filters, recordings and the gateway."""
+        return self._measurement_setup
 
     @pyqtProperty(QObject, constant=True)
     def gateway(self) -> GatewayController:

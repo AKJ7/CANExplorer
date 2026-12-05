@@ -43,6 +43,8 @@ DIAGNOSTIC_READS = {
     'kwp_read_measuring_block',
     'kwp_read_identification',
     'kwp_scan_modules',
+    'kw1281_read_identification',
+    'kw1281_read_fault_codes',
     'coding_read',
 }
 CONTROL_TOOLS = {
@@ -51,6 +53,8 @@ CONTROL_TOOLS = {
     'uds_routine',
     'uds_request',
     'kwp_request',
+    'kw1281_clear_fault_codes',
+    'kw1281_login',
     'coding_write',
     'uds_secured_request',
     'uds_authenticate',
@@ -168,6 +172,7 @@ async def test_tools_registered_read_only():
             'get_frames',
             'decode_frame',
             'decode_protocol',
+            'bap_summary',
             'timing',
             'analyze_identifier',
             'bit_activity',

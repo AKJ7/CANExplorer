@@ -1124,9 +1124,13 @@ async def test_prepare_for_offline_use_and_policy(security, qapp, monkeypatch):
         assert tickets_test.SECOC_KEY.hex() not in text and 'bearer-s3cr3t' not in text and 'PRIVATE' not in text
         assert CanService.__new__(CanService).security_policy() == {'profiles': {}, 'actions': []}
 
-        # The server goes away: the ticket answers
+        # The server goes away: the ticket answers. The profiles fetched the SecOC keys ahead (prefetch) and this
+        # server has none (404), which they remember; drop that, as on a start while offline. Prefetches end first,
+        # else one in flight could store the answer again after the drop.
+        await wait_until(lambda: security.profiles.pending == 0, timeout=5)
         server.shutdown()
         server.server_close()
+        security.profiles.cancel_pending()  # Also forgets what the key servers answered
         future = security.profiles.submit('secoc_key', 'SecuredStatus', 18)
         assert await asyncio.wrap_future(future) == (tickets_test.SECOC_KEY, '')
         assert security.remove_ticket(ticket['entry']) == ''

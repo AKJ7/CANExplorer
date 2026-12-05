@@ -4,7 +4,7 @@ import threading
 import time
 from collections import deque
 from pathlib import Path
-from typing import Callable, Iterable, List, Optional, Sequence
+from typing import Callable, Dict, Iterable, List, Optional, Sequence
 
 import can
 import numpy as np
@@ -15,12 +15,19 @@ from can_explorer.core.trace.conditions import ConditionError
 from can_explorer.core.bus.frame_batch import ERROR, FrameBatch
 from can_explorer.core.bus.frames import Frame, clone_message
 from can_explorer.core.bus.gc_control import capture_gc
-from can_explorer.core.logs.recording import Recorder, Trigger, TriggeredRecorder
+from can_explorer.core.logs.recording import (
+    Recorder,
+    RecordingBlock,
+    RecordingBlockError,
+    Trigger,
+    TriggeredRecorder,
+    free_path,
+)
 from can_explorer.core.databases.signals import SignalTracker
 from can_explorer.core.logs.log_formats import is_log_file, unsupported_message
 from can_explorer.core.bus.sources import MessageSource, SourceError
 from can_explorer.core.trace.store import SMALL_BATCH, IdStatistics
-from can_explorer.core.trace.trace_columns import ColumnarTraceStore
+from can_explorer.core.trace.trace_columns import ColumnarTraceStore, filter_mask
 from can_explorer.core.trace.trace_store import TraceStore
 from can_explorer.sys.log_handler import get_logger
 
@@ -257,6 +264,32 @@ class _RecordingThread:
             return
 
 
+class BlockRecording:
+    """A recording block being recorded: its own file, filter and trigger, written on its own thread."""
+
+    def __init__(self, ident: int, block: RecordingBlock, path: Path, recorder, thread: _RecordingThread):
+        self.ident = ident
+        self.block = block
+        self.path = path
+        self.recorder = recorder
+        self.thread = thread
+        self.message_filter = block.message_filter
+        self.frames = 0  # Frames passed to the recorder (before a trigger decides what to keep)
+
+    def put(self, batch: FrameBatch) -> None:
+        if self.message_filter.is_empty:
+            self.frames += len(batch)
+            self.thread.put(batch)
+            return
+        rows = np.flatnonzero(filter_mask(self.message_filter, batch.id, batch.flags))
+        if rows.size:
+            self.frames += int(rows.size)
+            self.thread.put(batch if rows.size == len(batch) else batch.select(rows))
+
+    def describe(self) -> str:
+        return self.recorder.describe()
+
+
 class BusSession:
     """Pumps frames from a source into the trace, the statistics, the signal tracker, the message listeners and an
     optional recorder.
@@ -306,6 +339,8 @@ class BusSession:
         self._batch_listeners: List[Callable[[FrameBatch], None]] = []
         self._listeners_version = 0  # Changes whenever a listener is added or removed
         self._recording: Optional[_RecordingThread] = None
+        self._blocks: Dict[int, BlockRecording] = {}  # Recording blocks running next to the main recording
+        self._next_block = 1
         self._loop: Optional[asyncio.AbstractEventLoop] = None
         self._state_listeners: List[Callable[['BusSession'], None]] = []
         self._error_listeners: List[Callable[[str], None]] = []
@@ -473,6 +508,9 @@ class BusSession:
             if self.recording_clock_offset is None or offset < self.recording_clock_offset:
                 self.recording_clock_offset = offset
             self._recording.put(batch)
+        if self._blocks:
+            for block in list(self._blocks.values()):
+                block.put(batch)
         for callback in list(self._batch_listeners):
             callback(batch)
         if self._listeners:
@@ -520,6 +558,7 @@ class BusSession:
     def _shutdown(self) -> None:
         self.stop_periodic()
         self.stop_recording()
+        self.stop_blocks()
         self.source.close()
         capture_gc.session_stopped(self)
 
@@ -741,6 +780,67 @@ class BusSession:
                     file.write(f'{timestamp:.6f},"{name}",{action},{identifier:X}\n')
         except OSError as e:
             self._report_error(f'The list of manipulated frames could not be written to {path}: {e}')
+
+    # Recording blocks: further recordings, each with its own filter and trigger
+
+    @property
+    def blocks(self) -> Dict[int, BlockRecording]:
+        """The recording blocks running, by their identifier."""
+        return dict(self._blocks)
+
+    def start_block(self, block: RecordingBlock, on_event: Optional[Callable[[str], None]] = None) -> int:
+        """Start recording a block (next to the main recording and other blocks); returns its identifier. An
+        existing file is not overwritten: the next free numbered name is used."""
+        path = free_path(Path(block.path))
+        self._check_log_format(path)
+        try:
+            if block.trigger is not None:
+                if not path.parent.is_dir():
+                    raise FileNotFoundError(f'No directory {path.parent}')
+                notify = None
+                if on_event is not None:
+                    handler = on_event
+
+                    def notify(text: str) -> None:
+                        self._call_on_loop(lambda: handler(text))
+
+                recorder = TriggeredRecorder(
+                    path, block.trigger, lambda: self.decoder.database, block.split_bytes, block.split_seconds, notify
+                )
+            else:
+                recorder = Recorder(path, block.split_bytes, block.split_seconds)
+                recorder._open()  # At once, so that a bad path is reported now
+        except (ConditionError, RecordingBlockError) as e:
+            raise SessionError(f'Invalid recording {block.name}: {e}') from e
+        except Exception as e:
+            raise SessionError(f'Could not record {block.name} to {path}: {e}') from e
+        ident = self._next_block
+        self._next_block += 1
+        thread = _RecordingThread(recorder, lambda error: self._block_failed(ident, error))
+        self._blocks[ident] = BlockRecording(ident, block, path, recorder, thread)
+        logger.info(f'Recording block {block.name} to {path}')
+        return ident
+
+    def stop_block(self, ident: int) -> None:
+        running = self._blocks.pop(ident, None)
+        if running is not None:
+            running.thread.stop()  # Writes the frames still waiting
+            running.recorder.stop()
+            logger.info(f'Stopped recording block {running.block.name} to {running.path}')
+
+    def stop_blocks(self) -> None:
+        for ident in list(self._blocks):
+            self.stop_block(ident)
+
+    def _block_failed(self, ident: int, error: Exception) -> None:
+        def stop() -> None:
+            running = self._blocks.get(ident)
+            if running is None:
+                return
+            self.stop_block(ident)
+            self._report_error(f'Recording {running.block.name} to {running.path} stopped: {error}')
+
+        self._call_on_loop(stop)
 
     @classmethod
     def export(cls, frames: Iterable[Frame], path: str | Path) -> int:

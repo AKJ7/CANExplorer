@@ -16,8 +16,9 @@ example exchange shows (`10 89` → `50 89`, `21 01` → `61 01 …`): sessions,
 access, local identifiers (read and write), routines, and the measuring blocks (`core/diagnostics/measuring_blocks.py`). Not
 structured: the trouble-code services (0x18 ReadDTCByStatus, 0x17 ReadStatusOfDTC, 0x14
 ClearDiagnosticInformation) — their request and response layouts are in the paywalled ISO 14230-3 and could not be
-confirmed from an open source, so they are left to `request()` with the bytes your ECU documentation gives, rather
-than guessed. VW's own 0x27 seed/key algorithms are not included: `security_access` takes a `compute_key(level,
+confirmed from two agreeing open sources (searched again 2026-12-05), so they are left to `request()` with the bytes
+your ECU documentation gives, rather than guessed. 0x22/0x2E (Read/WriteDataByCommonIdentifier) are structured: their
+two-byte identifier layout is that of UDS 0x22/0x2E, which reads UDS data identifiers through this client. VW's own 0x27 seed/key algorithms are not included: `security_access` takes a `compute_key(level,
 seed)` function, e.g. from the key store.
 """
 
@@ -47,6 +48,8 @@ TESTER_ADDRESS = 0xF1  # The usual K-Line tester (source) address
 KLINE_PHYSICAL = 0x80  # ISO 14230-2 format byte: physical addressing (bits 7-6 = 10)...
 KLINE_FUNCTIONAL = 0xC0  # ...or functional (11); bits 5-0 carry the length
 KLINE_MAX_PAYLOAD = 0x3F  # The six length bits of the format byte (longer needs a length byte the adapter can't set)
+# The first answer on a K-Line may follow an initialisation (the 5-baud init alone takes about 2.5 s)
+KLINE_FIRST_ANSWER_TIMEOUT = 3.5
 
 
 class KwpError(Exception):
@@ -197,6 +200,20 @@ class KwpClient:
         """WriteDataByLocalIdentifier (0x3B)."""
         await self.call(bytes([0x3B, identifier]) + bytes(data))
 
+    async def read_data_by_identifier(self, identifier: int) -> bytes:
+        """ReadDataByCommonIdentifier (0x22) with a two-byte identifier; returns the data after the echoed
+        identifier. The layout is that of UDS ReadDataByIdentifier, so a UDS data identifier (e.g. a coding record of
+        a UDS module) is read through the same client, transport and one-request-at-a-time lock."""
+        expected = identifier.to_bytes(2, 'big')
+        response = await self.call(b'\x22' + expected)
+        if response[1:3] != expected:
+            raise KwpError(f'Response for identifier 0x{response[1:3].hex().upper()}, expected 0x{identifier:04X}')
+        return response[3:]
+
+    async def write_data_by_identifier(self, identifier: int, data: bytes) -> None:
+        """WriteDataByCommonIdentifier (0x2E) with a two-byte identifier (UDS WriteDataByIdentifier's layout)."""
+        await self.call(b'\x2e' + identifier.to_bytes(2, 'big') + bytes(data))
+
     async def start_routine(self, identifier: int, data: bytes = b'') -> bytes:
         """StartRoutineByLocalIdentifier (0x31); returns the bytes after the echoed identifier."""
         return (await self.call(bytes([0x31, identifier]) + bytes(data)))[2:]
@@ -245,14 +262,26 @@ class KwpKeepAlive:
 
 
 class KLineTransport:
-    """KWP2000 over a K-Line bus read through the `elm327_kline` interface, where each frame is one whole service
-    payload with the three ISO 14230-2 header bytes — format, target, source — in the extended identifier (the
-    adapter adds and checks the checksum). Requests go to `target` from `source`; the answers are the frames from
-    `target` to `source`. At most 63 payload bytes a request, the length the format byte can carry."""
+    """KWP2000 over a K-Line bus read through the `elm327_kline` or `kline_raw` interface, where each frame is one
+    whole service payload with the three ISO 14230-2 header bytes — format, target, source — in the extended
+    identifier (the adapter adds and checks the checksum). Requests go to `target` from `source`; the answers are the
+    frames from `target` to `source`. At most 63 payload bytes a request, the length the format byte can carry.
 
-    def __init__(self, session, target: int, source: int = TESTER_ADDRESS, functional: bool = False):
+    Until the first answer arrives, a receive waits at least `first_timeout`: the adapter initialises the K-Line
+    for a new target before sending the request, and the 5-baud initialisation takes about 2.5 s."""
+
+    def __init__(
+        self,
+        session,
+        target: int,
+        source: int = TESTER_ADDRESS,
+        functional: bool = False,
+        first_timeout: float = KLINE_FIRST_ANSWER_TIMEOUT,
+    ):
         self.session = session
         self.target, self.source, self.functional = target, source, functional
+        self.first_timeout = first_timeout
+        self._answered = False
         self._received: asyncio.Queue[bytes] = asyncio.Queue()
         session.add_message_listener(self._on_message)
 
@@ -285,7 +314,11 @@ class KLineTransport:
             raise KwpError(str(e)) from e
 
     async def receive(self, timeout: Optional[float] = None) -> bytes:
+        if not self._answered and timeout is not None:
+            timeout = max(timeout, self.first_timeout)
         try:
-            return await asyncio.wait_for(self._received.get(), timeout)
+            payload = await asyncio.wait_for(self._received.get(), timeout)
         except asyncio.TimeoutError:
             raise KwpError('Timeout waiting for a response') from None
+        self._answered = True
+        return payload

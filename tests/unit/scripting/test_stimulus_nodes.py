@@ -131,7 +131,7 @@ async def test_fmu_node_closes_the_loop(simulation, monkeypatch):
     monkeypatch.setattr('fmpy.fmi2.FMU2Slave', GainSlave)
     with zipfile.ZipFile(tmp_path / 'gain.fmu', 'w') as archive:
         archive.writestr('modelDescription.xml', FMI2)
-        archive.writestr(f'binaries/{fmpy.platform}/Gain.so', b'simulated')
+        archive.writestr(f'binaries/{fmpy.platform}/Gain{fmpy.sharedLibraryExtension}', b'simulated')
     script = runtime.load(write(tmp_path, 'plant.py', FMU_SCRIPT))
     assert script.error == ''
     runtime.start()

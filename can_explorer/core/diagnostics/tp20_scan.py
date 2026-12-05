@@ -7,7 +7,8 @@ parameters exchanged and, if asked, a StartDiagnosticSession and a ReadECUIdenti
 is sent, and no module's state is changed beyond that session, which ends with the channel.
 
 Names come from a label file (`core/diagnostics/diagnostic_labels.py`) when one is given: which logical address is which module
-is not built in. For UDS-era vehicles, which do not use TP 2.0, use the UDS discovery (`uds_find_ecus`) instead.
+is not built in. For UDS-era vehicles, which do not use TP 2.0, use the UDS discovery (`uds_find_ecus`) instead; for
+KWP2000 on ISO-TP or K-Line, `core/diagnostics/kwp_scan.py`.
 """
 
 from dataclasses import dataclass
@@ -25,13 +26,18 @@ DEFAULT_ADDRESSES = '01-FF'
 
 @dataclass(frozen=True, slots=True)
 class ModuleScanResult:
-    address: int
+    """One scanned module. `address` is its logical (TP 2.0) or target (K-Line) address, or on ISO-TP the label
+    file's key for its identifiers (None when the label file does not know them); `link` says how it was reached
+    (scans other than TP 2.0, `core/diagnostics/kwp_scan.py`)."""
+
+    address: Optional[int]
     found: bool
     tx_id: Optional[int] = None  # The tester transmits on it
     rx_id: Optional[int] = None  # The module transmits on it
     name: str = ''
     identification: Optional[bytes] = None
     error: str = ''
+    link: Optional[Any] = None  # The KwpLink of a scan over ISO-TP or K-Line
 
     @property
     def identification_text(self) -> str:
@@ -40,7 +46,10 @@ class ModuleScanResult:
         return bytes(b for b in self.identification if 0x20 <= b < 0x7F).decode('ascii').strip()
 
     def as_dict(self) -> Dict[str, Any]:
-        result: Dict[str, Any] = {'address': f'{self.address:02X}'}
+        result: Dict[str, Any] = {'address': f'{self.address:02X}' if self.address is not None else ''}
+        if self.link is not None:
+            result.update(self.link.as_dict())
+            result['address'] = f'{self.address:02X}' if self.address is not None else ''
         if self.name:
             result['name'] = self.name
         if self.tx_id is not None:
