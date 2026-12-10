@@ -6,7 +6,7 @@ points of the package), the python-can interfaces whose packages the installers 
 is needed. The release workflow runs it on every bundle, as import analysis misses modules that are only loaded by
 name, which a build then silently leaves out.
 
-Vendor libraries that CANExplorer cannot ship (TOSUN's libTSCAN) are reported as optional: found or not, they never
+Vendor libraries that CANExplorer cannot ship (TOSUN's libTSCAN, ETAS BOA) are reported as optional: found or not, they never
 fail the check.
 """
 
@@ -83,9 +83,25 @@ def _tosun_library() -> InterfaceCheck:
     )
 
 
+def _etas_library() -> InterfaceCheck:
+    from can_explorer.core.interfaces import etas
+
+    name = 'ETAS BOA (optional)'
+    try:
+        etas.load_boa()
+    except Exception as e:  # noqa: BLE001
+        detail = 'Windows only' if sys.platform != 'win32' else repr(e.__cause__ or e)
+        return InterfaceCheck(name, False, f'not found ({detail})', optional=True)
+    try:
+        channels = etas.EtasBus._detect_available_configs()  # pylint: disable=protected-access
+    except Exception as e:  # noqa: BLE001
+        return InterfaceCheck(name, True, f'loaded; listing its channels failed: {e!r}', optional=True)
+    return InterfaceCheck(name, True, f'{len(channels)} channel(s) found', optional=True)
+
+
 def vendor_libraries() -> List[InterfaceCheck]:
     """The optional vendor libraries: found or not, with the devices they see."""
-    return [_tosun_library()]
+    return [_tosun_library(), _etas_library()]
 
 
 def check_interfaces(

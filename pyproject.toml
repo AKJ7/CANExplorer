@@ -95,6 +95,8 @@ rp1210 = "can_explorer.core.interfaces.rp1210:Rp1210Bus"
 zlg = "can_explorer.core.interfaces.zlg:ZlgBus"
 # Toomoss USB2CAN and USB2CANFD adapters (USB2XXX library), usable as python-can interface "toomoss" — experimental
 toomoss = "can_explorer.core.interfaces.toomoss:ToomossBus"
+# ETAS BOA devices (ES581, ES582, ES584, ES891, …), replacing python-can's own "etas" backend under the same name
+etas = "can_explorer.core.interfaces.etas:EtasBus"
 # TOSUN CAN/CAN FD devices (libTSCAN, Windows and Linux), usable as python-can interface "tosun" — experimental
 tosun = "can_explorer.core.interfaces.tosun:TosunBus"
 # LIN channels of TOSUN devices (libTSCAN), usable as python-can interface "tosun_lin" — experimental

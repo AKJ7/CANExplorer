@@ -84,6 +84,16 @@ def test_optional_vendor_libraries_never_fail(monkeypatch):
     assert out.getvalue().splitlines() == ['ok   gvret', '--   TOSUN libTSCAN (optional): not found', '1 of 1 loaded']
 
 
-def test_the_tosun_library_is_reported_as_optional():
-    (check,) = interface_check.vendor_libraries()
-    assert check.optional and check.name.startswith('TOSUN')
+def test_the_vendor_libraries_are_reported_as_optional():
+    tosun, etas = interface_check.vendor_libraries()
+    assert tosun.optional and tosun.name.startswith('TOSUN')
+    assert etas.optional and etas.name.startswith('ETAS BOA')
+
+
+def test_etas_boa_is_reported_with_its_channels(monkeypatch):
+    from can_explorer.core.interfaces import etas
+
+    monkeypatch.setattr(etas, 'load_boa', lambda: None)
+    monkeypatch.setattr(etas.EtasBus, '_detect_available_configs', staticmethod(lambda: [{'channel': 'a'}] * 2))
+    (check,) = [check for check in interface_check.vendor_libraries() if check.name.startswith('ETAS')]
+    assert check.ok and check.optional and check.detail == '2 channel(s) found'

@@ -13,7 +13,7 @@ the first column. Install the vendor's driver or library for your adapter first;
 | *VectorBus* | `vector` | Vector VN1610, VN1630, VN1640, VN5610 … and the Vector virtual channels | Windows | Vector XL Driver Library (`vxlapi64.dll`) and the device driver | ✓ |
 | *KvaserBus* | `kvaser` | Kvaser Leaf, U100, Memorator, USBcan … | Windows, Linux | Kvaser CANlib (Windows) or linuxcan (Linux) | ✓ |
 | *IXXATBus* | `ixxat` | HMS IXXAT USB-to-CAN, CAN-IB … | Windows | IXXAT VCI 3 or VCI 4 (VCI 4 for CAN FD) | ✓ |
-| *EtasBus* | `etas` | ETAS ES581, ES582, ES584, ES891 … | Windows | ETAS BOA (Basic Open API) | ✓ |
+| *EtasBus* | `etas` | ETAS ES581, ES582, ES584, ES891 … and other BOA devices (see [below](#etas-devices)) | Windows | ETAS BOA (Basic Open API), installed with the ETAS device drivers | ✓ |
 | *NeoViBus* | `neovi` | Intrepid Control Systems neoVI, ValueCAN, RAD-Galaxy … | Windows, Linux, macOS | Intrepid's driver and the Python package `python-ics` ¹ | ✓ |
 | *NiXNETcanBus* | `nixnet` | National Instruments NI-XNET devices | Windows | NI-XNET driver and the Python package `nixnet` ¹ | ✓ |
 | *NicanBus* | `nican` | National Instruments NI-CAN devices (older series) | Windows | NI-CAN driver | – |
@@ -264,6 +264,38 @@ J1939 uses 29-bit identifiers only.
 RP1210 drivers are **32-bit** Windows DLLs. A 64-bit program cannot load them, so to use an RP1210 adapter run
 CANExplorer as 32-bit Python (from [python.org](https://www.python.org/downloads/windows/), *Windows installer
 (32-bit)*); opening an adapter from a 64-bit build says so plainly.
+
+## ETAS devices
+
+*EtasBus* opens one CAN channel of an ETAS interface through ETAS BOA (the Basic Open API), which the ETAS device
+drivers install. The channel is the BOA URI that **Detect** lists, such as `ETAS://USB/ES582.1:12345/CAN:1`; BOA's
+virtual channels (`ETAS://VIRTUAL:VXL/CANCARD:100/CAN:1`) work too.
+
+CANExplorer has its own backend under the python-can name `etas`, in place of python-can's. It uses python-can's
+binding of BOA and differs where python-can's backend kept devices from working:
+
+- Before opening a channel it reads what the controller supports. CAN FD is refused with a plain message when the
+  controller has no CAN FD or the data bit rate is above its maximum. In CAN FD mode the controller samples once
+  per bit; in classic CAN it samples three times where the controller offers it, otherwise once. python-can always
+  asked for three, which some drivers refuse in CAN FD mode.
+- When opening fails, the controller is released. Before, one failed attempt left the channel held until
+  CANExplorer was restarted.
+- An error shows the driver's own description next to its code.
+- **Detect** lists the `CAN:` nodes of each device. python-can listed a device whose name contains `CAN:`
+  (`SuperCAN:3c04469d`) instead of its channels.
+- Filters given to the bus (in scripts or a python-can configuration) are applied.
+
+The bit timing is python-can's: sample point 80 %, 10 time quanta per bit and a synchronisation jump width of 1, in
+both phases. Scripts and python-can configurations can change it with `sample_point`, `btl_cycles`, `sjw`,
+`data_sample_point`, `data_btl_cycles` and `data_sjw` (`can.Bus(interface='etas', channel=…, fd=True,
+data_bitrate=2_000_000, data_btl_cycles=20)`).
+
+`canexplorer --check-interfaces` says whether BOA is found and how many channels it lists.
+
+!!! note "Experimental"
+    Written from ETAS's BOA headers and python-can's binding, and tested against a simulated BOA library — not yet
+    on a device. If a channel does not open, the error message and the system report (**Copy System Report**)
+    say why; please include both in a report.
 
 ## ZLG interfaces
 

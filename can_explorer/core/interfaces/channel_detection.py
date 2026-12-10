@@ -78,6 +78,8 @@ def probe_backend(interface: str) -> BackendProbe:
     try:
         prepare_interface(interface)  # gs_usb, CANalyst-II: the bundled libusb
         configs = list(bus_class._detect_available_configs())  # pylint: disable=protected-access
+    except CanInterfaceNotImplementedError as e:  # Its driver library is missing (a NotImplementedError too)
+        return result(UNAVAILABLE, detail=str(e))
     except NotImplementedError:
         return result(UNSUPPORTED, detail='does not support channel detection')
     except Exception as e:

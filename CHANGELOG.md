@@ -19,6 +19,14 @@ development stages are listed by date and commit, newest first.
 
 ### Fixed
 
+- **ETAS interfaces** (issue #7). CANExplorer has its own `etas` backend in place of python-can's (see *ETAS
+  devices* in `docs/reference/interfaces.md`). **Detect** listed a device whose name contains `CAN:`,
+  such as `SuperCAN:3c04469d`, instead of its channels. Before opening a channel, the backend now reads what the
+  controller supports: CAN FD is refused with a plain message on a controller without it or above its maximum
+  data bit rate. CAN FD channels sample once per bit; python-can asked for three samples in every mode, which some
+  drivers refuse. A channel that failed to open is released; before, it stayed held until restart. Errors include
+  the driver's description, and filters given to the bus are applied. Without BOA (off Windows), **Detect**
+  reports ETAS as unavailable rather than as an error, and `--check-interfaces` reports BOA as an optional library.
 - **CAN FD database messages** sent from scripts, tests, panels, the signal generator, MQTT and the MCP tool
   `send_message` follow the DBC attribute `CANFD_BRS`, as the Restbus already did; before, they always switched bit
   rate. `send_message` also sent a CAN FD message of 8 bytes or fewer as a classic CAN frame, and never set BRS.
