@@ -606,8 +606,8 @@ StartDiagnosticSession `session="89"` (`""` skips it).
 
 | Tool | Main arguments | What it does |
 |---|---|---|
-| `send_frame` | `identifier`, `data`, `extended`, `fd` | Send one raw frame |
-| `send_message` | `name`, `signals` | Send a database message from signal values, e.g. `{"name": "EngineData", "signals": {"EngineSpeed": 1000}}` |
+| `send_frame` | `identifier`, `data`, `extended`, `fd`, `brs`, `esi` | Send one raw frame; with `fd` a CAN FD frame, `brs` (bit rate switch, default on) and `esi` (error state indicator) are its flags, and the payload is zero-padded to a valid CAN FD length |
+| `send_message` | `name`, `signals` | Send a database message from signal values, e.g. `{"name": "EngineData", "signals": {"EngineSpeed": 1000}}`; CAN FD messages switch bit rate per the DBC `CANFD_BRS` attribute (default on) |
 | `j1939_send` | `pgn`, `data`, `destination`, `priority` | Send a J1939 parameter group (one frame, BAM, RTS/CTS, or ETP above 1785 bytes) |
 
 ### Stimulus, faults and network management *(send tier)*

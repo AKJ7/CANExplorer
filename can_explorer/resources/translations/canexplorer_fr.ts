@@ -12271,167 +12271,177 @@ EEFF0011:55667788
             <translation>Transmettre</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="31" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="32" />
             <source>Bytes</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="38" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="39" />
             <source>Signals</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="45" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="46" />
             <source>Send database messages edited by signal, with counters and checksums computed</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="54" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="55" />
             <source>ID</source>
             <translation>ID</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="58" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="59" />
             <source>hex</source>
             <translation>hex</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="62" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="63" />
             <source>Ext</source>
             <translation>Ext</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="65" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="66" />
             <source>Header only</source>
             <translation>En-tête seul</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="65" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="66" />
             <source>RTR</source>
             <translation>RTR</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="68" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="69" />
             <source>Send only the LIN header; the slave publishing the frame answers</source>
             <translation>N'envoyer que l'en-tête LIN ; l'esclave qui publie la trame répond</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="69" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="70" />
             <source>Send a remote frame</source>
             <translation>Envoyer une trame distante</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="73" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="74" />
             <source>FD</source>
             <translation>FD</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="77" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="84" />
+            <source>Bit rate switch: send the data phase at the data bit rate. Untick to send it at the nominal bit rate</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="92" />
+            <source>Error state indicator: mark the frame as sent by an error passive node, e.g. for fault injection. Not every interface can set ESI on the frames it sends</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="95" />
             <source>Data</source>
             <translation>Données</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="82" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="100" />
             <source>hex bytes, e.g. 01 02 FF</source>
             <translation>octets hex, p. ex. 01 02 FF</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="88" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="106" />
             <source>Every</source>
             <translation>Toutes les</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="97" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="115" />
             <source>ms</source>
             <translation>ms</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="105" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="123" />
             <source>Secure the frames of SecOC secured PDUs: a new freshness value and MAC for every frame, with the Security Manager's key. Untick to send the data exactly as typed</source>
             <translation>Sécuriser les trames des PDU sécurisées SecOC : une nouvelle valeur de fraîcheur et un nouveau MAC à chaque trame, avec la clé du gestionnaire de sécurité. Décocher pour envoyer les données telles que saisies</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="109" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="127" />
             <source>HW timed</source>
             <translation>Timing matériel</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="112" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="130" />
             <source>Let the interface schedule the frames. More precise, but they only appear in the trace when the bus echoes own messages.</source>
             <translation>Laisser l'interface planifier les trames. Plus précis, mais elles n'apparaissent dans la trace que si le bus renvoie les messages propres.</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="116" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="134" />
             <source>Start</source>
             <translation>Démarrer</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="116" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="134" />
             <source>Send</source>
             <translation>Envoyer</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="121" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="139" />
             <source>Stop all (%1)</source>
             <translation>Tout arrêter (%1)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="149" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="167" />
             <source>Add message</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="158" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="176" />
             <source>Load a signal database to send messages by signal</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="242" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="260" />
             <source>Stop</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="242" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="260" />
             <source>Cycle</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="257" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="275" />
             <source>Burst</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="261" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="279" />
             <source>Send this many frames back to back, each built afresh</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="265" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="283" />
             <source>key</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="270" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="288" />
             <source>A key that sends this row while the window has focus, e.g. F5 or Ctrl+1</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="333" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="351" />
             <source>value</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="333" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="351" />
             <source>counter</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="333" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="351" />
             <source>checksum</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="339" />
+            <location filename="../../gui/qt/CanExplorer/TransmitPanel.qml" line="357" />
             <source>A counter counts for every frame; a checksum (CRC-8 SAE J1850 over the other bytes) is computed for every frame</source>
             <translation type="unfinished" />
         </message>

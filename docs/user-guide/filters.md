@@ -18,6 +18,8 @@ Terms are separated by spaces or commas. An empty filter shows everything.
 | `std`, `ext` | Only standard or only extended identifiers |
 | `rx`, `tx` | Only received or only transmitted frames |
 | `fd` | Only CAN FD frames |
+| `brs` | Only CAN FD frames with bit rate switch |
+| `esi` | Only CAN FD frames with the error state indicator set (sent by an error passive node) |
 
 Several identifiers and ranges are combined with *or*; keywords and exclusions further restrict the result.
 

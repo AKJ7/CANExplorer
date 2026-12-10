@@ -176,6 +176,21 @@ def test_invalid_edits_leave_the_database_unchanged(editor):
     editor.update_message(message, is_fd=True, length=64)
 
 
+def test_turning_can_fd_off_shrinks_the_length(editor):
+    message = editor.add_message('Fd')
+    editor.update_message(message, is_fd=True, length=64)
+    signal = editor.add_signal(message)
+    editor.update_message(message, is_fd=False)  # The signals fit in 8 bytes
+    assert (editor.message(message).is_fd, editor.message(message).length) == (False, 8)
+    editor.update_message(message, is_fd=True, length=64)
+    editor.update_signal(message, signal, start=100)
+    with pytest.raises(EditError, match=f'{signal} uses later bytes'):
+        editor.update_message(message, is_fd=False)
+    assert (editor.message(message).is_fd, editor.message(message).length) == (True, 64)  # Unchanged
+    with pytest.raises(EditError, match='Length 64 is not possible for CAN'):
+        editor.update_message(message, is_fd=False, length=64)  # An explicit length is still checked
+
+
 def test_remove_and_nodes(editor):
     message = editor.messages[0].name
     editor.add_node('Gateway')

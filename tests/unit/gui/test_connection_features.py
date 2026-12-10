@@ -482,6 +482,18 @@ async def test_fd_connection_and_recent_entries(manager, channel):
     connection = open_connection(manager, channel, fd=True, data_bitrate='2000000', protocol='ISO-TP')
     assert connection.fd and 'FD, data 2000000 bit/s' in connection.description
     assert connection.send('123', ' '.join(['AA'] * 64), False, True, 0, False, False) == ''
+    peer = can.Bus(interface='virtual', channel=channel, fd=True)
+    try:
+        # BRS off and ESI on; 13 bytes are padded to the next CAN FD length, 16
+        assert connection.send('124', ' '.join(['BB'] * 13), False, True, 0, False, False, False, True) == ''
+        msg = await asyncio.to_thread(peer.recv, 3)
+        assert (msg.is_fd, msg.bitrate_switch, msg.error_state_indicator) == (True, False, True)
+        assert bytes(msg.data) == b'\xbb' * 13 + bytes(3)
+    finally:
+        peer.shutdown()
+    await wait_until(lambda: connection.session.trace.total == 2)
+    connection._refresh()
+    assert {connection.trace.display(row, 2) for row in range(2)} == {'Std FD BRS', 'Std FD ESI'}
     recent = manager.app_state.recent_connections[0]
     assert recent['fd'] and recent['data_bitrate'] == 2000000 and recent['protocol'] == 'ISO-TP'
     manager.open_recent_connection(0)

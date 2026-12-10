@@ -77,9 +77,13 @@ Nodes receive the frames of the other nodes and of the bus, but not their own. S
 self.send(self.status)  # A MessageBuffer from self.message(name)
 self.send('EngineData', EngineSpeed=1000)  # By name; other signals keep their initial value
 self.send(0x123, b'\x01\x02')  # Raw data; extended identifiers above 0x7FF
-self.send(0x18FEF100, [1, 2], extended=True, fd=True)
+self.send(0x18FEF100, [1, 2], extended=True, fd=True)  # CAN FD, with bit rate switch
+self.send(0x123, bytes(16), fd=True, brs=False, esi=True)  # Without BRS, with the error state indicator
 self.send(0x10, remote=True)  # Remote frame (a header on LIN)
 ```
+
+Database messages defined as CAN FD frames are sent with bit rate switching unless the DBC attribute `CANFD_BRS` is
+`0`; `brs=` overrides it.
 
 The complete Python API is in the [scripting API reference](../reference/scripting-api.md).
 

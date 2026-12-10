@@ -873,8 +873,9 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
         title='SecOC key recovery',
         description='Try to recover the SecOC MAC key using common/weak keys and known-plaintext analysis. Tests '
         'all-zero, all-one and other common keys, Data-ID-derived keys, and ECU-serial-derived keys against observed '
-        'truncated MACs. payloads: hex; mac_start/mac_end, freshness_start/freshness_end: byte indices (end exclusive). '
-        'Read-only.',
+        'truncated MACs, under both CMAC-AES-128 (the AUTOSAR default) and HMAC-SHA-256; the result names the '
+        'algorithm that matched. payloads: hex; mac_start/mac_end, freshness_start/freshness_end: byte indices '
+        '(end exclusive). Read-only.',
     )
     async def try_secoc_key_recovery_tool(
         payloads: List[str],
@@ -1604,10 +1605,15 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
         @mcp.tool(
             name='send_frame',
             title='Send a frame',
-            description='Send a single CAN frame with the given identifier and payload (hex).' + SEND_TIER,
+            description='Send a single CAN frame with the given identifier and payload (hex). With fd, a CAN FD frame '
+            '(payload zero-padded to a valid length, e.g. 13 bytes to 16); brs is its bit rate switch (data phase at '
+            'the data bit rate, default on), esi its error state indicator (as sent by an error passive node).'
+            + SEND_TIER,
         )
-        async def send_frame(identifier: str, data: str, extended: bool = False, fd: bool = False) -> Dict[str, Any]:
-            return service.send_frame(identifier, data, extended, fd)
+        async def send_frame(
+            identifier: str, data: str, extended: bool = False, fd: bool = False, brs: bool = True, esi: bool = False
+        ) -> Dict[str, Any]:
+            return service.send_frame(identifier, data, extended, fd, brs, esi)
 
         @mcp.tool(
             name='j1939_send',

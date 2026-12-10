@@ -4,8 +4,16 @@ import pytest
 from can_explorer.core.trace.filters import MessageFilter
 
 
-def message(can_id=0x100, extended=False, rx=True, fd=False):
-    return can.Message(arbitration_id=can_id, is_extended_id=extended, is_rx=rx, is_fd=fd)
+def message(can_id=0x100, extended=False, rx=True, fd=False, brs=False, esi=False):
+    return can.Message(
+        arbitration_id=can_id,
+        is_extended_id=extended,
+        is_rx=rx,
+        is_fd=fd,
+        bitrate_switch=brs,
+        error_state_indicator=esi,
+        check=False,
+    )
 
 
 def test_empty_filter_matches_everything():
@@ -39,3 +47,11 @@ def test_keywords():
 def test_invalid_terms(text):
     with pytest.raises(ValueError):
         MessageFilter.parse(text)
+
+
+def test_brs_and_esi_keywords():
+    assert MessageFilter.parse('brs').matches(message(fd=True, brs=True))
+    assert not MessageFilter.parse('brs').matches(message(fd=True))
+    assert not MessageFilter.parse('brs').matches(message(brs=True))  # Classic CAN frames have no BRS
+    assert MessageFilter.parse('esi, 100').matches(message(fd=True, esi=True))
+    assert not MessageFilter.parse('esi').matches(message(fd=True, brs=True))

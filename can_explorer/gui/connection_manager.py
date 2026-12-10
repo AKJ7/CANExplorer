@@ -35,7 +35,7 @@ from can_explorer.core.security.secoc_check import SecOcError
 from can_explorer.core.security.security_events import SecurityMonitor
 from can_explorer.core.diagnostics.diagnostic_description import DESCRIPTION_SUFFIXES
 from can_explorer.core.trace.filters import MessageFilter
-from can_explorer.core.bus.frames import parse_can_id, parse_hex_bytes
+from can_explorer.core.bus.frames import pad_fd_payload, parse_can_id, parse_hex_bytes
 from can_explorer.core.lin.ldf import LdfDecoder
 from can_explorer.core.lin.lin import DEFAULT_BAUDRATE, LIN_BAUDRATES, MAX_FRAME_ID
 from can_explorer.core.lin.lin_schedule import LinScheduler
@@ -1008,18 +1008,32 @@ class CanConnection(QObject):
     # Transmission
 
     @pyqtSlot(str, str, bool, bool, int, bool, bool, result=str)
+    @pyqtSlot(str, str, bool, bool, int, bool, bool, bool, bool, result=str)
     def send(
-        self, can_id: str, data: str, extended: bool, fd: bool, period_ms: int, hardware: bool, remote: bool
+        self,
+        can_id: str,
+        data: str,
+        extended: bool,
+        fd: bool,
+        period_ms: int,
+        hardware: bool,
+        remote: bool,
+        brs: bool = True,
+        esi: bool = False,
     ) -> str:
         """Send once (period_ms == 0) or periodically. Returns an error message, or '' on success.
 
         remote: send an RTR frame; on LIN connections this is a header only, answered by a slave.
+        brs, esi: the CAN FD flags bit rate switch and error state indicator; ignored for classic CAN frames. A
+        CAN FD payload is zero-padded to the next length a DLC can give (e.g. 13 bytes to 16).
         """
         try:
             payload = b'' if remote else parse_hex_bytes(data)
             max_length = 64 if fd else 8
             if len(payload) > max_length:
                 raise ValueError(f'At most {max_length} data bytes allowed')
+            if fd:
+                payload = pad_fd_payload(payload)
             frame_id = parse_can_id(can_id, extended)
             if self.is_lin:
                 if extended or fd:
@@ -1032,7 +1046,8 @@ class CanConnection(QObject):
                 arbitration_id=frame_id,
                 is_extended_id=extended,
                 is_fd=fd,
-                bitrate_switch=fd,
+                bitrate_switch=fd and brs,
+                error_state_indicator=fd and esi,
                 is_remote_frame=remote,
                 dlc=8 if remote else None,
                 data=payload,

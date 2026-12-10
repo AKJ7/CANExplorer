@@ -186,6 +186,16 @@ def test_registered_devices_and_detection(driver):
     assert resolve_channel(r'D:\drivers\other.dll').name == 'other.dll'
 
 
+def test_device_name_with_slash_is_not_a_path(driver, monkeypatch):
+    # Tactrix registers its OpenPort 2.0 as "OpenPort 2.0 J2534 ISO/CAN/VPW/PWM" (issue #35).
+    name = 'OpenPort 2.0 J2534 ISO/CAN/VPW/PWM'
+    entries = [{'Key': 'OP20', 'Name': name, 'Vendor': 'Tactrix', 'FunctionLibrary': r'C:\Drew\mongoose64.dll'}]
+    monkeypatch.setattr(j2534, '_registry_entries', lambda: entries)
+    device = resolve_channel(name)
+    assert (device.name, device.library) == (name, r'C:\Drew\mongoose64.dll')
+    assert resolve_channel(r'D:\drivers\other.dll').name == 'other.dll'  # Paths still work
+
+
 def test_bus(driver):
     bus = can.Bus(interface='j2534', channel='Mongoose Pro', bitrate=250_000, receive_own_messages=True)
     try:

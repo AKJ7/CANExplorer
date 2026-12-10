@@ -10,6 +10,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import can
 
+from can_explorer.core.databases.fd_attributes import bitrate_switch_of
 from can_explorer.core.bus.session import BusSession, SessionError
 from can_explorer.scripting.api import MessageBuffer, Node, ReceivedMessage, ScriptError
 from can_explorer.sys.log_handler import get_logger
@@ -69,7 +70,13 @@ def message_buffer(database, name: str) -> MessageBuffer:
         if definition is not None:
             if definition.is_container:
                 raise ScriptError(f'Container message {name!r} cannot be sent by name')
-            return MessageBuffer(definition, definition.frame_id, definition.is_extended_frame, definition.is_fd)
+            return MessageBuffer(
+                definition,
+                definition.frame_id,
+                definition.is_extended_frame,
+                definition.is_fd,
+                bitrate_switch_of(definition, database),
+            )
     elif hasattr(database, 'frame'):  # LDF
         definition = database.frame(name)
         if definition is not None:

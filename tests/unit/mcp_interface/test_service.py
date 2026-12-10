@@ -301,6 +301,37 @@ async def test_send_frame(channel):
         svc.stop()
 
 
+async def test_send_fd_frame_with_flags(channel):
+    svc = service(channel, allow_send=True)
+    peer = can.Bus(interface='virtual', channel=channel, fd=True)
+    try:
+        result = svc.send_frame('1A0', ' '.join(['11'] * 9), fd=True, brs=False, esi=True)
+        assert result['sent'] and result['data'] == ' '.join(['11'] * 9 + ['00'] * 3)  # Padded to 12 bytes
+        received = peer.recv(1.0)
+        assert (received.is_fd, received.bitrate_switch, received.error_state_indicator) == (True, False, True)
+        assert 'At most 64' in svc.send_frame('1A0', ' '.join(['11'] * 65), fd=True)['error']
+    finally:
+        peer.shutdown()
+        svc.stop()
+
+
+async def test_send_fd_message_follows_canfd_brs(channel, tmp_path):
+    from tests.unit.core.databases.test_fd_attributes import DBC
+
+    path = tmp_path / 'fd.dbc'
+    path.write_text(DBC.replace('{default}', '1'))
+    svc = service(channel, database=open_signal_database(path), allow_send=True)
+    peer = can.Bus(interface='virtual', channel=channel, fd=True)
+    try:
+        for name, signal, brs in (('FdDefault', 'B', True), ('FdNoBrs', 'C', False), ('FdShort', 'D', True)):
+            assert svc.send_message(name, {signal: 1})['sent']
+            received = peer.recv(1.0)
+            assert (received.is_fd, received.bitrate_switch) == (True, brs), name
+    finally:
+        peer.shutdown()
+        svc.stop()
+
+
 async def test_query_obd(channel):
     """An ECU answering the vehicle speed PID; the service sends the request and returns the decoded value."""
     svc = service(channel, allow_send=True)

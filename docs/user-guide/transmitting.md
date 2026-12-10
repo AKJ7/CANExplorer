@@ -9,11 +9,16 @@ built from signal values (**Signals**).
 |---|---|
 | ID | Identifier in hexadecimal |
 | Ext | Extended (29-bit) identifier |
-| FD | CAN FD frame with bitrate switch (CAN FD connections) |
+| FD | CAN FD frame (CAN FD connections) |
+| BRS | Bit rate switch: the data phase at the data bit rate. On by default; untick to send a CAN FD frame entirely at the nominal bit rate |
+| ESI | Error state indicator: the frame is marked as sent by an error passive node, e.g. for fault injection. Not every interface can set it on the frames it sends |
 | RTR | Remote frame; on LIN connections **Header only** |
 | Data | Data bytes in hexadecimal: `01 02 FF`, `0102FF` or `01,02,FF`; up to 8 bytes, 64 for CAN FD |
 | Every … ms | Send periodically |
 | HW timed | Let the interface schedule periodic frames |
+
+**BRS** and **ESI** can only be set together with **FD**. A CAN FD frame can only carry 0–8, 12, 16, 20, 24, 32,
+48 or 64 data bytes, so other lengths are padded with `00` bytes to the next of these (13 bytes are sent as 16).
 
 **Send** sends the frame once. With **Every**, **Start** begins a periodic transmission; several can run at the same
 time and **Stop all** ends them. Disconnecting stops them as well.

@@ -54,6 +54,9 @@ dot for messages with problems. **+** adds a message with a free identifier, **�
 (with its signals, under the name *Name_copy* and the next free identifier after the original, placed right after
 it), **−** removes the selected one.
 
+**CAN FD** allows the lengths 12 to 64 bytes. Turning it off shortens a longer message to 8 bytes when all its
+signals fit in them; otherwise the editor names the signals to move or shorten first.
+
 The search field filters by message name or identifier, and by **signal name**: a message whose signals match is
 listed with the matching signals under it (*↳ WheelSpeed*), and clicking it selects the first of them.
 

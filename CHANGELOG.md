@@ -8,6 +8,37 @@ development stages are listed by date and commit, newest first.
 
 ## [Unreleased]
 
+### Added
+
+- **CAN FD bit rate switch and error state indicator** (issue #34). The transmit panel has **BRS** (on by
+  default) and **ESI** next to **FD**, so CAN FD frames can be sent with the data phase at the nominal bit rate, or
+  marked as sent by an error passive node. The Type column of the trace and the overview shows them
+  (`Std FD BRS`, `Ext FD ESI`), and the filter takes the keywords `brs` and `esi`. Scripts and tests send with
+  `brs=` and `esi=`, the MCP tool `send_frame` with `brs` and `esi`. A CAN FD payload whose length no DLC gives is
+  zero-padded to the next valid length (13 bytes are sent as 16).
+
+### Fixed
+
+- **CAN FD database messages** sent from scripts, tests, panels, the signal generator, MQTT and the MCP tool
+  `send_message` follow the DBC attribute `CANFD_BRS`, as the Restbus already did; before, they always switched bit
+  rate. `send_message` also sent a CAN FD message of 8 bytes or fewer as a classic CAN frame, and never set BRS.
+- Periodic transmission and recording dropped the CAN FD error state indicator of a frame.
+- **Database editor**: **CAN FD** could be turned on but not off for a message longer than 8 bytes ("Length 64 is
+  not possible for CAN frames"). Turning it off now shortens the message to 8 bytes when its signals fit, and
+  otherwise names the signals in the way.
+- **J2534 devices whose name contains a slash** could not be connected (issue #35): a registered name such as
+  Tactrix's *OpenPort 2.0 J2534 ISO/CAN/VPW/PWM* was taken for the path of a driver library. Registered device
+  names are now matched first, and a channel is treated as a library path only when no device has that name.
+
+### Changed
+
+- **SecOC key recovery now tries CMAC-AES-128.** The reverse-engineering key-recovery and shared-key tools
+  (`try_secoc_key_recovery`, `detect_shared_secoc_keys`, and their MCP tools) test each candidate weak/derived key
+  under both CMAC-AES-128 (the AUTOSAR default) and HMAC-SHA-256, and report which algorithm matched; previously
+  only the HMAC-SHA-256 stand-in was tried, so a weak key on a CMAC-AES bus went undetected. The synthetic SecOC
+  generator can emit real CMAC-AES frames (`SecOcProfile.mac_algorithm`). The analysis still recognises only weak,
+  default or derived keys — it is not a break of the cipher.
+
 
 ## [1.13.0] – 2026-12-05
 

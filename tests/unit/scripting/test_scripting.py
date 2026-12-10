@@ -230,6 +230,40 @@ async def test_raw_send_options_and_requirements(simulation, data_dir):
         node.send(0x1, b'', Value=1)
 
 
+async def test_can_fd_flags(tmp_path):
+    from tests.unit.core.databases.test_fd_attributes import DBC
+
+    (tmp_path / 'fd.dbc').write_text(DBC.replace('{default}', '1'))
+    channel = f'sim-{uuid.uuid4().hex}'
+    session = BusSession(LiveSource(BusConfig('virtual', channel, fd=True)))
+    session.start()
+    database = DbcDecoder(tmp_path / 'fd.dbc')
+    runtime = ScriptRuntime(session, lambda: database, lambda level, source, text: None)
+    peer = can.Bus(interface='virtual', channel=channel, fd=True)
+    try:
+        script = runtime.load(
+            write(tmp_path, 'fd.py', 'from can_explorer.scripting import Node\nclass Fd(Node):\n    pass\n')
+        )
+        runtime.start()
+        node = script.nodes[0]
+        node.send(0x123, bytes(16), fd=True)  # BRS by default
+        node.send(0x124, bytes(16), fd=True, brs=False, esi=True)
+        node.send('FdNoBrs')  # CANFD_BRS 0 in the database
+        node.send('FdDefault', brs=False)  # Overridden
+        frames = [await receive(peer) for _ in range(4)]
+        assert [(f.is_fd, f.bitrate_switch, f.error_state_indicator) for f in frames] == [
+            (True, True, False),
+            (True, False, True),
+            (True, False, False),
+            (True, False, False),
+        ]
+        assert runtime.message('FdDefault').bitrate_switch and not runtime.message('FdNoBrs').bitrate_switch
+    finally:
+        runtime.stop()
+        peer.shutdown()
+        session.stop()
+
+
 async def test_start_requires_open_session(data_dir):
     session = BusSession(LiveSource(BusConfig('virtual', 'closed')))
     runtime = ScriptRuntime(session, lambda: None)

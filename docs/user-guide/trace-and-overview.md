@@ -10,7 +10,7 @@ The trace lists every received (Rx) and transmitted (Tx) frame in arrival order.
 |---|---|
 | Time [s] | Time of the frame, in the chosen [time format](#time-format) |
 | Dir | `Rx` or `Tx` |
-| Type | `Std` or `Ext` identifier, plus `FD`, `RTR` (remote frame) and `ERR` (error frame) |
+| Type | `Std` or `Ext` identifier, plus `FD`, for CAN FD frames `BRS` (bit rate switch) and `ESI` (error state indicator: sent by an error passive node), `RTR` (remote frame) and `ERR` (error frame), e.g. `Std FD BRS` |
 | ID [hex] | Identifier, 3 digits for standard and 8 for extended identifiers |
 | DLC | Data length code |
 | Data [hex] | Data bytes |

@@ -26,6 +26,7 @@ from bisect import bisect_right
 from dataclasses import asdict, dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
+from can_explorer.core.databases.fd_attributes import bitrate_switch_of
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)
@@ -539,7 +540,7 @@ class SignalSender:
             arbitration_id=message.frame_id,
             is_extended_id=message.is_extended_frame,
             is_fd=bool(message.is_fd),
-            bitrate_switch=bool(message.is_fd),
+            bitrate_switch=bitrate_switch_of(message, self.database),
             data=data,
         )
 

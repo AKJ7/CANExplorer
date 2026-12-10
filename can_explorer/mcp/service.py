@@ -18,7 +18,7 @@ from can_explorer.core.interfaces.channel_detection import configs_of, detect_ch
 from can_explorer.core.databases.database_editor import DatabaseEditor
 from can_explorer.core.databases.database_io import DatabaseFormatError, WRITE_SUFFIXES
 from can_explorer.core.databases.decoding import DbcDecoder, FrameDecoder, open_signal_database
-from can_explorer.core.bus.frames import parse_hex_bytes
+from can_explorer.core.bus.frames import pad_fd_payload, parse_hex_bytes
 from can_explorer.core.diagnostics.isotp_client import IsoTpClient
 from can_explorer.core.diagnostics.kwp2000_client import KwpError
 from can_explorer.core.diagnostics.coding import CodingError, CodingRecord, write_record
@@ -42,6 +42,7 @@ from can_explorer.core.reverse.reference import (
 )
 from can_explorer.core.reverse.related import signal_groups
 from can_explorer.core.security.secoc_check import KeyStoreSecOcKeys, SecOcVerifier
+from can_explorer.core.databases.fd_attributes import bitrate_switch_of, is_fd_message
 from can_explorer.core.bus.session import BusSession, SessionError
 from can_explorer.core.calibration.calibration_session import CalibrationSession, a2l_path
 from can_explorer.core.bus.sources import BusConfig, LiveSource, MessageSource
@@ -828,17 +829,26 @@ class CanService:
 
     # Transmitting (only when allowed)
 
-    def send_frame(self, identifier: Any, data: str, extended: bool = False, fd: bool = False) -> Dict[str, Any]:
-        """Send a single CAN frame (requires --allow-send)."""
+    def send_frame(
+        self, identifier: Any, data: str, extended: bool = False, fd: bool = False, brs: bool = True, esi: bool = False
+    ) -> Dict[str, Any]:
+        """Send a single CAN frame (requires --allow-send). A CAN FD payload is zero-padded to the next length a
+        DLC can give; `brs` and `esi` are its bit rate switch and error state indicator flags."""
         self._require_send()
         if self.session is None:
             return {'sent': False, 'error': NOT_CONNECTED}
         payload = parse_hex_bytes(data)
+        if fd:
+            try:
+                payload = pad_fd_payload(payload)
+            except ValueError as e:
+                return {'sent': False, 'error': str(e)}
         message = can.Message(
             arbitration_id=_parse_id(identifier),
             is_extended_id=extended,
             is_fd=fd,
-            bitrate_switch=fd,
+            bitrate_switch=fd and brs,
+            error_state_indicator=fd and esi,
             data=payload,
             check=False,
         )
@@ -904,7 +914,8 @@ class CanService:
         message = can.Message(
             arbitration_id=definition.frame_id,
             is_extended_id=definition.is_extended_frame,
-            is_fd=definition.length > 8,
+            is_fd=is_fd_message(definition),
+            bitrate_switch=bitrate_switch_of(definition, database),
             data=data,
             check=False,
         )

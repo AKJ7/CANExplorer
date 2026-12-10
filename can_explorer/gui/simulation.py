@@ -149,7 +149,7 @@ class PanelBridge(QObject):
                 arbitration_id=buffer.id,
                 is_extended_id=buffer.is_extended,
                 is_fd=buffer.is_fd,
-                bitrate_switch=buffer.is_fd,
+                bitrate_switch=buffer.bitrate_switch,
                 data=buffer.encode(),
             )
             self._controller.connection.session.send(frame)

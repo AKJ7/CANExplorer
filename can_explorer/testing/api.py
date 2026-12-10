@@ -441,6 +441,8 @@ class TestContext:
         *,
         extended: Optional[bool] = None,
         fd: bool = False,
+        brs: Optional[bool] = None,
+        esi: bool = False,
         remote: bool = False,
         secure: Optional[bool] = None,
         **signals: Any,
@@ -449,7 +451,8 @@ class TestContext:
 
         A database message that is an AUTOSAR SecOC secured PDU is secured (new freshness value and MAC, with the
         key store's key) unless `secure=False`; frames given as an identifier and bytes are sent as given unless
-        `secure=True`."""
+        `secure=True`. `brs` (CAN FD bit rate switch) defaults to on, or for a database message to its CANFD_BRS
+        attribute; `esi` sends the CAN FD error state indicator."""
         if isinstance(message, str):
             message = self.message(message).update(signals)
         elif signals:
@@ -459,7 +462,8 @@ class TestContext:
                 arbitration_id=message.id,
                 is_extended_id=message.is_extended,
                 is_fd=message.is_fd,
-                bitrate_switch=message.is_fd,
+                bitrate_switch=message.bitrate_switch if brs is None else message.is_fd and brs,
+                error_state_indicator=message.is_fd and esi,
                 data=message.encode(),
             )
             name = message.name
@@ -469,7 +473,8 @@ class TestContext:
                 arbitration_id=int(message),
                 is_extended_id=int(message) > 0x7FF if extended is None else extended,
                 is_fd=fd,
-                bitrate_switch=fd,
+                bitrate_switch=fd and (True if brs is None else brs),
+                error_state_indicator=fd and esi,
                 is_remote_frame=remote,
                 dlc=8 if remote and not payload else None,
                 data=payload,
@@ -537,7 +542,7 @@ class TestContext:
             arbitration_id=buffer.id,
             is_extended_id=buffer.is_extended,
             is_fd=buffer.is_fd,
-            bitrate_switch=buffer.is_fd,
+            bitrate_switch=buffer.bitrate_switch,
             data=data,
         )
         self._runner._send(msg)
