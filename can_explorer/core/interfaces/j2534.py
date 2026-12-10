@@ -250,11 +250,13 @@ def _architecture(machine: Optional[int]) -> str:
 def resolve_channel(channel: str) -> J2534Device:
     """The device of a channel (a registered device's name, or the path of a J2534 library) that this process or
     the bridge can load."""
-    if _is_library_path(channel):
-        devices = [J2534Device(PureWindowsPath(channel).name, '', channel, machine=library_machine(channel))]
-    else:
-        devices = [device for device in registered_devices() if device.name.lower() == channel.lower()]
-        if not devices:
+    # Registered names come first: a device name may contain a slash, e.g. Tactrix's
+    # "OpenPort 2.0 J2534 ISO/CAN/VPW/PWM", and must not be taken for a library path.
+    devices = [device for device in registered_devices() if device.name.lower() == channel.lower()]
+    if not devices:
+        if _is_library_path(channel):
+            devices = [J2534Device(PureWindowsPath(channel).name, '', channel, machine=library_machine(channel))]
+        else:
             names = ', '.join(sorted({device.name for device in registered_devices()})) or 'none'
             raise can.CanInitializationError(f'No J2534 device "{channel}" is registered (registered: {names})')
     for usable in (lambda device: device.loadable, lambda device: device.bridgeable):
