@@ -8,6 +8,9 @@ development stages are listed by date and commit, newest first.
 
 ## [Unreleased]
 
+
+## [1.14.0] – 2026-12-11
+
 ### Added
 
 - **Declared variables** (HIL roadmap phase 1, `core/hil/variables.py`): simulation variables can be declared with a
@@ -2250,7 +2253,8 @@ Called "Milestone 0.1.0" in the commit message and the README roadmap.
 - Qt Widgets user interface: main window, new connection dialog, about dialog and a raw CAN frame table.
 - Pipenv based project setup, VS Code development container, Dockerfile and a CI workflow skeleton.
 
-[Unreleased]: https://github.com/AKJ7/CANExplorer/compare/v1.13.0...HEAD
+[Unreleased]: https://github.com/AKJ7/CANExplorer/compare/v1.14.0...HEAD
+[1.14.0]: https://github.com/AKJ7/CANExplorer/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/AKJ7/CANExplorer/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/AKJ7/CANExplorer/compare/v1.11.1...v1.12.0
 [1.11.1]: https://github.com/AKJ7/CANExplorer/compare/v1.11.0...v1.11.1

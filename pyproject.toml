@@ -1,6 +1,6 @@
 [project]
 name = "canexplorer-full"
-version = "1.13.0"
+version = "1.14.0"
 description = "Monitor, analyse, diagnose, simulate and test CAN, CAN FD and LIN buses"
 authors = [{ name = "AKJ7", email = "akj123429@gmail.com" }]
 license = "MIT"

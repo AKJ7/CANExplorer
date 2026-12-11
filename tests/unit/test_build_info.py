@@ -129,7 +129,10 @@ def test_pyinstaller_gets_the_interfaces_and_libusb(monkeypatch, tmp_path):
     monkeypatch.setattr(build, 'DIST', tmp_path)
     (tmp_path / (f'{build.NAME}.app' if sys.platform == 'darwin' else build.NAME)).mkdir()
     monkeypatch.setattr(build, '_installed', lambda package: True)
+    signed = []  # On macOS the bundle's Info.plist is patched and signed again: PyInstaller is mocked, there is none
+    monkeypatch.setattr(build, 'add_macos_usage', signed.append)
     build.build_pyinstaller()
+    assert bool(signed) == (sys.platform == 'darwin')
     arguments = calls[0]
     hidden = {arguments[i + 1] for i, argument in enumerate(arguments) if argument == '--hidden-import'}
     assert _registered_interface_modules() <= hidden

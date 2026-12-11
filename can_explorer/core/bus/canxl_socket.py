@@ -115,7 +115,7 @@ class CanXlSocket:
 
     def __init__(self, channel: str, receive_own_messages: bool = False):
         if not hasattr(socket, 'AF_CAN'):
-            raise CanXlSocketError('CAN XL needs Linux SocketCAN')
+            raise CanXlSocketError(f'{channel}: CAN XL needs Linux SocketCAN')
         mtu = interface_mtu(channel)
         if mtu is None:
             raise CanXlSocketError(f'No network interface {channel!r}')
