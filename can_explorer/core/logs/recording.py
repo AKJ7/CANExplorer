@@ -10,6 +10,7 @@ import can
 
 from can_explorer.core.trace.conditions import Condition, ConditionError, parse_condition
 from can_explorer.core.trace.filters import MessageFilter
+from can_explorer.core.logs.canxl_logs import open_log_writer
 from can_explorer.core.logs.log_formats import log_suffix
 
 SIZE_CHECK_INTERVAL = 512  # Frames between checks of the file size
@@ -52,6 +53,9 @@ class Recorder:
         self._since_size_check = 0
         self.frames = 0
         self.file_starts: Dict[str, float] = {}  # File name -> timestamp of its first frame
+        # Variables and I/O values recorded next to the frames (MF4 files only; core/logs/mf4_channels.py)
+        self._values = None
+        self.value_errors: List[str] = []
 
     @property
     def splits(self) -> bool:
@@ -64,7 +68,7 @@ class Recorder:
     def _open(self) -> None:
         path = numbered_path(self.path, self._number) if self.splits else self.path
         self._number += 1
-        self._writer = can.Logger(path)
+        self._writer = open_log_writer(path)
         self.files.append(path)
         self._file_start = None
         self._since_size_check = 0
@@ -106,10 +110,38 @@ class Recorder:
         self._writer.on_message_received(msg)
         self.frames += 1
 
+    @property
+    def records_values(self) -> bool:
+        """Whether value channels (`record_value`) go into the files: MF4 recordings only."""
+        return log_suffix(self.path) == '.mf4'
+
+    def record_value(self, name: str, timestamp: float, value: Any, unit: str = '', comment: str = '') -> None:
+        """Record a variable or I/O value next to the frames (any thread). Ignored unless `records_values`."""
+        if not self.records_values:
+            return
+        if self._values is None:
+            from can_explorer.core.logs.mf4_channels import ValueCollector
+
+            self._values = ValueCollector()
+        self._values.add(name, timestamp, value, unit, comment)
+
     def _close_file(self) -> None:
         if self._writer is not None:
             self._writer.stop()
             self._writer = None
+            if self._values is not None and self.files:
+                self._write_values(self.files[-1])
+
+    def _write_values(self, path: Path) -> None:
+        from can_explorer.core.logs.mf4_channels import append_channels
+
+        series = self._values.take()
+        if not series:
+            return
+        try:
+            append_channels(path, series)
+        except Exception as e:  # noqa: BLE001 - the frames are written; report the values that are not
+            self.value_errors.append(f'{path.name}: value channels not written: {e}')
 
     def stop(self) -> None:
         self._close_file()

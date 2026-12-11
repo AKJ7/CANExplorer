@@ -15,6 +15,7 @@ Item {
     property alias selectAll: selectAllAction
     property alias preferences: preferencesAction
     property alias securityManager: securityManagerAction
+    property alias plugins: pluginsAction
     property alias convertDatabase: convertDatabaseAction
     property alias editDatabase: editDatabaseAction
     property alias openWorkspace: openWorkspaceAction
@@ -155,6 +156,12 @@ Item {
         id: securityManagerAction
         text: qsTr("Security &Manager...")
         icon.source: menuIcon("shield-key")
+    }
+
+    Action {
+        id: pluginsAction
+        text: qsTr("Plu&gins...")
+        icon.source: menuIcon("puzzle")
     }
 
     Action {

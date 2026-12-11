@@ -59,6 +59,19 @@ DRIVER_MODULES = (
 # The libusb library of the pyusb-based interfaces (gs_usb, CANalyst-II, panda), from the `usb` extra: the package is
 # loaded by name in can_explorer/core/interfaces/usb_backend.py, and its shared library is a data file
 USB_PACKAGES = ('libusb_package',)
+# bleak (Bluetooth LE OBD dongles) imports the backend of the platform it runs on inside a function: name it, and the
+# D-Bus library of the BlueZ backend, so the bundle has it
+BLE_PACKAGES = {
+    'win32': ('bleak.backends.winrt',),
+    'darwin': ('bleak.backends.corebluetooth',),
+    'linux': ('bleak.backends.bluezdbus', 'dbus_fast'),
+}.get(sys.platform, ())
+# macOS refuses (and ends the application on) access to the camera or Bluetooth without a usage description in the
+# bundle's Info.plist: recording a video with a CAN log, and Bluetooth LE OBD dongles
+MACOS_USAGE = {
+    'NSCameraUsageDescription': 'Record a video in step with a CAN recording',
+    'NSBluetoothAlwaysUsageDescription': 'Connect to Bluetooth LE OBD dongles',
+}
 # The J2534 bridge, a 32-bit program for 32-bit J2534 drivers (standard library only)
 J2534_BRIDGE = ROOT / 'can_explorer' / 'core' / 'interfaces' / 'j2534_bridge.py'
 J2534_BRIDGE_NAME = 'j2534-bridge32'
@@ -86,6 +99,20 @@ def _clean(path: Path) -> None:
         shutil.rmtree(path)
     elif path.exists():
         path.unlink()
+
+
+def add_macos_usage(bundle: Path) -> None:
+    """Write the usage descriptions into a macOS bundle's Info.plist and sign it again (ad hoc, as PyInstaller does):
+    changing the plist invalidates the signature, and Apple silicon runs no unsigned code."""
+    import plistlib
+
+    path = bundle / 'Contents' / 'Info.plist'
+    with path.open('rb') as file:
+        info = plistlib.load(file)
+    info.update(MACOS_USAGE)
+    with path.open('wb') as file:
+        plistlib.dump(info, file)
+    subprocess.run(['codesign', '--force', '--deep', '--sign', '-', str(bundle)], check=True)
 
 
 def build_pyinstaller() -> Path:
@@ -118,7 +145,7 @@ def build_pyinstaller() -> Path:
         '--specpath',
         str(BUILD / 'pyinstaller'),
     ]
-    for package in DYNAMIC_PACKAGES:
+    for package in DYNAMIC_PACKAGES + BLE_PACKAGES:
         arguments += ['--collect-submodules', package]
     for module in interface_modules() + DRIVER_MODULES:
         arguments += ['--hidden-import', module]
@@ -135,6 +162,8 @@ def build_pyinstaller() -> Path:
     bundle = DIST / (f'{NAME}.app' if sys.platform == 'darwin' else NAME)
     if not bundle.exists():
         raise SystemExit(f'Expected bundle not found: {bundle}')
+    if sys.platform == 'darwin':
+        add_macos_usage(bundle)
     return bundle
 
 
@@ -253,7 +282,7 @@ def build_nuitka(onefile: bool) -> Path:
         f'--include-data-dir={RESOURCES_DIR}=can_explorer/resources',
         f'--include-data-dir={DOCS_DIR}={DOCS_TARGET}',
         '--include-module=can_explorer._build_version',
-        *(f'--include-package={package}' for package in DYNAMIC_PACKAGES),
+        *(f'--include-package={package}' for package in DYNAMIC_PACKAGES + BLE_PACKAGES),
         *(f'--include-module={module}' for module in interface_modules()),
         # Nuitka's own package configuration bundles the libusb library of libusb_package
         *(f'--include-package={package}' for package in USB_PACKAGES if _installed(package)),
@@ -272,8 +301,8 @@ def build_nuitka(onefile: bool) -> Path:
         arguments += [
             f'--macos-app-name={NAME}',
             f'--macos-app-icon={ICONS / "canexplorer.icns"}',
-            # Without a usage description macOS refuses camera access (recording a video with a CAN log)
-            '--macos-app-protected-resource=NSCameraUsageDescription:Record a video in step with a CAN recording',
+            # Without usage descriptions macOS refuses camera and Bluetooth access (see MACOS_USAGE)
+            *(f'--macos-app-protected-resource={key}:{text}' for key, text in MACOS_USAGE.items()),
         ]
     else:
         arguments.append(f'--linux-icon={ICONS / "canexplorer.png"}')

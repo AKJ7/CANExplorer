@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" font-family="sans-serif" role="img" aria-label="OBD-II J1962 socket pinout as seen looking into the vehicle socket">
+<rect width="720" height="300" rx="12" fill="#21222c"/>
+<text x="200" y="30" fill="#f8f8f2" font-size="15" text-anchor="middle">OBD-II socket (SAE J1962), looking into the car</text>
+<path d="M30 60 H370 L350 200 H50 Z" fill="#191a21" stroke="#6272a4" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="70" cy="100" r="13" fill="#6272a4" fill-opacity="0.35"/>
+<text x="70" y="104" fill="#191a21" font-size="11" font-weight="bold" text-anchor="middle">1</text>
+<circle cx="74" cy="160" r="13" fill="#6272a4" fill-opacity="0.35"/>
+<text x="74" y="164" fill="#191a21" font-size="11" font-weight="bold" text-anchor="middle">9</text>
+<circle cx="107" cy="100" r="13" fill="#bd93f9" fill-opacity="0.95"/>
+<text x="107" y="104" fill="#191a21" font-size="11" font-weight="bold" text-anchor="middle">2</text>
+<circle cx="111" cy="160" r="13" fill="#bd93f9" fill-opacity="0.95"/>
+<text x="111" y="164" fill="#191a21" font-size="11" font-weight="bold" text-anchor="middle">10</text>
+<circle cx="144" cy="100" r="13" fill="#6272a4" fill-opacity="0.35"/>
+<text x="144" y="104" fill="#191a21" font-size="11" font-weight="bold" text-anchor="middle">3</text>
+<circle cx="148" cy="160" r="13" fill="#6272a4" fill-opacity="0.35"/>
+<text x="148" y="164" fill="#191a21" font-size="11" font-weight="bold" text-anchor="middle">11</text>
+<circle cx="181" cy="100" r="13" fill="#a0a4b8" fill-opacity="0.95"/>
+<text x="181" y="104" fill="#191a21" font-size="11" font-weight="bold" text-anchor="middle">4</text>
+<circle cx="185" cy="160" r="13" fill="#6272a4" fill-opacity="0.35"/>
+<text x="185" y="164" fill="#191a21" font-size="11" font-weight="bold" text-anchor="middle">12</text>
+<circle cx="218" cy="100" r="13" fill="#a0a4b8" fill-opacity="0.95"/>
+<text x="218" y="104" fill="#191a21" font-size="11" font-weight="bold" text-anchor="middle">5</text>
+<circle cx="222" cy="160" r="13" fill="#6272a4" fill-opacity="0.35"/>
+<text x="222" y="164" fill="#191a21" font-size="11" font-weight="bold" text-anchor="middle">13</text>
+<circle cx="255" cy="100" r="13" fill="#ffb86c" fill-opacity="0.95"/>
+<text x="255" y="104" fill="#191a21" font-size="11" font-weight="bold" text-anchor="middle">6</text>
+<circle cx="259" cy="160" r="13" fill="#50fa7b" fill-opacity="0.95"/>
+<text x="259" y="164" fill="#191a21" font-size="11" font-weight="bold" text-anchor="middle">14</text>
+<circle cx="292" cy="100" r="13" fill="#ff79c6" fill-opacity="0.95"/>
+<text x="292" y="104" fill="#191a21" font-size="11" font-weight="bold" text-anchor="middle">7</text>
+<circle cx="296" cy="160" r="13" fill="#ff79c6" fill-opacity="0.95"/>
+<text x="296" y="164" fill="#191a21" font-size="11" font-weight="bold" text-anchor="middle">15</text>
+<circle cx="329" cy="100" r="13" fill="#6272a4" fill-opacity="0.35"/>
+<text x="329" y="104" fill="#191a21" font-size="11" font-weight="bold" text-anchor="middle">8</text>
+<circle cx="333" cy="160" r="13" fill="#ff5555" fill-opacity="0.95"/>
+<text x="333" y="164" fill="#191a21" font-size="11" font-weight="bold" text-anchor="middle">16</text>
+<text x="200" y="230" fill="#6272a4" font-size="11" text-anchor="middle">pins 1–8 top row, 9–16 bottom row; the plug on an adapter is mirrored</text>
+<rect x="410" y="51" width="14" height="14" rx="3" fill="#ffb86c"/>
+<text x="432" y="62" fill="#f8f8f2" font-size="12">6  CAN-H (ISO 15765, 250/500 kbit/s)</text>
+<rect x="410" y="73" width="14" height="14" rx="3" fill="#50fa7b"/>
+<text x="432" y="84" fill="#f8f8f2" font-size="12">14  CAN-L</text>
+<rect x="410" y="95" width="14" height="14" rx="3" fill="#a0a4b8"/>
+<text x="432" y="106" fill="#f8f8f2" font-size="12">4  Chassis ground</text>
+<rect x="410" y="117" width="14" height="14" rx="3" fill="#a0a4b8"/>
+<text x="432" y="128" fill="#f8f8f2" font-size="12">5  Signal ground</text>
+<rect x="410" y="139" width="14" height="14" rx="3" fill="#ff5555"/>
+<text x="432" y="150" fill="#f8f8f2" font-size="12">16  +12 V battery (unswitched)</text>
+<rect x="410" y="161" width="14" height="14" rx="3" fill="#ff79c6"/>
+<text x="432" y="172" fill="#f8f8f2" font-size="12">7  K-line (ISO 9141 / 14230)</text>
+<rect x="410" y="183" width="14" height="14" rx="3" fill="#ff79c6"/>
+<text x="432" y="194" fill="#f8f8f2" font-size="12">15  L-line</text>
+<rect x="410" y="205" width="14" height="14" rx="3" fill="#bd93f9"/>
+<text x="432" y="216" fill="#f8f8f2" font-size="12">2  J1850 bus +</text>
+<rect x="410" y="227" width="14" height="14" rx="3" fill="#bd93f9"/>
+<text x="432" y="238" fill="#f8f8f2" font-size="12">10  J1850 bus - (PWM)</text>
+<rect x="410" y="249" width="14" height="14" rx="3" fill="#6272a4"/>
+<text x="432" y="260" fill="#f8f8f2" font-size="12">1, 3, 8, 9, 11, 12, 13: manufacturer</text>
+<text x="410" y="276" fill="#6272a4" font-size="10">Extra buses on OEM pins vary: e.g. GM single-wire</text><text x="410" y="290" fill="#6272a4" font-size="10">CAN on pin 1, a second CAN pair on 3/11 on some Fords.</text>
+</svg>

@@ -465,6 +465,7 @@ Each tier includes the ones above it, so `send` allows everything.
 | `--allow-diagnostics` | `diagnostics` | Diagnostic **reads**. These put requests on the bus but change nothing. | `obd_dtcs`, `uds_read_did`, `xcp_measure` |
 | `--allow-control` | `control` | **Active** diagnostics that change ECU state. | `obd_clear`, `uds_reset`, `xcp_write` |
 | `--allow-send` | `send` | Arbitrary transmit. | `send_frame`, `send_message`, `j1939_send` |
+| `--allow-io` | — | Writing and forcing **physical outputs** of [HIL I/O](hil-io.md) devices. Separate: `send` does not include it, and the in-app server does not offer it. | `write_io`, `force_io` |
 
 The agent is only offered the tools its tier allows. Calling another tool fails with `Unknown tool: <name>`. Each
 tool's tier is listed in the [tool reference](#tool-reference) below.
@@ -491,7 +492,8 @@ ones; the agent sees the full list.
 | Tool | Main arguments | What it does |
 |---|---|---|
 | `decode_frame` | `identifier`, `data` | Decode a payload with the loaded database |
-| `decode_protocol` | `protocol`, `identifier`, `data` | Decode with a protocol decoder, no database: J1939, J1939-22, NMEA 2000, CANopen, ISO-TP, UDS, KWP2000, their *(extended)* variants, K-Line, VW TP 2.0, VW KW1281, VW BAP, LIN, J1587, NM, SecOC, XCP, CCP |
+| `decode_protocol` | `protocol`, `identifier`, `data` | Decode with a protocol decoder, no database: J1939, J1939-22, NMEA 2000, RV-C, ISOBUS, CANopen, ISO-TP, UDS, KWP2000, their *(extended)* variants, K-Line, VW TP 2.0, VW KW1281, VW BAP, LIN, J1587, NM, SecOC, XCP, CCP, and the decoders of enabled [plugins](plugins.md) |
+| `isobus_object_pools` | `frames`, `tree`, `save_dir` | The [ISOBUS](isobus.md) VT object pools and Task Controller DDOPs transferred in the newest frames: sender, size, object counts; `tree` lists the objects, `save_dir` writes them as `.iop` / `.ddop` |
 | `bap_summary` | `ids`, `labels`, `skeleton` | The [VW BAP](protocols.md#vw-bap) functions in the recent frames: each LSG and function with count, opcodes, identifiers and payloads; `skeleton` adds a label file to fill in |
 | `load_database` / `unload_database` | `path` | Load a DBC, ARXML, KCD, SYM or DBF, or go back to raw bytes |
 | `secoc_status` | — | SecOC secured PDUs of the loaded ARXML and their live checks (MAC, freshness). Never shows a key. `can-mcp` unlocks the key store with `CANEXPLORER_KEYSTORE_PASSWORD` |
@@ -536,6 +538,7 @@ assessments, reports, …) are described with their views in [Reverse engineerin
 | `enumerate_plan` | — | A minimal request sequence reaching every service, DID and routine, respecting session and security dependencies |
 | `offline_tickets` | `server` | The [offline tickets](security-manager.md#offline-tickets) of the key store: validity, uses, scope, roles, capabilities, and each key server's state. Never the ticket or its keys |
 | `security_addons` | — | The installed [security add-ons](security-addons.md): vendor, version, API version, capabilities, package, installer, signature state; and those refused, with the reason |
+| `list_plugins` | — | The [plugins](plugins.md): version, origin, signature, state with the reason, what each adds, recorded errors. A plugin's own tools appear as `plugin_<plugin>_<tool>` when its *Expose to MCP* is on |
 | `verify_image` | `image`, `signature`, `trusted` | Checks a flash image's [signature](security-manager.md#signing-flash-images); returns ok, the reason and the signer certificate subject |
 | `security_policy` | — | The [action policy](security-manager.md#roles-and-action-policy): mapped actions, the roles allowing them, and whether the signed-in user may run each now |
 | `brute_plan` / `scan_plan_non_standard` | — | Plans to try OEM sessions (0x40–0x5F) and non-standard security levels, or diagnostic identifiers outside 0x700–0x7FF |
@@ -549,6 +552,13 @@ assessments, reports, …) are described with their views in [Reverse engineerin
 | `flexray_analyze_log` | `path` | Check a log against the cluster's schedule, and the bus health |
 | `flexray_decode` | `slot`, `cycle`, `data`, `channel` | Decode one FlexRay payload with the cluster |
 | `xcp_list_variables` | `a2l`, `pattern`, `kind` | Measurements, characteristics and axes of an [A2L file](xcp.md#a2l-files) |
+
+### CAN XL *(read-only)*
+
+| Tool | Main arguments | What it does |
+|---|---|---|
+| `canxl_read_log` | `path`, `vcid`, `sdt`, `limit`, `data_bytes` | The [CAN XL](can-xl.md) frames of a candump log or a SocketCAN pcap: counts, streams by VCID, priority and SDU type, and the frames |
+| `canxl_capture` | `channel`, `seconds`, `vcid`, `sdt`, `limit`, `save` | Listen on a Linux interface set up for CAN XL and summarise the frames as `canxl_read_log` does; `save` writes a `.log` or `.pcap` |
 
 ### Diagnostics *(diagnostics tier)*
 
@@ -606,9 +616,10 @@ StartDiagnosticSession `session="89"` (`""` skips it).
 
 | Tool | Main arguments | What it does |
 |---|---|---|
-| `send_frame` | `identifier`, `data`, `extended`, `fd` | Send one raw frame |
-| `send_message` | `name`, `signals` | Send a database message from signal values, e.g. `{"name": "EngineData", "signals": {"EngineSpeed": 1000}}` |
+| `send_frame` | `identifier`, `data`, `extended`, `fd`, `brs`, `esi` | Send one raw frame; with `fd` a CAN FD frame, `brs` (bit rate switch, default on) and `esi` (error state indicator) are its flags, and the payload is zero-padded to a valid CAN FD length |
+| `send_message` | `name`, `signals` | Send a database message from signal values, e.g. `{"name": "EngineData", "signals": {"EngineSpeed": 1000}}`; CAN FD messages switch bit rate per the DBC `CANFD_BRS` attribute (default on) |
 | `j1939_send` | `pgn`, `data`, `destination`, `priority` | Send a J1939 parameter group (one frame, BAM, RTS/CTS, or ETP above 1785 bytes) |
+| `canxl_send` | `channel`, `priority`, `data`, `sdt`, `vcid`, `acceptance_field`, `sec`, `rrs` | Send one [CAN XL](can-xl.md) frame on a Linux interface set up for CAN XL |
 
 ### Stimulus, faults and network management *(send tier)*
 
@@ -637,6 +648,25 @@ These work on files only, or report the state of the tools above.
 | `cdfx_update` | `template`, `dataset`, `target` | Write a dataset's values into a copy of an existing CDFX file |
 | `xcp_record` | `start`, `path` | Record the XCP session's measurements and calibration changes into one MF4 file |
 | `bench_status` | — | Running generators, FMU, fault injection rules and NM nodes |
+
+### HIL variables and I/O
+
+[Declared variables and I/O devices](hil-io.md). The in-app server uses the connection's simulation variables and
+the HIL I/O tool's devices; `can-mcp` has its own.
+
+| Tool | Tier | Main arguments | What it does |
+|---|---|---|---|
+| `list_variables` | every | `pattern` | Variables with values; declared ones with type, unit, range |
+| `get_variable` | every | `name` | Value and declaration of one variable |
+| `declare_variables` | every | `path` | Declare the variables of a `.json` or `.vsysvar` file |
+| `set_variable` | control | `name`, `value` | Set a variable; read-only ones and values outside the range are refused |
+| `list_io_devices` | every | — | Drivers, the devices they find, and the open devices with their channels |
+| `open_io_device` | every | `alias`, `driver`, `device_id`, `options` | Open a device (drives no output) |
+| `read_io` | every | `alias`, `channels` | Read inputs now, with units |
+| `close_io_device` | every | `alias` | Write the safe output values and close |
+| `io_safe_state` | every | — | Release forces, write every output's safe value |
+| `write_io` | `--allow-io` | `alias`, `channel`, `value` | Write an output (inside its range) |
+| `force_io` | `--allow-io` | `alias`, `channel`, `value`, `release` | Override a channel, or release it |
 
 ## Resources and prompts
 

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200" font-family="sans-serif" role="img" aria-label="Illustration of a Raspberry Pi with a CAN HAT on top">
+  <rect width="360" height="200" rx="12" fill="#21222c"/>
+  <!-- Pi board -->
+  <rect x="60" y="56" width="220" height="90" rx="8" fill="#2f5d4a" stroke="#50fa7b" stroke-width="1.2"/>
+  <rect x="62" y="120" width="26" height="22" fill="#6272a4"/><rect x="250" y="112" width="34" height="30" fill="#6272a4"/>
+  <!-- HAT -->
+  <rect x="78" y="30" width="200" height="86" rx="8" fill="#44475a" stroke="#bd93f9" stroke-width="1.5"/>
+  <g fill="#191a21">
+    <rect x="96" y="36" width="164" height="12" rx="1"/>
+  </g>
+  <g fill="#f1fa8c"><circle cx="102" cy="42" r="1.6"/><circle cx="110" cy="42" r="1.6"/><circle cx="118" cy="42" r="1.6"/><circle cx="126" cy="42" r="1.6"/><circle cx="134" cy="42" r="1.6"/><circle cx="142" cy="42" r="1.6"/><circle cx="150" cy="42" r="1.6"/><circle cx="158" cy="42" r="1.6"/><circle cx="166" cy="42" r="1.6"/><circle cx="174" cy="42" r="1.6"/><circle cx="182" cy="42" r="1.6"/><circle cx="190" cy="42" r="1.6"/><circle cx="198" cy="42" r="1.6"/><circle cx="206" cy="42" r="1.6"/><circle cx="214" cy="42" r="1.6"/><circle cx="222" cy="42" r="1.6"/><circle cx="230" cy="42" r="1.6"/><circle cx="238" cy="42" r="1.6"/><circle cx="246" cy="42" r="1.6"/><circle cx="254" cy="42" r="1.6"/></g>
+  <rect x="112" y="62" width="46" height="30" rx="2" fill="#191a21"/>
+  <text x="135" y="80" fill="#6272a4" font-size="7" text-anchor="middle">MCP25xx</text>
+  <rect x="164" y="68" width="20" height="18" rx="2" fill="#191a21"/>
+  <rect x="226" y="62" width="40" height="36" rx="2" fill="#50a3ff" fill-opacity=".85"/>
+  <circle cx="238" cy="80" r="4" fill="#191a21"/><circle cx="254" cy="80" r="4" fill="#191a21"/>
+  <text x="246" y="108" fill="#f8f8f2" font-size="8" text-anchor="middle">H  L</text>
+  <text x="170" y="138" fill="#f8f8f2" font-size="8" text-anchor="middle">Raspberry Pi (40-pin header, SPI)</text>
+  <text x="180" y="170" fill="#f8f8f2" font-size="14" text-anchor="middle">Raspberry Pi CAN HAT</text>
+  <text x="180" y="188" fill="#6272a4" font-size="11" text-anchor="middle">MCP2515 (classic) · MCP2518FD (CAN FD)</text>
+</svg>

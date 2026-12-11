@@ -74,39 +74,11 @@ SplitView {
                 }
             }
 
-            Label { text: qsTr("Variables"); font.bold: true; leftPadding: 4 }
-            RowLayout {
-                Layout.leftMargin: 4
-                Layout.rightMargin: 4
-                TextField { id: variableName; placeholderText: qsTr("name"); Layout.preferredWidth: 110 }
-                TextField {
-                    id: variableValue
-                    placeholderText: qsTr("value")
-                    Layout.fillWidth: true
-                    onAccepted: root.report(root.simulation.set_variable(variableName.text, text))
-                }
-                Button {
-                    text: qsTr("Set")
-                    onClicked: root.report(root.simulation.set_variable(variableName.text, variableValue.text))
-                }
-            }
-            ListView {
-                id: variableList
-                clip: true
+            VariablesPanel {
+                simulation: root.simulation
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                ScrollBar.vertical: ScrollBar {}
-                model: root.simulation.variables
-                delegate: ItemDelegate {
-                    required property var modelData
-                    width: variableList.width
-                    text: `${modelData.name} = ${modelData.value}`
-                    font.family: "monospace"
-                    onClicked: {
-                        variableName.text = modelData.name
-                        variableValue.text = modelData.value
-                    }
-                }
+                onReport: error => root.report(error)
             }
         }
 

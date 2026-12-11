@@ -136,11 +136,13 @@ class MessageBuffer:
     Signals are accessed as items (buffer['EngineSpeed']) or attributes (buffer.EngineSpeed).
     """
 
-    def __init__(self, definition, frame_id: int, extended: bool, fd: bool):
+    def __init__(self, definition, frame_id: int, extended: bool, fd: bool, bitrate_switch: Optional[bool] = None):
         object.__setattr__(self, '_definition', definition)
         object.__setattr__(self, 'id', frame_id)
         object.__setattr__(self, 'is_extended', extended)
         object.__setattr__(self, 'is_fd', fd)
+        # CAN FD bit rate switch: the database's CANFD_BRS attribute (see message_buffer), else on for FD
+        object.__setattr__(self, 'bitrate_switch', fd if bitrate_switch is None else fd and bitrate_switch)
         object.__setattr__(self, 'name', definition.name)
         object.__setattr__(self, '_values', dict(_initial_values(definition)))
 
@@ -304,6 +306,8 @@ class Node:
         *,
         extended: Optional[bool] = None,
         fd: bool = False,
+        brs: Optional[bool] = None,
+        esi: bool = False,
         remote: bool = False,
         bus: Optional[str] = None,
         **signals: Any,
@@ -315,6 +319,7 @@ class Node:
             self.send(buffer)                          # A MessageBuffer from message()
             self.send('EngineData', EngineSpeed=1000)  # Other signals use their initial value
             self.send(0x123, b'\\x01\\x02')              # Raw data
+            self.send(0x123, bytes(16), fd=True, brs=False)  # CAN FD, data phase at the nominal bit rate
             self.send(0x10, remote=True)               # Remote frame (a header on LIN)
             ```
 
@@ -322,7 +327,9 @@ class Node:
             message: A MessageBuffer, a database message name or a frame identifier.
             data: Raw data bytes when `message` is an identifier.
             extended: Extended identifier; defaults to identifiers above 0x7FF.
-            fd: Send a CAN FD frame (with bitrate switch).
+            fd: Send a CAN FD frame (database messages: as the database defines them).
+            brs: CAN FD bit rate switch; by default on, or for a database message its CANFD_BRS attribute.
+            esi: CAN FD error state indicator (sent as by an error passive node), for fault injection.
             remote: Send a remote frame.
             bus: Name of another connection to send on (e.g. the other side of a gateway); by default the
                 simulation's own connection. Message names are looked up in that connection's database.
@@ -342,7 +349,8 @@ class Node:
                 arbitration_id=message.id,
                 is_extended_id=message.is_extended,
                 is_fd=message.is_fd,
-                bitrate_switch=message.is_fd,
+                bitrate_switch=message.bitrate_switch if brs is None else message.is_fd and brs,
+                error_state_indicator=message.is_fd and esi,
                 data=message.encode(),
             )
         else:
@@ -351,7 +359,8 @@ class Node:
                 arbitration_id=int(message),
                 is_extended_id=int(message) > 0x7FF if extended is None else extended,
                 is_fd=fd,
-                bitrate_switch=fd,
+                bitrate_switch=fd and (True if brs is None else brs),
+                error_state_indicator=fd and esi,
                 is_remote_frame=remote,
                 dlc=8 if remote and not payload else None,
                 data=payload,

@@ -5,16 +5,43 @@ from typing import Dict, List, Optional, Protocol, Tuple
 
 import can
 import cantools
+import numpy as np
 
 from can_explorer.core.databases.database_io import READ_SUFFIXES, load_database
 from can_explorer.core.security.e2e_check import E2eConfig, e2e_config_of
+from can_explorer.core.bus.canxl import XlMessage
+from can_explorer.core.bus.frame_batch import SMALL, XL
 from can_explorer.core.bus.frames import Frame
 from can_explorer.core.security.secoc_check import SecOcCheck, SecOcConfig, SecOcError, SecOcVerifier, secoc_config_of
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)
 
+
+def j1939_pgn(can_id: int) -> int:
+    """The PGN of a 29-bit J1939 identifier, without the destination address of a PDU1 PGN."""
+    pgn = (can_id >> 8) & 0x3FFFF
+    return pgn & 0x3FF00 if (pgn >> 8) & 0xFF < 240 else pgn
+
+
 DATABASE_SUFFIXES = READ_SUFFIXES + ('.ldf',)
+
+
+def signal_value_matches(value: object, expected: object) -> bool:
+    """Whether a decoded signal value (a number, or a value-table entry decoded with its name) equals `expected`: the
+    name of a value-table entry, or a number compared with the raw value of an entry and the value of other signals.
+    E.g. an RV-C TANK_STATUS `instance` matches 'fresh water' and 0."""
+    if value is None or expected is None:
+        return False
+    if isinstance(expected, str):
+        return str(value) == expected
+    if isinstance(expected, bool):
+        expected = int(expected)
+    number = getattr(value, 'value', value)  # cantools NamedSignalValue: its raw value
+    try:
+        return float(number) == float(expected)
+    except (TypeError, ValueError):
+        return False
 
 
 class ProtocolDecoder(Protocol):
@@ -70,6 +97,7 @@ class DbcDecoder:
         self.buses: List[str] = [bus.name for bus in self.database.buses]
         self._bus: Optional[str] = None
         self._index: Dict[Tuple[int, bool], 'cantools.database.Message'] = {}
+        self._pgn_index: Dict[int, 'cantools.database.Message'] = {}  # J1939 messages by PGN, for any source address
         self.set_bus(bus)
 
     @property
@@ -82,6 +110,7 @@ class DbcDecoder:
             raise ValueError(f'Unknown bus {bus!r}; the database defines {", ".join(self.buses) or "no buses"}')
         self._bus = bus
         self._index = {}
+        self._pgn_index = {}
         conflicts = set()
         for message in self.messages():
             key = (message.frame_id, message.is_extended_frame)
@@ -89,6 +118,8 @@ class DbcDecoder:
                 conflicts.add(key)
                 continue
             self._index[key] = message
+            if message.is_extended_frame and getattr(message, 'protocol', None) == 'j1939':
+                self._pgn_index.setdefault(j1939_pgn(message.frame_id), message)
         if conflicts:
             identifiers = ', '.join(f'0x{frame_id:X}' for frame_id, _ in sorted(conflicts))
             logger.warning(
@@ -110,7 +141,12 @@ class DbcDecoder:
         return [message for message in self.database.messages if self._bus is None or message.bus_name == self._bus]
 
     def message_definition(self, msg: can.Message) -> Optional['cantools.database.Message']:
-        return self._index.get((msg.arbitration_id, msg.is_extended_id))
+        """The message with the frame's identifier; for a J1939 message (VFrameFormat J1939PG), the one with its
+        PGN, whatever the priority and the source (and, for PDU1, destination) address."""
+        definition = self._index.get((msg.arbitration_id, msg.is_extended_id))
+        if definition is None and msg.is_extended_id and self._pgn_index:
+            definition = self._pgn_index.get(j1939_pgn(msg.arbitration_id))
+        return definition
 
     def identifiers(self) -> Dict[Tuple[int, bool], 'cantools.database.Message']:
         """The messages of the selected bus by (identifier, extended)."""
@@ -287,6 +323,8 @@ class FrameDecoder:
             from can_explorer.core.analysis.bushealth import decode_error_frame
 
             return decode_error_frame(msg).describe()
+        if isinstance(msg, XlMessage):  # Not for the CAN protocol decoders, nor in a CAN database
+            return msg.describe()
         text = ''
         if self.protocol is not None:
             try:
@@ -324,6 +362,14 @@ class FrameDecoder:
         """
         if self.protocol is None and self.secoc is None:
             errors = batch.error_rows()
+            if batch.has_columns or len(batch) > SMALL:
+                flags = batch.flags
+                if (flags & XL).any():  # CAN XL frames are described by their SDU type
+                    errors = sorted(set(errors) | set(np.flatnonzero(flags & XL).tolist()))
+            elif any(isinstance(msg, XlMessage) for msg in batch.messages):
+                errors = [
+                    row for row, msg in enumerate(batch.messages) if msg.is_error_frame or isinstance(msg, XlMessage)
+                ]
             if not errors:
                 return None
             info = [''] * len(batch)

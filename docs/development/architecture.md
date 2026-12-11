@@ -136,6 +136,8 @@ Core Ultra 5 226V) no frames are lost up to 200 000 frames/s for 20 s, more than
 | `core/networks/j1939_tools.py` | J1939 NAME, DM1/DM2, transport reassembly, network tracking and sending with BAM or RTS/CTS |
 | `core/networks/canopen_tools.py` | EDS/DCF object dictionaries, SDO client, NMT, PDO mappings, network tracking, simulated node |
 | `core/bench/physical_io.py` | Digital lines and analogue inputs: aio_usb (pyusb) and simulated devices, polled on a worker thread |
+| `core/hil/variables.py`, `core/hil/bindings.py` | Declared simulation variables (types, units, ranges, `.vsysvar` import) and bindings between variables, signals and I/O channels; `ScriptRuntime` owns the binding engine |
+| `core/hil/io.py`, `core/hil/io_manager.py`, `core/hil/io_*.py`, `gui/hil_io.py` | HIL I/O devices (simulated, aio_usb, NI-DAQmx, LabJack, Modbus TCP): channel kinds and checks, one worker thread per device, force and safe state; the HIL I/O tool |
 | `core/interfaces/gvret.py` | `GvretBus`, the python-can interface for GVRET devices (SavvyCAN protocol) |
 | `core/interfaces/panda_usb.py` | `PandaBus`, the python-can interface for comma.ai pandas on USB (CAN and CAN FD) |
 | `core/interfaces/lin_adapter.py` | `LinAdapterBus`, the base of the LIN adapter interfaces: master/slave, sllin-convention frames |

@@ -301,6 +301,37 @@ async def test_send_frame(channel):
         svc.stop()
 
 
+async def test_send_fd_frame_with_flags(channel):
+    svc = service(channel, allow_send=True)
+    peer = can.Bus(interface='virtual', channel=channel, fd=True)
+    try:
+        result = svc.send_frame('1A0', ' '.join(['11'] * 9), fd=True, brs=False, esi=True)
+        assert result['sent'] and result['data'] == ' '.join(['11'] * 9 + ['00'] * 3)  # Padded to 12 bytes
+        received = peer.recv(1.0)
+        assert (received.is_fd, received.bitrate_switch, received.error_state_indicator) == (True, False, True)
+        assert 'At most 64' in svc.send_frame('1A0', ' '.join(['11'] * 65), fd=True)['error']
+    finally:
+        peer.shutdown()
+        svc.stop()
+
+
+async def test_send_fd_message_follows_canfd_brs(channel, tmp_path):
+    from tests.unit.core.databases.test_fd_attributes import DBC
+
+    path = tmp_path / 'fd.dbc'
+    path.write_text(DBC.replace('{default}', '1'))
+    svc = service(channel, database=open_signal_database(path), allow_send=True)
+    peer = can.Bus(interface='virtual', channel=channel, fd=True)
+    try:
+        for name, signal, brs in (('FdDefault', 'B', True), ('FdNoBrs', 'C', False), ('FdShort', 'D', True)):
+            assert svc.send_message(name, {signal: 1})['sent']
+            received = peer.recv(1.0)
+            assert (received.is_fd, received.bitrate_switch) == (True, brs), name
+    finally:
+        peer.shutdown()
+        svc.stop()
+
+
 async def test_query_obd(channel):
     """An ECU answering the vehicle speed PID; the service sends the request and returns the decoded value."""
     svc = service(channel, allow_send=True)
@@ -1112,6 +1143,33 @@ async def test_kw1281_tools(channel):
         ecu.stop()
 
 
+async def test_isobus_object_pools(channel, tmp_path):
+    from pathlib import Path
+
+    from can_explorer.core.bus.session import BusSession
+    from tests.unit.core.protocols.test_isobus_decoder import _etp
+
+    data = Path(__file__).resolve().parents[2] / 'data' / 'isobus'
+    ddop = (data / 'sprayer.ddop').read_bytes()
+    frames = _etp(b'\x61' + ddop, 0xCB00, 0x80, 0xF7)  # A TC client's DDOP transfer
+    ecu = BusSession(LiveSource(BusConfig('virtual', channel)))
+    ecu.start()
+    svc = service(channel)
+    try:
+        for frame in frames:
+            ecu.send(frame)
+        await wait_until(lambda: svc.session.trace.total >= len(frames))
+        result = svc.isobus_object_pools(tree=True, save_dir=str(tmp_path))
+        [pool] = result['pools']
+        assert pool['kind'] == 'ddop' and pool['source'] == '0x80' and pool['objects'] == 97
+        assert any('Actual Work State' in row for row in pool['rows'])
+        assert Path(pool['saved']).read_bytes() == ddop
+        assert 'not a folder' in svc.isobus_object_pools(save_dir=str(tmp_path / 'none'))['error']
+    finally:
+        svc.stop()
+        ecu.stop()
+
+
 async def test_bap_summary(channel, tmp_path):
     import json
 
@@ -1145,3 +1203,42 @@ async def test_coding_write_needs_control(channel):
             await diagnostics.coding_write('01', 'kwp:9A', data='00')
     finally:
         diagnostics.stop()
+
+
+def test_canxl_logs_are_summarised(channel, tmp_path):
+    from can_explorer.core.bus.canxl import CanXlFrame
+    from can_explorer.core.logs.canxl_logs import write_candump, write_pcap
+
+    frames = [
+        CanXlFrame(0x123, 0x45, 0x04, 0x1, bytes(100), timestamp=1.0, channel='can0'),
+        CanXlFrame(0x123, 0x45, 0x04, 0x1, bytes(60), timestamp=1.1, channel='can0'),
+        CanXlFrame(0x010, 0x00, 0x0A, 0x2, b'\x01', sec=True, timestamp=1.2, channel='can0'),
+        can.Message(timestamp=1.3, arbitration_id=0x7DF, data=bytes(8), is_extended_id=False, channel='can0'),
+    ]
+    svc = service_unstarted(channel)
+    for name, writer in (('xl.log', write_candump), ('xl.pcap', write_pcap)):
+        writer(tmp_path / name, frames)
+        log = svc.canxl_read_log(str(tmp_path / name), sdt='04', limit=1, data_bytes=4)
+        assert (log['canxl_frames'], log['can_cc_frames'], log['can_fd_frames'], log['sec_frames']) == (3, 1, 0, 1)
+        assert log['streams'][1] == {
+            'vcid': 0x45,
+            'priority': '123',
+            'sdt': '04',
+            'sdt_name': 'IEEE 802.3 (MAC frame)',
+            'count': 2,
+            'lengths': [60, 100],
+        }
+        assert log['matching'] == 2 and log['frames'][0]['data'] == '00 00 00 00 …'
+    with pytest.raises(ValueError, match='candump logs'):
+        svc.canxl_read_log(str(tmp_path / 'trace.blf'))
+
+
+async def test_canxl_capture_and_send_need_a_canxl_interface(channel):
+    svc = service_unstarted(channel, allow_send=True)
+    result = await svc.canxl_capture('no-such-if0', seconds=0.1)
+    assert not result['captured'] and 'no-such-if0' in result['error']
+    assert not svc.canxl_send('no-such-if0', '123', '01')['sent']
+    assert 'hex' in svc.canxl_send('no-such-if0', 'XYZ', '01')['error']
+    assert 'Priority 000-7FF' in svc.canxl_send('no-such-if0', '800', '01')['error']
+    with pytest.raises(SendNotAllowed):
+        service_unstarted(channel).canxl_send('no-such-if0', '123', '01')

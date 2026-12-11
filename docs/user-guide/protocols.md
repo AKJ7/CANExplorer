@@ -17,6 +17,8 @@ frame in arrival order, so multi-frame transfers are reassembled.
 | J1939 | Priority, PGN with names of common PGNs, source and destination address, requests, acknowledgments (ACK, NACK, access denied, cannot respond), address claims and commanded addresses with the NAME, DM1/DM2 lamps and trouble codes, identification text (software, component, vehicle), the transport protocol (BAM and RTS/CTS, including packets a receiver asks for again) and the extended transport protocol (ETP, messages over 1785 bytes) with reassembly, and the reasons of connection aborts; see also the [J1939 view](j1939.md) |
 | J1939-22 | SAE J1939-22 (J1939-FD): J1939 on CAN FD. Single-PG frames decode like J1939 on the longer FD payload; multiplexed-PG (Multi-PG) frames are split into their parameter groups, and FD transport (FD.TP) messages, BAM and RTS/CTS, are reassembled. [Assurance data trailers](#j1939-22-assurance-data) are split off and, where configured, checked |
 | NMEA 2000 | The marine protocol, built on J1939: PGN with names of common marine PGNs, source address, Fast Packet reassembly, and fields of the common PGNs (engine, position, COG/SOG, heading, wind, depth, speed, battery) in marine units |
+| RV-C | The recreational-vehicle protocol (RVIA's RV-C), built on J1939 at 250 kbit/s: the DGN with its name and its fields in their units (instance, tanks, lights and dimmers, thermostats, generator, inverter and charger status, batteries …), e.g. `DGN 1FFFD DC_SOURCE_STATUS_1 SA=0x42: instance 1 (main house battery bank), dc voltage 13.2 V`. Long messages are reassembled; see [RV-C](#rv-c) |
+| ISOBUS | Agricultural machines (ISO 11783), built on J1939: Virtual Terminal and Task Controller messages, working sets, speeds, guidance, language, time and date, with object pool and DDOP collection for the [ISOBUS view](isobus.md); see [ISOBUS](#isobus) |
 | CANopen | NMT, SYNC, EMCY, TIME, PDOs, SDO requests and responses, heartbeat and node guarding; with an object dictionary loaded in the [CANopen view](canopen.md), SDO object names and PDO values |
 | LIN | Headers and responses, diagnostic frames, see [LIN](lin.md) |
 | J1587 | SAE J1587 messages (MID and PIDs) of the older heavy-truck bus, with common parameters scaled. J1587 runs over J1708, a 9600-baud serial bus (**not** CAN); decode a live capture through the [J1708 interface](../reference/interfaces.md#sae-j1708), a serial log, or a gateway. Each frame's data is one J1587 message |
@@ -129,6 +131,64 @@ shown in New Eagle's public *J1939-91C in Practice* presentation (Raptor Innovat
 whose trailer split the tests reproduce; Profile 22 itself (including its offset) follows the AUTOSAR E2E protocol
 specification and is tested against its examples.
 
+## RV-C
+
+RV-C carries the state of a motorhome's systems — tanks, lights, climate, generator, inverter, chargers, slides — as
+DGNs (data group numbers) on a J1939 network. The **RV-C** protocol names every DGN it knows and decodes its fields:
+
+```text
+DGN 1FFB7 TANK_STATUS SA=0x48: instance 0 (fresh water), relative level 80, resolution 100, absolute level 120 (raw, liter), tank size 150 (raw, liter)
+DGN 1FEDA DC_DIMMER_STATUS_3 SA=0x60: instance 2, group 0b11111111, operating status (brightness) 50 %, lock status load is unlocked, …
+DGN 1FFE2 THERMOSTAT_STATUS_1 SA=0x9F: instance 1, operating mode cool, fan mode auto, fan speed 100 %, setpoint temp heat 19.5 °C, setpoint temp cool 23.5 °C
+```
+
+The DGN table comes from `rvc-spec.yml` of the open-source [rvc-monitor-py](https://github.com/linuxkidd/rvc-monitor-py)
+project (Apache-2.0), a transcription of the DGNs of the free RV-C specification; 204 DGNs. Values are scaled with
+RV-C's standard data types as that project applies them: percentages at 0.5 % per count, temperatures as a byte
+minus 40 or 0.03125 °C per count minus 273, voltages at 0.05 V and currents at 0.05 A minus 1600 A (two bytes) or
+0.001 A minus 2 000 000 A (four bytes), frequencies at 1/128 Hz. A field whose unit has no scaling there (litres,
+watts, pascals, …) shows its raw count, marked *raw*. A field with all bits set shows *n/a*.
+
+**Signals and plots**: `examples/rvc/rvc.dbc` is the same table as a J1939 DBC. Load it as the signal database to
+plot and chart RV-C values; as a J1939 database its messages match any source address and priority.
+
+**Simulation**: `examples/rvc/rv_simulation.py` simulates a small RV with that DBC — fresh, grey and black water
+tanks, three dimmable lights, a thermostat and the house battery — steered by the shared variables `lights`,
+`setpoint` and `pump` (see [Simulation and scripting](simulation.md)). Its panel, `examples/rvc/rv_panel.qml`, sets
+them with a switch and sliders and shows the tank levels, each light's brightness, the cabin temperature and the
+battery, decoded from the bus by instance.
+
+The [J1939 view](j1939.md) also opens for RV-C connections, with the nodes and their trouble codes.
+
+## ISOBUS
+
+ISOBUS (ISO 11783) connects tractors, implements, terminals and task controllers. The **ISOBUS** protocol decodes:
+
+- **Virtual Terminal** (VT) messages, both ways: VT status (active working set, masks, busy flags), working set
+  maintenance, soft key and button activations, changed numeric and string values, the commands to the VT with the
+  object they act on, get memory, versions, and the object pool transfer;
+- **Task Controller** process data: the command, element number and DDI with its name from the ISOBUS Data
+  Dictionary, values in their unit (`Value: element 1, DDI 67 Actual Working Width = 12000 mm`), TC status, device
+  descriptor commands and the DDOP transfer;
+- working set master and members, address claims with the agricultural device class (sprayer, planter/seeder …),
+  wheel-based, ground-based and machine selected speed and distance, the guidance curvature, the language command,
+  time and date, maintain power and heartbeat;
+- everything J1939 decodes (requests, acknowledgments, transport protocols, DM1).
+
+```text
+PGN 0x0E600 VT to ECU SA=0x26 DA=0xFF P5: VT Status: active working set master 0x80, data mask 1000, soft key mask 4000, busy 0x00, executing 0xFF
+PGN 0x0E700 ECU to VT SA=0x80 DA=0x26 P5: Change Numeric Value: object 21000 = 42
+PGN 0x0CB00 Process Data SA=0x80 DA=0xF7 P5: Value: element 1, DDI 141 Actual Work State = 1
+PGN 0x0FE48 Wheel-Based Speed and Distance SA=0xF0 DA=0xFF P3: 2.750 m/s, 1523.400 m, forward, key switch not off
+```
+
+Object pools sent to a VT and DDOPs sent to a TC are collected; the [ISOBUS view](isobus.md) shows them as trees.
+
+ISO 11783 is not public. All layouts follow the open-source [AgIsoStack++](https://github.com/Open-Agriculture/AgIsoStack-plus-plus)
+(MIT), which implements the standard; the DDI names, units and resolutions come from the data dictionary it
+generates from the public [ISOBUS Data Dictionary](https://www.isobus.net/isobus/). What AgIsoStack++ does not cover
+is named, not expanded (see the limits below).
+
 ## VW BAP
 
 BAP carries the functions of Volkswagen-group units — tyre pressures, climate settings, navigation and phone texts
@@ -213,6 +273,14 @@ with can.LogReader('diagnostics.asc') as log:
   public and what is configuration. FD.TP transfers announcing assurance data are only labelled (type and size):
   where its bytes travel is not public. Nothing has been checked against a J1939-22 ECU yet.
 - NMEA 2000: names for common PGNs, fields for the most common ones; the full PGN catalogue is not built in.
+- RV-C: the 204 DGNs of the table; a DGN missing from it shows as hex, or as J1939 where J1939 knows it.
+  Manufacturer-proprietary DGNs and the meaning of manufacturer codes are not decoded. Units without a published
+  scaling stay raw. The table has not been compared with the current RV-C specification (the RVIA site does not
+  serve it to scripts), only with the transcription it comes from.
+- ISOBUS: VT commands show the object they address, not all their parameters. File server, sequence control and
+  proprietary messages are named only. NAME function codes from 128 on depend on industry group and device class
+  and are shown as numbers. Process data values are scaled with the DDI's resolution; DDIs whose values are
+  enumerations (such as work states) show the number.
 - CANopen: the predefined connection set (default COB-IDs).
 - J1587: a subset of MIDs and PIDs is named and the well-known parameters are scaled; others are shown as raw
   bytes. A live J1708 bus is captured through the [J1708 interface](../reference/interfaces.md#sae-j1708); the

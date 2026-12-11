@@ -27,6 +27,7 @@ from can_explorer.core.security import (
     security_profiles,
     test_pki,
 )
+from can_explorer.core.app import plugins
 from can_explorer.core.diagnostics import oem_tokens
 from can_explorer.core.security import key_server_io
 from can_explorer.core.security.audit import AuditLog
@@ -201,6 +202,8 @@ class SecurityController(QObject):
         self.addons: List[security_addon.LoadedAddon] = []
         self.refused_addons: List[security_addon.Refused] = []
         self._load_addons()
+        # Plugins may carry security add-ons (PluginContext.add_security_addon): reload when they come or go
+        plugins.SECURITY_ADDONS.on_change(self._plugin_addons_changed)
         for path in self._saved_profile_files():
             self._load_profile_file(path)
         self._refresh_key_servers()
@@ -882,7 +885,12 @@ class SecurityController(QObject):
         self.addons, self.refused_addons = security_addon.load_addons(
             entry_points, signers=signers, require_signature=self._require_signed
         )
+        self.addons += security_addon.plugin_addons(require_signature=self._require_signed)
         security_addon.install(self.addons, self.profiles, self._oem_tokens, self.freshness_registry)
+
+    def _plugin_addons_changed(self) -> None:
+        self._load_addons()
+        self._keys_changed()
 
     @pyqtProperty('QVariantList', notify=changed)
     def security_addons(self) -> List[Dict[str, Any]]:

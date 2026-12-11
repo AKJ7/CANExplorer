@@ -1,6 +1,7 @@
 """Workspace files (.cxw): connections with their databases, filters, plots (charts, math channels, limit lines),
-state tracker rows, transmit panel generator rows, recording blocks, gateway rules, pinned dashboard tiles, simulation and test scripts, and the security setup the project needs (key servers, PKCS#11
-keys, trusted certificates and add-ons by name, never a secret: core/security/security_setup.py).
+state tracker rows, transmit panel generator rows, recording blocks, gateway rules, pinned dashboard tiles, simulation and
+test scripts, declared variables and bindings, the HIL I/O devices, and the security setup the project needs (key
+servers, PKCS#11 keys, trusted certificates and add-ons by name, never a secret: core/security/security_setup.py).
 
 Paths are stored relative to the workspace file, so a workspace can be moved or shared together with its files.
 """
@@ -66,7 +67,7 @@ def describe_connection(connection: 'CanConnection', base: Path) -> Optional[Dic
     entry['signals'] = [
         {'key': key, 'unit': series.unit}
         for key, series in tracker.series.items()
-        if key not in tracker.fields and not key.startswith(MATH_PREFIX)
+        if key not in tracker.fields and not key.startswith(MATH_PREFIX) and not key.startswith('var:')
     ]
     entry['fields'] = [
         {**field.to_dict(), 'unit': tracker.series[key].unit, **_multiplexer(tracker, key)}
@@ -90,6 +91,7 @@ def describe_connection(connection: 'CanConnection', base: Path) -> Optional[Dic
         'scripts': [_relative(str(script.path), base) for script in simulation.runtime.scripts],
         'panels': [_relative(path, base) for path in simulation._panels],
         'running': bool(simulation.running),
+        **simulation.variables_to_dict(),  # Declared variables, bindings, plotted variables
     }
     entry['tests'] = [_relative(str(script.path), base) for script in connection.tests.runner.scripts]
     restbus = connection.restbus.to_dict()
@@ -113,6 +115,9 @@ def save_workspace(manager: 'ConnectionManager', path: Path, current: int = -1) 
     gateway = getattr(manager, '_gateway', None)
     if gateway is not None and gateway.to_dict():
         data['gateway'] = gateway.to_dict()
+    hil_io = getattr(manager, '_hil_io', None)
+    if hil_io is not None and hil_io.manager.devices:
+        data['io'] = hil_io.manager.to_list()
     security = getattr(manager, '_security', None)
     if security is not None:
         setup = security_setup.describe(security.store, security.addons)
@@ -149,6 +154,9 @@ def open_workspace(manager: 'ConnectionManager', path: Path) -> List[str]:
             f'Security: {problem}'
             for problem in security_setup.check(data['security'], security.store, security.addons)
         ]
+    hil_io = getattr(manager, '_hil_io', None)
+    if hil_io is not None:  # Before the connections: their bindings and simulations use the devices
+        problems += [f'I/O: {problem}' for problem in hil_io.apply(data.get('io') or [])]
 
     for entry in data.get('connections', []):
         name = entry.get('name', '?')
@@ -249,6 +257,7 @@ def _restore(connection: 'CanConnection', entry: Dict[str, Any], base: Path) -> 
         problems += [f'{name}: {problem}' for problem in connection.bench.apply(entry.get('bench') or {})]
 
         simulation = entry.get('simulation', {})
+        problems += [f'{name}: {problem}' for problem in connection.simulation.apply_variables(simulation)]
         for relative in simulation.get('scripts', []):
             path = existing(relative, 'simulation script')
             if path is not None:

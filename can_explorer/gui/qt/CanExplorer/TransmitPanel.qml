@@ -18,7 +18,8 @@ Card {
     function send() {
         errorLabel.text = root.connection.send(
             idField.text, dataField.text, extendedBox.checked, fdBox.checked,
-            periodicBox.checked ? periodBox.value : 0, hardwareBox.checked, headerBox.checked)
+            periodicBox.checked ? periodBox.value : 0, hardwareBox.checked, headerBox.checked,
+            brsBox.checked, esiBox.checked)
     }
 
     function report(error) {
@@ -72,6 +73,23 @@ Card {
             id: fdBox
             text: qsTr("FD")
             visible: root.connection.fd
+        }
+        CheckBox {
+            id: brsBox
+            text: "BRS"
+            checked: true
+            visible: root.connection.fd
+            enabled: fdBox.checked
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("Bit rate switch: send the data phase at the data bit rate. Untick to send it at the nominal bit rate")
+        }
+        CheckBox {
+            id: esiBox
+            text: "ESI"
+            visible: root.connection.fd
+            enabled: fdBox.checked
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("Error state indicator: mark the frame as sent by an error passive node, e.g. for fault injection. Not every interface can set ESI on the frames it sends")
         }
 
         Label { text: qsTr("Data") }

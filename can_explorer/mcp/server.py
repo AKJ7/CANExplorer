@@ -12,11 +12,15 @@ interface: renaming one breaks clients and scripts that call it.
 """
 
 import json
+import logging
+import re
 from typing import Any, Dict, List, Optional
 
 from mcp.server import MCPServer
 
 from can_explorer.mcp.service import CanService
+
+logger = logging.getLogger(__name__)
 
 INSTRUCTIONS = """Inspect, reverse-engineer and (when allowed) diagnose or drive a CAN bus.
 
@@ -32,7 +36,9 @@ what is in a frame; extract_field to decode and test a candidate bit range over 
 related_signals, correlate, and capture_reaction (single action) or mark + reaction_at_markers (a repeated action)
 to pin down meaning; promote_to_dbc to write found or hand-specified fields to a DBC. load_database loads a
 DBC/ARXML/KCD/SYM/DBF. FlexRay is read from files: flexray_load_cluster (FIBEX/ARXML), then flexray_read_log,
-flexray_analyze_log and flexray_decode on pcap, BLF or ASC logs. The resources can://status, can://identifiers, can://frames and can://database mirror this
+flexray_analyze_log and flexray_decode on pcap, BLF or ASC logs. CAN XL frames are read with canxl_read_log
+(candump logs, pcap) or canxl_capture (a SocketCAN interface set up for CAN XL), beside the connected bus.
+The resources can://status, can://identifiers, can://frames and can://database mirror this
 as readable data; the prompts guide the common workflows. Identifiers are hex strings such as "1A0".
 
 Diagnostics (OBD-II obd_*, UDS uds_* and J1939 j1939_request) and transmitting (send_frame, send_message,
@@ -55,6 +61,47 @@ KWP_SESSION_89 = (
 )
 KWP_SESSION_NONE = '`session` is a StartDiagnosticSession to send first (hex; none by default).'
 SEND_TIER = ' Send tier (--allow-send): transmits on the bus.'
+
+
+# Quoted in the decode_protocol description because they contain spaces or punctuation
+def _quoted(name: str) -> str:
+    return name if re.fullmatch(r'[A-Za-z0-9-]+', name) else f'"{name}"'
+
+
+def decode_protocol_description() -> str:
+    """The decode_protocol description, with the protocol list read from the decoder registry (built-ins and the
+    loaded plugins' decoders)."""
+    from can_explorer.core.protocols import DECODERS, RAW
+
+    names = ', '.join(_quoted(name) for name in DECODERS.names() if name != RAW)
+    return (
+        f'Interpret a payload with a protocol decoder ({names}), without a database. The "(extended)" variants are '
+        'for extended or mixed addressing: the first data byte is an address byte. "VW KW1281" reads the block '
+        'frames of a kline_raw KW1281 connection (identifier 0x12810000 | address); "VW BAP" decodes any frame as '
+        'BAP (single frames fully; a long message needs its continuations — use bap_summary on a trace). '
+        'A single XCP or CCP frame is only labelled when it is a CONNECT (the decoder learns the identifier pair '
+        'from a session start), and VW TP 2.0 data only after the channel setup response that assigns its '
+        'identifiers. Protocols added by plugins are listed after the built-in ones. Sends nothing.'
+    )
+
+
+def add_plugin_tools(mcp: MCPServer) -> List[str]:
+    """The MCP tools of the loaded plugins whose *Expose to MCP* setting is on (core/app/plugins.py), after the
+    built-in tools; returns their names. A tool the server cannot take is logged and left out."""
+    from can_explorer.core.app import plugins
+
+    added = []
+    for tool in plugins.manager().mcp_tools():
+        try:
+            mcp.tool(name=tool.name, title=tool.title, description=f'{tool.description} (plugin {tool.plugin})')(
+                tool.function
+            )
+        except Exception as e:  # noqa: BLE001 - one bad plugin tool must not stop the server
+            logger.error(f'MCP tool {tool.name} of plugin {tool.plugin} left out: {e}')
+            plugins.manager().records[tool.plugin].record_error(f'MCP tool {tool.name}: {e}')
+            continue
+        added.append(tool.name)
+    return added
 
 
 def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of tool registrations
@@ -117,22 +164,27 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
     async def decode_frame(identifier: str, data: str, extended: bool = False) -> Dict[str, Any]:
         return service.decode_frame(identifier, data, extended)
 
-    # The protocol list is written out by hand: keep it in step with core/protocols/__init__.py PROTOCOL_DECODERS
     @mcp.tool(
         name='decode_protocol',
         title='Decode with a protocol',
-        description='Interpret a payload with a protocol decoder (J1939, J1939-22, "NMEA 2000", CANopen, ISO-TP, '
-        'UDS, KWP2000, "ISO-TP (extended)", "UDS (extended)", "KWP2000 (extended)" (extended or mixed addressing: '
-        'the first data byte is an address byte), "K-Line", "VW TP 2.0", "VW KW1281", "VW BAP", LIN, J1587, NM, '
-        'SecOC, XCP, CCP), without a database. "VW KW1281" reads the block frames of a kline_raw KW1281 connection '
-        '(identifier 0x12810000 | address); "VW BAP" decodes any frame as BAP (single frames fully; a long message '
-        'needs its continuations — use bap_summary on a trace). '
-        'A single XCP or CCP frame is only labelled when it is a CONNECT (the decoder learns the identifier pair '
-        'from a session start), and VW TP 2.0 data only after the channel setup response that assigns its '
-        'identifiers. Sends nothing.',
+        description=decode_protocol_description(),
     )
     async def decode_protocol(protocol: str, identifier: str, data: str, extended: bool = False) -> Dict[str, Any]:
         return service.decode_protocol(protocol, identifier, data, extended)
+
+    @mcp.tool(
+        name='isobus_object_pools',
+        title='ISOBUS object pools and DDOPs',
+        description='Find the ISOBUS Virtual Terminal object pools (object pool transfers to a VT) and Task '
+        'Controller device descriptor object pools (DDOPs) transferred in the newest `frames` frames, reassembled '
+        'from TP/ETP, and report each one: sender, size, object counts by type. `tree`: also list the objects as '
+        'indented rows (VT objects with their attributes and children; DDOP device elements with their process '
+        'data and properties). `save_dir`: write each pool to that folder (.iop / .ddop). Layouts follow '
+        'AgIsoStack++ (ISO 11783 itself is not public); an object type it does not parse stops the walk, labelled. '
+        'Sends nothing.',
+    )
+    async def isobus_object_pools(frames: int = 500_000, tree: bool = False, save_dir: str = '') -> Dict[str, Any]:
+        return service.isobus_object_pools(frames, tree, save_dir)
 
     @mcp.tool(
         name='bap_summary',
@@ -314,6 +366,39 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
         path: str, slot: Optional[int] = None, channel: Optional[str] = None, limit: int = 50, decode: bool = True
     ) -> Dict[str, Any]:
         return service.flexray_read_log(path, slot, channel, limit, decode)
+
+    @mcp.tool(
+        name='canxl_read_log',
+        title='Read CAN XL frames from a log',
+        description='The CAN XL frames of a candump log (.log, as `candump -l` writes CAN XL) or a pcap/pcapng '
+        'capture with the SocketCAN link type (e.g. tcpdump or Wireshark on a CAN XL interface): counts of CAN XL, '
+        'CAN FD and CAN CC frames, the streams by VCID, priority and SDU type, and the first `limit` CAN XL frames '
+        '(optionally of one `vcid` or `sdt`, hex), their payloads cut to `data_bytes`. SDU types are named, payloads '
+        'not decoded; frames with the SEC bit (CANsec or segmentation) are labelled only. Sends nothing.',
+    )
+    async def canxl_read_log(
+        path: str, vcid: Optional[int] = None, sdt: Optional[str] = None, limit: int = 50, data_bytes: int = 64
+    ) -> Dict[str, Any]:
+        return service.canxl_read_log(path, vcid, sdt, limit, data_bytes)
+
+    @mcp.tool(
+        name='canxl_capture',
+        title='Capture CAN XL frames',
+        description='Listen for `seconds` (at most 60) on a Linux SocketCAN interface set up for CAN XL (MTU 2060, '
+        'e.g. "can0" after `ip link set can0 type can ... xl on`, or a vcan with mtu 2060), independently of the '
+        'connected bus, and summarise the frames as canxl_read_log does; `save` writes them to a .log or .pcap. '
+        'Receives every VCID. Sends nothing.',
+    )
+    async def canxl_capture(
+        channel: str,
+        seconds: float = 2.0,
+        vcid: Optional[int] = None,
+        sdt: Optional[str] = None,
+        limit: int = 50,
+        data_bytes: int = 64,
+        save: str = '',
+    ) -> Dict[str, Any]:
+        return await service.canxl_capture(channel, seconds, vcid, sdt, limit, data_bytes, save)
 
     @mcp.tool(
         name='flexray_analyze_log',
@@ -539,6 +624,19 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
     )
     async def security_addons_tool() -> Dict[str, Any]:
         return service.security_addons()
+
+    @mcp.tool(
+        name='list_plugins',
+        title='Installed plugins',
+        description='List the CANExplorer plugins (entry point can_explorer.plugins, or local folders): name, '
+        'version, origin, signature, state (loaded, disabled, refused, broken) with the reason, what each adds '
+        '(protocol decoders, MCP tools, formats, listeners, views) and recorded errors. Plugins are enabled in the '
+        'application\'s Plugins dialog; a plugin\'s MCP tools appear only when its "Expose to MCP" is on. Read-only.',
+    )
+    async def list_plugins() -> Dict[str, Any]:
+        from can_explorer.core.app import plugins
+
+        return {'api_version': plugins.API_VERSION, 'plugins': plugins.manager().as_list()}
 
     @mcp.tool(
         name='verify_image',
@@ -873,8 +971,9 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
         title='SecOC key recovery',
         description='Try to recover the SecOC MAC key using common/weak keys and known-plaintext analysis. Tests '
         'all-zero, all-one and other common keys, Data-ID-derived keys, and ECU-serial-derived keys against observed '
-        'truncated MACs. payloads: hex; mac_start/mac_end, freshness_start/freshness_end: byte indices (end exclusive). '
-        'Read-only.',
+        'truncated MACs, under both CMAC-AES-128 (the AUTOSAR default) and HMAC-SHA-256; the result names the '
+        'algorithm that matched. payloads: hex; mac_start/mac_end, freshness_start/freshness_end: byte indices '
+        '(end exclusive). Read-only.',
     )
     async def try_secoc_key_recovery_tool(
         payloads: List[str],
@@ -1604,10 +1703,35 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
         @mcp.tool(
             name='send_frame',
             title='Send a frame',
-            description='Send a single CAN frame with the given identifier and payload (hex).' + SEND_TIER,
+            description='Send a single CAN frame with the given identifier and payload (hex). With fd, a CAN FD frame '
+            '(payload zero-padded to a valid length, e.g. 13 bytes to 16); brs is its bit rate switch (data phase at '
+            'the data bit rate, default on), esi its error state indicator (as sent by an error passive node).'
+            + SEND_TIER,
         )
-        async def send_frame(identifier: str, data: str, extended: bool = False, fd: bool = False) -> Dict[str, Any]:
-            return service.send_frame(identifier, data, extended, fd)
+        async def send_frame(
+            identifier: str, data: str, extended: bool = False, fd: bool = False, brs: bool = True, esi: bool = False
+        ) -> Dict[str, Any]:
+            return service.send_frame(identifier, data, extended, fd, brs, esi)
+
+        @mcp.tool(
+            name='canxl_send',
+            title='Send a CAN XL frame',
+            description='Send one CAN XL frame on a Linux SocketCAN interface set up for CAN XL (MTU 2060): '
+            '`priority` (hex, 000-7FF), payload `data` (hex, 1-2048 bytes), SDU type `sdt` (hex, default 01), '
+            '`vcid` (0-255), `acceptance_field` (hex, 32 bits), and the `sec`/`rrs` flags. The payload is sent as '
+            'given: no CANsec protection is added.' + SEND_TIER,
+        )
+        async def canxl_send(
+            channel: str,
+            priority: str,
+            data: str,
+            sdt: str = '01',
+            vcid: int = 0,
+            acceptance_field: str = '0',
+            sec: bool = False,
+            rrs: bool = False,
+        ) -> Dict[str, Any]:
+            return service.canxl_send(channel, priority, data, sdt, vcid, acceptance_field, sec, rrs)
 
         @mcp.tool(
             name='j1939_send',
@@ -1858,6 +1982,9 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
         )
 
     from can_explorer.mcp.bench_tools import register_bench_tools
+    from can_explorer.mcp.hil_tools import register_hil_tools
 
     register_bench_tools(mcp, service)
+    register_hil_tools(mcp, service)
+    add_plugin_tools(mcp)
     return mcp

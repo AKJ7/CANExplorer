@@ -381,13 +381,6 @@ ScrollView {
         width: Math.min(400, Overlay.overlay.width - 48)
         standardButtons: Dialog.Ok | Dialog.Cancel
         property string error: ""
-        readonly property var signalKeys: {
-            const keys = root.connection.database_signals.map(info => info.key)
-            for (const key of root.connection.tracked_signals)
-                if (keys.indexOf(key) < 0)
-                    keys.push(key)
-            return keys
-        }
         onAboutToShow: error = ""
         onAccepted: {
             const style = ["gauge", "number", "sparkline"][styleBox.currentIndex]
@@ -416,7 +409,8 @@ ScrollView {
                 ComboBox {
                     id: signalBox
                     editable: true
-                    model: pinDialog.signalKeys
+                    model: root.connection.signal_keys  // A Python model: see signal_keys
+                    textRole: "key"
                     Layout.maximumWidth: Infinity
                 }
                 TextField {

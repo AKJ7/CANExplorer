@@ -4,8 +4,8 @@ ELM327 command set, such as the OBDLink MX+, LX, SX and EX (STN chips) and ELM32
 The channel is the serial port: a USB port (`COM4`, `/dev/ttyUSB0`), the serial port of a paired Bluetooth
 adapter (`COM7`, `/dev/rfcomm0`, `/dev/cu.OBDLinkMXP-STN-SPP`), or a WiFi adapter with pyserial's URL syntax
 (`socket://192.168.0.10:35000`). A classic Bluetooth adapter can also be opened directly by its address with
-`bt://AA:BB:CC:DD:EE:FF` (Linux, over RFCOMM; see elm327_bluetooth.py). Bluetooth Low Energy adapters (OBDLink CX)
-use a different protocol and are not supported.
+`bt://AA:BB:CC:DD:EE:FF` (Linux, over RFCOMM; see elm327_bluetooth.py), and a Bluetooth Low Energy dongle by its
+address or name with `ble://…` (Windows, macOS and Linux, through bleak; see elm327_ble.py).
 
 These adapters are made for diagnostics, not as CAN interfaces, so the bus is limited:
 - The adapter monitors the bus (`AT MA`) and prints every frame as text; the serial link carries a few hundred
@@ -181,10 +181,12 @@ class Elm327Bus(can.BusABC):
         self._tx_extended: Optional[bool] = None
         self._header: List[str] = []
         self._closed = False
-        from can_explorer.core.interfaces import elm327_bluetooth
+        from can_explorer.core.interfaces import elm327_ble, elm327_bluetooth
 
         try:
-            if elm327_bluetooth.is_bluetooth_channel(self.port):
+            if elm327_ble.is_ble_channel(self.port):
+                self._serial = elm327_ble.BleSerial(self.port, timeout=0.02)
+            elif elm327_bluetooth.is_bluetooth_channel(self.port):
                 self._serial = elm327_bluetooth.RfcommSerial(self.port, timeout=0.02)
             else:
                 self._serial = serial.serial_for_url(
@@ -417,13 +419,15 @@ class Elm327Bus(can.BusABC):
 
     @staticmethod
     def _detect_available_configs() -> List[Dict[str, Any]]:
-        """USB serial ports and the serial ports of paired Bluetooth devices; which of them has an ELM327 adapter
-        is only known once one is opened."""
+        """USB serial ports and the serial ports of paired Bluetooth devices (which of them has an ELM327 adapter is
+        only known once one is opened), and the Bluetooth LE OBD dongles in range when bleak is installed."""
+        from can_explorer.core.interfaces.elm327_ble import scan_dongles
+
+        configs = [{'interface': 'elm327', 'channel': config['channel']} for config in scan_dongles()]
         try:
             from serial.tools import list_ports
         except ImportError:
-            return []
-        configs = []
+            return configs
         for port in sorted(list_ports.comports(), key=lambda port: port.device):
             description = f'{port.device} {port.description} {port.hwid}'.lower()
             if port.vid is not None or any(key in description for key in ('bluetooth', 'bthenum', 'rfcomm', 'obd')):

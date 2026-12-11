@@ -1,0 +1,1568 @@
+VERSION ""
+
+NS_ :
+
+BS_:
+
+BU_: RVC
+
+BO_ 2566834816 DM_1: 8 RVC
+ SG_ operating_status : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ yellow_lamp_status : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ red_lamp_status : 6|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ dsa : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ spn_msb : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ spn_isb : 24|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ fmi : 32|5@1+ (1,0) [0|31] "" Vector__XXX
+ SG_ spn_lsb : 37|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ occurrence_count : 40|7@1+ (1,0) [0|127] "" Vector__XXX
+ SG_ dsa_extension : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ bank_select : 56|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 2567962496 DC_SOURCE_STATUS_SPYDER: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ device_priority : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ dc_voltage : 16|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ dc_current : 32|32@1+ (0.001,-2e+06) [-2e+06|2.29497e+06] "A" Vector__XXX
+
+BO_ 2575302528 GENERAL_RESET: 8 RVC
+ SG_ reboot : 0|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ clear_faults : 2|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ reset_to_default_settings : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ reset_statistics : 6|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583598720 CIRCULATION_PUMP_COMMAND: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ output_mode : 8|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 2583598976 CIRCULATION_PUMP_STATUS: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ output_status : 8|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ pump_overcurrent_status : 16|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ pump_undercurrent_status : 18|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ pump_temperature_status : 20|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583606400 GENERIC_ACFAULT_CONFIGURATION_COMMAND_2: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ high_frequency_limit : 8|8@1+ (1,0) [0|255] "Hz" Vector__XXX
+ SG_ low_frequency_limit : 16|8@1+ (1,0) [0|255] "Hz" Vector__XXX
+
+BO_ 2583606656 GENERIC_ACFAULT_CONFIGURATION_COMMAND_1: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ extreme_low_voltage_level : 8|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ low_voltage_level : 16|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ high_voltage_level : 24|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ extreme_high_voltage_level : 32|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ qualification_time : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ bypass_mode : 48|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583606912 GENERIC_ACFAULT_CONFIGURATION_STATUS_2: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ high_frequency_limit : 8|8@1+ (1,0) [0|255] "Hz" Vector__XXX
+ SG_ low_frequency_limit : 16|8@1+ (1,0) [0|255] "Hz" Vector__XXX
+
+BO_ 2583607168 GENERIC_ACFAULT_CONFIGURATION_STATUS_1: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ extreme_low_voltage_level : 8|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ low_voltage_level : 16|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ high_voltage_level : 24|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ extreme_high_voltage_level : 32|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ qualification_time : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ bypass_mode : 48|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583607424 GENERIC_AC_STATUS_4: 8 RVC
+ SG_ instance : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ line : 4|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ voltage_fault : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ fault_surge_protection : 16|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_high_frequency : 18|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_how_frequency : 20|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ bypass_mode_active : 22|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ qualification_Status : 24|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 2583607680 GENERIC_AC_STATUS_3: 8 RVC
+ SG_ instance : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ line : 4|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ waveform : 8|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ phase_status : 10|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ real_power : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ reactive_power : 32|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ harmonic_distortion : 48|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ complementary_leg : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583607936 GENERIC_AC_STATUS_2: 8 RVC
+ SG_ instance : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ line : 4|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ peak_voltage : 8|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ peak_current : 24|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+ SG_ ground_current : 40|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+ SG_ capacity : 56|8@1+ (1,0) [0|255] "A" Vector__XXX
+
+BO_ 2583608192 GENERIC_AC_STATUS_1: 8 RVC
+ SG_ instance : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ line : 4|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ rms_voltage : 8|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ rms_current : 24|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+ SG_ frequency : 40|16@1+ (0.0078125,0) [0|511.992] "Hz" Vector__XXX
+ SG_ fault_open_ground : 56|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_open_neutral : 58|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_reverse_polarity : 60|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_ground_current : 62|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583608704 INVERTER_TEMPERATURE_STATUS: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ fet_temperature : 8|16@1+ (0.03125,-273) [-273|1774.97] "°C" Vector__XXX
+ SG_ transformer_temperature : 24|16@1+ (0.03125,-273) [-273|1774.97] "°C" Vector__XXX
+
+BO_ 2583608960 CHARGER_CONFIGURATION_COMMAND_4: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ bulk_time : 8|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ absorption_time : 24|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ float_time : 40|16@1+ (1,0) [0|65535] "" Vector__XXX
+
+BO_ 2583609216 CHARGER_CONFIGURATION_STATUS_4: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ bulk_time : 8|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ absorption_time : 24|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ float_time : 40|16@1+ (1,0) [0|65535] "" Vector__XXX
+
+BO_ 2583611008 GENERATOR_DC_STATUS_1: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ charge_voltage : 8|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ charge_current : 24|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+ SG_ charge_current_percent_of_maximum : 40|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ operating_state : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583611264 DC_SOURCE_STATUS_6: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ device_priority : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ high_voltage_limit_status : 16|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ high_voltage_disconnect_status : 18|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ low_voltage_limit_status : 20|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ low_voltage_disconnect_status : 22|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583611520 DC_SOURCE_STATUS_5: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ device_priority : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ hp_dc_voltage : 16|32@1+ (1,0) [0|4.29497e+09] "" Vector__XXX
+ SG_ dc_voltage_rate_of_change : 48|16@1+ (1,0) [0|65535] "" Vector__XXX
+
+BO_ 2583611776 DC_SOURCE_STATUS_4: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ device_priority : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ desired_charge_state : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ desired_dc_voltage : 24|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ desired_dc_current : 40|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+ SG_ battery_type : 56|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 2583612032 DM_RV: 8 RVC
+ SG_ operating_status : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ yellow_lamp_status : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ red_lamp_status : 6|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ dsa : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ spn_msb : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ spn_isb : 24|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ fmi : 32|5@1+ (1,0) [0|31] "" Vector__XXX
+ SG_ spn_lsb : 37|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ occurrence_count : 40|7@1+ (1,0) [0|127] "" Vector__XXX
+ SG_ dsa_extension : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ bank_select : 56|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 2583612288 CHARGER_CONFIGURATION_COMMAND_3: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ bulk_voltage : 8|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ absorption_voltage : 24|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ float_voltage : 40|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ temperature_compensation_constant : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583612544 CHARGER_CONFIGURATION_STATUS_3: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ bulk_voltage : 8|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ absorption_voltage : 24|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ float_voltage : 40|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ temperature_compensation_constant : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583612800 INVERTER_CONFIGURATION_COMMAND_3: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ dc_source_shutdown_delay : 8|16@1+ (2,0) [0|131070] "s" Vector__XXX
+ SG_ stack_mode : 24|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583613056 INVERTER_CONFIGURATION_STATUS_3: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ dc_source_shutdown_delay : 8|16@1+ (2,0) [0|131070] "s" Vector__XXX
+ SG_ stack_mode : 24|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583613824 SUSPENSION_AIR_PRESSURE_STATUS: 8 RVC
+ SG_ suspension_system_supply_pressure : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ steer_axle_left_air_spring : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ steer_axle_right_air_spring : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ drive_axle_left_air_spring : 24|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ drive_axle_right_air_spring : 32|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ tag_axle_left_air_spring : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ tag_axle_left_right_spring : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583615360 GENERIC_INDICATOR_STATUS: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ group : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ brightness : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ bank_select : 24|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ delay_duration : 32|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ led1_status : 40|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ led2_status : 42|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ last_command : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583615616 GENERIC_CONFIGURATION_STATUS: 8 RVC
+ SG_ manufacturer_code_LSB : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ manufacturer_code_MS_bits : 8|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ function_instance : 11|5@1+ (1,0) [0|31] "" Vector__XXX
+ SG_ function : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ firmware_revision : 24|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ configuration_type_LSB : 32|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ configuration_type : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ configuration_type_MSB : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ configuration_revision : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583615872 GENERIC_INDICATOR_COMMAND: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ group : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ brightness : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ bank_select : 24|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ duration : 32|8@1+ (1,0) [0|255] "s" Vector__XXX
+ SG_ function : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583616128 DC_DIMMER_STATUS_3: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ group : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ operating_status_brightness : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ lock_status : 24|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ overcurrent_status : 26|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ override_status : 28|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ enable_status : 30|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ delay_duration : 32|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ last_command : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ interlock_status : 48|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ load_status : 50|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583616384 DC_DIMMER_COMMAND_2: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ group : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ desired_level : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ command : 24|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ delay_duration : 32|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ interlock : 40|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583616640 DC_LOAD_STATUS_2: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ lock_status : 8|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ overcurrent_status : 10|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ override_status : 12|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ enable_status : 14|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ last_command : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ interlock_status : 24|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583616896 AC_LOAD_STATUS_2: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ lock_status : 8|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ overcurrent_status : 10|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ override_status : 12|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ enable_status : 14|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ last_command : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ interlock_status : 24|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583617152 WINDOW_SHADE_CONTROL_STATUS: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ group : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ motor_duty : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ lock_status : 24|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ motor_status : 26|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ forward_status : 28|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ reverse_status : 30|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ duration : 32|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ last_command : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ overcurrent_status : 48|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ override_status : 50|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ disable1_status : 52|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ disable2_status : 54|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583617408 WINDOW_SHADE_CONTROL_COMMAND: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ group : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ motor_duty : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ command : 24|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ duration : 32|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ interlock : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583618688 LOCK_COMMAND: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ lock_status : 8|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583618944 LOCK_STATUS: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ lock_status : 8|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583619712 INVERTER_DC_STATUS: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ dc_voltage : 8|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ dc_amperage : 24|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+
+BO_ 2583623808 THERMOSTAT_COMMAND_2: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ current_schedule_instance : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583624064 THERMOSTAT_COMMAND_1: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ operating_mode : 8|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ fan_mode : 12|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ schedule_mode : 14|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fan_speed : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ setpoint_temp_heat : 24|16@1+ (0.03125,-273) [-273|1774.97] "°C" Vector__XXX
+ SG_ setpoint_temp_cool : 40|16@1+ (0.03125,-273) [-273|1774.97] "°C" Vector__XXX
+
+BO_ 2583624320 THERMOSTAT_STATUS_2: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ current_schedule_instance : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ number_of_schedule_instances : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583658880 ATS_ACFAULT_CONFIGURATION_COMMAND_2: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ high_frequency_limit : 8|8@1+ (1,0) [0|255] "Hz" Vector__XXX
+ SG_ low_frequency_limit : 16|8@1+ (1,0) [0|255] "Hz" Vector__XXX
+
+BO_ 2583659136 ATS_ACFAULT_CONFIGURATION_COMMAND_1: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ extreme_low_voltage_level : 8|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ low_voltage_level : 16|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ high_voltage_level : 24|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ extreme_high_voltage_level : 32|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ qualification_time : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ bypass_mode : 48|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583659392 ATS_ACFAULT_CONFIGURATION_STATUS_2: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ high_frequency_limit : 8|8@1+ (1,0) [0|255] "Hz" Vector__XXX
+ SG_ low_frequency_limit : 16|8@1+ (1,0) [0|255] "Hz" Vector__XXX
+
+BO_ 2583659648 ATS_ACFAULT_CONFIGURATION_STATUS_1: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ extreme_low_voltage_level : 8|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ low_voltage_level : 16|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ high_voltage_level : 24|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ extreme_high_voltage_level : 32|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ qualification_time : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ bypass_mode : 48|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583659904 ATS_AC_STATUS_4: 8 RVC
+ SG_ instance : 0|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ input_output_type : 3|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ source : 4|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ leg : 7|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ voltage_fault : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ fault_surge_protection : 16|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_high_frequency : 18|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_how_frequency : 20|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ bypass_mode_active : 22|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ qualification_Status : 24|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 2583660160 CHARGER_ACFAULT_CONFIGURATION_COMMAND_2: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ high_frequency_limit : 8|8@1+ (1,0) [0|255] "Hz" Vector__XXX
+ SG_ low_frequency_limit : 16|8@1+ (1,0) [0|255] "Hz" Vector__XXX
+
+BO_ 2583660416 CHARGER_ACFAULT_CONFIGURATION_COMMAND_1: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ extreme_low_voltage_level : 8|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ low_voltage_level : 16|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ high_voltage_level : 24|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ extreme_high_voltage_level : 32|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ qualification_time : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ bypass_mode : 48|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583660672 CHARGER_ACFAULT_CONFIGURATION_STATUS_2: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ high_frequency_limit : 8|8@1+ (1,0) [0|255] "Hz" Vector__XXX
+ SG_ low_frequency_limit : 16|8@1+ (1,0) [0|255] "Hz" Vector__XXX
+
+BO_ 2583660928 CHARGER_ACFAULT_CONFIGURATION_STATUS_1: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ extreme_low_voltage_level : 8|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ low_voltage_level : 16|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ high_voltage_level : 24|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ extreme_high_voltage_level : 32|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ qualification_time : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ bypass_mode : 48|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583661184 CHARGER_AC_STATUS_4: 8 RVC
+ SG_ instance : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ line : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ input_output : 6|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ voltage_fault : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ fault_surge_protection : 16|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_high_frequency : 18|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_how_frequency : 20|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ bypass_mode_active : 22|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ qualification_Status : 24|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 2583661440 INVERTER_ACFAULT_CONFIGURATION_COMMAND_2: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ high_frequency_limit : 8|8@1+ (1,0) [0|255] "Hz" Vector__XXX
+ SG_ low_frequency_limit : 16|8@1+ (1,0) [0|255] "Hz" Vector__XXX
+
+BO_ 2583661696 INVERTER_ACFAULT_CONFIGURATION_COMMAND_1: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ extreme_low_voltage_level : 8|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ low_voltage_level : 16|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ high_voltage_level : 24|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ extreme_high_voltage_level : 32|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ qualification_time : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ bypass_mode : 48|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583661952 INVERTER_ACFAULT_CONFIGURATION_STATUS_2: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ high_frequency_limit : 8|8@1+ (1,0) [0|255] "Hz" Vector__XXX
+ SG_ low_frequency_limit : 16|8@1+ (1,0) [0|255] "Hz" Vector__XXX
+
+BO_ 2583662208 INVERTER_ACFAULT_CONFIGURATION_STATUS_1: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ extreme_low_voltage_level : 8|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ low_voltage_level : 16|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ high_voltage_level : 24|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ extreme_high_voltage_level : 32|8@1+ (1,0) [0|255] "V" Vector__XXX
+ SG_ qualification_time : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ bypass_mode : 48|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583662464 INVERTER_AC_STATUS_4: 8 RVC
+ SG_ instance : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ line : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ input_output : 6|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ voltage_fault : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ fault_surge_protection : 16|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_high_frequency : 18|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_how_frequency : 20|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ bypass_mode_active : 22|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ qualification_Status : 24|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 2583663744 GENERATOR_AC_STATUS_4: 8 RVC
+ SG_ instance : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ line : 4|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ voltage_fault : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ fault_surge_protection : 16|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_high_frequency : 18|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_how_frequency : 20|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ bypass_mode_active : 22|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ qualification_Status : 24|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 2583664000 CHARGER_CONFIGURATION_COMMAND_2: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ maximum_charge_current_as_percent : 8|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ charge_rate_limit_as_percent_of_bank_size : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ shore_breaker_size : 24|8@1+ (1,0) [0|255] "A" Vector__XXX
+ SG_ default_battery_temperature : 32|8@1+ (1,-40) [-40|215] "°C" Vector__XXX
+ SG_ recharge_voltage : 40|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+
+BO_ 2583664256 CHARGER_CONFIGURATION_STATUS_2: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ maximum_charge_current_as_percent : 8|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ charge_rate_limit_as_percent_of_bank_size : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ shore_breaker_size : 24|8@1+ (1,0) [0|255] "A" Vector__XXX
+ SG_ default_battery_temperature : 32|8@1+ (1,-40) [-40|215] "°C" Vector__XXX
+ SG_ recharge_voltage : 40|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+
+BO_ 2583664512 CHARGER_EQUALIZATION_CONFIGURATION_COMMAND: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ equalization_voltage : 8|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ equalization_time : 24|16@1+ (1,0) [0|65535] "" Vector__XXX
+
+BO_ 2583664768 CHARGER_EQUALIZATION_CONFIGURATION_STATUS: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ equalization_voltage : 8|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ equalization_time : 24|16@1+ (1,0) [0|65535] "" Vector__XXX
+
+BO_ 2583665024 CHARGER_EQUALIZATION_STATUS: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ time_remaining : 8|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ pre_charging_status : 24|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583665792 THERMOSTAT_AMBIENT_STATUS: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ ambient_temp : 8|16@1+ (0.03125,-273) [-273|1774.97] "°C" Vector__XXX
+
+BO_ 2583669632 ATS_AC_STATUS_3: 8 RVC
+ SG_ instance : 0|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ input_output_type : 3|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ source : 4|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ leg : 7|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ waveform : 8|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ phase_status : 10|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ real_power : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ reactive_power : 32|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ harmonic_distortion : 48|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ complementary_leg : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583669888 ATS_AC_STATUS_2: 8 RVC
+ SG_ instance : 0|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ input_output_type : 3|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ source : 4|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ leg : 7|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ peak_voltage : 8|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ peak_current : 24|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+ SG_ ground_current : 40|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+ SG_ capacity : 56|8@1+ (1,0) [0|255] "A" Vector__XXX
+
+BO_ 2583670144 ATS_AC_STATUS_1: 8 RVC
+ SG_ instance : 0|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ input_output_type : 3|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ source : 4|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ leg : 7|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ rms_voltage : 8|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ rms_current : 24|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+ SG_ frequency : 40|16@1+ (0.0078125,0) [0|511.992] "Hz" Vector__XXX
+ SG_ fault_open_ground : 56|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_open_neutral : 58|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_reverse_polarity : 60|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_ground_current : 62|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583671424 WATER_PUMP_COMMAND: 8 RVC
+ SG_ command : 0|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ pump_pressure_setting : 8|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ regulator_pressure_setting : 24|16@1+ (1,0) [0|65535] "" Vector__XXX
+
+BO_ 2583671680 WATER_PUMP_STATUS: 8 RVC
+ SG_ operating_status : 0|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ pump_status : 2|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ water_hookup_detected : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ current_system_pressure : 8|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ pump_pressure_setting : 24|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ regulator_pressure_setting : 40|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ operating_current : 56|8@1+ (1,0) [0|255] "A" Vector__XXX
+
+BO_ 2583672704 TANK_STATUS: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ relative_level : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ resolution : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ absolute_level : 24|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ tank_size : 40|16@1+ (1,0) [0|65535] "" Vector__XXX
+
+BO_ 2583673216 DC_DIMMER_COMMAND: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ master_brightness : 8|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ red_brightness : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ green_brightness : 24|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ blue_brightness : 32|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ on_duration : 40|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ off_duration : 44|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 2583673472 DC_DIMMER_STATUS_2: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ master_current : 8|8@1+ (1,0) [0|255] "A" Vector__XXX
+ SG_ red_current : 16|8@1+ (1,0) [0|255] "A" Vector__XXX
+ SG_ green_current : 24|8@1+ (1,0) [0|255] "A" Vector__XXX
+ SG_ blue_current : 32|8@1+ (1,0) [0|255] "A" Vector__XXX
+ SG_ master_fault : 40|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ red_fault : 42|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ green_fault : 44|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ blue_fault : 46|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583673728 DC_DIMMER_STATUS_1: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ master_brightness : 8|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ red_brightness : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ green_brightness : 24|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ blue_brightness : 32|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ on_duration : 40|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ off_duration : 44|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 2583673984 DC_LOAD_COMMAND: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ group : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ desired_level : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ desired_operating_mode : 24|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ interlock : 26|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ command : 32|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ delay_duration : 40|8@1+ (1,0) [0|255] "s" Vector__XXX
+
+BO_ 2583674240 DC_LOAD_STATUS: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ group : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ operating_status : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ operating_mode : 24|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ variable_level_capability : 26|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ priority : 28|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ delay : 32|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ demanded_current : 40|8@1+ (1,0) [0|255] "A" Vector__XXX
+ SG_ present_current : 48|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+
+BO_ 2583674496 AC_LOAD_COMMAND: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ group : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ desired_level : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ desired_operating_mode : 24|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ interlock : 26|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ priority : 28|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ command : 32|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ delay_duration : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583674752 AC_LOAD_STATUS: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ group : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ operating_status : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ operating_mode : 24|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ variable_level_capability : 26|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ priority : 28|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ delay : 32|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ demanded_current : 40|8@1+ (1,0) [0|255] "A" Vector__XXX
+ SG_ present_current : 48|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+
+BO_ 2583676032 CHARGER_CONFIGURATION_COMMAND: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ charging_algorithm : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ charger_mode : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ battery_sensor_present : 24|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ charger_installation_line : 26|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ battery_bank_size : 32|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ battery_type : 48|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ maximum_charging_current : 56|8@1+ (1,0) [0|255] "A" Vector__XXX
+
+BO_ 2583676288 CHARGER_COMMAND: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ status : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ default_state_on_power_up : 16|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ auto_recharge_enable : 18|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ force_charge : 20|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 2583676544 CHARGER_CONFIGURATION_STATUS: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ charging_algorithm : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ charger_mode : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ battery_sensor_present : 24|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ charger_installation_line : 26|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ battery_type : 28|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ battery_bank_size : 32|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ maximum_charging_current : 48|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+
+BO_ 2583676800 CHARGER_STATUS: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ charge_voltage : 8|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ charge_current : 24|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+ SG_ charge_current_percent_of_maximum : 40|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ operating_state : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ default_state_on_power_up : 56|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ auto_recharge_enable : 58|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ force_charge : 60|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 2583677056 CHARGER_AC_STATUS_3: 8 RVC
+ SG_ instance : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ line : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ input_output : 6|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ waveform : 8|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ phase_status : 10|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ real_power : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ reactive_power : 32|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ harmonic_distortion : 48|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ complementary_leg : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583677312 CHARGER_AC_STATUS_2: 8 RVC
+ SG_ instance : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ line : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ input_output : 6|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ peak_voltage : 8|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ peak_current : 24|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+ SG_ ground_current : 40|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+ SG_ capacity : 56|8@1+ (1,0) [0|255] "A" Vector__XXX
+
+BO_ 2583677568 CHARGER_AC_STATUS_1: 8 RVC
+ SG_ instance : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ line : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ input_output : 6|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ rms_voltage : 8|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ rms_current : 24|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+ SG_ frequency : 40|16@1+ (0.0078125,0) [0|511.992] "Hz" Vector__XXX
+ SG_ fault_open_ground : 56|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_open_neutral : 58|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_reverse_polarity : 60|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_ground_current : 62|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583678848 INVERTER_CONFIGURATION_COMMAND_2: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ dc_source_shutdown_voltage_maximum : 8|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ dc_source_warning_voltage_minimum : 24|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ dc_source_shutdown_voltage_maximum_ : 40|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+
+BO_ 2583679104 INVERTER_CONFIGURATION_COMMAND_1: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ load_sense_power_threshold : 8|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ load_sense_interval : 24|16@1+ (2,0) [0|131070] "s" Vector__XXX
+ SG_ dc_source_shutdown_voltage_minimum : 40|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+
+BO_ 2583679360 INVERTER_CONFIGURATION_STATUS_2: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ dc_source_shutdown_voltage_maximum : 8|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ dc_source_warning_voltage_minimum : 24|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ dc_source_shutdown_voltage_maximum_ : 40|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+
+BO_ 2583679616 INVERTER_CONFIGURATION_STATUS_1: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ load_sense_power_threshold : 8|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ load_sense_interval : 24|16@1+ (2,0) [0|131070] "s" Vector__XXX
+ SG_ dc_source_shutdown_voltage_minimum : 40|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ inverter_enable_on_startup : 56|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ load_sense_enable_on_startup : 58|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ ac_pass_through_enable_on_startup : 60|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583679872 INVERTER_COMMAND: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ inverter_enable : 8|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ load_sense_enable : 10|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ pass_through_enable : 12|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ inverter_enable_on_startup : 56|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ load_sense_enable_on_startup : 58|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583680128 INVERTER_STATUS: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ status : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ battery_temperature_sensor_present : 16|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ load_sense_enabled : 18|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583680384 INVERTER_AC_STATUS_3: 8 RVC
+ SG_ instance : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ line : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ input_output : 6|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ waveform : 8|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ phase_status : 10|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ real_power : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ reactive_power : 32|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ harmonic_distortion : 48|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ complementary_leg : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583680640 INVERTER_AC_STATUS_2: 8 RVC
+ SG_ instance : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ line : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ input_output : 6|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ peak_voltage : 8|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ peak_current : 24|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+ SG_ ground_current : 40|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+ SG_ capacity : 56|8@1+ (1,0) [0|255] "A" Vector__XXX
+
+BO_ 2583680896 INVERTER_AC_STATUS_1: 8 RVC
+ SG_ instance : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ line : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ input_output : 6|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ rms_voltage : 8|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ rms_current : 24|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+ SG_ frequency : 40|16@1+ (0.0078125,0) [0|511.992] "Hz" Vector__XXX
+ SG_ fault_open_ground : 56|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_open_neutral : 58|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_reverse_polarity : 60|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_ground_current : 62|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583681664 GENERATOR_COMMAND: 8 RVC
+ SG_ command : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583681920 GENERATOR_STATUS_2: 8 RVC
+ SG_ temperature_shutdown_switch : 0|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ oil_pressure_shutdown_switch : 2|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ oil_level_shutdown_switch : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ caution_light : 6|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ engine_coolant_temperature : 8|8@1+ (1,-40) [-40|215] "°C" Vector__XXX
+ SG_ engine_oil_pressure : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ engine_rpm : 24|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ fuel_rate : 40|16@1+ (1,0) [0|65535] "" Vector__XXX
+
+BO_ 2583682176 GENERATOR_STATUS_1: 8 RVC
+ SG_ status : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ engine_run_time : 8|32@1+ (1,0) [0|4.29497e+09] "" Vector__XXX
+ SG_ engine_load : 40|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ start_battery_voltage : 48|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+
+BO_ 2583682432 GENERATOR_AC_STATUS_3: 8 RVC
+ SG_ instance : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ line : 4|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ waveform : 8|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ phase_status : 10|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ real_power : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ reactive_power : 32|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ harmonic_distortion : 48|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ complementary_leg : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583682688 GENERATOR_AC_STATUS_2: 8 RVC
+ SG_ instance : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ line : 4|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ peak_voltage : 8|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ peak_current : 24|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+ SG_ ground_current : 40|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+ SG_ capacity : 56|8@1+ (1,0) [0|255] "A" Vector__XXX
+
+BO_ 2583682944 GENERATOR_AC_STATUS_1: 8 RVC
+ SG_ instance : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ line : 4|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ rms_voltage : 8|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ rms_current : 24|16@1+ (0.05,-1600) [-1600|1676.75] "A" Vector__XXX
+ SG_ frequency : 40|16@1+ (0.0078125,0) [0|511.992] "Hz" Vector__XXX
+ SG_ fault_open_ground : 56|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_open_neutral : 58|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_reverse_polarity : 60|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fault_ground_current : 62|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583683200 AIR_CONDITIONER_COMMAND: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ operating_mode : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ max_fan_speed : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ max_air_conditioning_output_level : 24|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ fan_speed : 32|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ air_conditioning_output_level : 40|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ dead_band : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ second_stage_dead_band : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583683456 AIR_CONDITIONER_STATUS: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ operating_mode : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ max_fan_speed : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ max_air_conditioning_output_level : 24|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ fan_speed : 32|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ air_conditioning_output_level : 40|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ dead_band : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ second_stage_dead_band : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583683712 THERMOSTAT_STATUS_1: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ operating_mode : 8|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ fan_mode : 12|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ schedule_mode : 14|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ fan_speed : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ setpoint_temp_heat : 24|16@1+ (0.03125,-273) [-273|1774.97] "°C" Vector__XXX
+ SG_ setpoint_temp_cool : 40|16@1+ (0.03125,-273) [-273|1774.97] "°C" Vector__XXX
+
+BO_ 2583687040 AAS_SENSOR_STATUS: 8 RVC
+ SG_ left_front_sensor_status_low_ride : 0|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ left_front_sensor_status_medium_ride : 2|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ left_front_sensor_status_high_ride : 4|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ left_front_sensor_transition : 6|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ left_front_quadrature_encoder_status_channel_A : 8|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ left_front_quadrature_encoder_status_channel_B : 10|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ right_front_sensor_status_low_ride : 16|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ right_front_sensor_status_medium_ride : 18|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ right_front_sensor_status_high_ride : 20|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ right_front_sensor_transition : 22|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ right_front_quadrature_encoder_status_channel_A : 24|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ right_front_quadrature_encoder_status_channel_B : 26|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ steering_sensor_quadrature_encoder_status_channel_A : 28|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ steering_sensor_quadrature_encoder_status_channel_B : 30|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ left_rear_sensor_status_low_ride : 32|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ left_rear_sensor_status_medium_ride : 34|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ left_rear_sensor_status_high_ride : 36|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ left_rear_sensor_transition : 38|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ left_rear_quadrature_encoder_status_channel_A : 40|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ left_rear_quadrature_encoder_status_channel_B : 42|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ right_rear_sensor_status_low_ride : 48|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ right_rear_sensor_status_medium_ride : 50|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ right_rear_sensor_status_high_ride : 52|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ right_rear_sensor_transition : 54|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ right_rear_quadrature_encoder_status_channel_A : 56|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ right_rear_quadrature_encoder_status_channel_B : 58|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583687296 AAS_STATUS: 8 RVC
+ SG_ aas_operating_status : 0|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ aas_mode : 2|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ left_front_sensor_mode : 8|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ right_front_sensor_mode : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ right_rear_sensor_mode : 24|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ left_rear_sensor_mode : 32|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ tag_axle_position : 40|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583687552 AAS_COMMAND: 8 RVC
+ SG_ left_front_sensor_mode : 0|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ right_front_sensor_mode : 8|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ right_rear_sensor_mode : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ left_rear_sensor_mode : 24|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ height_correction_threshold_time : 32|8@1+ (1,0) [0|255] "min" Vector__XXX
+ SG_ solenoid_on_time : 40|8@1+ (1,0) [0|255] "min" Vector__XXX
+
+BO_ 2583687808 AAS_CONFIG_STATUS: 8 RVC
+ SG_ left_front_sensor_mode : 0|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ right_front_sensor_mode : 8|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ right_rear_sensor_mode : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ left_rear_sensor_mode : 24|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ height_correction_threshold_time : 32|8@1+ (1,0) [0|255] "min" Vector__XXX
+ SG_ solenoid_on_time : 40|8@1+ (1,0) [0|255] "min" Vector__XXX
+
+BO_ 2583688064 CHASSIS_MOBILITY_COMMAND: 8 RVC
+ SG_ park_brake_command : 0|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ park_brake_user_override : 2|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ transmission_command : 8|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ transmission_lock_user_override : 10|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ engine_lock_command : 16|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ engine_lock_user_override : 18|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583688320 CHASSIS_MOBILITY_STATUS: 8 RVC
+ SG_ engine_rpms : 0|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ vehicle_speed : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ park_brake_status : 32|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ transmission_lock_status : 34|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ engine_lock_status : 36|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ ignition_switch_status : 40|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ accessory_switch_status : 42|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ transmission_current_gear : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ transmission_gear_selected : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583688576 GAS_SENSOR_STATUS: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ type : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ ppm : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ alarm : 32|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ warning : 34|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ dc_supply_failure : 36|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ sensor_failure : 38|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583688832 WATERHEATER_COMMAND: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ operating_modes : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ set_point_temperature : 16|16@1+ (0.03125,-273) [-273|1774.97] "°C" Vector__XXX
+ SG_ water_temperature : 32|16@1+ (0.03125,-273) [-273|1774.97] "°C" Vector__XXX
+ SG_ thermostat_status : 48|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ burner_status : 50|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ ac_element_status : 52|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ high_temperature_limit_switch_status : 54|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ failure_to_ignite_status : 56|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ ac_power_failure_status : 58|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ dc_power_failure_status : 60|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583689088 WATERHEATER_STATUS: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ operating_modes : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ set_point_temperature : 16|16@1+ (0.03125,-273) [-273|1774.97] "°C" Vector__XXX
+ SG_ water_temperature : 32|16@1+ (0.03125,-273) [-273|1774.97] "°C" Vector__XXX
+ SG_ thermostat_status : 48|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ burner_status : 50|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ ac_element_status : 52|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ high_temperature_limit_switch_status : 54|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ failure_to_ignite_status : 56|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ ac_power_failure_status : 58|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ dc_power_failure_status : 60|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 2583689344 COMMUNICATION_STATUS_3: 8 RVC
+ SG_ bus_off_error_count : 0|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ receive_frames_dropped_count : 16|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ transmit_frames_dropped_count : 32|16@1+ (1,0) [0|65535] "" Vector__XXX
+
+BO_ 2583689600 COMMUNICATION_STATUS_2: 8 RVC
+ SG_ transmitted_frames_count : 0|32@1+ (1,0) [0|4.29497e+09] "" Vector__XXX
+ SG_ received_frames_count : 32|32@1+ (1,0) [0|4.29497e+09] "" Vector__XXX
+
+BO_ 2583689856 COMMUNICATION_STATUS_1: 8 RVC
+ SG_ timer_count : 0|32@1+ (1,0) [0|4.29497e+09] "" Vector__XXX
+ SG_ receive_error_count : 32|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ transmit_error_count : 48|16@1+ (1,0) [0|65535] "" Vector__XXX
+
+BO_ 2583690112 DC_SOURCE_STATUS_3: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ device_priority : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ state_of_health : 16|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ capacity_remaining : 24|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ relative_capacity : 40|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ ac_rms_ripple : 48|16@1+ (1,0) [0|65535] "" Vector__XXX
+
+BO_ 2583690368 DC_SOURCE_STATUS_2: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ device_priority : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ source_temperature : 16|16@1+ (0.03125,-273) [-273|1774.97] "°C" Vector__XXX
+ SG_ state_of_charge : 32|8@1+ (0.5,0) [0|127.5] "%" Vector__XXX
+ SG_ time_remaining : 40|16@1+ (1,0) [0|65535] "" Vector__XXX
+
+BO_ 2583690624 DC_SOURCE_STATUS_1: 8 RVC
+ SG_ instance : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ device_priority : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ dc_voltage : 16|16@1+ (0.05,0) [0|3276.75] "V" Vector__XXX
+ SG_ dc_current : 32|32@1+ (0.001,-2e+06) [-2e+06|2.29497e+06] "A" Vector__XXX
+
+BO_ 2583690880 SET_DATE_TIME_COMMAND: 8 RVC
+ SG_ year : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ month : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ date : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ day_of_week : 24|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ hour : 32|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ minute : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ second : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ time_zone : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2583691136 DATE_TIME_STATUS: 8 RVC
+ SG_ year : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ month : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ date : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ day_of_week : 24|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ hour : 32|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ minute : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ second : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ time_zone : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+CM_ "RV-C DGNs, generated by CANExplorer from rvc-spec.yml of rvc-monitor-py (Apache-2.0, Copyright Wandertech LLC)";
+CM_ BO_ 2566834816 "RV-C DGN 0FECA";
+CM_ BO_ 2567962496 "RV-C DGN 10FFD";
+CM_ BO_ 2575302528 "RV-C DGN 17F00";
+CM_ BO_ 2583598720 "RV-C DGN 1FE96";
+CM_ BO_ 2583598976 "RV-C DGN 1FE97";
+CM_ BO_ 2583606400 "RV-C DGN 1FEB4";
+CM_ BO_ 2583606656 "RV-C DGN 1FEB5";
+CM_ BO_ 2583606912 "RV-C DGN 1FEB6";
+CM_ BO_ 2583607168 "RV-C DGN 1FEB7";
+CM_ BO_ 2583607424 "RV-C DGN 1FEB8";
+CM_ SG_ 2583607680 real_power "Raw count in w: no published scaling";
+CM_ SG_ 2583607680 reactive_power "Raw count in var: no published scaling";
+CM_ BO_ 2583607680 "RV-C DGN 1FEB9";
+CM_ BO_ 2583607936 "RV-C DGN 1FEBA";
+CM_ BO_ 2583608192 "RV-C DGN 1FEBB";
+CM_ BO_ 2583608704 "RV-C DGN 1FEBD";
+CM_ SG_ 2583608960 bulk_time "Raw count in min: no published scaling";
+CM_ SG_ 2583608960 absorption_time "Raw count in min: no published scaling";
+CM_ SG_ 2583608960 float_time "Raw count in min: no published scaling";
+CM_ BO_ 2583608960 "RV-C DGN 1FEBE";
+CM_ SG_ 2583609216 bulk_time "Raw count in min: no published scaling";
+CM_ SG_ 2583609216 absorption_time "Raw count in min: no published scaling";
+CM_ SG_ 2583609216 float_time "Raw count in min: no published scaling";
+CM_ BO_ 2583609216 "RV-C DGN 1FEBF";
+CM_ BO_ 2583611008 "RV-C DGN 1FEC6";
+CM_ BO_ 2583611264 "RV-C DGN 1FEC7";
+CM_ SG_ 2583611520 hp_dc_voltage "Raw count in v: no published scaling";
+CM_ SG_ 2583611520 dc_voltage_rate_of_change "Raw count in mv/s: no published scaling";
+CM_ BO_ 2583611520 "RV-C DGN 1FEC8";
+CM_ BO_ 2583611776 "RV-C DGN 1FEC9";
+CM_ BO_ 2583612032 "RV-C DGN 1FECA";
+CM_ SG_ 2583612288 temperature_compensation_constant "Raw count in mv/k: no published scaling";
+CM_ BO_ 2583612288 "RV-C DGN 1FECB";
+CM_ SG_ 2583612544 temperature_compensation_constant "Raw count in mv/k: no published scaling";
+CM_ BO_ 2583612544 "RV-C DGN 1FECC";
+CM_ BO_ 2583612800 "RV-C DGN 1FECD";
+CM_ BO_ 2583613056 "RV-C DGN 1FECE";
+CM_ BO_ 2583613824 "RV-C DGN 1FED1";
+CM_ BO_ 2583615360 "RV-C DGN 1FED7";
+CM_ BO_ 2583615616 "RV-C DGN 1FED8";
+CM_ BO_ 2583615872 "RV-C DGN 1FED9";
+CM_ BO_ 2583616128 "RV-C DGN 1FEDA";
+CM_ BO_ 2583616384 "RV-C DGN 1FEDB";
+CM_ BO_ 2583616640 "RV-C DGN 1FEDC";
+CM_ BO_ 2583616896 "RV-C DGN 1FEDD";
+CM_ BO_ 2583617152 "RV-C DGN 1FEDE";
+CM_ BO_ 2583617408 "RV-C DGN 1FEDF";
+CM_ BO_ 2583618688 "RV-C DGN 1FEE4";
+CM_ BO_ 2583618944 "RV-C DGN 1FEE5";
+CM_ BO_ 2583619712 "RV-C DGN 1FEE8";
+CM_ BO_ 2583623808 "RV-C DGN 1FEF8";
+CM_ BO_ 2583624064 "RV-C DGN 1FEF9";
+CM_ BO_ 2583624320 "RV-C DGN 1FEFA";
+CM_ BO_ 2583658880 "RV-C DGN 1FF81";
+CM_ BO_ 2583659136 "RV-C DGN 1FF82";
+CM_ BO_ 2583659392 "RV-C DGN 1FF83";
+CM_ BO_ 2583659648 "RV-C DGN 1FF84";
+CM_ BO_ 2583659904 "RV-C DGN 1FF85";
+CM_ BO_ 2583660160 "RV-C DGN 1FF86";
+CM_ BO_ 2583660416 "RV-C DGN 1FF87";
+CM_ BO_ 2583660672 "RV-C DGN 1FF88";
+CM_ BO_ 2583660928 "RV-C DGN 1FF89";
+CM_ BO_ 2583661184 "RV-C DGN 1FF8A";
+CM_ BO_ 2583661440 "RV-C DGN 1FF8B";
+CM_ BO_ 2583661696 "RV-C DGN 1FF8C";
+CM_ BO_ 2583661952 "RV-C DGN 1FF8D";
+CM_ BO_ 2583662208 "RV-C DGN 1FF8E";
+CM_ BO_ 2583662464 "RV-C DGN 1FF8F";
+CM_ BO_ 2583663744 "RV-C DGN 1FF94";
+CM_ BO_ 2583664000 "RV-C DGN 1FF95";
+CM_ BO_ 2583664256 "RV-C DGN 1FF96";
+CM_ SG_ 2583664512 equalization_time "Raw count in min: no published scaling";
+CM_ BO_ 2583664512 "RV-C DGN 1FF97";
+CM_ SG_ 2583664768 equalization_time "Raw count in min: no published scaling";
+CM_ BO_ 2583664768 "RV-C DGN 1FF98";
+CM_ SG_ 2583665024 time_remaining "Raw count in min: no published scaling";
+CM_ BO_ 2583665024 "RV-C DGN 1FF99";
+CM_ BO_ 2583665792 "RV-C DGN 1FF9C";
+CM_ SG_ 2583669632 real_power "Raw count in w: no published scaling";
+CM_ SG_ 2583669632 reactive_power "Raw count in var: no published scaling";
+CM_ BO_ 2583669632 "RV-C DGN 1FFAB";
+CM_ BO_ 2583669888 "RV-C DGN 1FFAC";
+CM_ BO_ 2583670144 "RV-C DGN 1FFAD";
+CM_ SG_ 2583671424 pump_pressure_setting "Raw count in pa: no published scaling";
+CM_ SG_ 2583671424 regulator_pressure_setting "Raw count in pa: no published scaling";
+CM_ BO_ 2583671424 "RV-C DGN 1FFB2";
+CM_ SG_ 2583671680 current_system_pressure "Raw count in pa: no published scaling";
+CM_ SG_ 2583671680 pump_pressure_setting "Raw count in pa: no published scaling";
+CM_ SG_ 2583671680 regulator_pressure_setting "Raw count in pa: no published scaling";
+CM_ BO_ 2583671680 "RV-C DGN 1FFB3";
+CM_ SG_ 2583672704 absolute_level "Raw count in liter: no published scaling";
+CM_ SG_ 2583672704 tank_size "Raw count in liter: no published scaling";
+CM_ BO_ 2583672704 "RV-C DGN 1FFB7";
+CM_ BO_ 2583673216 "RV-C DGN 1FFB9";
+CM_ BO_ 2583673472 "RV-C DGN 1FFBA";
+CM_ BO_ 2583673728 "RV-C DGN 1FFBB";
+CM_ BO_ 2583673984 "RV-C DGN 1FFBC";
+CM_ BO_ 2583674240 "RV-C DGN 1FFBD";
+CM_ BO_ 2583674496 "RV-C DGN 1FFBE";
+CM_ BO_ 2583674752 "RV-C DGN 1FFBF";
+CM_ SG_ 2583676032 battery_bank_size "Raw count in ah: no published scaling";
+CM_ BO_ 2583676032 "RV-C DGN 1FFC4";
+CM_ BO_ 2583676288 "RV-C DGN 1FFC5";
+CM_ SG_ 2583676544 battery_bank_size "Raw count in ah: no published scaling";
+CM_ BO_ 2583676544 "RV-C DGN 1FFC6";
+CM_ BO_ 2583676800 "RV-C DGN 1FFC7";
+CM_ SG_ 2583677056 real_power "Raw count in w: no published scaling";
+CM_ SG_ 2583677056 reactive_power "Raw count in var: no published scaling";
+CM_ BO_ 2583677056 "RV-C DGN 1FFC8";
+CM_ BO_ 2583677312 "RV-C DGN 1FFC9";
+CM_ BO_ 2583677568 "RV-C DGN 1FFCA";
+CM_ BO_ 2583678848 "RV-C DGN 1FFCF";
+CM_ SG_ 2583679104 load_sense_power_threshold "Raw count in w: no published scaling";
+CM_ BO_ 2583679104 "RV-C DGN 1FFD0";
+CM_ BO_ 2583679360 "RV-C DGN 1FFD1";
+CM_ SG_ 2583679616 load_sense_power_threshold "Raw count in w: no published scaling";
+CM_ BO_ 2583679616 "RV-C DGN 1FFD2";
+CM_ BO_ 2583679872 "RV-C DGN 1FFD3";
+CM_ BO_ 2583680128 "RV-C DGN 1FFD4";
+CM_ SG_ 2583680384 real_power "Raw count in w: no published scaling";
+CM_ SG_ 2583680384 reactive_power "Raw count in var: no published scaling";
+CM_ BO_ 2583680384 "RV-C DGN 1FFD5";
+CM_ BO_ 2583680640 "RV-C DGN 1FFD6";
+CM_ BO_ 2583680896 "RV-C DGN 1FFD7";
+CM_ BO_ 2583681664 "RV-C DGN 1FFDA";
+CM_ SG_ 2583681920 engine_oil_pressure "Raw count in kpa: no published scaling";
+CM_ SG_ 2583681920 engine_rpm "Raw count in rpm: no published scaling";
+CM_ SG_ 2583681920 fuel_rate "Raw count in lph: no published scaling";
+CM_ BO_ 2583681920 "RV-C DGN 1FFDB";
+CM_ BO_ 2583682176 "RV-C DGN 1FFDC";
+CM_ SG_ 2583682432 real_power "Raw count in w: no published scaling";
+CM_ SG_ 2583682432 reactive_power "Raw count in var: no published scaling";
+CM_ BO_ 2583682432 "RV-C DGN 1FFDD";
+CM_ BO_ 2583682688 "RV-C DGN 1FFDE";
+CM_ BO_ 2583682944 "RV-C DGN 1FFDF";
+CM_ BO_ 2583683200 "RV-C DGN 1FFE0";
+CM_ BO_ 2583683456 "RV-C DGN 1FFE1";
+CM_ BO_ 2583683712 "RV-C DGN 1FFE2";
+CM_ BO_ 2583687040 "RV-C DGN 1FFEF";
+CM_ BO_ 2583687296 "RV-C DGN 1FFF0";
+CM_ BO_ 2583687552 "RV-C DGN 1FFF1";
+CM_ BO_ 2583687808 "RV-C DGN 1FFF2";
+CM_ BO_ 2583688064 "RV-C DGN 1FFF3";
+CM_ SG_ 2583688320 engine_rpms "Raw count in rpm: no published scaling";
+CM_ SG_ 2583688320 vehicle_speed "Raw count in kph: no published scaling";
+CM_ BO_ 2583688320 "RV-C DGN 1FFF4";
+CM_ SG_ 2583688576 ppm "Raw count in ppm: no published scaling";
+CM_ BO_ 2583688576 "RV-C DGN 1FFF5";
+CM_ BO_ 2583688832 "RV-C DGN 1FFF6";
+CM_ BO_ 2583689088 "RV-C DGN 1FFF7";
+CM_ BO_ 2583689344 "RV-C DGN 1FFF8";
+CM_ BO_ 2583689600 "RV-C DGN 1FFF9";
+CM_ SG_ 2583689856 timer_count "Raw count in ms: no published scaling";
+CM_ BO_ 2583689856 "RV-C DGN 1FFFA";
+CM_ SG_ 2583690112 capacity_remaining "Raw count in ah: no published scaling";
+CM_ SG_ 2583690112 ac_rms_ripple "Raw count in mv: no published scaling";
+CM_ BO_ 2583690112 "RV-C DGN 1FFFB";
+CM_ SG_ 2583690368 time_remaining "Raw count in min: no published scaling";
+CM_ BO_ 2583690368 "RV-C DGN 1FFFC";
+CM_ BO_ 2583690624 "RV-C DGN 1FFFD";
+CM_ BO_ 2583690880 "RV-C DGN 1FFFE";
+CM_ BO_ 2583691136 "RV-C DGN 1FFFF";
+BA_DEF_ "ProtocolType" STRING ;
+BA_DEF_ BO_ "VFrameFormat" ENUM "StandardCAN","ExtendedCAN","reserved","J1939PG";
+BA_DEF_DEF_ "ProtocolType" "";
+BA_DEF_DEF_ "VFrameFormat" "J1939PG";
+BA_ "ProtocolType" "J1939";
+BA_ "VFrameFormat" BO_ 2566834816 3;
+BA_ "VFrameFormat" BO_ 2567962496 3;
+BA_ "VFrameFormat" BO_ 2575302528 3;
+BA_ "VFrameFormat" BO_ 2583598720 3;
+BA_ "VFrameFormat" BO_ 2583598976 3;
+BA_ "VFrameFormat" BO_ 2583606400 3;
+BA_ "VFrameFormat" BO_ 2583606656 3;
+BA_ "VFrameFormat" BO_ 2583606912 3;
+BA_ "VFrameFormat" BO_ 2583607168 3;
+BA_ "VFrameFormat" BO_ 2583607424 3;
+BA_ "VFrameFormat" BO_ 2583607680 3;
+BA_ "VFrameFormat" BO_ 2583607936 3;
+BA_ "VFrameFormat" BO_ 2583608192 3;
+BA_ "VFrameFormat" BO_ 2583608704 3;
+BA_ "VFrameFormat" BO_ 2583608960 3;
+BA_ "VFrameFormat" BO_ 2583609216 3;
+BA_ "VFrameFormat" BO_ 2583611008 3;
+BA_ "VFrameFormat" BO_ 2583611264 3;
+BA_ "VFrameFormat" BO_ 2583611520 3;
+BA_ "VFrameFormat" BO_ 2583611776 3;
+BA_ "VFrameFormat" BO_ 2583612032 3;
+BA_ "VFrameFormat" BO_ 2583612288 3;
+BA_ "VFrameFormat" BO_ 2583612544 3;
+BA_ "VFrameFormat" BO_ 2583612800 3;
+BA_ "VFrameFormat" BO_ 2583613056 3;
+BA_ "VFrameFormat" BO_ 2583613824 3;
+BA_ "VFrameFormat" BO_ 2583615360 3;
+BA_ "VFrameFormat" BO_ 2583615616 3;
+BA_ "VFrameFormat" BO_ 2583615872 3;
+BA_ "VFrameFormat" BO_ 2583616128 3;
+BA_ "VFrameFormat" BO_ 2583616384 3;
+BA_ "VFrameFormat" BO_ 2583616640 3;
+BA_ "VFrameFormat" BO_ 2583616896 3;
+BA_ "VFrameFormat" BO_ 2583617152 3;
+BA_ "VFrameFormat" BO_ 2583617408 3;
+BA_ "VFrameFormat" BO_ 2583618688 3;
+BA_ "VFrameFormat" BO_ 2583618944 3;
+BA_ "VFrameFormat" BO_ 2583619712 3;
+BA_ "VFrameFormat" BO_ 2583623808 3;
+BA_ "VFrameFormat" BO_ 2583624064 3;
+BA_ "VFrameFormat" BO_ 2583624320 3;
+BA_ "VFrameFormat" BO_ 2583658880 3;
+BA_ "VFrameFormat" BO_ 2583659136 3;
+BA_ "VFrameFormat" BO_ 2583659392 3;
+BA_ "VFrameFormat" BO_ 2583659648 3;
+BA_ "VFrameFormat" BO_ 2583659904 3;
+BA_ "VFrameFormat" BO_ 2583660160 3;
+BA_ "VFrameFormat" BO_ 2583660416 3;
+BA_ "VFrameFormat" BO_ 2583660672 3;
+BA_ "VFrameFormat" BO_ 2583660928 3;
+BA_ "VFrameFormat" BO_ 2583661184 3;
+BA_ "VFrameFormat" BO_ 2583661440 3;
+BA_ "VFrameFormat" BO_ 2583661696 3;
+BA_ "VFrameFormat" BO_ 2583661952 3;
+BA_ "VFrameFormat" BO_ 2583662208 3;
+BA_ "VFrameFormat" BO_ 2583662464 3;
+BA_ "VFrameFormat" BO_ 2583663744 3;
+BA_ "VFrameFormat" BO_ 2583664000 3;
+BA_ "VFrameFormat" BO_ 2583664256 3;
+BA_ "VFrameFormat" BO_ 2583664512 3;
+BA_ "VFrameFormat" BO_ 2583664768 3;
+BA_ "VFrameFormat" BO_ 2583665024 3;
+BA_ "VFrameFormat" BO_ 2583665792 3;
+BA_ "VFrameFormat" BO_ 2583669632 3;
+BA_ "VFrameFormat" BO_ 2583669888 3;
+BA_ "VFrameFormat" BO_ 2583670144 3;
+BA_ "VFrameFormat" BO_ 2583671424 3;
+BA_ "VFrameFormat" BO_ 2583671680 3;
+BA_ "VFrameFormat" BO_ 2583672704 3;
+BA_ "VFrameFormat" BO_ 2583673216 3;
+BA_ "VFrameFormat" BO_ 2583673472 3;
+BA_ "VFrameFormat" BO_ 2583673728 3;
+BA_ "VFrameFormat" BO_ 2583673984 3;
+BA_ "VFrameFormat" BO_ 2583674240 3;
+BA_ "VFrameFormat" BO_ 2583674496 3;
+BA_ "VFrameFormat" BO_ 2583674752 3;
+BA_ "VFrameFormat" BO_ 2583676032 3;
+BA_ "VFrameFormat" BO_ 2583676288 3;
+BA_ "VFrameFormat" BO_ 2583676544 3;
+BA_ "VFrameFormat" BO_ 2583676800 3;
+BA_ "VFrameFormat" BO_ 2583677056 3;
+BA_ "VFrameFormat" BO_ 2583677312 3;
+BA_ "VFrameFormat" BO_ 2583677568 3;
+BA_ "VFrameFormat" BO_ 2583678848 3;
+BA_ "VFrameFormat" BO_ 2583679104 3;
+BA_ "VFrameFormat" BO_ 2583679360 3;
+BA_ "VFrameFormat" BO_ 2583679616 3;
+BA_ "VFrameFormat" BO_ 2583679872 3;
+BA_ "VFrameFormat" BO_ 2583680128 3;
+BA_ "VFrameFormat" BO_ 2583680384 3;
+BA_ "VFrameFormat" BO_ 2583680640 3;
+BA_ "VFrameFormat" BO_ 2583680896 3;
+BA_ "VFrameFormat" BO_ 2583681664 3;
+BA_ "VFrameFormat" BO_ 2583681920 3;
+BA_ "VFrameFormat" BO_ 2583682176 3;
+BA_ "VFrameFormat" BO_ 2583682432 3;
+BA_ "VFrameFormat" BO_ 2583682688 3;
+BA_ "VFrameFormat" BO_ 2583682944 3;
+BA_ "VFrameFormat" BO_ 2583683200 3;
+BA_ "VFrameFormat" BO_ 2583683456 3;
+BA_ "VFrameFormat" BO_ 2583683712 3;
+BA_ "VFrameFormat" BO_ 2583687040 3;
+BA_ "VFrameFormat" BO_ 2583687296 3;
+BA_ "VFrameFormat" BO_ 2583687552 3;
+BA_ "VFrameFormat" BO_ 2583687808 3;
+BA_ "VFrameFormat" BO_ 2583688064 3;
+BA_ "VFrameFormat" BO_ 2583688320 3;
+BA_ "VFrameFormat" BO_ 2583688576 3;
+BA_ "VFrameFormat" BO_ 2583688832 3;
+BA_ "VFrameFormat" BO_ 2583689088 3;
+BA_ "VFrameFormat" BO_ 2583689344 3;
+BA_ "VFrameFormat" BO_ 2583689600 3;
+BA_ "VFrameFormat" BO_ 2583689856 3;
+BA_ "VFrameFormat" BO_ 2583690112 3;
+BA_ "VFrameFormat" BO_ 2583690368 3;
+BA_ "VFrameFormat" BO_ 2583690624 3;
+BA_ "VFrameFormat" BO_ 2583690880 3;
+BA_ "VFrameFormat" BO_ 2583691136 3;
+VAL_ 2567962496 instance 0 "invalid" 1 "main house battery bank" 2 "chassis start battery" 3 "secondary house battery bank" ;
+VAL_ 2567962496 device_priority 20 "voltmeter" 40 "voltmeter ammeter" 60 "inverter" 80 "charger" 100 "inverter charger" 120 "battery soc device" ;
+VAL_ 2575302528 reboot 0 "no action" 1 "Reboot" ;
+VAL_ 2575302528 clear_faults 0 "no action" 1 "clear faults" ;
+VAL_ 2575302528 reset_to_default_settings 0 "no action" 1 "reset to default settings" ;
+VAL_ 2575302528 reset_statistics 0 "no action" 1 "reset statistics" ;
+VAL_ 2583598720 output_mode 0 "off (end of test)" 5 "test (forced on)" ;
+VAL_ 2583598976 output_status 0 "off" 1 "on" 5 "test (forced on)" ;
+VAL_ 2583598976 pump_overcurrent_status 0 "no overcurrent detected" 1 "overcurrent detected" ;
+VAL_ 2583598976 pump_undercurrent_status 0 "no undercurrent detected" 1 "undercurrent detected" ;
+VAL_ 2583598976 pump_temperature_status 0 "temperature normal" 1 "temperature warning" ;
+VAL_ 2583606656 bypass_mode 0 "normal mode" 1 "bypass mode" ;
+VAL_ 2583607168 bypass_mode 0 "normal mode" 1 "bypass mode" ;
+VAL_ 2583607424 voltage_fault 0 "voltage ok" 1 "extremely low voltage" 2 "low voltage" 3 "high voltage" 4 "extremely high voltage" 5 "open line 1 detected" 6 "open line 2 detected" ;
+VAL_ 2583607424 fault_surge_protection 0 "no fault" 1 "surge fault detected" ;
+VAL_ 2583607424 fault_high_frequency 0 "no fault" 1 "frequency over high limit" ;
+VAL_ 2583607424 fault_how_frequency 0 "no fault" 1 "frequency below low limit" ;
+VAL_ 2583607424 bypass_mode_active 0 "normal mode" 1 "bypass mode" ;
+VAL_ 2583607424 qualification_Status 0 "unqualified (no ac present)" 1 "unqualified (bad ac)" 2 "waiting to qualify" 3 "qualifying" 4 "qualified (good ac)" ;
+VAL_ 2583607680 waveform 0 "sine wave" 1 "not true sine wave" ;
+VAL_ 2583607680 phase_status 0 "no complementary leg" 1 "in phase" 2 "180 degrees out of phase" 3 "phase relationship is variable" 14 "error" 15 "no data" ;
+VAL_ 2583608192 fault_open_ground 0 "no fault" 1 "open ground fault detected" ;
+VAL_ 2583608192 fault_open_neutral 0 "no fault" 1 "open neutral fault detected" ;
+VAL_ 2583608192 fault_reverse_polarity 0 "no fault" 1 "reverse polarity fault detected" ;
+VAL_ 2583608192 fault_ground_current 0 "no fault" 1 "ground current fault detected" ;
+VAL_ 2583611264 instance 0 "invalid" 1 "main house battery bank" 2 "chassis start battery" 3 "secondary house battery bank" ;
+VAL_ 2583611264 device_priority 20 "voltmeter" 40 "voltmeter ammeter" 60 "inverter" 80 "charger" 100 "inverter charger" 120 "battery soc device" ;
+VAL_ 2583611264 high_voltage_limit_status 0 "not reached" 1 "limit reached" ;
+VAL_ 2583611264 high_voltage_disconnect_status 0 "connected" 1 "charge bus disconnected" ;
+VAL_ 2583611264 low_voltage_limit_status 0 "not reached" 1 "limit reached" ;
+VAL_ 2583611264 low_voltage_disconnect_status 0 "connected" 1 "charge bus disconnected" ;
+VAL_ 2583611520 instance 0 "invalid" 1 "main house battery bank" 2 "chassis start battery" 3 "secondary house battery bank" ;
+VAL_ 2583611520 device_priority 20 "voltmeter" 40 "voltmeter ammeter" 60 "inverter" 80 "charger" 100 "inverter charger" 120 "battery soc device" ;
+VAL_ 2583611776 instance 0 "invalid" 1 "main house battery bank" 2 "chassis start battery" 3 "secondary house battery bank" ;
+VAL_ 2583611776 device_priority 20 "voltmeter" 40 "voltmeter ammeter" 60 "inverter" 80 "charger" 100 "inverter charger" 120 "battery soc device" ;
+VAL_ 2583611776 desired_charge_state 0 "undefined" 1 "do not charge" 2 "bulk" 3 "absorbtion" 4 "overcharge" 5 "equalize" 6 "float" 7 "constant voltage current" ;
+VAL_ 2583611776 battery_type 0 "flooded" 1 "gel" 2 "agm" 3 "lithium iron phosphate" ;
+VAL_ 2583612800 stack_mode 0 "stand-alone" 1 "master" 2 "slave" 3 "line 2 master" ;
+VAL_ 2583613056 stack_mode 0 "stand-alone" 1 "master" 2 "slave" 3 "line 2 master" ;
+VAL_ 2583615360 led1_status 0 "off" 1 "on" ;
+VAL_ 2583615360 led2_status 0 "off" 1 "on" ;
+VAL_ 2583615360 last_command 0 "set brightness for led1 and led2" 1 "led1 off, led2 off" 2 "led1 on, led2 off" 3 "led1 off, led2 on" 4 "led1 on, led1 on" 17 "ramp brightness to new value" 51 "flash alternate" ;
+VAL_ 2583615872 function 0 "set brightness for led1 and led2" 1 "led1 off, led2 off" 2 "led1 on, led2 off" 3 "led1 off, led2 on" 4 "led1 on, led1 on" 17 "ramp brightness to new value" 51 "flash alternate" ;
+VAL_ 2583616128 lock_status 0 "load is unlocked" 1 "load is locked" 3 "lock command is not supported" ;
+VAL_ 2583616128 overcurrent_status 0 "load is not in overcurrent" 1 "load is in overcurrent" 3 "overcurrent status is unavailable or not supported" ;
+VAL_ 2583616128 override_status 0 "external override is inactive" 1 "external override is active" 3 "override status is unavailable or not supported" ;
+VAL_ 2583616128 enable_status 0 "load is enabled" 1 "load is disabled" 3 "enable status is unavailable or not supported" ;
+VAL_ 2583616128 last_command 0 "set brightness" 1 "on duration" 2 "on delay" 3 "off" 4 "stop" 5 "toggle" 6 "memory off" 17 "ramp brightness" 18 "ramp toggle" 19 "ramp up" 20 "ramp down" 21 "ramp up/down" 33 "lock" 34 "unlock" 49 "flash" 50 "flash momentarily" ;
+VAL_ 2583616128 interlock_status 0 "interlock command is not active" 1 "interlock command is active" 3 "interlock command is not supported" ;
+VAL_ 2583616128 load_status 0 "operating status is zero" 1 "operating status is non-zero or flashing" 3 "interlock command is not supported" ;
+VAL_ 2583616384 command 0 "set brightness" 1 "on duration" 2 "on delay" 3 "off" 4 "stop" 5 "toggle" 6 "memory off" 17 "ramp brightness" 18 "ramp toggle" 19 "ramp up" 20 "ramp down" 21 "ramp up/down" 33 "lock" 34 "unlock" 49 "flash" 50 "flash momentarily" ;
+VAL_ 2583616384 interlock 0 "no interlock active" 1 "interlock a" 2 "interlock b" ;
+VAL_ 2583616640 lock_status 0 "unlocked" 1 "locked" 3 "lock command not supported" ;
+VAL_ 2583616640 overcurrent_status 0 "not in overcurrent" 1 "in overcurrent" 3 "status not available" ;
+VAL_ 2583616640 override_status 0 "override inactive" 1 "override active" 3 "override status unavailable" ;
+VAL_ 2583616640 enable_status 0 "enabled" 1 "disabled" 3 "enable status unavailable" ;
+VAL_ 2583616640 last_command 0 "set level" 1 "on" 2 "on delay" 3 "off" 4 "stop" 5 "toggle" 6 "memory off" 33 "lock" 34 "unlock" 49 "flash" ;
+VAL_ 2583616640 interlock_status 0 "interlock not active" 1 "interlock active" 2 "interlock not supported" ;
+VAL_ 2583616896 lock_status 0 "unlocked" 1 "locked" 3 "lock command not supported" ;
+VAL_ 2583616896 overcurrent_status 0 "not in overcurrent" 1 "in overcurrent" 3 "status not available" ;
+VAL_ 2583616896 override_status 0 "override inactive" 1 "override active" 3 "override status unavailable" ;
+VAL_ 2583616896 enable_status 0 "enabled" 1 "disabled" 3 "enable status unavailable" ;
+VAL_ 2583616896 last_command 0 "set level" 1 "on" 2 "on delay" 3 "off" 4 "stop" 5 "toggle" 6 "memory off" 33 "lock" 34 "unlock" 49 "flash" ;
+VAL_ 2583616896 interlock_status 0 "interlock not active" 1 "interlock active" 2 "interlock not supported" ;
+VAL_ 2583617152 lock_status 0 "unlocked" 1 "locked" 3 "lock command not supported" ;
+VAL_ 2583617152 motor_status 0 "inactive" 1 "active" ;
+VAL_ 2583617152 forward_status 0 "inactive" 1 "active" ;
+VAL_ 2583617152 reverse_status 0 "inactive" 1 "active" ;
+VAL_ 2583617152 last_command 4 "stop" 16 "tilt" 33 "lock" 34 "unlock" 65 "reverse" 69 "toggle reverse" 129 "forward" 133 "toggle forward" ;
+VAL_ 2583617152 overcurrent_status 0 "not in overcurrent" 1 "has drawn overcurrent" 3 "overcurrent status unavailable" ;
+VAL_ 2583617152 override_status 0 "external override inactive" 1 "external override active" 3 "override status unavailable" ;
+VAL_ 2583617152 disable1_status 0 "inactive" 1 "active" 3 "not supported" ;
+VAL_ 2583617152 disable2_status 0 "inactive" 1 "active" 3 "not supported" ;
+VAL_ 2583617408 command 4 "stop" 16 "tilt" 33 "lock" 34 "unlock" 65 "reverse" 69 "toggle reverse" 129 "forward" 133 "toggle forward" ;
+VAL_ 2583618688 lock_status 0 "unlocked" 1 "locked" ;
+VAL_ 2583618944 lock_status 0 "unlocked" 1 "locked" ;
+VAL_ 2583624064 operating_mode 0 "off" 1 "cool" 2 "heat" 3 "auto" 4 "fan only" ;
+VAL_ 2583624064 fan_mode 0 "auto" 1 "on" ;
+VAL_ 2583624064 schedule_mode 0 "disabled" 1 "enabled" ;
+VAL_ 2583659136 bypass_mode 0 "normal mode" 1 "bypass mode" ;
+VAL_ 2583659648 bypass_mode 0 "normal mode" 1 "bypass mode" ;
+VAL_ 2583659904 input_output_type 0 "input" 1 "output" ;
+VAL_ 2583659904 source 0 "primary" 1 "secondary" 7 "invalid" ;
+VAL_ 2583659904 leg 0 "1" 1 "2" ;
+VAL_ 2583659904 voltage_fault 0 "voltage ok" 1 "extremely low voltage" 2 "low voltage" 3 "high voltage" 4 "extremely high voltage" 5 "open line 1 detected" 6 "open line 2 detected" ;
+VAL_ 2583659904 fault_surge_protection 0 "no fault" 1 "surge fault detected" ;
+VAL_ 2583659904 fault_high_frequency 0 "no fault" 1 "frequency over high limit" ;
+VAL_ 2583659904 fault_how_frequency 0 "no fault" 1 "frequency below low limit" ;
+VAL_ 2583659904 bypass_mode_active 0 "normal mode" 1 "bypass mode" ;
+VAL_ 2583659904 qualification_Status 0 "unqualified (no ac present)" 1 "unqualified (bad ac)" 2 "waiting to qualify" 3 "qualifying" 4 "qualified (good ac)" ;
+VAL_ 2583660416 bypass_mode 0 "normal mode" 1 "bypass mode" ;
+VAL_ 2583660928 bypass_mode 0 "normal mode" 1 "bypass mode" ;
+VAL_ 2583661184 line 0 "1" 1 "2" ;
+VAL_ 2583661184 input_output 0 "input" 1 "output" ;
+VAL_ 2583661184 voltage_fault 0 "voltage ok" 1 "extremely low voltage" 2 "low voltage" 3 "high voltage" 4 "extremely high voltage" 5 "open line 1 detected" 6 "open line 2 detected" ;
+VAL_ 2583661184 fault_surge_protection 0 "no fault" 1 "surge fault detected" ;
+VAL_ 2583661184 fault_high_frequency 0 "no fault" 1 "frequency over high limit" ;
+VAL_ 2583661184 fault_how_frequency 0 "no fault" 1 "frequency below low limit" ;
+VAL_ 2583661184 bypass_mode_active 0 "normal mode" 1 "bypass mode" ;
+VAL_ 2583661184 qualification_Status 0 "unqualified (no ac present)" 1 "unqualified (bad ac)" 2 "waiting to qualify" 3 "qualifying" 4 "qualified (good ac)" ;
+VAL_ 2583661696 bypass_mode 0 "normal mode" 1 "bypass mode" ;
+VAL_ 2583662208 bypass_mode 0 "normal mode" 1 "bypass mode" ;
+VAL_ 2583662464 line 0 "1" 1 "2" ;
+VAL_ 2583662464 input_output 0 "input" 1 "output" ;
+VAL_ 2583662464 voltage_fault 0 "voltage ok" 1 "extremely low voltage" 2 "low voltage" 3 "high voltage" 4 "extremely high voltage" 5 "open line 1 detected" 6 "open line 2 detected" ;
+VAL_ 2583662464 fault_surge_protection 0 "no fault" 1 "surge fault detected" ;
+VAL_ 2583662464 fault_high_frequency 0 "no fault" 1 "frequency over high limit" ;
+VAL_ 2583662464 fault_how_frequency 0 "no fault" 1 "frequency below low limit" ;
+VAL_ 2583662464 bypass_mode_active 0 "normal mode" 1 "bypass mode" ;
+VAL_ 2583662464 qualification_Status 0 "unqualified (no ac present)" 1 "unqualified (bad ac)" 2 "waiting to qualify" 3 "qualifying" 4 "qualified (good ac)" ;
+VAL_ 2583663744 voltage_fault 0 "voltage ok" 1 "extremely low voltage" 2 "low voltage" 3 "high voltage" 4 "extremely high voltage" 5 "open line 1 detected" 6 "open line 2 detected" ;
+VAL_ 2583663744 fault_surge_protection 0 "no fault" 1 "surge fault detected" ;
+VAL_ 2583663744 fault_high_frequency 0 "no fault" 1 "frequency over high limit" ;
+VAL_ 2583663744 fault_how_frequency 0 "no fault" 1 "frequency below low limit" ;
+VAL_ 2583663744 bypass_mode_active 0 "normal mode" 1 "bypass mode" ;
+VAL_ 2583663744 qualification_Status 0 "unqualified (no ac present)" 1 "unqualified (bad ac)" 2 "waiting to qualify" 3 "qualifying" 4 "qualified (good ac)" ;
+VAL_ 2583665024 pre_charging_status 0 "pre-charging not in process" 1 "charging batteries to prepare for equalization" ;
+VAL_ 2583669632 input_output_type 0 "input" 1 "output" ;
+VAL_ 2583669632 source 0 "primary" 1 "secondary" 7 "invalid" ;
+VAL_ 2583669632 leg 0 "1" 1 "2" ;
+VAL_ 2583669632 waveform 0 "sine wave" 1 "not true sine wave" ;
+VAL_ 2583669632 phase_status 0 "no complementary leg" 1 "in phase" 2 "180 degrees out of phase" 3 "phase relationship is variable" 14 "error" 15 "no data" ;
+VAL_ 2583669888 input_output_type 0 "input" 1 "output" ;
+VAL_ 2583669888 source 0 "primary" 1 "secondary" 7 "invalid" ;
+VAL_ 2583669888 leg 0 "1" 1 "2" ;
+VAL_ 2583670144 input_output_type 0 "input" 1 "output" ;
+VAL_ 2583670144 source 0 "primary" 1 "secondary" 7 "invalid" ;
+VAL_ 2583670144 leg 0 "1" 1 "2" ;
+VAL_ 2583670144 fault_open_ground 0 "no fault" 1 "open ground fault detected" ;
+VAL_ 2583670144 fault_open_neutral 0 "no fault" 1 "open neutral fault detected" ;
+VAL_ 2583670144 fault_reverse_polarity 0 "no fault" 1 "reverse polarity fault detected" ;
+VAL_ 2583670144 fault_ground_current 0 "no fault" 1 "ground current fault detected" ;
+VAL_ 2583671424 command 0 "disable pump" 1 "enable pump" ;
+VAL_ 2583671680 operating_status 0 "pump disabled" 1 "pump enabled" ;
+VAL_ 2583671680 pump_status 0 "pump not running" 1 "pump running" ;
+VAL_ 2583671680 water_hookup_detected 0 "outside water connected" 1 "no outside water" ;
+VAL_ 2583672704 instance 0 "fresh water" 1 "black waste" 2 "gray waste" 3 "lpg" 16 "second fresh water" 17 "second black waste" 18 "second gray waste" 19 "second lpg" ;
+VAL_ 2583673472 master_fault 0 "no fault" 1 "burnt bulb" ;
+VAL_ 2583673472 red_fault 0 "no fault" 1 "burnt bulb" ;
+VAL_ 2583673472 green_fault 0 "no fault" 1 "Burnt bulb" ;
+VAL_ 2583673472 blue_fault 0 "no fault" 1 "Burnt bulb" ;
+VAL_ 2583673984 desired_operating_mode 0 "automatic" 1 "manual" ;
+VAL_ 2583673984 interlock 0 "no interlock active" 1 "interlock a" 2 "interlock b" ;
+VAL_ 2583673984 command 0 "set level" 1 "on duration" 2 "on delay" 3 "off" 4 "stop" 5 "toggle" 6 "memory off" 33 "lock" 34 "unlock" 49 "flash" ;
+VAL_ 2583674240 operating_mode 0 "automatic" 1 "manual" ;
+VAL_ 2583674240 variable_level_capability 0 "not variable" 1 "variable" ;
+VAL_ 2583674240 priority 0 "highest priority" 13 "lowest priority" 14 "error" 15 "no data" ;
+VAL_ 2583674496 desired_operating_mode 0 "automatic" 1 "manual" ;
+VAL_ 2583674496 interlock 0 "no interlock active" 1 "interlock a" 2 "interlock b" ;
+VAL_ 2583674496 priority 0 "highest priority" 13 "lowest priority" 14 "error" 15 "no data" ;
+VAL_ 2583674496 command 0 "set level" 1 "on duration" 2 "on delay" 3 "off" 4 "stop" 5 "toggle" 6 "memory off" 17 "ramp brightness" 18 "ramp toggle" 19 "ramp up" 20 "ramp down" 21 "ramp up/down" 22 "increment one level" 23 "decrement one level" 33 "lock" 34 "unlock" 49 "flash" 50 "flash momentarily" ;
+VAL_ 2583674752 operating_mode 0 "automatic" 1 "manual" ;
+VAL_ 2583674752 variable_level_capability 0 "not variable" 1 "variable" ;
+VAL_ 2583674752 priority 0 "highest priority" 13 "lowest priority" 14 "error" 15 "no data" ;
+VAL_ 2583676032 charging_algorithm 0 "constant voltage" 1 "constant current" 2 "3-stage" 3 "2-stage" 4 "trickle" 249 "custom 2" 250 "custom 1" ;
+VAL_ 2583676032 charger_mode 0 "stand-alone" 1 "primary" 2 "secondary" 3 "linked to dc source" ;
+VAL_ 2583676032 battery_sensor_present 0 "no sensor in use" 1 "sensor present and active" ;
+VAL_ 2583676032 charger_installation_line 0 "1" 1 "2" ;
+VAL_ 2583676032 battery_type 0 "flooded" 1 "gel" 2 "agm" 3 "lithium iron phosphate" ;
+VAL_ 2583676288 status 0 "disable" 1 "enable charger" 2 "start equalization" ;
+VAL_ 2583676288 default_state_on_power_up 0 "disabled" 1 "enabled" ;
+VAL_ 2583676288 auto_recharge_enable 0 "disabled" 1 "enabled" ;
+VAL_ 2583676288 force_charge 0 "cancel forcing" 1 "force charge to bulk" 2 "force charge to float" ;
+VAL_ 2583676544 charging_algorithm 0 "constant voltage" 1 "constant current" 2 "3-stage" 3 "2-stage" 4 "trickle" 249 "custom 2" 250 "custom 1" ;
+VAL_ 2583676544 charger_mode 0 "stand-alone" 1 "primary" 2 "secondary" 3 "linked to dc source" ;
+VAL_ 2583676544 battery_sensor_present 0 "no sensor in use" 1 "sensor present and active" ;
+VAL_ 2583676544 charger_installation_line 0 "1" 1 "2" ;
+VAL_ 2583676544 battery_type 0 "flooded" 1 "gel" 2 "agm" 3 "lithium iron phosphate" ;
+VAL_ 2583676800 operating_state 0 "undefined" 1 "do not charge" 2 "bulk" 3 "absorption" 4 "overcharge" 5 "equalize" 6 "float" 7 "constant voltage/current" ;
+VAL_ 2583676800 default_state_on_power_up 0 "disabled" 1 "enabled" ;
+VAL_ 2583676800 auto_recharge_enable 0 "disabled" 1 "enabled" ;
+VAL_ 2583676800 force_charge 0 "charging not forced" 1 "force charge to bulk" 2 "force charge to float" ;
+VAL_ 2583677056 line 0 "1" 1 "2" ;
+VAL_ 2583677056 input_output 0 "input" 1 "output" ;
+VAL_ 2583677056 waveform 0 "sine wave" 1 "not true sine wave" ;
+VAL_ 2583677056 phase_status 0 "no complementary leg" 1 "in phase" 2 "180 degrees out of phase" 3 "phase relationship is variable" 14 "error" 15 "no data" ;
+VAL_ 2583677312 line 0 "1" 1 "2" ;
+VAL_ 2583677312 input_output 0 "input" 1 "output" ;
+VAL_ 2583677568 line 0 "1" 1 "2" ;
+VAL_ 2583677568 input_output 0 "input" 1 "output" ;
+VAL_ 2583677568 fault_open_ground 0 "no fault" 1 "open ground fault detected" ;
+VAL_ 2583677568 fault_open_neutral 0 "no fault" 1 "open neutral fault detected" ;
+VAL_ 2583677568 fault_reverse_polarity 0 "no fault" 1 "reverse polarity fault detected" ;
+VAL_ 2583677568 fault_ground_current 0 "no fault" 1 "ground current fault detected" ;
+VAL_ 2583679616 inverter_enable_on_startup 0 "disabled" 1 "enabled" ;
+VAL_ 2583679616 load_sense_enable_on_startup 0 "disabled" 1 "enabled" ;
+VAL_ 2583679616 ac_pass_through_enable_on_startup 0 "disabled" 1 "enabled" ;
+VAL_ 2583679872 inverter_enable 0 "disable" 1 "enable" ;
+VAL_ 2583679872 load_sense_enable 0 "disable" 1 "enable" ;
+VAL_ 2583679872 pass_through_enable 0 "disable" 1 "enable" ;
+VAL_ 2583679872 inverter_enable_on_startup 0 "disable" 1 "enable" ;
+VAL_ 2583679872 load_sense_enable_on_startup 0 "disable" 1 "enable" ;
+VAL_ 2583680128 status 0 "disabled" 1 "invert" 2 "ac passthru" 3 "aps only" 4 "load sense" 5 "waiting to invert" ;
+VAL_ 2583680128 battery_temperature_sensor_present 0 "no sensor in use" 1 "sensor present and active" ;
+VAL_ 2583680128 load_sense_enabled 0 "load sense disabled" 1 "load sense enabled" ;
+VAL_ 2583680384 line 0 "1" 1 "2" ;
+VAL_ 2583680384 input_output 0 "input" 1 "output" ;
+VAL_ 2583680384 waveform 0 "sine wave" 1 "not true sine wave" ;
+VAL_ 2583680384 phase_status 0 "no complementary leg" 1 "in phase" 2 "180 degrees out of phase" 3 "phase relationship is variable" 14 "error" 15 "no data" ;
+VAL_ 2583680640 line 0 "1" 1 "2" ;
+VAL_ 2583680640 input_output 0 "input" 1 "output" ;
+VAL_ 2583680896 line 0 "1" 1 "2" ;
+VAL_ 2583680896 input_output 0 "input" 1 "output" ;
+VAL_ 2583680896 fault_open_ground 0 "no fault" 1 "open ground fault detected" ;
+VAL_ 2583680896 fault_open_neutral 0 "no fault" 1 "open neutral fault detected" ;
+VAL_ 2583680896 fault_reverse_polarity 0 "no fault" 1 "reverse polarity fault detected" ;
+VAL_ 2583680896 fault_ground_current 0 "no fault" 1 "ground current fault detected" ;
+VAL_ 2583681664 command 0 "stop" 1 "start" 2 "manual prime" 3 "manual preheat" ;
+VAL_ 2583681920 temperature_shutdown_switch 0 "temperature shutdown not active" 1 "temperature shutdown active" ;
+VAL_ 2583681920 oil_pressure_shutdown_switch 0 "oil pressure shutdown not active" 1 "oil pressure shutdown active" ;
+VAL_ 2583681920 oil_level_shutdown_switch 0 "oil level switch not active" 1 "low oil level detected" ;
+VAL_ 2583681920 caution_light 0 "caution light off" 1 "caution light on" ;
+VAL_ 2583682176 status 0 "stopped" 1 "preheat" 2 "cranking" 3 "running" 4 "priming" 5 "fault" 6 "engine run only" 7 "test mode" 8 "voltage adjust mode" 9 "fault bypass mode" 10 "configuration mode" ;
+VAL_ 2583682432 waveform 0 "sine wave" 1 "not true sine wave" ;
+VAL_ 2583682432 phase_status 0 "no complementary leg" 1 "in phase" 2 "180 degrees out of phase" 3 "phase relationship is variable" 14 "error" 15 "no data" ;
+VAL_ 2583682944 fault_open_ground 0 "no fault" 1 "open ground fault detected" ;
+VAL_ 2583682944 fault_open_neutral 0 "no fault" 1 "open neutral fault detected" ;
+VAL_ 2583682944 fault_reverse_polarity 0 "no fault" 1 "reverse polarity fault detected" ;
+VAL_ 2583682944 fault_ground_current 0 "no fault" 1 "ground current fault detected" ;
+VAL_ 2583683200 operating_mode 0 "automatic" 1 "manual" ;
+VAL_ 2583683456 operating_mode 0 "automatic" 1 "manual" ;
+VAL_ 2583683712 operating_mode 0 "off" 1 "cool" 2 "heat" 3 "auto" 4 "fan only" ;
+VAL_ 2583683712 fan_mode 0 "auto" 1 "on" ;
+VAL_ 2583683712 schedule_mode 0 "disabled" 1 "enabled" ;
+VAL_ 2583687040 left_front_sensor_status_low_ride 0 "under set point" 1 "over set point" ;
+VAL_ 2583687040 left_front_sensor_status_medium_ride 0 "under set point" 1 "over set point" ;
+VAL_ 2583687040 left_front_sensor_status_high_ride 0 "under set point" 1 "over set point" ;
+VAL_ 2583687040 left_front_sensor_transition 0 "no transition" 1 "transition was made" ;
+VAL_ 2583687040 right_front_sensor_status_low_ride 0 "under set point" 1 "over set point" ;
+VAL_ 2583687040 right_front_sensor_status_medium_ride 0 "under set point" 1 "over set point" ;
+VAL_ 2583687040 right_front_sensor_status_high_ride 0 "under set point" 1 "over set point" ;
+VAL_ 2583687040 right_front_sensor_transition 0 "no transition" 1 "transition was made" ;
+VAL_ 2583687040 left_rear_sensor_status_low_ride 0 "under set point" 1 "over set point" ;
+VAL_ 2583687040 left_rear_sensor_status_medium_ride 0 "under set point" 1 "over set point" ;
+VAL_ 2583687040 left_rear_sensor_status_high_ride 0 "under set point" 1 "over set point" ;
+VAL_ 2583687040 left_rear_sensor_transition 0 "no transition" 1 "transition was made" ;
+VAL_ 2583687040 right_rear_sensor_status_low_ride 0 "under set point" 1 "over set point" ;
+VAL_ 2583687040 right_rear_sensor_status_medium_ride 0 "under set point" 1 "over set point" ;
+VAL_ 2583687040 right_rear_sensor_status_high_ride 0 "under set point" 1 "over set point" ;
+VAL_ 2583687040 right_rear_sensor_transition 0 "no transition" 1 "transition was made" ;
+VAL_ 2583687296 aas_operating_status 0 "off" 1 "on" ;
+VAL_ 2583687296 aas_mode 0 "normal" 1 "fly mode" 10 "reset" 1110 "error" 1111 "na" ;
+VAL_ 2583687296 tag_axle_position 0 "down" 1 "up" ;
+VAL_ 2583688064 park_brake_command 0 "please release chassis" 1 "please immobilize chassis" 2 "error" 3 "do not care about status" ;
+VAL_ 2583688064 park_brake_user_override 0 "normal priority" 1 "override" 2 "error" 3 "na" ;
+VAL_ 2583688064 transmission_command 0 "please release transmission" 1 "please lock transmission" 2 "error" 3 "do not care about status" ;
+VAL_ 2583688064 transmission_lock_user_override 0 "normal priority" 1 "override" 2 "error" 3 "na" ;
+VAL_ 2583688064 engine_lock_command 0 "please release engine" 1 "please lock engine" 2 "error" 3 "do not care about status" ;
+VAL_ 2583688064 engine_lock_user_override 0 "normal priority" 1 "override" 2 "error" 3 "na" ;
+VAL_ 2583688320 park_brake_status 0 "park brake released" 1 "park brake engaged" ;
+VAL_ 2583688320 transmission_lock_status 0 "transmission not locked" 1 "transmission locked" ;
+VAL_ 2583688320 engine_lock_status 0 "engine free to start" 1 "engine locked" ;
+VAL_ 2583688320 ignition_switch_status 0 "off" 1 "on" ;
+VAL_ 2583688320 accessory_switch_status 0 "off" 1 "on" ;
+VAL_ 2583688320 transmission_current_gear 124 "reverse 1" 125 "neutral" 126 "forward 1" 127 "forward 2" 128 "forward 3" 129 "forward 4" 130 "forward 5" 131 "forward 6" 132 "forward 7" 251 "park" ;
+VAL_ 2583688320 transmission_gear_selected 124 "reverse 1" 125 "neutral" 126 "forward 1" 127 "forward 2" 128 "forward 3" 129 "forward 4" 130 "forward 5" 131 "forward 6" 132 "forward 7" 251 "park" ;
+VAL_ 2583688576 type 1 "co" 2 "lp gas" 3 "smoke" ;
+VAL_ 2583688576 alarm 0 "no alarm" 1 "alarm" ;
+VAL_ 2583688576 warning 0 "no warning" 1 "warning" ;
+VAL_ 2583688576 dc_supply_failure 0 "no failure" 1 "failure" ;
+VAL_ 2583688576 sensor_failure 0 "no failure" 1 "failure" ;
+VAL_ 2583688832 operating_modes 0 "off" 1 "combustion" 2 "electric" 3 "gas electric" 4 "automatic" 5 "test combustion" 6 "test electric" ;
+VAL_ 2583688832 thermostat_status 0 "set point met" 1 "set point not met" ;
+VAL_ 2583688832 burner_status 0 "off" 1 "ac element is active" ;
+VAL_ 2583688832 ac_element_status 0 "no fault" 1 "open neutral fault detected" ;
+VAL_ 2583688832 high_temperature_limit_switch_status 0 "limit switch not tripped" 1 "limit switch tripped" ;
+VAL_ 2583688832 failure_to_ignite_status 0 "no failure" 1 "failed to ignite" ;
+VAL_ 2583688832 ac_power_failure_status 0 "ac power present" 1 "ac power not present" ;
+VAL_ 2583688832 dc_power_failure_status 0 "dc power present" 1 "dc power not present" ;
+VAL_ 2583689088 operating_modes 0 "off" 1 "combustion" 2 "electric" 3 "gas electric" 4 "automatic" 5 "test combustion" 6 "test electric" ;
+VAL_ 2583689088 thermostat_status 0 "set point met" 1 "set point not met" ;
+VAL_ 2583689088 burner_status 0 "off" 1 "ac element is active" ;
+VAL_ 2583689088 ac_element_status 0 "no fault" 1 "open neutral fault detected" ;
+VAL_ 2583689088 high_temperature_limit_switch_status 0 "limit switch not tripped" 1 "limit switch tripped" ;
+VAL_ 2583689088 failure_to_ignite_status 0 "no failure" 1 "failed to ignite" ;
+VAL_ 2583689088 ac_power_failure_status 0 "ac power present" 1 "ac power not present" ;
+VAL_ 2583689088 dc_power_failure_status 0 "dc power present" 1 "dc power not present" ;
+VAL_ 2583690112 instance 0 "invalid" 1 "main house battery bank" 2 "chassis start battery" 3 "secondary house battery bank" ;
+VAL_ 2583690112 device_priority 20 "voltmeter" 40 "voltmeter ammeter" 60 "inverter" 80 "charger" 100 "inverter charger" 120 "battery soc device" ;
+VAL_ 2583690368 instance 0 "invalid" 1 "main house battery bank" 2 "chassis start battery" 3 "secondary house battery bank" ;
+VAL_ 2583690368 device_priority 20 "voltmeter" 40 "voltmeter ammeter" 60 "inverter" 80 "charger" 100 "inverter Charger" 120 "battery soc device" ;
+VAL_ 2583690624 instance 0 "invalid" 1 "main house battery bank" 2 "chassis start battery" 3 "secondary house battery bank" ;
+VAL_ 2583690624 device_priority 20 "voltmeter" 40 "voltmeter ammeter" 60 "inverter" 80 "charger" 100 "inverter charger" 120 "battery soc device" ;
+VAL_ 2583690880 day_of_week 1 "Sunday" 2 "Monday" 3 "Tuesday" 4 "Wednesday" 5 "Thursday" 6 "Friday" 7 "Saturday" ;
+VAL_ 2583690880 time_zone 0 "Greenwich Mean Time" 4 "Eastern Daylight Time" 5 "Eastern Standard Time" 7 "Pacific Daylight Time" 8 "Pacific Standard Time" 22 "Central European Summer Time" ;
+VAL_ 2583691136 day_of_week 1 "Sunday" 2 "Monday" 3 "Tuesday" 4 "Wednesday" 5 "Thursday" 6 "Friday" 7 "Saturday" ;
+VAL_ 2583691136 time_zone 0 "Greenwich Mean Time" 4 "Eastern Daylight Time" 5 "Eastern Standard Time" 7 "Pacific Daylight Time" 8 "Pacific Standard Time" 22 "Central European Summer Time" ;

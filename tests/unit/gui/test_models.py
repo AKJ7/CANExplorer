@@ -472,3 +472,38 @@ def test_overview_rows_expand_into_signals(qapp):
     assert [cell(model, row, 0) for row in range(4)] == ['200', '100', '', '']
     model.toggle_expanded(1)
     assert model.rowCount() == 2
+
+
+def test_canxl_frames_in_the_trace_and_overview(qapp):
+    from can_explorer.core.bus.canxl import XlMessage
+    from can_explorer.core.trace.trace_columns import ColumnarTraceStore
+    from can_explorer.gui.models import EXPAND_COLLAPSED, EXPAND_ROLE
+
+    payload = bytes(range(200))
+    xl = XlMessage(10.5, 0x123, 7, 0x04, 0xCAFE0001, payload, sec=True)
+    store = ColumnarTraceStore(100)
+    store.append(Frame(xl, xl.describe()))
+    store.append(frame(0x123, b'\x01', timestamp=10.6))
+    model = TraceModel(store, lambda: 10.0)
+    model.rebuild()
+    assert [cell(model, 0, column) for column in (1, 2, 3, 4)] == ['Rx', 'XL SEC', '123 VCID 7', '200']
+    assert cell(model, 0, 5).endswith('3F …') and cell(model, 0, 6).startswith('SDT 04 IEEE 802.3')
+    assert cell(model, 0, 0, EXPAND_ROLE) == EXPAND_COLLAPSED
+    model.toggle_expanded(0)  # The rest of the payload, 64 bytes a row
+    assert model.rowCount() == 5
+    assert [cell(model, row, 6) for row in (1, 2, 3)] == ['bytes 64–127', 'bytes 128–191', 'bytes 192–199']
+    assert cell(model, 3, 5) == '  ↳ C0 C1 C2 C3 C4 C5 C6 C7'
+    assert model.plain(0, 5) == payload.hex(' ').upper()  # Copying gives all of it
+    model.set_filter(MessageFilter.parse('xl'))
+    model.collapse_all()
+    model.rebuild()
+    assert model.rowCount() == 1
+
+    statistics = IdStatistics()
+    overview = OverviewModel(statistics)
+    statistics.update(Frame(xl, ''))
+    statistics.update(frame(0x123, b'\x01', timestamp=1.0))
+    overview.refresh(*statistics.drain_changes())
+    assert sorted(cell(overview, row, 0) for row in range(2)) == ['123', '123 VCID 7']
+    xl_row = next(row for row in range(2) if cell(overview, row, 2) == 'XL SEC')
+    assert cell(overview, xl_row, 12) == '200' and cell(overview, xl_row, 13).endswith(' …')

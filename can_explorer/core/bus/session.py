@@ -24,6 +24,7 @@ from can_explorer.core.logs.recording import (
     free_path,
 )
 from can_explorer.core.databases.signals import SignalTracker
+from can_explorer.core.logs.canxl_logs import open_log_writer
 from can_explorer.core.logs.log_formats import is_log_file, unsupported_message
 from can_explorer.core.bus.sources import MessageSource, SourceError
 from can_explorer.core.trace.store import SMALL_BATCH, IdStatistics
@@ -37,6 +38,9 @@ logger = get_logger(__name__)
 # in batches of a millisecond instead of one wakeup of the event loop per frame or two, which costs more than the
 # frames themselves. The first frame after a quiet moment is still handled at once.
 PACE = 0.001
+# Called with every new BusSession, at the end of its construction: the plugin manager (core/app/plugins.py) attaches
+# the plugin receive listeners this way, whichever part of the application creates the session
+SESSION_HOOKS: List[Callable[['BusSession'], None]] = []
 PACED_BATCH = 256  # Frames; larger batches mean the loop is behind, so it continues at once
 
 
@@ -349,6 +353,11 @@ class BusSession:
         self.manipulator = None
         self._manipulator_listeners: List[Callable[['BusSession'], None]] = []
         self.manipulation_events: deque = deque(maxlen=100_000)  # (Unix time, rule, action, identifier)
+        for hook in list(SESSION_HOOKS):
+            try:
+                hook(self)
+            except Exception as e:  # noqa: BLE001 - a plugin hook must not stop the connection
+                logger.error(f'Session hook {hook} failed: {e}')
 
     def set_manipulator(self, manipulator) -> None:
         """Send every frame through `manipulator` (a core.bench.manipulation.Manipulator), or stop with None. Frames
@@ -788,6 +797,14 @@ class BusSession:
         """The recording blocks running, by their identifier."""
         return dict(self._blocks)
 
+    def record_value(self, name: str, timestamp: float, value, unit: str = '', comment: str = '') -> None:
+        """A variable or I/O value for the running MF4 recordings (main recording and blocks; triggered recordings
+        keep frames only)."""
+        recorders = [self._recorder] + [running.recorder for running in self._blocks.values()]
+        for recorder in recorders:
+            if recorder is not None and hasattr(recorder, 'record_value'):
+                recorder.record_value(name, timestamp, value, unit, comment)
+
     def start_block(self, block: RecordingBlock, on_event: Optional[Callable[[str], None]] = None) -> int:
         """Start recording a block (next to the main recording and other blocks); returns its identifier. An
         existing file is not overwritten: the next free numbered name is used."""
@@ -849,7 +866,7 @@ class BusSession:
         cls._check_log_format(path)
         count = 0
         try:
-            with can.Logger(path) as writer:
+            with open_log_writer(path) as writer:
                 for frame in frames:
                     try:
                         writer.on_message_received(frame.message)

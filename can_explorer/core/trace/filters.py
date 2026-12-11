@@ -4,9 +4,11 @@ from typing import FrozenSet, Tuple
 
 import can
 
+from can_explorer.core.bus.canxl import XlMessage
+
 IdRange = Tuple[int, int]
 
-_KEYWORDS = {'std', 'ext', 'rx', 'tx', 'fd'}
+_KEYWORDS = {'std', 'ext', 'rx', 'tx', 'fd', 'brs', 'esi', 'xl'}
 _RANGE = re.compile(r'^(?:0x)?([0-9a-f]+)(?:-(?:0x)?([0-9a-f]+))?$', re.IGNORECASE)
 
 
@@ -15,8 +17,10 @@ class MessageFilter:
     """Display filter.
 
     Syntax: comma or space separated terms. Hex identifiers (``100``, ``0x7DF``) and ranges (``100-1FF``)
-    are included, prefixing ``!`` excludes them. The keywords ``std``/``ext``, ``rx``/``tx`` and ``fd``
-    restrict the frame type. An empty filter matches everything.
+    are included, prefixing ``!`` excludes them. The keywords ``std``/``ext``, ``rx``/``tx``, ``fd``, ``brs``
+    (CAN FD with bit rate switch), ``esi`` (CAN FD from an error passive node) and ``xl`` (CAN XL) restrict the
+    frame type; ``std`` and ``ext`` with ``xl`` add CAN frames of that kind to the CAN XL frames. Identifiers match
+    a CAN XL frame's priority. An empty filter matches everything.
     """
 
     include: Tuple[IdRange, ...] = ()
@@ -49,14 +53,21 @@ class MessageFilter:
 
     def matches(self, msg: can.Message) -> bool:
         keywords = self.keywords
+        xl = isinstance(msg, XlMessage)
         if keywords:
-            if ('std' in keywords or 'ext' in keywords) and ('ext' if msg.is_extended_id else 'std') not in keywords:
-                return False
+            if 'std' in keywords or 'ext' in keywords or 'xl' in keywords:
+                kind = 'xl' if xl else 'ext' if msg.is_extended_id else 'std'
+                if kind not in keywords:
+                    return False
             if ('rx' in keywords or 'tx' in keywords) and ('rx' if msg.is_rx else 'tx') not in keywords:
                 return False
             if 'fd' in keywords and not msg.is_fd:
                 return False
-        can_id = msg.arbitration_id
+            if 'brs' in keywords and not (msg.is_fd and msg.bitrate_switch):
+                return False
+            if 'esi' in keywords and not (msg.is_fd and msg.error_state_indicator):
+                return False
+        can_id = msg.priority if xl else msg.arbitration_id
         if self.include and not any(low <= can_id <= high for low, high in self.include):
             return False
         return not any(low <= can_id <= high for low, high in self.exclude)

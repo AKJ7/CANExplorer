@@ -2,8 +2,11 @@ import math
 import random
 
 import numpy as np
+from PyQt6.QtCore import QObject, pyqtSignal
+from PyQt6.QtGui import QColor, QImage, QPainter
 
-from can_explorer.gui.signal_plot import _min_max_columns
+from can_explorer.core.databases.signals import SignalSeries
+from can_explorer.gui.signal_plot import SignalPlot, _min_max_columns, hover_rows
 
 
 def _reference(times, values, start, x_scale):
@@ -52,3 +55,79 @@ def test_min_max_columns_empty_and_all_nan():
 
     columns, mins, maxs = _min_max_columns(np.array([1.0, 2.0]), np.array([math.nan, math.inf]), 0.0, 1.0)
     assert columns.size == 0
+
+
+def _series(points, unit=''):
+    series = SignalSeries(100, unit)
+    for time, value in points:
+        series.append(time, value)
+    return series
+
+
+def test_hover_rows_hold_the_last_value_and_name_it():
+    speed = _series([(1.0, 10.0), (2.0, 20.0)], 'km/h')
+    gear = _series([(0.5, 1.0), (1.8, 2.0)])
+    late = _series([(5.0, 3.0)])
+    broken = _series([(1.0, math.nan)])
+    labels = {'gear': {1.0: 'First', 2.0: 'Second'}}
+    series = [('speed', speed), ('gear', gear), ('late', late), ('broken', broken)]
+
+    rows = hover_rows(series, 1.9, lambda key: labels.get(key, {}))
+    assert rows == [('speed', 10.0, '10 km/h'), ('gear', 2.0, 'Second (2)')]  # No value yet / NaN: left out
+    assert hover_rows(series, 2.0, lambda key: {})[0] == ('speed', 20.0, '20 km/h')  # A point exactly at the time
+
+
+class _Connection(QObject):
+    signals_updated = pyqtSignal()
+
+
+class _Tracker:
+    def __init__(self, series):
+        self.series = series
+
+
+class _View(QObject):
+    changed = pyqtSignal()
+
+    def __init__(self, series):
+        super().__init__()
+        self.connection = _Connection()
+        self.tracker = _Tracker(series)
+        self.time_offset = 0.0
+
+    def time_range(self):
+        return 0.0, 10.0
+
+    def color_index(self, key):
+        return 0
+
+    def cursor(self, index):
+        return None
+
+
+def test_hover_draws_the_readout(qapp):
+    plot = SignalPlot()
+    plot.setWidth(400)
+    plot.setHeight(200)
+    plot.view = _View({'speed': _series([(float(t), float(t)) for t in range(11)], 'km/h')})
+    plot.keys = ['speed']
+    plot.box_color = QColor('#102030')
+
+    def render():
+        image = QImage(400, 200, QImage.Format.Format_ARGB32)
+        image.fill(QColor('black'))
+        painter = QPainter(image)
+        plot.paint(painter)
+        painter.end()
+        return image
+
+    without = render()
+    plot.hover_x = 200.0
+    with_hover = render()
+    assert with_hover != without
+    # The readout box sits right of the hover line, at the top of the plot, in the box colour
+    box_pixel = QColor(with_hover.pixel(215, 20))
+    assert box_pixel.blue() > box_pixel.red()
+
+    plot.hover_x = -1.0  # The mouse left: the plain chart again
+    assert render() == without

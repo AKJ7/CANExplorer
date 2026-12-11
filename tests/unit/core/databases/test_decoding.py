@@ -60,3 +60,18 @@ def test_protocol_registry():
         assert decoder is None or decoder.name == name
     with pytest.raises(ValueError):
         create_protocol_decoder('Unknown')
+
+
+def test_signal_value_matches_names_and_numbers():
+    from cantools.database.namedsignalvalue import NamedSignalValue
+
+    from can_explorer.core.databases.decoding import signal_value_matches
+
+    fresh = NamedSignalValue(0, 'fresh water')
+    assert signal_value_matches(fresh, 'fresh water') and signal_value_matches(fresh, 0)
+    assert not signal_value_matches(fresh, 'gray waste') and not signal_value_matches(fresh, 1)
+    assert signal_value_matches(2, 2) and signal_value_matches(2, 2.0) and signal_value_matches(1.5, 1.5)
+    assert signal_value_matches(1, True) and not signal_value_matches(0, True)
+    assert signal_value_matches(3, '3')  # A number named in text
+    assert not signal_value_matches(None, 0) and not signal_value_matches(0, None)
+    assert not signal_value_matches('text', 1)

@@ -34,9 +34,14 @@ def _crc16_ccitt(data: bytes, start: int = 0xFFFF) -> int:
     return crc
 
 
-def _cmac_truncated(key: bytes, data: bytes, mac_bytes: int) -> bytes:
-    """A truncated HMAC-SHA256 standing in for CMAC-AES in the synthetic traffic (AES is not needed for testing the
-    analysis tools; the statistical properties are the same)."""
+def _cmac_truncated(key: bytes, data: bytes, mac_bytes: int, algorithm: str = 'hmac-sha256') -> bytes:
+    """A truncated MAC for synthetic traffic. 'cmac-aes' uses real CMAC-AES-128 (NIST SP 800-38B); 'hmac-sha256'
+    uses a truncated HMAC-SHA-256 stand-in (AES is not needed to exercise the layout and freshness analysis; the
+    statistical properties are the same)."""
+    if algorithm == 'cmac-aes':
+        from can_explorer.core.security.secoc import cmac_aes
+
+        return cmac_aes(key, data)[:mac_bytes]
     return hmac.new(key, data, hashlib.sha256).digest()[:mac_bytes]
 
 
@@ -401,6 +406,7 @@ class SecOcProfile:
     skip_mac_start: int = 0
     static_mac: bool = False
     counter_rate: float = 1.0
+    mac_algorithm: str = 'hmac-sha256'  # 'cmac-aes' for real CMAC-AES-128, else the HMAC-SHA-256 stand-in
 
 
 def generate_secoc_traffic(
@@ -451,10 +457,10 @@ def generate_secoc_traffic(
             mac_val = b'\x00' * prof.mac_bytes
         elif prof.static_mac:
             if static_mac_value is None:
-                static_mac_value = _cmac_truncated(effective_key, authentic, prof.mac_bytes)
+                static_mac_value = _cmac_truncated(effective_key, authentic, prof.mac_bytes, prof.mac_algorithm)
             mac_val = static_mac_value
         else:
-            mac_val = _cmac_truncated(effective_key, authentic, prof.mac_bytes)
+            mac_val = _cmac_truncated(effective_key, authentic, prof.mac_bytes, prof.mac_algorithm)
 
         data = bytearray(signal_data) + bytearray(freshness) + bytearray(mac_val)
         msg = can.Message(

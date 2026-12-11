@@ -2,8 +2,10 @@
 
 - **Hot**: the newest `memory_frames` frames as rows of 24 bytes (timestamp, identifier, flags, DLC, channel and 8
   data bytes). The data length follows from the DLC (python-can's rules: remote frames carry no data, a CAN FD
-  frame's DLC is its length, a classic frame has at most 8 bytes); payloads over 8 bytes, and the rare frame whose
-  length does not follow from its DLC, go into a byte ring (the *arena*) and the row holds their offset. Protocol
+  frame's DLC is its length, a classic frame has at most 8 bytes); payloads over 8 bytes, the rare frame whose
+  length does not follow from its DLC, and CAN XL frames go into a byte ring (the *arena*): the row's DLC gets the
+  ARENA bit (DLCs stay below 128) and its data column holds the offset. An arena entry is a 2-byte length, the CAN
+  XL fields for a CAN XL frame (SDU type, CAN XL flags, acceptance field: 6 bytes), then the payload. Protocol
   descriptions are a 4-byte index into a table of distinct texts, allocated once a decoder describes a frame.
 - **Warm**: older frames in compressed chunks of up to 65 536 frames, in memory up to `memory_budget` bytes. Each
   column is transformed so it compresses well (timestamps as differences of their bit patterns, so they come back
@@ -33,15 +35,18 @@ from typing import Callable, Dict, Iterator, List, Optional, Tuple
 import numpy as np
 
 from can_explorer.core.trace.filters import MessageFilter
+from can_explorer.core.bus.canxl import CANXL_MAX_DLEN, XL_ID
 from can_explorer.core.bus.frame_batch import (
     CLASSIC_WIDTH,
     EXTENDED,
     FD,
-    FD_WIDTH,
     REMOTE,
     RX,
+    XL,
+    XL_DTYPE,
     FrameBatch,
     build_message,
+    data_width,
     empty_batch,
 )
 from can_explorer.core.bus.frames import Frame
@@ -50,8 +55,12 @@ from can_explorer.core.trace.trace_store import CACHED_PAGES, PAGE_FRAMES, SPILL
 STAGE_FRAMES = 1024  # Frames staged as objects before they are written to the columns
 INITIAL_SLOTS = 4096  # The hot rows start with this room and double up to their capacity
 CHUNK_FRAMES = 1 << 16  # Most frames per compressed chunk; smaller with a smaller hot tier
-ARENA = 0x80  # Flag bit: the row's data column holds an offset into the arena
-FLAG_BITS = 0x7F  # The frame's own flags (frame_batch.EXTENDED … ERROR)
+ARENA = 0x80  # DLC bit: the row's data column holds an offset into the arena
+DLC_BITS = 0x7F
+ENTRY_HEADER = 2  # Arena entry: payload length (little endian) ...
+XL_FIELDS = 6  # ... then, for a CAN XL frame: SDU type, CAN XL flags, acceptance field (little endian) ...
+MAX_ENTRY = ENTRY_HEADER + XL_FIELDS + CANXL_MAX_DLEN  # ... then the payload
+CHUNK_MAGIC = b'CXCHUNK3'
 ROW_BYTES = 24  # timestamp 8, identifier 4, flags 1, DLC 1, channel 2, data 8
 DECODED_CHUNKS = 4  # Decompressed chunks kept for reading
 DECODED_INDICES = 256  # Chunk indices (identifier codes and flags, about 2 bytes a frame) kept for filtering
@@ -87,7 +96,7 @@ def _compressor() -> ThreadPoolExecutor:
 def natural_length(flags: np.ndarray, dlc: np.ndarray) -> np.ndarray:
     """The data length a frame has by python-can's rules: none for remote frames, the DLC for CAN FD (python-can
     gives the length in bytes there), at most 8 bytes for classic frames (DLC 9–15 still carries 8)."""
-    dlc = dlc.astype(np.int64)
+    dlc = dlc.astype(np.int64) & DLC_BITS
     return np.where((flags & REMOTE) != 0, 0, np.where((flags & FD) != 0, dlc, np.minimum(dlc, CLASSIC_WIDTH)))
 
 
@@ -100,12 +109,15 @@ def keyword_mask(message_filter: MessageFilter, flags: np.ndarray) -> np.ndarray
     """The frame-type part of a filter (std/ext, rx/tx, fd) over a flags column."""
     mask = np.ones(len(flags), dtype=bool)
     keywords = message_filter.keywords
-    if 'std' in keywords or 'ext' in keywords:
-        extended = (flags & EXTENDED) != 0
-        if 'std' not in keywords:
-            mask &= extended
-        elif 'ext' not in keywords:
-            mask &= ~extended
+    if 'std' in keywords or 'ext' in keywords or 'xl' in keywords:
+        xl = (flags & XL) != 0
+        extended = ((flags & EXTENDED) != 0) & ~xl
+        standard = ~extended & ~xl
+        kinds = np.zeros(len(flags), dtype=bool)
+        for keyword, rows in (('std', standard), ('ext', extended), ('xl', xl)):
+            if keyword in keywords:
+                kinds |= rows
+        mask &= kinds
     if 'rx' in keywords or 'tx' in keywords:
         rx = (flags & RX) != 0
         if 'tx' not in keywords:
@@ -117,9 +129,17 @@ def keyword_mask(message_filter: MessageFilter, flags: np.ndarray) -> np.ndarray
     return mask
 
 
+def filter_ids(ids: np.ndarray) -> np.ndarray:
+    """Identifiers as filters compare them: the priority of CAN XL identifiers (core/bus/canxl.py)."""
+    xl = (ids & np.uint32(XL_ID)) != 0
+    return np.where(xl, ids & np.uint32(0x7FF), ids) if xl.any() else ids
+
+
 def id_mask(message_filter: MessageFilter, ids: np.ndarray) -> np.ndarray:
     """The identifier part of a filter (included and excluded ranges) over identifiers."""
     mask = np.ones(len(ids), dtype=bool)
+    if message_filter.include or message_filter.exclude:
+        ids = filter_ids(ids)
     if message_filter.include:
         included = np.zeros(len(ids), dtype=bool)
         for low, high in message_filter.include:
@@ -130,11 +150,38 @@ def id_mask(message_filter: MessageFilter, ids: np.ndarray) -> np.ndarray:
     return mask
 
 
+def _entry_size(arena: np.ndarray, position: int, xl: bool) -> int:
+    """Bytes of the arena entry at `position`."""
+    return ENTRY_HEADER + (XL_FIELDS if xl else 0) + (int(arena[position]) | int(arena[position + 1]) << 8)
+
+
+def _entry_payload(arena: np.ndarray, position: int, xl: bool) -> np.ndarray:
+    length = int(arena[position]) | int(arena[position + 1]) << 8
+    start = position + ENTRY_HEADER + (XL_FIELDS if xl else 0)
+    return arena[start : start + length]
+
+
+def _entry_xl(arena: np.ndarray, position: int) -> tuple:
+    """(SDU type, CAN XL flags, acceptance field) of a CAN XL frame's arena entry."""
+    fields = arena[position + ENTRY_HEADER : position + ENTRY_HEADER + XL_FIELDS].tobytes()
+    return fields[0], fields[1], int.from_bytes(fields[2:6], 'little')
+
+
+def _entry_positions(arena: np.ndarray, flags: np.ndarray, dlc: np.ndarray) -> np.ndarray:
+    """The position of each arena row's entry in an arena holding them back to back in row order (-1: none)."""
+    positions = np.full(len(flags), -1, np.int64)
+    position = 0
+    for row in np.flatnonzero(dlc & ARENA).tolist():
+        positions[row] = position
+        position += _entry_size(arena, position, bool(flags[row] & XL))
+    return positions
+
+
 class _Block:
     """Frames read from a tier, as columns: the hot rows of a range, or a decoded chunk.
 
-    `arena` holds the payloads of the rows with the ARENA flag at `positions` (a length byte, then the payload);
-    `codes` index `texts` (None: no descriptions).
+    `arena` holds the payloads of the rows with the ARENA bit in their DLC at `positions` (see the module
+    docstring for an entry); `codes` index `texts` (None: no descriptions).
     """
 
     __slots__ = ('timestamp', 'id', 'flags', 'dlc', 'channel', 'data', 'arena', 'positions', 'codes', 'texts')
@@ -160,10 +207,17 @@ class _Block:
         result = [raw[8 * i : 8 * i + length] for i, length in enumerate(lengths)]
         if self.arena is not None:
             arena, positions = self.arena, self.positions
-            for i in np.flatnonzero(flags & ARENA).tolist():
-                position = int(positions[rows[i]])
-                result[i] = bytes(arena[position + 1 : position + 1 + int(arena[position])])
+            for i in np.flatnonzero(dlc & ARENA).tolist():
+                result[i] = bytes(_entry_payload(arena, int(positions[rows[i]]), bool(flags[i] & XL)))
         return result
+
+    def xl_fields(self, rows: np.ndarray) -> dict:
+        """(SDU type, CAN XL flags, acceptance field) of the CAN XL frames among the rows, by position in `rows`."""
+        flags = self.flags[rows]
+        xl_rows = np.flatnonzero(flags & XL)
+        if not xl_rows.size:
+            return {}
+        return {i: _entry_xl(self.arena, int(self.positions[rows[i]])) for i in xl_rows.tolist()}
 
     def text(self, rows: np.ndarray) -> List[str]:
         if self.codes is None:
@@ -174,32 +228,35 @@ class _Block:
     def frames(self, rows: np.ndarray, channels: list) -> List[Frame]:
         payloads = self.payloads(rows)
         texts = self.text(rows)
+        xl = self.xl_fields(rows)
         return [
-            Frame(build_message(timestamp, can_id, flags & FLAG_BITS, dlc, data, channels[channel]), text)
-            for timestamp, can_id, flags, dlc, channel, data, text in zip(
-                self.timestamp[rows].tolist(),
-                self.id[rows].tolist(),
-                self.flags[rows].tolist(),
-                self.dlc[rows].tolist(),
-                self.channel[rows].tolist(),
-                payloads,
-                texts,
-                strict=True,
+            Frame(build_message(timestamp, can_id, flags, dlc & DLC_BITS, data, channels[channel], xl.get(i)), text)
+            for i, (timestamp, can_id, flags, dlc, channel, data, text) in enumerate(
+                zip(
+                    self.timestamp[rows].tolist(),
+                    self.id[rows].tolist(),
+                    self.flags[rows].tolist(),
+                    self.dlc[rows].tolist(),
+                    self.channel[rows].tolist(),
+                    payloads,
+                    texts,
+                    strict=True,
+                )
             )
         ]
 
     def batch(self, rows: np.ndarray, channels: list) -> FrameBatch:
-        flags = self.flags[rows]
-        lengths = natural_length(flags, self.dlc[rows]).astype(np.uint8)
-        in_arena = np.flatnonzero(flags & ARENA)
+        flags, dlc = self.flags[rows], self.dlc[rows]
+        xl_fields = self.xl_fields(rows)
+        lengths = natural_length(flags, dlc).astype(np.uint16 if xl_fields else np.uint8)
+        in_arena = np.flatnonzero(dlc & ARENA)
         long_payloads = {}
         if in_arena.size:
             arena, positions = self.arena, self.positions
             for i in in_arena.tolist():
-                position = int(positions[rows[i]])
-                long_payloads[i] = arena[position + 1 : position + 1 + int(arena[position])]
+                long_payloads[i] = _entry_payload(arena, int(positions[rows[i]]), bool(flags[i] & XL))
                 lengths[i] = len(long_payloads[i])
-        width = FD_WIDTH if len(lengths) and int(lengths.max()) > CLASSIC_WIDTH else CLASSIC_WIDTH
+        width = data_width(int(lengths.max())) if len(lengths) else CLASSIC_WIDTH
         data = np.zeros((len(rows), width), np.uint8)
         data[:, :CLASSIC_WIDTH] = self.data[rows]
         for i, payload in long_payloads.items():
@@ -210,13 +267,17 @@ class _Block:
         batch = FrameBatch(
             self.timestamp[rows].copy(),
             self.id[rows].copy(),
-            (flags & FLAG_BITS).astype(np.uint8),
-            self.dlc[rows].copy(),
+            flags.copy(),
+            (dlc & DLC_BITS).astype(np.uint8),
             lengths,
             data,
             channels[int(codes[0])] if same and len(codes) else None,
             None if same else [channels[code] for code in codes.tolist()],
         )
+        if xl_fields:
+            batch._xl = np.zeros(len(rows), XL_DTYPE)
+            for i, fields in xl_fields.items():
+                batch._xl[i] = fields
         if self.codes is not None:
             batch.info = self.text(rows)
         return batch
@@ -269,7 +330,7 @@ def _encode(columns: dict) -> Tuple[bytes, np.ndarray, int]:
         text_blob = np.array([len(item) for item in encoded], np.uint32).tobytes() + b''.join(encoded)
     # Two compressed parts: the index (identifiers and flags: all a filter needs), then the rest
     index = [
-        _HEADER.pack(b'CXCHUNK2', count, len(identifiers), len(arena), len(text_blob), float(timestamp[0]), 0),
+        _HEADER.pack(CHUNK_MAGIC, count, len(identifiers), len(arena), len(text_blob), float(timestamp[0]), 0),
         identifiers.astype(np.uint32).tobytes(),
         _shuffle(inverse.astype(index_type)),
         flags.tobytes(),
@@ -309,7 +370,7 @@ def _decode_index(blob: bytes) -> Tuple[_Index, tuple]:
     raw = zlib.decompress(blob[4 : 4 + size])
     header = _HEADER.unpack_from(raw)
     magic, count, distinct = header[:3]
-    if magic != b'CXCHUNK2':
+    if magic != CHUNK_MAGIC:
         raise ValueError('Not a trace chunk')
     offset = _HEADER.size
     identifiers = np.frombuffer(raw, np.uint32, distinct, offset)
@@ -353,13 +414,8 @@ def _decode(blob: bytes) -> _Block:
         for length in lengths:
             texts.append(text_blob[position : position + length].decode('utf-8'))
             position += length
-    positions = np.full(count, -1, np.int64)
-    in_arena = np.flatnonzero(flags & ARENA)
-    if in_arena.size:  # Each arena entry: a length byte, then the payload, in row order
-        position = 0
-        for row in in_arena.tolist():
-            positions[row] = position
-            position += 1 + int(arena[position])
+    in_arena = np.flatnonzero(dlc & ARENA)
+    positions = _entry_positions(arena, flags, dlc)  # The entries are in row order
     return _Block(
         timestamp, can_id, flags, dlc, channel, data, arena if in_arena.size else None, positions, codes, texts
     )
@@ -436,10 +492,12 @@ class _Chunk:
         keywords = message_filter.keywords
         if 'fd' in keywords and not self.flags & FD:
             return False
-        if 'ext' in keywords and 'std' not in keywords and not self.flags & EXTENDED:
+        if 'ext' in keywords and not ({'std', 'xl'} & keywords) and not self.flags & EXTENDED:
+            return False
+        if 'xl' in keywords and not ({'std', 'ext'} & keywords) and not self.flags & XL:
             return False
         if message_filter.include or message_filter.exclude:
-            ids = self.identifiers
+            ids = filter_ids(self.identifiers)
             mask = np.ones(len(ids), bool)
             if message_filter.include:
                 included = np.zeros(len(ids), bool)
@@ -644,13 +702,14 @@ class ColumnarTraceStore:
         self._ensure_room(self._written - self._memory_start + count)
         flags = batch.flags.astype(np.uint8)
         lengths = batch.length.astype(np.int64)
-        in_arena = (lengths > CLASSIC_WIDTH) | (lengths != natural_length(flags, batch.dlc))
+        dlc = batch.dlc.astype(np.uint8) & DLC_BITS
+        in_arena = (lengths > CLASSIC_WIDTH) | (lengths != natural_length(flags, dlc)) | ((flags & XL) != 0)
         data = np.zeros((count, CLASSIC_WIDTH), np.uint8)
         width = min(CLASSIC_WIDTH, batch.width)
         data[:, :width] = batch.data[:, :width]
         if in_arena.any():
             rows = np.flatnonzero(in_arena)
-            flags[rows] |= ARENA
+            dlc[rows] |= ARENA
             data[rows] = 0
             offsets = self._arena_write(batch, rows, lengths)
             data.view(np.uint64)[rows, 0] = offsets
@@ -678,7 +737,7 @@ class ColumnarTraceStore:
             self._timestamp[slots] = batch.timestamp[low:high]
             self._id[slots] = batch.id[low:high]
             self._flags[slots] = flags[low:high]
-            self._dlc[slots] = batch.dlc[low:high]
+            self._dlc[slots] = dlc[low:high]
             self._channel[slots] = channels if batch.channels is None else channels[low:high]
             self._data[slots] = data[low:high]
             if self._info is not None:
@@ -695,11 +754,17 @@ class ColumnarTraceStore:
 
     def _arena_write(self, batch: FrameBatch, rows: np.ndarray, lengths: np.ndarray) -> np.ndarray:
         """Write the payloads of these rows into the arena; returns their absolute offsets."""
-        payloads = [
-            bytes([int(lengths[row])]) + batch.data[row, : int(lengths[row])].tobytes() for row in rows.tolist()
-        ]
+        flags, xl = batch.flags, batch.xl
+        payloads = []
+        for row in rows.tolist():
+            length = int(lengths[row])
+            entry = length.to_bytes(2, 'little')
+            if flags[row] & XL:
+                sdt, xl_flags, af = xl[row].tolist() if xl is not None else (0, 0, 0)
+                entry += bytes([sdt, xl_flags]) + int(af).to_bytes(4, 'little')
+            payloads.append(entry + batch.data[row, :length].tobytes())
         needed = sum(map(len, payloads))
-        self._arena_reserve(needed + FD_WIDTH + 1)
+        self._arena_reserve(needed + MAX_ENTRY)
         offsets = np.zeros(len(payloads), np.uint64)
         size = len(self._arena)
         for i, payload in enumerate(payloads):
@@ -741,7 +806,7 @@ class ColumnarTraceStore:
         while position < self._written:  # The first arena row from the oldest hot row on, a window at a time
             stop = min(self._written, position + 65536)
             for low, high, _ in self._ring_slices(position, stop):
-                rows = np.flatnonzero(self._flags[low:high] & ARENA)
+                rows = np.flatnonzero(self._dlc[low:high] & ARENA)
                 if rows.size:
                     self._arena_start = int(self._data[low + rows[0]].view(np.uint64)[0])
                     return
@@ -809,7 +874,7 @@ class ColumnarTraceStore:
     def _hot_block_of(self, slots, count: int) -> _Block:
         flags = self._flags[slots]
         positions = np.full(count, -1, np.int64)
-        in_arena = np.flatnonzero(flags & ARENA)
+        in_arena = np.flatnonzero(self._dlc[slots] & ARENA)
         arena = None
         if in_arena.size:
             arena = self._arena
@@ -835,12 +900,13 @@ class ColumnarTraceStore:
         block = self._hot_block(start, end)
         data = block.data.copy()
         arena = b''
-        in_arena = np.flatnonzero(block.flags & ARENA)
+        in_arena = np.flatnonzero(block.dlc & ARENA)
         if in_arena.size:  # The chunk's own arena: entries in row order
             entries = []
             for row in in_arena.tolist():
                 position = int(block.positions[row])
-                entries.append(block.arena[position : position + 1 + int(block.arena[position])].tobytes())
+                size = _entry_size(block.arena, position, bool(block.flags[row] & XL))
+                entries.append(block.arena[position : position + size].tobytes())
             arena = b''.join(entries)
             data[in_arena] = 0
         codes, texts = None, []
@@ -957,13 +1023,9 @@ class ColumnarTraceStore:
             return block
         if chunk.columns is not None:
             columns = chunk.columns
-            positions = np.full(chunk.count, -1, np.int64)
-            in_arena = np.flatnonzero(columns['flags'] & ARENA)
+            in_arena = np.flatnonzero(columns['dlc'] & ARENA)
             arena = np.frombuffer(columns['arena'], np.uint8) if in_arena.size else None
-            position = 0
-            for row in in_arena.tolist():
-                positions[row] = position
-                position += 1 + int(arena[position])
+            positions = _entry_positions(arena, columns['flags'], columns['dlc'])
             block = _Block(
                 columns['timestamp'],
                 columns['id'],
@@ -1070,8 +1132,7 @@ class ColumnarTraceStore:
         self._flush()
         end = self._written if end is None else min(end, self._written)
         parts = [
-            (block.timestamp[rows], block.id[rows], block.flags[rows] & FLAG_BITS)
-            for _, block, rows in self._blocks(start, end)
+            (block.timestamp[rows], block.id[rows], block.flags[rows]) for _, block, rows in self._blocks(start, end)
         ]
         if not parts:
             return np.zeros(0, np.float64), np.zeros(0, np.uint32), np.zeros(0, np.uint8)

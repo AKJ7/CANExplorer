@@ -506,6 +506,35 @@ class TestTrySecOcKeyRecovery:
         assert result.verified_frames > 0
         assert isinstance(result.findings, list)
 
+    def test_weak_key_recovery_cmac_aes(self):
+        """A weak (all-zero) key is recovered from real CMAC-AES-128 traffic, and the result names the algorithm."""
+        from can_explorer.core.reverse.synthetic import SecOcProfile, generate_secoc_traffic
+
+        traffic = generate_secoc_traffic(
+            payload_bytes=4,
+            frame_count=100,
+            profile=SecOcProfile(weak_key=True, mac_bytes=3, freshness_bytes=1, mac_algorithm='cmac-aes'),
+        )
+        payloads = [bytes(m.data) for m in traffic.messages]
+        result = try_secoc_key_recovery(payloads, mac_start=5, mac_end=8, freshness_start=4, freshness_end=5)
+        assert result.recovered_key == b'\x00' * 16
+        assert result.mac_algorithm == 'cmac-aes'
+
+    def test_cmac_key_missed_when_only_hmac_tried(self):
+        """Restricting the algorithms to HMAC misses a CMAC-AES weak key (the gap the CMAC wiring closes)."""
+        from can_explorer.core.reverse.synthetic import SecOcProfile, generate_secoc_traffic
+
+        traffic = generate_secoc_traffic(
+            payload_bytes=4,
+            frame_count=100,
+            profile=SecOcProfile(weak_key=True, mac_bytes=3, freshness_bytes=1, mac_algorithm='cmac-aes'),
+        )
+        payloads = [bytes(m.data) for m in traffic.messages]
+        result = try_secoc_key_recovery(
+            payloads, mac_start=5, mac_end=8, freshness_start=4, freshness_end=5, mac_algorithms=('hmac-sha256',)
+        )
+        assert result.recovered_key is None
+
     def test_no_recovery(self):
         """Random key cannot be recovered."""
         rng = random.Random(42)

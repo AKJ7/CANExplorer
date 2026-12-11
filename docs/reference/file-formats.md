@@ -10,7 +10,7 @@ the extension.
 | `.asc` | Vector ASCII log | Text; widely supported by analysis tools |
 | `.blf` | Vector binary logging format | Compact binary; channel names are stored as numbers (CANExplorer drops channel names that do not fit) |
 | `.csv` | Comma separated values | One frame per line |
-| `.log` | can-utils `candump -l` | Text; readable by `canplayer` |
+| `.log` | can-utils `candump -l` | Text; readable by `canplayer`. The only format that keeps [CAN XL](../user-guide/can-xl.md) frames |
 | `.trc` | PEAK trace | Text |
 | `.db` | SQLite | One table of frames |
 | `.mf4` | ASAM MDF 4 | Binary measurement data format of ASAM, read by tools such as asammdf and CANape; needs the optional `mf4` extra (see below) |

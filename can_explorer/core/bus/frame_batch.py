@@ -14,10 +14,22 @@ from typing import Iterable, List, Optional, Sequence
 import can
 import numpy as np
 
-# Bits of the flags column; the same as in the trace files (core/trace/trace_store.py)
-EXTENDED, RX, FD, BRS, ESI, REMOTE, ERROR = (1 << bit for bit in range(7))
+from can_explorer.core.bus.canxl import XlMessage, xl_priority, xl_vcid
 
-CLASSIC_WIDTH, FD_WIDTH = 8, 64  # Data bytes per row: 8, or 64 when the batch has a longer frame
+# Bits of the flags column; the same as in the trace files (core/trace/trace_store.py). XL: a CAN XL frame, whose
+# identifier is the CAN XL identifier (core/bus/canxl.py xl_identifier) and whose other fields are in `xl`.
+EXTENDED, RX, FD, BRS, ESI, REMOTE, ERROR, XL = (1 << bit for bit in range(8))
+
+CLASSIC_WIDTH, FD_WIDTH = 8, 64  # Data bytes per row: 8, 64 when the batch has a longer frame, more for CAN XL
+# The CAN XL fields of a row besides identifier and data: SDU type, the CAN XL flags (SEC, RRS) and acceptance field
+XL_DTYPE = np.dtype([('sdt', 'u1'), ('flags', 'u1'), ('af', '<u4')])
+
+
+def data_width(longest: int) -> int:
+    """Data bytes per row for a batch whose longest payload has `longest` bytes."""
+    return CLASSIC_WIDTH if longest <= CLASSIC_WIDTH else FD_WIDTH if longest <= FD_WIDTH else longest
+
+
 SMALL = 32  # Batches up to this size are handled frame by frame: numpy's cost per call outweighs its speed
 
 
@@ -30,10 +42,26 @@ def message_flags(msg: can.Message) -> int:
         | (ESI if msg.error_state_indicator else 0)
         | (REMOTE if msg.is_remote_frame else 0)
         | (ERROR if msg.is_error_frame else 0)
+        | (XL if isinstance(msg, XlMessage) else 0)
     )
 
 
-def build_message(timestamp, can_id, flags, dlc, data, channel) -> can.Message:
+def build_message(timestamp, can_id, flags, dlc, data, channel, xl=None) -> can.Message:
+    """A python-can message of a row; an XlMessage for a CAN XL row (`xl`: its (sdt, CAN XL flags, af))."""
+    if flags & XL:
+        sdt, xl_flags, af = xl if xl is not None else (0, 0, 0)
+        return XlMessage(
+            timestamp,
+            xl_priority(can_id),
+            xl_vcid(can_id),
+            sdt,
+            af,
+            bytes(data),
+            bool(xl_flags & 0x01),
+            bool(xl_flags & 0x02),
+            bool(flags & RX),
+            channel,
+        )
     return can.Message(
         timestamp=timestamp,
         arbitration_id=can_id,
@@ -54,8 +82,10 @@ def build_message(timestamp, can_id, flags, dlc, data, channel) -> can.Message:
 class FrameBatch:
     """Frames in arrival order. The columns are read-only by convention once the batch is handed on.
 
-    - `timestamp` (float64, seconds), `id` (uint32), `flags` (uint8, see the bit constants), `dlc` and `length`
-      (uint8, the data length in bytes), `data` (uint8, one row of `width` bytes per frame, zero-padded);
+    - `timestamp` (float64, seconds), `id` (uint32), `flags` (uint8, see the bit constants), `dlc` (uint8; 0 for
+      CAN XL frames), `length` (the data length in bytes: uint8, or uint16 with CAN XL frames), `data` (uint8, one
+      row of `width` bytes per frame, zero-padded);
+    - `xl`: the CAN XL fields of each row (XL_DTYPE), or None when the batch has no CAN XL frame;
     - `channel`: the channel of every frame when they share one (the usual case), else `channels` holds one per
       frame;
     - `info`: the protocol description of each frame, or None while all are empty.
@@ -72,6 +102,7 @@ class FrameBatch:
         '_channels',
         'info',
         '_messages',
+        '_xl',
     )
 
     def __init__(
@@ -85,6 +116,7 @@ class FrameBatch:
         channel=None,
         channels: Optional[list] = None,
         messages: Optional[List[can.Message]] = None,
+        xl: Optional[np.ndarray] = None,
     ):
         self._timestamp = timestamp
         self._id = can_id
@@ -96,6 +128,7 @@ class FrameBatch:
         self._channels = channels
         self.info: Optional[List[str]] = None
         self._messages = messages
+        self._xl = xl
 
     def __len__(self) -> int:
         return len(self._messages) if self._id is None else len(self._id)
@@ -152,6 +185,17 @@ class FrameBatch:
         return self._channels
 
     @property
+    def xl(self) -> Optional[np.ndarray]:
+        if self._id is None:
+            self._build_columns()
+        return self._xl
+
+    def xl_at(self, row: int) -> Optional[tuple]:
+        """(sdt, CAN XL flags, af) of a CAN XL row."""
+        xl = self.xl
+        return None if xl is None else tuple(xl[row].tolist())
+
+    @property
     def has_columns(self) -> bool:
         return self._id is not None
 
@@ -169,7 +213,7 @@ class FrameBatch:
     def _build_columns(self) -> None:
         built = self._columns_of(self._messages)
         self._timestamp, self._id, self._flags, self._dlc, self._length, self._data = built[:6]
-        self._channel, self._channels = built[6:]
+        self._channel, self._channels, self._xl = built[6:]
 
     @staticmethod
     def _columns_of(messages: Sequence[can.Message]) -> tuple:
@@ -177,7 +221,8 @@ class FrameBatch:
         timestamps, ids, flags, dlcs, datas = [], [], [], [], []
         channel = messages[0].channel if count else None
         mixed = False
-        for msg in messages:
+        xl_rows = []
+        for row, msg in enumerate(messages):
             timestamps.append(msg.timestamp)
             ids.append(msg.arbitration_id)
             flags.append(
@@ -189,12 +234,23 @@ class FrameBatch:
                 | (REMOTE if msg.is_remote_frame else 0)
                 | (ERROR if msg.is_error_frame else 0)
             )
-            dlcs.append(msg.dlc)
+            if isinstance(msg, XlMessage):
+                flags[-1] |= XL
+                xl_rows.append(row)
+                dlcs.append(0)
+            else:
+                dlcs.append(msg.dlc)
             datas.append(msg.data)
             if msg.channel != channel:
                 mixed = True
-        lengths = np.fromiter(map(len, datas), np.uint8, count)
-        width = FD_WIDTH if count and int(lengths.max()) > CLASSIC_WIDTH else CLASSIC_WIDTH
+        lengths = np.fromiter(map(len, datas), np.uint16 if xl_rows else np.uint8, count)
+        width = data_width(int(lengths.max())) if count else CLASSIC_WIDTH
+        xl = None
+        if xl_rows:
+            xl = np.zeros(count, XL_DTYPE)
+            for row in xl_rows:
+                msg = messages[row]
+                xl[row] = (msg.sdt, msg.xl_flags, msg.acceptance_field)
         if width == CLASSIC_WIDTH and count and int(lengths.min()) == CLASSIC_WIDTH:
             packed = b''.join(datas)
         else:
@@ -209,6 +265,7 @@ class FrameBatch:
             data,
             None if mixed else channel,
             [msg.channel for msg in messages] if mixed else None,
+            xl,
         )
 
     @classmethod
@@ -229,6 +286,11 @@ class FrameBatch:
             row += len(batch)
         channel = batches[0].channel
         same = all(batch.channels is None and batch.channel == channel for batch in batches)
+        xl = None
+        if any(batch.xl is not None for batch in batches):
+            xl = np.concatenate(
+                [batch.xl if batch.xl is not None else np.zeros(len(batch), XL_DTYPE) for batch in batches]
+            )
         result = cls(
             np.concatenate([batch.timestamp for batch in batches]),
             np.concatenate([batch.id for batch in batches]),
@@ -238,6 +300,7 @@ class FrameBatch:
             data,
             channel if same else None,
             None if same else [c for batch in batches for c in batch.channel_list()],
+            xl=xl,
         )
         if all(batch._messages is not None for batch in batches):
             result._messages = [msg for batch in batches for msg in batch._messages]
@@ -262,6 +325,7 @@ class FrameBatch:
             self.data[rows],
             self.channel,
             [self.channels[i] for i in rows.tolist()] if self.channels is not None else None,
+            xl=self.xl[rows] if self.xl is not None else None,
         )
         if self._messages is not None:
             batch._messages = [self._messages[i] for i in rows.tolist()]
@@ -284,6 +348,7 @@ class FrameBatch:
                 self._channel,
                 self._channels[start:stop] if self._channels is not None else None,
                 self._messages[start:stop] if self._messages is not None else None,
+                self._xl[start:stop] if self._xl is not None else None,
             )
         if self.info is not None:
             batch.info = self.info[start:stop]
@@ -324,6 +389,7 @@ class FrameBatch:
         width = self.width
         data = self.data[rows].tobytes()
         channels = self.channels
+        xl = self.xl
         return [
             build_message(
                 timestamps[i],
@@ -332,6 +398,7 @@ class FrameBatch:
                 dlcs[i],
                 data[i * width : i * width + lengths[i]],
                 channels[row] if channels is not None else self.channel,
+                tuple(xl[row].tolist()) if xl is not None and flags[i] & XL else None,
             )
             for i, row in enumerate(rows)
         ]

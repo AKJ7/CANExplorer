@@ -143,7 +143,7 @@ def parse_send_request(payload: bytes, database, allowlist: List[str]) -> can.Me
             arbitration_id=buffer.id,
             is_extended_id=buffer.is_extended,
             is_fd=buffer.is_fd,
-            bitrate_switch=buffer.is_fd,
+            bitrate_switch=buffer.bitrate_switch,
             data=data,
         )
     if 'id' in request:

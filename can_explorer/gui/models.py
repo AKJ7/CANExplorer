@@ -7,6 +7,7 @@ from typing import Any, Callable, Dict, Iterable, Iterator, List, Optional, Set,
 
 import numpy as np
 from PyQt6.QtCore import (
+    QAbstractListModel,
     QAbstractTableModel,
     QItemSelection,
     QItemSelectionModel,
@@ -26,7 +27,17 @@ from can_explorer.core.analysis.cycle_check import LATE, MISSING, OK, Expectatio
 from can_explorer.core.trace.expansion import PARENT, ExpansionMap
 from can_explorer.core.trace.filters import MessageFilter
 from can_explorer.core.bus.frame_batch import EXTENDED, RX
-from can_explorer.core.bus.frames import Frame, format_hex, frame_type
+from can_explorer.core.bus.canxl import XlMessage
+from can_explorer.core.bus.frames import (
+    SHOWN_BYTES,
+    Frame,
+    format_data,
+    format_hex,
+    format_identifier,
+    format_key,
+    frame_type,
+    parse_key,
+)
 from can_explorer.core.trace.store import OTHER_KEY, IdKey, IdStatistics
 from can_explorer.core.trace.timestamps import (
     DEFAULT_TIME_FORMAT,
@@ -96,8 +107,7 @@ SignalValues = Callable[[Frame], Dict[str, str]]
 
 
 def format_id(frame: Frame) -> str:
-    msg = frame.message
-    return f'{msg.arbitration_id:08X}' if msg.is_extended_id else f'{msg.arbitration_id:03X}'
+    return format_identifier(frame.message)
 
 
 def _plain_info(frame: Frame) -> str:
@@ -124,6 +134,89 @@ class _Cache(OrderedDict):
         self.move_to_end(key)
         if len(self) > self._size:
             self.popitem(last=False)
+
+
+class RowsModel(QAbstractListModel):
+    """A list of dict rows for a QML ListView or ComboBox, filtered in Python.
+
+    A Python list property used as a model (or filtered with JavaScript) is re-read from Python on every element
+    access in Qt 6, so a list of n rows cost O(n²) conversions: seconds for a few thousand signals. Here QML only asks
+    for the rows it shows. Each row is the role `modelData` (so delegates with `required property var modelData`
+    need no change) and each of `fields` is a role of its own (e.g. a ComboBox's `textRole`).
+
+    `key` identifies a row: when the shown rows keep their keys, changed rows update in place (dataChanged) and
+    delegates stay; otherwise the model is reset. Without `key`, rows are their own keys.
+    """
+
+    count_changed = pyqtSignal()
+
+    def __init__(
+        self,
+        fields: Iterable[str] = (),
+        key: Optional[Callable[[Dict[str, Any]], Any]] = None,
+        parent: Optional[QObject] = None,
+    ):
+        super().__init__(parent)
+        self._roles = {Qt.ItemDataRole.UserRole: b'modelData'}
+        for index, field in enumerate(fields, start=1):
+            self._roles[Qt.ItemDataRole.UserRole + index] = field.encode()
+        self._fields = {role: name.decode() for role, name in self._roles.items()}
+        self._key = key
+        self._all: List[Dict[str, Any]] = []
+        self._rows: List[Dict[str, Any]] = []
+        self._filter: Optional[Callable[[Dict[str, Any]], bool]] = None
+
+    def roleNames(self):
+        return dict(self._roles)
+
+    def rowCount(self, parent=QModelIndex()) -> int:
+        return 0 if parent.isValid() else len(self._rows)
+
+    def data(self, index: QModelIndex, role: int = Qt.ItemDataRole.DisplayRole):
+        if not index.isValid() or not 0 <= index.row() < len(self._rows):
+            return None
+        row = self._rows[index.row()]
+        if role == Qt.ItemDataRole.UserRole:
+            return row
+        field = self._fields.get(role)
+        return row.get(field) if field is not None else None
+
+    @pyqtProperty(int, notify=count_changed)
+    def count(self) -> int:
+        return len(self._rows)
+
+    def rows(self) -> List[Dict[str, Any]]:
+        """The rows shown, after the filter."""
+        return list(self._rows)
+
+    def set_rows(self, rows: Iterable[Dict[str, Any]]) -> None:
+        self._all = list(rows)
+        self._apply()
+
+    def set_filter(self, predicate: Optional[Callable[[Dict[str, Any]], bool]]) -> None:
+        """Show only the rows `predicate` accepts (None: all)."""
+        self._filter = predicate
+        self._apply()
+
+    def _apply(self) -> None:
+        rows = self._all if self._filter is None else [row for row in self._all if self._filter(row)]
+        if rows == self._rows:
+            return
+        key = self._key
+        if (
+            key is not None
+            and len(rows) == len(self._rows)
+            and all(key(new) == key(old) for new, old in zip(rows, self._rows, strict=True))
+        ):
+            changed = [position for position, (new, old) in enumerate(zip(rows, self._rows, strict=True)) if new != old]
+            self._rows = rows
+            for position in changed:
+                self.dataChanged.emit(self.index(position), self.index(position))
+            return
+        self.beginResetModel()
+        self._rows = rows
+        self.endResetModel()
+        self.count_changed.emit()
 
 
 class FrameTableModel(QAbstractTableModel):
@@ -454,9 +547,12 @@ class TraceModel(FrameTableModel):
 
     @pyqtSlot(int, result=str)
     def identifier_of(self, row: int) -> str:
-        """The identifier of a row's frame as hex ('' without one); extended identifiers have 8 digits."""
+        """The identifier of a row's frame as hex ('' without one); extended identifiers have 8 digits, CAN XL ones
+        read 'XL 123 VCID 7' (frames.format_key)."""
         frame = self.frame(row)
-        return format_id(frame) if frame is not None and not frame.message.is_error_frame else ''
+        if frame is None or frame.message.is_error_frame:
+            return ''
+        return format_key(frame.message.arbitration_id, frame.message.is_extended_id)
 
     @pyqtSlot(int, result=float)
     def timestamp_of_row(self, row: int) -> float:
@@ -515,16 +611,31 @@ class TraceModel(FrameTableModel):
             case 4:
                 return str(msg.dlc)
             case 5:
-                return format_hex(msg.data)
+                return format_data(msg)
             case 6:
                 return self._describe(frame)
         return ''
 
+    def plain(self, row: int, column: int) -> str:
+        """Copied text: the whole payload of a CAN XL frame, not only what the cell shows."""
+        if column == 5 and not self._is_child(row):
+            frame = self.frame(row)
+            if frame is not None:
+                return format_hex(frame.message.data)
+        return self.display(row, column)
+
     def _display_child(self, row: int, column: int, frame: Frame) -> str:
-        """A decoded signal below its frame: the signal's name in the data column, its value in the info column."""
+        """A decoded signal below its frame: the signal's name in the data column, its value in the info column. Below
+        a long CAN XL frame: the rest of its payload, SHOWN_BYTES per row, and their offsets."""
         if column not in (5, 6):
             return ''
         position, child = self._locate(row)
+        if isinstance(frame.message, XlMessage):
+            start = (child + 1) * SHOWN_BYTES
+            part = bytes(frame.message.data[start : start + SHOWN_BYTES])
+            if not part:
+                return ''
+            return f'  ↳ {format_hex(part)}' if column == 5 else f'bytes {start}–{start + len(part) - 1}'
         absolute = self._parent_absolute(position)
         names = self._signal_names(frame) if self._signal_names is not None else []
         if not 0 <= child < len(names):
@@ -538,8 +649,6 @@ class TraceModel(FrameTableModel):
         return values.get(names[child], values.get('', ''))
 
     def expand_state(self, row: int) -> int:
-        if self._signal_names is None:
-            return EXPAND_NONE
         position, child = self._locate(row)
         if position < 0:
             return EXPAND_NONE
@@ -553,15 +662,21 @@ class TraceModel(FrameTableModel):
 
     def _expandable(self, frame: Frame) -> bool:
         msg = frame.message
-        if msg.is_error_frame or msg.is_remote_frame or self._database() is None:
+        if isinstance(msg, XlMessage):
+            return len(msg.data) > SHOWN_BYTES
+        if self._signal_names is None or msg.is_error_frame or msg.is_remote_frame or self._database() is None:
             return False
         database = self._database()
         return database.message_definition(msg) is not None
 
+    def _child_count(self, frame: Frame) -> int:
+        """Rows below an expanded frame: its signals, or the rest of a CAN XL payload in rows of SHOWN_BYTES."""
+        if isinstance(frame.message, XlMessage):
+            return max(0, -(-len(frame.message.data) // SHOWN_BYTES) - 1)
+        return len(self._signal_names(frame)) if self._signal_names is not None else 0
+
     @pyqtSlot(int)
     def toggle_expanded(self, row: int) -> None:
-        if self._signal_names is None:
-            return
         position, child = self._locate(row)
         if position < 0 or child != PARENT:
             return
@@ -575,7 +690,7 @@ class TraceModel(FrameTableModel):
             self.endRemoveRows()
         else:
             frame = self._store.get(absolute)
-            children = len(self._signal_names(frame)) if frame is not None else 0
+            children = self._child_count(frame) if frame is not None else 0
             if not children:
                 return
             self.beginInsertRows(QModelIndex(), parent_row + 1, parent_row + children)
@@ -1171,7 +1286,7 @@ class OverviewModel(FrameTableModel):
         key = self.key_of(row)
         if key is None:
             return ''
-        return f'{key[0]:08X}' if key[1] else f'{key[0]:03X}'
+        return format_key(key[0], key[1])
 
     @pyqtSlot(int, bool, result=int)
     def row_of_identifier(self, can_id: int, extended: bool) -> int:
@@ -1184,12 +1299,13 @@ class OverviewModel(FrameTableModel):
 
     @pyqtSlot(str, result=int)
     def row_of_identifier_text(self, identifier: str) -> int:
-        """The row of an identifier given as hex (8 digits: extended), -1 when it has none."""
+        """The row of an identifier given as hex (8 digits: extended) or as a CAN XL identifier ('XL 123 VCID 7'),
+        -1 when it has none."""
         try:
-            can_id = int(identifier, 16)
+            can_id, extended = parse_key(identifier)
         except ValueError:
             return -1
-        return self.row_of_identifier(can_id, len(identifier.strip()) > 3)
+        return self.row_of_identifier(can_id, extended)
 
     def is_rich(self, column: int) -> bool:
         return column == self.DATA_COLUMN
@@ -1348,7 +1464,9 @@ class OverviewModel(FrameTableModel):
             case self.DLC:
                 return str(msg.dlc)
             case self.DATA_COLUMN:
-                return self._format_data(msg.data, entry.changed, key)
+                shown = msg.data[:SHOWN_BYTES]  # A CAN XL payload is cut, as in the trace
+                more = ' …' if len(msg.data) > SHOWN_BYTES else ''
+                return self._format_data(shown, entry.changed, key) + more
             case self.INFO_COLUMN:
                 return self._describe(frame)
         return ''
@@ -1359,7 +1477,7 @@ class OverviewModel(FrameTableModel):
             key = self._keys[position] if position >= 0 else None
             if key is not None and child == PARENT:
                 entry = self._statistics.entries.get(key)
-                return format_hex(entry.last.message.data) if entry else ''
+                return format_hex(entry.last.message.data) if entry else ''  # All of a CAN XL payload
         return self.display(row, column)
 
     def set_filter(self, message_filter: MessageFilter) -> None:

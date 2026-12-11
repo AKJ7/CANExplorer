@@ -2,7 +2,8 @@
 
 It holds the same header as a crash report (crash_log.py: versions, operating system, Qt platform and theme), what
 each python-can backend reported in the last channel detection (core/interfaces/channel_detection.py: found channels, or why
-none), and whether the previous run left a crash report.
+none), the plugins with their version, origin and state (core/app/plugins.py), and whether the previous run left a
+crash report.
 """
 
 import datetime
@@ -31,8 +32,10 @@ def system_report(
     probes: Iterable[BackendProbe],
     detected_at: Optional[datetime.datetime] = None,
     crash_dir: Optional[Path] = None,
+    plugin_lines: Optional[List[str]] = None,
 ) -> str:
-    """The report as Markdown-friendly text (a fenced block pastes cleanly into a GitHub issue)."""
+    """The report as Markdown-friendly text (a fenced block pastes cleanly into a GitHub issue). `plugin_lines`
+    defaults to the application's plugin manager's report."""
     lines = ['CANExplorer system report', '', '```', *header, '```', '']
     probes = list(probes)
     if probes:
@@ -40,6 +43,11 @@ def system_report(
         lines += [f'Channel detection{when}:', '```', *(probe.summary() for probe in probes), '```']
     else:
         lines.append('Channel detection: not run')
+    if plugin_lines is None:
+        from can_explorer.core.app import plugins
+
+        plugin_lines = plugins.manager().report_lines()
+    lines += ['', '```', *plugin_lines, '```']
     previous = (crash_log_dir() if crash_dir is None else crash_dir) / PREVIOUS_CRASH_LOG
     lines.append('')
     if previous.exists():

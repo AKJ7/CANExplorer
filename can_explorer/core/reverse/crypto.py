@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from can_explorer.core.reverse.fields import BitField
+from can_explorer.core.security.secoc import cmac_aes
 
 
 # ---------------------------------------------------------------------------
@@ -1410,9 +1411,28 @@ _COMMON_KEYS: List[Tuple[bytes, str]] = [
 ]
 
 
-def _hmac_mac(key: bytes, data: bytes, mac_bytes: int) -> bytes:
-    """Truncated HMAC-SHA-256 standing in for CMAC-AES-128 in key recovery tests."""
-    return _hmac.new(key, data, hashlib.sha256).digest()[:mac_bytes]
+#: MAC algorithms the SecOC key-recovery tools test candidate keys under. CMAC-AES-128 is the AUTOSAR default
+#: (NIST SP 800-38B); HMAC-SHA-256 is the other named SecOC algorithm (and the stand-in the synthetic traffic uses).
+#: Each candidate key is tried under every algorithm, so a weak key is caught whichever a deployment actually uses.
+SECOC_MAC_ALGORITHMS: Tuple[str, ...] = ('cmac-aes', 'hmac-sha256')
+
+
+def _candidate_mac(key: bytes, data: bytes, mac_bytes: int, algorithm: str) -> Optional[bytes]:
+    """The truncated MAC of `data` under `key` for a candidate SecOC algorithm. Returns None when the key is not a
+    valid length for the algorithm (an unusable candidate is skipped, not raised on).
+
+    Note: the input is the observed authentic bytes only. A real ECU prepends the 16-bit Data ID and uses the full
+    (not truncated) freshness value; from captured traffic alone those are not always known, so this catches weak
+    keys under the observable-bytes model rather than reproducing every deployment's exact MAC input.
+    """
+    try:
+        if algorithm == 'cmac-aes':
+            return cmac_aes(key, data)[:mac_bytes]
+        if algorithm == 'hmac-sha256':
+            return _hmac.new(key, data, hashlib.sha256).digest()[:mac_bytes]
+    except ValueError:
+        return None
+    raise ValueError(f'Unknown SecOC MAC algorithm {algorithm!r}')
 
 
 @dataclass
@@ -1438,17 +1458,20 @@ def try_secoc_key_recovery(
     data_id: Optional[int] = None,
     ecu_serial: Optional[bytes] = None,
     identifier: int = 0,
+    mac_algorithms: Sequence[str] = SECOC_MAC_ALGORITHMS,
 ) -> KeyRecoveryResult:
     """Try to recover the SecOC MAC key using common/weak keys and known-plaintext analysis.
 
-    Tests candidate keys by computing MACs over the authentic payload (bytes before mac_start) and comparing
-    with the observed truncated MAC. Uses HMAC-SHA-256 as the MAC algorithm (standing in for CMAC-AES-128,
-    as the analysis tools do).
+    Tests candidate keys by computing MACs over the authentic payload (bytes before mac_start) and comparing with
+    the observed truncated MAC. Each candidate key is tried under every algorithm in `mac_algorithms` (by default
+    CMAC-AES-128, the AUTOSAR default, then HMAC-SHA-256), so a weak key is caught whichever algorithm a deployment
+    uses; `mac_algorithm` in the result names the one that matched.
     """
     findings: List[str] = []
     mac_bytes = mac_end - mac_start
+    tried = ' / '.join(mac_algorithms)
     if mac_bytes <= 0 or not payloads:
-        return KeyRecoveryResult(identifier, None, None, 0, 'HMAC-SHA-256', 0.0, 0, ['Invalid parameters'])
+        return KeyRecoveryResult(identifier, None, None, 0, tried, 0.0, 0, ['Invalid parameters'])
 
     candidates: List[Tuple[bytes, str]] = list(_COMMON_KEYS)
 
@@ -1466,30 +1489,36 @@ def try_secoc_key_recovery(
     attempts = 0
 
     for key, source in candidates:
-        attempts += 1
-        matches = 0
-        for payload in test_frames:
-            if mac_end > len(payload):
-                continue
-            authentic = bytes(payload[:mac_start])
-            observed_mac = payload[mac_start:mac_end]
-            computed = _hmac_mac(key, authentic, mac_bytes)
-            if computed == observed_mac:
-                matches += 1
+        for algorithm in mac_algorithms:
+            attempts += 1
+            matches = 0
+            for payload in test_frames:
+                if mac_end > len(payload):
+                    continue
+                authentic = bytes(payload[:mac_start])
+                observed_mac = payload[mac_start:mac_end]
+                computed = _candidate_mac(key, authentic, mac_bytes, algorithm)
+                if computed is None:
+                    break  # Key is not a valid length for this algorithm; skip it
+                if computed == observed_mac:
+                    matches += 1
 
-        if matches >= max(1, len(test_frames) * 0.8):
-            confidence = matches / len(test_frames) if test_frames else 0.0
-            findings.append(f'Key recovered ({source}): {key.hex()}, verified on {matches}/{len(test_frames)} frames')
-            return KeyRecoveryResult(
-                identifier=identifier,
-                recovered_key=key,
-                key_source=source,
-                attempts=attempts,
-                mac_algorithm='HMAC-SHA-256',
-                confidence=round(confidence, 3),
-                verified_frames=matches,
-                findings=findings,
-            )
+            if matches >= max(1, len(test_frames) * 0.8):
+                confidence = matches / len(test_frames) if test_frames else 0.0
+                findings.append(
+                    f'Key recovered ({source}, {algorithm}): {key.hex()}, '
+                    f'verified on {matches}/{len(test_frames)} frames'
+                )
+                return KeyRecoveryResult(
+                    identifier=identifier,
+                    recovered_key=key,
+                    key_source=source,
+                    attempts=attempts,
+                    mac_algorithm=algorithm,
+                    confidence=round(confidence, 3),
+                    verified_frames=matches,
+                    findings=findings,
+                )
 
     findings.append(f'No key recovered from {attempts} candidates')
     return KeyRecoveryResult(
@@ -1497,7 +1526,7 @@ def try_secoc_key_recovery(
         recovered_key=None,
         key_source=None,
         attempts=attempts,
-        mac_algorithm='HMAC-SHA-256',
+        mac_algorithm=tried,
         confidence=0.0,
         verified_frames=0,
         findings=findings,
@@ -1545,7 +1574,7 @@ def detect_shared_secoc_keys(
     if total == 0:
         return SharedKeyDetection([], 0, 0, ['No identifiers provided'])
 
-    recovered: Dict[int, Tuple[bytes, str]] = {}
+    recovered: Dict[int, Tuple[bytes, str, str]] = {}
     for can_id, payloads in per_id_payloads.items():
         mac_range = per_id_mac_range.get(can_id)
         fresh_range = per_id_freshness_range.get(can_id)
@@ -1555,14 +1584,14 @@ def detect_shared_secoc_keys(
             payloads, mac_range[0], mac_range[1], fresh_range[0], fresh_range[1], identifier=can_id
         )
         if result.recovered_key is not None:
-            recovered[can_id] = (result.recovered_key, result.key_source or 'unknown')
+            recovered[can_id] = (result.recovered_key, result.key_source or 'unknown', result.mac_algorithm)
 
     if not recovered:
         findings.append('No keys recovered from any identifier')
         return SharedKeyDetection([], total, 0, findings)
 
     key_to_ids: Dict[bytes, List[Tuple[int, str, int]]] = {}
-    for _src_id, (key, source) in recovered.items():
+    for _src_id, (key, source, algorithm) in recovered.items():
         if key not in key_to_ids:
             key_to_ids[key] = []
 
@@ -1582,7 +1611,9 @@ def detect_shared_secoc_keys(
                     continue
                 authentic = bytes(payload[:mac_start])
                 observed_mac = payload[mac_start:mac_end]
-                computed = _hmac_mac(key, authentic, mac_bytes)
+                computed = _candidate_mac(key, authentic, mac_bytes, algorithm)
+                if computed is None:
+                    break
                 if computed == observed_mac:
                     verified += 1
 

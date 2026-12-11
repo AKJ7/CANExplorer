@@ -146,6 +146,8 @@ ColumnLayout {
         CheckBox {
             id: showSame
             text: qsTr("Show unchanged")
+            checked: root.compare.show_unchanged
+            onToggled: root.compare.set_show_unchanged(checked)
         }
         Button {
             text: qsTr("Export CSV…")
@@ -223,7 +225,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         ScrollBar.vertical: ScrollBar {}
-                        model: root.compare.identifiers.filter(item => showSame.checked || item.status !== "same")
+                        model: root.compare.identifier_list  // Filtered in Python
                         delegate: ItemDelegate {
                             id: idItem
                             required property var modelData
@@ -303,7 +305,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         ScrollBar.vertical: ScrollBar {}
-                        model: root.compare.signal_differences.filter(item => showSame.checked || item.changed)
+                        model: root.compare.signal_list  // Filtered in Python
                         delegate: ItemDelegate {
                             id: signalItem
                             required property var modelData

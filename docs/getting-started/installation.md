@@ -36,6 +36,7 @@ installation from source.
 sudo snap install canexplorer-full
 sudo snap connect canexplorer:can-bus   # SocketCAN adapters: can0, vcan0 …
 sudo snap connect canexplorer:raw-usb   # USB adapters: candleLight/gs_usb, slcan, ELM327, GVRET …
+sudo snap connect canexplorer:bluez     # Bluetooth LE OBD dongles
 ```
 
 snapd updates the snap itself. Pre-releases are in the `candidate` (release candidates) and `beta` channels:
@@ -82,6 +83,20 @@ uv run canexplorer
 
 `uv sync` creates a virtual environment in `.venv` with all dependencies. `uv run canexplorer` starts the application;
 settings can be passed on the command line, see [Command line](../reference/command-line.md).
+
+Optional features are extras, added with `uv sync --extra NAME` (repeatable, or `--all-extras`):
+
+| Extra | Adds |
+|---|---|
+| `mf4` | ASAM MF4 log files (asammdf, pandas) |
+| `mqtt` | [MQTT](../user-guide/mqtt.md) publishing (aiomqtt) |
+| `ethercat` | Real adapters for [EtherCAT](../user-guide/ethercat.md) (pysoem) |
+| `io` | USB I/O adapters for [Physical I/O](../user-guide/physical-io.md) and [HIL I/O](../user-guide/hil-io.md) (pyusb, libusb) |
+| `daq`, `labjack`, `modbus` | NI-DAQmx, LabJack and Modbus TCP devices for [HIL I/O](../user-guide/hil-io.md) |
+| `pkcs11` | PKCS#11 tokens in the [security manager](../user-guide/security-manager.md) |
+| `fmi` | FMI co-simulation of FMUs in the [simulation](../user-guide/simulation.md) |
+| `usb` | gs_usb/candleLight and CANalyst-II adapters through libusb |
+| `drivers` | python-can interfaces with packages of their own (neoVI, NI-XNET, CANtact, UDP multicast …) |
 
 !!! tip "Starting from the VS Code snap terminal"
     VS Code installed as a snap passes its own GTK libraries to programs started from its terminal, which

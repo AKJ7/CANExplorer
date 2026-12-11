@@ -1,0 +1,10375 @@
+{
+ "source": "rvc-spec.yml of github.com/linuxkidd/rvc-monitor-py (Apache-2.0, Copyright Wandertech LLC)",
+ "dgns": {
+  "0FECA": {
+   "name": "DM_1",
+   "parameters": [
+    {
+     "name": "operating status",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit4",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "yellow lamp status",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ]
+    },
+    {
+     "name": "red lamp status",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ]
+    },
+    {
+     "name": "dsa",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "spn-msb",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "spn-isb",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "fmi",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint5",
+     "bits": [
+      0,
+      4
+     ]
+    },
+    {
+     "name": "spn-lsb",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint3",
+     "bits": [
+      5,
+      7
+     ]
+    },
+    {
+     "name": "occurrence count",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint7",
+     "bits": [
+      0,
+      6
+     ]
+    },
+    {
+     "name": "dsa extension",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "bank select",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint4",
+     "bits": [
+      0,
+      3
+     ]
+    }
+   ]
+  },
+  "0FEF3": {
+   "name": "GPS_POSITION",
+   "parameters": []
+  },
+  "10FFD": {
+   "name": "DC_SOURCE_STATUS_SPYDER",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "invalid",
+      "1": "main house battery bank",
+      "2": "chassis start battery",
+      "3": "secondary house battery bank"
+     }
+    },
+    {
+     "name": "device priority",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "120": "battery soc device",
+      "100": "inverter charger",
+      "80": "charger",
+      "60": "inverter",
+      "40": "voltmeter ammeter",
+      "20": "voltmeter"
+     }
+    },
+    {
+     "name": "dc voltage",
+     "bytes": [
+      2,
+      3
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "dc current",
+     "bytes": [
+      4,
+      7
+     ],
+     "type": "uint32",
+     "scale": 0.001,
+     "offset": -2000000,
+     "unit": "A"
+    }
+   ]
+  },
+  "17E00": {
+   "name": "TERMINAL",
+   "parameters": [
+    {
+     "name": "data",
+     "bytes": [
+      0,
+      7
+     ],
+     "type": "ascii"
+    }
+   ]
+  },
+  "17F00": {
+   "name": "GENERAL_RESET",
+   "parameters": [
+    {
+     "name": "reboot",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "no action",
+      "1": "Reboot"
+     }
+    },
+    {
+     "name": "clear faults",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "no action",
+      "1": "clear faults"
+     }
+    },
+    {
+     "name": "reset to default settings",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "no action",
+      "1": "reset to default settings"
+     }
+    },
+    {
+     "name": "reset statistics",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "no action",
+      "1": "reset statistics"
+     }
+    }
+   ]
+  },
+  "1FE96": {
+   "name": "CIRCULATION_PUMP_COMMAND",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "output mode",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit4",
+     "bits": [
+      0,
+      3
+     ],
+     "values": {
+      "0": "off (end of test)",
+      "5": "test (forced on)"
+     }
+    }
+   ]
+  },
+  "1FE97": {
+   "name": "CIRCULATION_PUMP_STATUS",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "output status",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit4",
+     "bits": [
+      0,
+      3
+     ],
+     "values": {
+      "0": "off",
+      "1": "on",
+      "5": "test (forced on)"
+     }
+    },
+    {
+     "name": "pump overcurrent status",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "no overcurrent detected",
+      "1": "overcurrent detected"
+     }
+    },
+    {
+     "name": "pump undercurrent status",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "no undercurrent detected",
+      "1": "undercurrent detected"
+     }
+    },
+    {
+     "name": "pump temperature status",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "temperature normal",
+      "1": "temperature warning"
+     }
+    }
+   ]
+  },
+  "1FE98": {
+   "name": "WATERHEATER_COMMAND2",
+   "parameters": []
+  },
+  "1FEAD": {
+   "name": "SOLAR_EQUALIZATION_CONFIGURATION_COMMAND",
+   "parameters": []
+  },
+  "1FEAE": {
+   "name": "SOLAR_EQUALIZATION_CONFIGURATION_STATUS",
+   "parameters": []
+  },
+  "1FEAF": {
+   "name": "SOLAR_EQUALIZATION_STATUS",
+   "parameters": []
+  },
+  "1FEB0": {
+   "name": "SOLAR_CONTROLLER_CONFIGURATION_COMMAND",
+   "parameters": []
+  },
+  "1FEB1": {
+   "name": "SOLAR_CONTROLLER_COMMAND",
+   "parameters": []
+  },
+  "1FEB2": {
+   "name": "SOLAR_CONTROLLER_CONFIGURATION_STATUS",
+   "parameters": []
+  },
+  "1FEB3": {
+   "name": "SOLAR_CONTROLLER_STATUS",
+   "parameters": []
+  },
+  "1FEB4": {
+   "name": "GENERIC_ACFAULT_CONFIGURATION_COMMAND_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "high frequency limit",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "Hz"
+    },
+    {
+     "name": "low frequency limit",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "Hz"
+    }
+   ]
+  },
+  "1FEB5": {
+   "name": "GENERIC_ACFAULT_CONFIGURATION_COMMAND_1",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "extreme low voltage level",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "low voltage level",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "high voltage level",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "extreme high voltage level",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "qualification time",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "bypass mode",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "normal mode",
+      "1": "bypass mode"
+     }
+    }
+   ]
+  },
+  "1FEB6": {
+   "name": "GENERIC_ACFAULT_CONFIGURATION_STATUS_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "high frequency limit",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "Hz"
+    },
+    {
+     "name": "low frequency limit",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "Hz"
+    }
+   ]
+  },
+  "1FEB7": {
+   "name": "GENERIC_ACFAULT_CONFIGURATION_STATUS_1",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "extreme low voltage level",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "low voltage level",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "high voltage level",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "extreme high voltage level",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "qualification time",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "bypass mode",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "normal mode",
+      "1": "bypass mode"
+     }
+    }
+   ]
+  },
+  "1FEB8": {
+   "name": "GENERIC_AC_STATUS_4",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit4",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "line",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "bits": [
+      4,
+      7
+     ]
+    },
+    {
+     "name": "voltage fault",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "voltage ok",
+      "1": "extremely low voltage",
+      "2": "low voltage",
+      "3": "high voltage",
+      "4": "extremely high voltage",
+      "5": "open line 1 detected",
+      "6": "open line 2 detected"
+     }
+    },
+    {
+     "name": "fault surge protection",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "surge fault detected"
+     }
+    },
+    {
+     "name": "fault high frequency",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "frequency over high limit"
+     }
+    },
+    {
+     "name": "fault how frequency",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "frequency below low limit"
+     }
+    },
+    {
+     "name": "bypass mode active",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "normal mode",
+      "1": "bypass mode"
+     }
+    },
+    {
+     "name": "qualification Status",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint4",
+     "bits": [
+      0,
+      3
+     ],
+     "values": {
+      "0": "unqualified (no ac present)",
+      "1": "unqualified (bad ac)",
+      "2": "waiting to qualify",
+      "3": "qualifying",
+      "4": "qualified (good ac)"
+     }
+    }
+   ]
+  },
+  "1FEB9": {
+   "name": "GENERIC_AC_STATUS_3",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit4",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "line",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "bits": [
+      4,
+      7
+     ]
+    },
+    {
+     "name": "waveform",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "sine wave",
+      "1": "not true sine wave"
+     }
+    },
+    {
+     "name": "phase status",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit4",
+     "bits": [
+      2,
+      5
+     ],
+     "values": {
+      "0": "no complementary leg",
+      "1": "in phase",
+      "2": "180 degrees out of phase",
+      "3": "phase relationship is variable",
+      "14": "error",
+      "15": "no data"
+     }
+    },
+    {
+     "name": "real power",
+     "bytes": [
+      2,
+      3
+     ],
+     "type": "uint16",
+     "unit": "w",
+     "raw": true
+    },
+    {
+     "name": "reactive power",
+     "bytes": [
+      4,
+      5
+     ],
+     "type": "uint16",
+     "unit": "var",
+     "raw": true
+    },
+    {
+     "name": "harmonic distortion",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "complementary leg",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8"
+    }
+   ]
+  },
+  "1FEBA": {
+   "name": "GENERIC_AC_STATUS_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit4",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "line",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "bits": [
+      4,
+      7
+     ]
+    },
+    {
+     "name": "peak voltage",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "peak current",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    },
+    {
+     "name": "ground current",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    },
+    {
+     "name": "capacity",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "A"
+    }
+   ]
+  },
+  "1FEBB": {
+   "name": "GENERIC_AC_STATUS_1",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit4",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "line",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "bits": [
+      4,
+      7
+     ]
+    },
+    {
+     "name": "rms voltage",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "rms current",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    },
+    {
+     "name": "frequency",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.0078125,
+     "offset": 0,
+     "unit": "Hz"
+    },
+    {
+     "name": "fault open ground",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "open ground fault detected"
+     }
+    },
+    {
+     "name": "fault open neutral",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "open neutral fault detected"
+     }
+    },
+    {
+     "name": "fault reverse polarity",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "reverse polarity fault detected"
+     }
+    },
+    {
+     "name": "fault ground current",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "ground current fault detected"
+     }
+    }
+   ]
+  },
+  "1FEBC": {
+   "name": "HYDRAULIC_PUMP_COMMAND",
+   "parameters": []
+  },
+  "1FEBD": {
+   "name": "INVERTER_TEMPERATURE_STATUS",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "fet temperature",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.03125,
+     "offset": -273,
+     "unit": "°C"
+    },
+    {
+     "name": "transformer temperature",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.03125,
+     "offset": -273,
+     "unit": "°C"
+    }
+   ]
+  },
+  "1FEBE": {
+   "name": "CHARGER_CONFIGURATION_COMMAND_4",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "bulk time",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "unit": "min",
+     "raw": true
+    },
+    {
+     "name": "absorption time",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "unit": "min",
+     "raw": true
+    },
+    {
+     "name": "float time",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "unit": "min",
+     "raw": true
+    }
+   ]
+  },
+  "1FEBF": {
+   "name": "CHARGER_CONFIGURATION_STATUS_4",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "bulk time",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "unit": "min",
+     "raw": true
+    },
+    {
+     "name": "absorption time",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "unit": "min",
+     "raw": true
+    },
+    {
+     "name": "float time",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "unit": "min",
+     "raw": true
+    }
+   ]
+  },
+  "1FEC0": {
+   "name": "GENERATOR_DC_EQUALIZATION_CONFIGURATION_COMMAND",
+   "parameters": []
+  },
+  "1FEC1": {
+   "name": "GENERATOR_DC_EQUALIZATION_CONFIGURATION_STATUS",
+   "parameters": []
+  },
+  "1FEC2": {
+   "name": "GENERATOR_DC_EQUALIZATION_STATUS",
+   "parameters": []
+  },
+  "1FEC3": {
+   "name": "GENERATOR_DC_CONFIGURATION_COMMAND",
+   "parameters": []
+  },
+  "1FEC4": {
+   "name": "GENERATOR_DC_COMMAND",
+   "parameters": []
+  },
+  "1FEC5": {
+   "name": "GENERATOR_DC_CONFIGURATION_STATUS",
+   "parameters": []
+  },
+  "1FEC6": {
+   "name": "GENERATOR_DC_STATUS_1",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "charge voltage",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "charge current",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    },
+    {
+     "name": "charge current percent of maximum",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "operating state",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8"
+    }
+   ]
+  },
+  "1FEC7": {
+   "name": "DC_SOURCE_STATUS_6",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "invalid",
+      "1": "main house battery bank",
+      "2": "chassis start battery",
+      "3": "secondary house battery bank"
+     }
+    },
+    {
+     "name": "device priority",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "120": "battery soc device",
+      "100": "inverter charger",
+      "80": "charger",
+      "60": "inverter",
+      "40": "voltmeter ammeter",
+      "20": "voltmeter"
+     }
+    },
+    {
+     "name": "high voltage limit status",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "not reached",
+      "1": "limit reached"
+     }
+    },
+    {
+     "name": "high voltage disconnect status",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "connected",
+      "1": "charge bus disconnected"
+     }
+    },
+    {
+     "name": "low voltage limit status",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "not reached",
+      "1": "limit reached"
+     }
+    },
+    {
+     "name": "low voltage disconnect status",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "connected",
+      "1": "charge bus disconnected"
+     }
+    }
+   ]
+  },
+  "1FEC8": {
+   "name": "DC_SOURCE_STATUS_5",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "invalid",
+      "1": "main house battery bank",
+      "2": "chassis start battery",
+      "3": "secondary house battery bank"
+     }
+    },
+    {
+     "name": "device priority",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "120": "battery soc device",
+      "100": "inverter charger",
+      "80": "charger",
+      "60": "inverter",
+      "40": "voltmeter ammeter",
+      "20": "voltmeter"
+     }
+    },
+    {
+     "name": "hp dc voltage",
+     "bytes": [
+      2,
+      5
+     ],
+     "type": "uint32",
+     "unit": "v",
+     "raw": true
+    },
+    {
+     "name": "dc voltage rate of change",
+     "bytes": [
+      6,
+      7
+     ],
+     "type": "uint16",
+     "unit": "mv/s",
+     "raw": true
+    }
+   ]
+  },
+  "1FEC9": {
+   "name": "DC_SOURCE_STATUS_4",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "invalid",
+      "1": "main house battery bank",
+      "2": "chassis start battery",
+      "3": "secondary house battery bank"
+     }
+    },
+    {
+     "name": "device priority",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "120": "battery soc device",
+      "100": "inverter charger",
+      "80": "charger",
+      "60": "inverter",
+      "40": "voltmeter ammeter",
+      "20": "voltmeter"
+     }
+    },
+    {
+     "name": "desired charge state",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "undefined",
+      "1": "do not charge",
+      "2": "bulk",
+      "3": "absorbtion",
+      "4": "overcharge",
+      "5": "equalize",
+      "6": "float",
+      "7": "constant voltage current"
+     }
+    },
+    {
+     "name": "desired dc voltage",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "desired dc current",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    },
+    {
+     "name": "battery type",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint4",
+     "bits": [
+      0,
+      3
+     ],
+     "values": {
+      "0": "flooded",
+      "1": "gel",
+      "2": "agm",
+      "3": "lithium iron phosphate"
+     }
+    }
+   ]
+  },
+  "1FECA": {
+   "name": "DM_RV",
+   "parameters": [
+    {
+     "name": "operating status",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit4",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "yellow lamp status",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ]
+    },
+    {
+     "name": "red lamp status",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ]
+    },
+    {
+     "name": "dsa",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "spn-msb",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "spn-isb",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "fmi",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint5",
+     "bits": [
+      0,
+      4
+     ]
+    },
+    {
+     "name": "spn-lsb",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint3",
+     "bits": [
+      5,
+      7
+     ]
+    },
+    {
+     "name": "occurrence count",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint7",
+     "bits": [
+      0,
+      6
+     ]
+    },
+    {
+     "name": "dsa extension",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "bank select",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint4",
+     "bits": [
+      0,
+      3
+     ]
+    }
+   ]
+  },
+  "1FECB": {
+   "name": "CHARGER_CONFIGURATION_COMMAND_3",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "bulk voltage",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "absorption voltage",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "float voltage",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "temperature compensation constant",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8",
+     "unit": "mv/k",
+     "raw": true
+    }
+   ]
+  },
+  "1FECC": {
+   "name": "CHARGER_CONFIGURATION_STATUS_3",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "bulk voltage",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "absorption voltage",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "float voltage",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "temperature compensation constant",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8",
+     "unit": "mv/k",
+     "raw": true
+    }
+   ]
+  },
+  "1FECD": {
+   "name": "INVERTER_CONFIGURATION_COMMAND_3",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "dc source shutdown delay",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 2,
+     "offset": 0,
+     "unit": "s"
+    },
+    {
+     "name": "stack mode",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "stand-alone",
+      "1": "master",
+      "2": "slave",
+      "3": "line 2 master"
+     }
+    }
+   ]
+  },
+  "1FECE": {
+   "name": "INVERTER_CONFIGURATION_STATUS_3",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "dc source shutdown delay",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 2,
+     "offset": 0,
+     "unit": "s"
+    },
+    {
+     "name": "stack mode",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "stand-alone",
+      "1": "master",
+      "2": "slave",
+      "3": "line 2 master"
+     }
+    }
+   ]
+  },
+  "1FECF": {
+   "name": "DC_DISCONNECT_COMMAND",
+   "parameters": []
+  },
+  "1FED0": {
+   "name": "DC_DISCONNECT_STATUS",
+   "parameters": []
+  },
+  "1FED1": {
+   "name": "SUSPENSION_AIR_PRESSURE_STATUS",
+   "parameters": [
+    {
+     "name": "suspension system supply pressure",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "steer axle left air spring",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "steer axle right air spring",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "drive axle left air spring",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "drive axle right air spring",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "tag axle left air spring",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "tag axle left right spring",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8"
+    }
+   ]
+  },
+  "1FED2": {
+   "name": "AGS_CRITERION_STATUS_2",
+   "parameters": []
+  },
+  "1FED3": {
+   "name": "GPS_STATUS",
+   "parameters": []
+  },
+  "1FED4": {
+   "name": "AGS_DEMAND_CONFIGURATION_COMMAND",
+   "parameters": []
+  },
+  "1FED5": {
+   "name": "AGS_DEMAND_CONFIGURATION_STATUS",
+   "parameters": []
+  },
+  "1FED6": {
+   "name": "MFG_SPECIFIC_CLAIM_REQUEST",
+   "parameters": []
+  },
+  "1FED7": {
+   "name": "GENERIC_INDICATOR_STATUS",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "group",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "bitmap": true
+    },
+    {
+     "name": "brightness",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "bank select",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "delay/duration",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "led1 status",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "off",
+      "1": "on"
+     }
+    },
+    {
+     "name": "led2 status",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "off",
+      "1": "on"
+     }
+    },
+    {
+     "name": "last command",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "set brightness for led1 and led2",
+      "1": "led1 off, led2 off",
+      "2": "led1 on, led2 off",
+      "3": "led1 off, led2 on",
+      "4": "led1 on, led1 on",
+      "17": "ramp brightness to new value",
+      "51": "flash alternate"
+     }
+    }
+   ]
+  },
+  "1FED8": {
+   "name": "GENERIC_CONFIGURATION_STATUS",
+   "parameters": [
+    {
+     "name": "manufacturer code (LSB)",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "manufacturer code (MS bits)",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit",
+     "bits": [
+      0,
+      2
+     ]
+    },
+    {
+     "name": "function instance",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit",
+     "bits": [
+      3,
+      7
+     ]
+    },
+    {
+     "name": "function",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "firmware revision",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "configuration type (LSB)",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "configuration type",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "configuration type (MSB)",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "configuration revision",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8"
+    }
+   ]
+  },
+  "1FED9": {
+   "name": "GENERIC_INDICATOR_COMMAND",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "group",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "bitmap": true
+    },
+    {
+     "name": "brightness",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "bank select",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "duration",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "s"
+    },
+    {
+     "name": "function",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "set brightness for led1 and led2",
+      "1": "led1 off, led2 off",
+      "2": "led1 on, led2 off",
+      "3": "led1 off, led2 on",
+      "4": "led1 on, led1 on",
+      "17": "ramp brightness to new value",
+      "51": "flash alternate"
+     }
+    }
+   ]
+  },
+  "1FEDA": {
+   "name": "DC_DIMMER_STATUS_3",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "group",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "bitmap": true
+    },
+    {
+     "name": "operating status (brightness)",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "lock status",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "load is unlocked",
+      "1": "load is locked",
+      "3": "lock command is not supported"
+     }
+    },
+    {
+     "name": "overcurrent status",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "load is not in overcurrent",
+      "1": "load is in overcurrent",
+      "3": "overcurrent status is unavailable or not supported"
+     }
+    },
+    {
+     "name": "override status",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "external override is inactive",
+      "1": "external override is active",
+      "3": "override status is unavailable or not supported"
+     }
+    },
+    {
+     "name": "enable status",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "load is enabled",
+      "1": "load is disabled",
+      "3": "enable status is unavailable or not supported"
+     }
+    },
+    {
+     "name": "delay/duration",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "last command",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "set brightness",
+      "1": "on duration",
+      "2": "on delay",
+      "3": "off",
+      "4": "stop",
+      "5": "toggle",
+      "6": "memory off",
+      "17": "ramp brightness",
+      "18": "ramp toggle",
+      "19": "ramp up",
+      "20": "ramp down",
+      "21": "ramp up/down",
+      "33": "lock",
+      "34": "unlock",
+      "49": "flash",
+      "50": "flash momentarily"
+     }
+    },
+    {
+     "name": "interlock status",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "interlock command is not active",
+      "1": "interlock command is active",
+      "3": "interlock command is not supported"
+     }
+    },
+    {
+     "name": "load status",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "operating status is zero",
+      "1": "operating status is non-zero or flashing",
+      "3": "interlock command is not supported"
+     }
+    }
+   ]
+  },
+  "1FEDB": {
+   "name": "DC_DIMMER_COMMAND_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "group",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "bitmap": true
+    },
+    {
+     "name": "desired level",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "command",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "set brightness",
+      "1": "on duration",
+      "2": "on delay",
+      "3": "off",
+      "4": "stop",
+      "5": "toggle",
+      "6": "memory off",
+      "17": "ramp brightness",
+      "18": "ramp toggle",
+      "19": "ramp up",
+      "20": "ramp down",
+      "21": "ramp up/down",
+      "33": "lock",
+      "34": "unlock",
+      "49": "flash",
+      "50": "flash momentarily"
+     }
+    },
+    {
+     "name": "delay/duration",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "interlock",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "no interlock active",
+      "1": "interlock a",
+      "2": "interlock b"
+     }
+    }
+   ]
+  },
+  "1FEDC": {
+   "name": "DC_LOAD_STATUS_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "lock status",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "unlocked",
+      "1": "locked",
+      "3": "lock command not supported"
+     }
+    },
+    {
+     "name": "overcurrent status",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "not in overcurrent",
+      "1": "in overcurrent",
+      "3": "status not available"
+     }
+    },
+    {
+     "name": "override status",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "override inactive",
+      "1": "override active",
+      "3": "override status unavailable"
+     }
+    },
+    {
+     "name": "enable status",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "enabled",
+      "1": "disabled",
+      "3": "enable status unavailable"
+     }
+    },
+    {
+     "name": "last command",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "set level",
+      "1": "on",
+      "2": "on delay",
+      "3": "off",
+      "4": "stop",
+      "5": "toggle",
+      "6": "memory off",
+      "33": "lock",
+      "34": "unlock",
+      "49": "flash"
+     }
+    },
+    {
+     "name": "interlock status",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "interlock not active",
+      "1": "interlock active",
+      "2": "interlock not supported"
+     }
+    }
+   ]
+  },
+  "1FEDD": {
+   "name": "AC_LOAD_STATUS_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "lock status",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "unlocked",
+      "1": "locked",
+      "3": "lock command not supported"
+     }
+    },
+    {
+     "name": "overcurrent status",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "not in overcurrent",
+      "1": "in overcurrent",
+      "3": "status not available"
+     }
+    },
+    {
+     "name": "override status",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "override inactive",
+      "1": "override active",
+      "3": "override status unavailable"
+     }
+    },
+    {
+     "name": "enable status",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "enabled",
+      "1": "disabled",
+      "3": "enable status unavailable"
+     }
+    },
+    {
+     "name": "last command",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "set level",
+      "1": "on",
+      "2": "on delay",
+      "3": "off",
+      "4": "stop",
+      "5": "toggle",
+      "6": "memory off",
+      "33": "lock",
+      "34": "unlock",
+      "49": "flash"
+     }
+    },
+    {
+     "name": "interlock status",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "interlock not active",
+      "1": "interlock active",
+      "2": "interlock not supported"
+     }
+    }
+   ]
+  },
+  "1FEDE": {
+   "name": "WINDOW_SHADE_CONTROL_STATUS",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "group",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "bitmap": true
+    },
+    {
+     "name": "motor duty",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "lock status",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "unlocked",
+      "1": "locked",
+      "3": "lock command not supported"
+     }
+    },
+    {
+     "name": "motor status",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "inactive",
+      "1": "active"
+     }
+    },
+    {
+     "name": "forward status",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "inactive",
+      "1": "active"
+     }
+    },
+    {
+     "name": "reverse status",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "inactive",
+      "1": "active"
+     }
+    },
+    {
+     "name": "duration",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "last command",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8",
+     "values": {
+      "4": "stop",
+      "129": "forward",
+      "65": "reverse",
+      "133": "toggle forward",
+      "69": "toggle reverse",
+      "16": "tilt",
+      "33": "lock",
+      "34": "unlock"
+     }
+    },
+    {
+     "name": "overcurrent status",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "not in overcurrent",
+      "1": "has drawn overcurrent",
+      "3": "overcurrent status unavailable"
+     }
+    },
+    {
+     "name": "override status",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "external override inactive",
+      "1": "external override active",
+      "3": "override status unavailable"
+     }
+    },
+    {
+     "name": "disable1 status",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "inactive",
+      "1": "active",
+      "3": "not supported"
+     }
+    },
+    {
+     "name": "disable2 status",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "inactive",
+      "1": "active",
+      "3": "not supported"
+     }
+    }
+   ]
+  },
+  "1FEDF": {
+   "name": "WINDOW_SHADE_CONTROL_COMMAND",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "group",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "bitmap": true
+    },
+    {
+     "name": "motor duty",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "command",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "values": {
+      "4": "stop",
+      "129": "forward",
+      "65": "reverse",
+      "133": "toggle forward",
+      "69": "toggle reverse",
+      "16": "tilt",
+      "33": "lock",
+      "34": "unlock"
+     }
+    },
+    {
+     "name": "duration",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "interlock",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8",
+     "bitmap": true
+    }
+   ]
+  },
+  "1FEE0": {
+   "name": "DC_MOTOR_CONTROL_STATUS",
+   "parameters": []
+  },
+  "1FEE1": {
+   "name": "DC_MOTOR_CONTROL_COMMAND",
+   "parameters": []
+  },
+  "1FEE2": {
+   "name": "WINDOW_COMMAND",
+   "parameters": []
+  },
+  "1FEE3": {
+   "name": "WINDOW_STATUS",
+   "parameters": []
+  },
+  "1FEE4": {
+   "name": "LOCK_COMMAND",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "lock status",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "unlocked",
+      "1": "locked"
+     }
+    }
+   ]
+  },
+  "1FEE5": {
+   "name": "LOCK_STATUS",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "lock status",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "unlocked",
+      "1": "locked"
+     }
+    }
+   ]
+  },
+  "1FEE8": {
+   "name": "INVERTER_DC_STATUS",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "dc voltage",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "dc amperage",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    }
+   ]
+  },
+  "1FEE9": {
+   "name": "TIRE_ID_COMMAND",
+   "parameters": []
+  },
+  "1FEEA": {
+   "name": "TIRE_ID_STATUS",
+   "parameters": []
+  },
+  "1FEEB": {
+   "name": "TIRE_TEMPERATURE_CONFIGURATION_COMMAND",
+   "parameters": []
+  },
+  "1FEEC": {
+   "name": "TIRE_PRESSURE_CONFIGURATION_COMMAND",
+   "parameters": []
+  },
+  "1FEED": {
+   "name": "TIRE_PRESSURE_CONFIGURATION_STATUS",
+   "parameters": []
+  },
+  "1FEEE": {
+   "name": "TIRE_TEMPERATURE_CONFIGURATION_STATUS",
+   "parameters": []
+  },
+  "1FEEF": {
+   "name": "TIRE_SLOW_LEAK_ALARM",
+   "parameters": []
+  },
+  "1FEF0": {
+   "name": "TIRE_STATUS",
+   "parameters": []
+  },
+  "1FEF1": {
+   "name": "TIRE_RAW_STATUS",
+   "parameters": []
+  },
+  "1FEF2": {
+   "name": "AWNING_COMMAND",
+   "parameters": []
+  },
+  "1FEF3": {
+   "name": "AWNING_STATUS",
+   "parameters": []
+  },
+  "1FEF4": {
+   "name": "THERMOSTAT_SCHEDULE_COMMAND_2",
+   "parameters": []
+  },
+  "1FEF5": {
+   "name": "THERMOSTAT_SCHEDULE_COMMAND_1",
+   "parameters": []
+  },
+  "1FEF6": {
+   "name": "THERMOSTAT_SCHEDULE_STATUS_2",
+   "parameters": []
+  },
+  "1FEF7": {
+   "name": "THERMOSTAT_SCHEDULE_STATUS_1",
+   "parameters": []
+  },
+  "1FEF8": {
+   "name": "THERMOSTAT_COMMAND_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "current schedule instance",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8"
+    }
+   ]
+  },
+  "1FEF9": {
+   "name": "THERMOSTAT_COMMAND_1",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "operating mode",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit4",
+     "bits": [
+      0,
+      3
+     ],
+     "values": {
+      "0": "off",
+      "1": "cool",
+      "2": "heat",
+      "3": "auto",
+      "4": "fan only"
+     }
+    },
+    {
+     "name": "fan mode",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "auto",
+      "1": "on"
+     }
+    },
+    {
+     "name": "schedule mode",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "disabled",
+      "1": "enabled"
+     }
+    },
+    {
+     "name": "fan speed",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "setpoint temp heat",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.03125,
+     "offset": -273,
+     "unit": "°C"
+    },
+    {
+     "name": "setpoint temp cool",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.03125,
+     "offset": -273,
+     "unit": "°C"
+    }
+   ]
+  },
+  "1FEFA": {
+   "name": "THERMOSTAT_STATUS_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "current schedule instance",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "number of schedule instances",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8"
+    }
+   ]
+  },
+  "1FEFB": {
+   "name": "FLOOR_HEAT_COMMAND",
+   "parameters": []
+  },
+  "1FEFC": {
+   "name": "FLOOR_HEAT_STATUS",
+   "parameters": []
+  },
+  "1FEFD": {
+   "name": "AGS_CRITERION_COMMAND",
+   "parameters": []
+  },
+  "1FEFE": {
+   "name": "AGS_CRITERION_STATUS",
+   "parameters": []
+  },
+  "1FEFF": {
+   "name": "GENERATOR_DEMAND_COMMAND",
+   "parameters": []
+  },
+  "1FF80": {
+   "name": "GENERATOR_DEMAND_STATUS",
+   "parameters": []
+  },
+  "1FF81": {
+   "name": "ATS_ACFAULT_CONFIGURATION_COMMAND_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "high frequency limit",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "Hz"
+    },
+    {
+     "name": "low frequency limit",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "Hz"
+    }
+   ]
+  },
+  "1FF82": {
+   "name": "ATS_ACFAULT_CONFIGURATION_COMMAND_1",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "extreme low voltage level",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "low voltage level",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "high voltage level",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "extreme high voltage level",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "qualification time",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "bypass mode",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "normal mode",
+      "1": "bypass mode"
+     }
+    }
+   ]
+  },
+  "1FF83": {
+   "name": "ATS_ACFAULT_CONFIGURATION_STATUS_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "high frequency limit",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "Hz"
+    },
+    {
+     "name": "low frequency limit",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "Hz"
+    }
+   ]
+  },
+  "1FF84": {
+   "name": "ATS_ACFAULT_CONFIGURATION_STATUS_1",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "extreme low voltage level",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "low voltage level",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "high voltage level",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "extreme high voltage level",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "qualification time",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "bypass mode",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "normal mode",
+      "1": "bypass mode"
+     }
+    }
+   ]
+  },
+  "1FF85": {
+   "name": "ATS_AC_STATUS_4",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint3",
+     "bits": [
+      0,
+      2
+     ]
+    },
+    {
+     "name": "input output type",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit1",
+     "bits": [
+      3,
+      3
+     ],
+     "values": {
+      "0": "input",
+      "1": "output"
+     }
+    },
+    {
+     "name": "source",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit3",
+     "bits": [
+      4,
+      6
+     ],
+     "values": {
+      "0": "primary",
+      "1": "secondary",
+      "7": "invalid"
+     }
+    },
+    {
+     "name": "leg",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit1",
+     "bits": [
+      7,
+      7
+     ],
+     "values": {
+      "0": "1",
+      "1": "2"
+     }
+    },
+    {
+     "name": "voltage fault",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "voltage ok",
+      "1": "extremely low voltage",
+      "2": "low voltage",
+      "3": "high voltage",
+      "4": "extremely high voltage",
+      "5": "open line 1 detected",
+      "6": "open line 2 detected"
+     }
+    },
+    {
+     "name": "fault surge protection",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "surge fault detected"
+     }
+    },
+    {
+     "name": "fault high frequency",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "frequency over high limit"
+     }
+    },
+    {
+     "name": "fault how frequency",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "frequency below low limit"
+     }
+    },
+    {
+     "name": "bypass mode active",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "normal mode",
+      "1": "bypass mode"
+     }
+    },
+    {
+     "name": "qualification Status",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint4",
+     "bits": [
+      0,
+      3
+     ],
+     "values": {
+      "0": "unqualified (no ac present)",
+      "1": "unqualified (bad ac)",
+      "2": "waiting to qualify",
+      "3": "qualifying",
+      "4": "qualified (good ac)"
+     }
+    }
+   ]
+  },
+  "1FF86": {
+   "name": "CHARGER_ACFAULT_CONFIGURATION_COMMAND_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "high frequency limit",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "Hz"
+    },
+    {
+     "name": "low frequency limit",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "Hz"
+    }
+   ]
+  },
+  "1FF87": {
+   "name": "CHARGER_ACFAULT_CONFIGURATION_COMMAND_1",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "extreme low voltage level",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "low voltage level",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "high voltage level",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "extreme high voltage level",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "qualification time",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "bypass mode",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "normal mode",
+      "1": "bypass mode"
+     }
+    }
+   ]
+  },
+  "1FF88": {
+   "name": "CHARGER_ACFAULT_CONFIGURATION_STATUS_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "high frequency limit",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "Hz"
+    },
+    {
+     "name": "low frequency limit",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "Hz"
+    }
+   ]
+  },
+  "1FF89": {
+   "name": "CHARGER_ACFAULT_CONFIGURATION_STATUS_1",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "extreme low voltage level",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "low voltage level",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "high voltage level",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "extreme high voltage level",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "qualification time",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "bypass mode",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "normal mode",
+      "1": "bypass mode"
+     }
+    }
+   ]
+  },
+  "1FF8A": {
+   "name": "CHARGER_AC_STATUS_4",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "line",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "1",
+      "1": "2"
+     }
+    },
+    {
+     "name": "input/output",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "input",
+      "1": "output"
+     }
+    },
+    {
+     "name": "voltage fault",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "voltage ok",
+      "1": "extremely low voltage",
+      "2": "low voltage",
+      "3": "high voltage",
+      "4": "extremely high voltage",
+      "5": "open line 1 detected",
+      "6": "open line 2 detected"
+     }
+    },
+    {
+     "name": "fault surge protection",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "surge fault detected"
+     }
+    },
+    {
+     "name": "fault high frequency",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "frequency over high limit"
+     }
+    },
+    {
+     "name": "fault how frequency",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "frequency below low limit"
+     }
+    },
+    {
+     "name": "bypass mode active",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "normal mode",
+      "1": "bypass mode"
+     }
+    },
+    {
+     "name": "qualification Status",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint4",
+     "bits": [
+      0,
+      3
+     ],
+     "values": {
+      "0": "unqualified (no ac present)",
+      "1": "unqualified (bad ac)",
+      "2": "waiting to qualify",
+      "3": "qualifying",
+      "4": "qualified (good ac)"
+     }
+    }
+   ]
+  },
+  "1FF8B": {
+   "name": "INVERTER_ACFAULT_CONFIGURATION_COMMAND_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "high frequency limit",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "Hz"
+    },
+    {
+     "name": "low frequency limit",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "Hz"
+    }
+   ]
+  },
+  "1FF8C": {
+   "name": "INVERTER_ACFAULT_CONFIGURATION_COMMAND_1",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "extreme low voltage level",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "low voltage level",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "high voltage level",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "extreme high voltage level",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "qualification time",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "bypass mode",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "normal mode",
+      "1": "bypass mode"
+     }
+    }
+   ]
+  },
+  "1FF8D": {
+   "name": "INVERTER_ACFAULT_CONFIGURATION_STATUS_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "high frequency limit",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "Hz"
+    },
+    {
+     "name": "low frequency limit",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "Hz"
+    }
+   ]
+  },
+  "1FF8E": {
+   "name": "INVERTER_ACFAULT_CONFIGURATION_STATUS_1",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "extreme low voltage level",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "low voltage level",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "high voltage level",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "extreme high voltage level",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "qualification time",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "bypass mode",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "normal mode",
+      "1": "bypass mode"
+     }
+    }
+   ]
+  },
+  "1FF8F": {
+   "name": "INVERTER_AC_STATUS_4",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "line",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "1",
+      "1": "2"
+     }
+    },
+    {
+     "name": "input/output",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "input",
+      "1": "output"
+     }
+    },
+    {
+     "name": "voltage fault",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "voltage ok",
+      "1": "extremely low voltage",
+      "2": "low voltage",
+      "3": "high voltage",
+      "4": "extremely high voltage",
+      "5": "open line 1 detected",
+      "6": "open line 2 detected"
+     }
+    },
+    {
+     "name": "fault surge protection",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "surge fault detected"
+     }
+    },
+    {
+     "name": "fault high frequency",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "frequency over high limit"
+     }
+    },
+    {
+     "name": "fault how frequency",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "frequency below low limit"
+     }
+    },
+    {
+     "name": "bypass mode active",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "normal mode",
+      "1": "bypass mode"
+     }
+    },
+    {
+     "name": "qualification Status",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint4",
+     "bits": [
+      0,
+      3
+     ],
+     "values": {
+      "0": "unqualified (no ac present)",
+      "1": "unqualified (bad ac)",
+      "2": "waiting to qualify",
+      "3": "qualifying",
+      "4": "qualified (good ac)"
+     }
+    }
+   ]
+  },
+  "1FF94": {
+   "name": "GENERATOR_AC_STATUS_4",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit4",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "line",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit4",
+     "bits": [
+      4,
+      7
+     ]
+    },
+    {
+     "name": "voltage fault",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "voltage ok",
+      "1": "extremely low voltage",
+      "2": "low voltage",
+      "3": "high voltage",
+      "4": "extremely high voltage",
+      "5": "open line 1 detected",
+      "6": "open line 2 detected"
+     }
+    },
+    {
+     "name": "fault surge protection",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "surge fault detected"
+     }
+    },
+    {
+     "name": "fault high frequency",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "frequency over high limit"
+     }
+    },
+    {
+     "name": "fault how frequency",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "frequency below low limit"
+     }
+    },
+    {
+     "name": "bypass mode active",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "normal mode",
+      "1": "bypass mode"
+     }
+    },
+    {
+     "name": "qualification Status",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint4",
+     "bits": [
+      0,
+      3
+     ],
+     "values": {
+      "0": "unqualified (no ac present)",
+      "1": "unqualified (bad ac)",
+      "2": "waiting to qualify",
+      "3": "qualifying",
+      "4": "qualified (good ac)"
+     }
+    }
+   ]
+  },
+  "1FF95": {
+   "name": "CHARGER_CONFIGURATION_COMMAND_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "maximum charge current as percent",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "charge rate limit as percent of bank size",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "shore breaker size",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "A"
+    },
+    {
+     "name": "default battery temperature",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": -40,
+     "unit": "°C"
+    },
+    {
+     "name": "recharge voltage",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    }
+   ]
+  },
+  "1FF96": {
+   "name": "CHARGER_CONFIGURATION_STATUS_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "maximum charge current as percent",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "charge rate limit as percent of bank size",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "shore breaker size",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "A"
+    },
+    {
+     "name": "default battery temperature",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": -40,
+     "unit": "°C"
+    },
+    {
+     "name": "recharge voltage",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    }
+   ]
+  },
+  "1FF97": {
+   "name": "CHARGER_EQUALIZATION_CONFIGURATION_COMMAND",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "equalization voltage",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "equalization time",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "unit": "min",
+     "raw": true
+    }
+   ]
+  },
+  "1FF98": {
+   "name": "CHARGER_EQUALIZATION_CONFIGURATION_STATUS",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "equalization voltage",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "equalization time",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "unit": "min",
+     "raw": true
+    }
+   ]
+  },
+  "1FF99": {
+   "name": "CHARGER_EQUALIZATION_STATUS",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "time remaining",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "unit": "min",
+     "raw": true
+    },
+    {
+     "name": "pre-charging status",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "pre-charging not in process",
+      "1": "charging batteries to prepare for equalization"
+     }
+    }
+   ]
+  },
+  "1FF9A": {
+   "name": "HEAT_PUMP_COMMAND",
+   "parameters": []
+  },
+  "1FF9B": {
+   "name": "HEAT_PUMP_STATUS",
+   "parameters": []
+  },
+  "1FF9C": {
+   "name": "THERMOSTAT_AMBIENT_STATUS",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "ambient temp",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.03125,
+     "offset": -273,
+     "unit": "°C"
+    }
+   ]
+  },
+  "1FF9F": {
+   "name": "COMPASS_CALIBRATE_COMMAND",
+   "parameters": []
+  },
+  "1FFA0": {
+   "name": "COMPASS_BEARING_STATUS",
+   "parameters": []
+  },
+  "1FFA1": {
+   "name": "WEATHER_CALIBRATE_COMMAND",
+   "parameters": []
+  },
+  "1FFA2": {
+   "name": "ALTIMETER_COMMAND",
+   "parameters": []
+  },
+  "1FFA3": {
+   "name": "ALTIMETER_STATUS",
+   "parameters": []
+  },
+  "1FFA4": {
+   "name": "WEATHER_STATUS_2",
+   "parameters": []
+  },
+  "1FFA5": {
+   "name": "WEATHER_STATUS_1",
+   "parameters": []
+  },
+  "1FFA9": {
+   "name": "ATS_COMMAND",
+   "parameters": []
+  },
+  "1FFAA": {
+   "name": "ATS_STATUS",
+   "parameters": []
+  },
+  "1FFAB": {
+   "name": "ATS_AC_STATUS_3",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint3",
+     "bits": [
+      0,
+      2
+     ]
+    },
+    {
+     "name": "input output type",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit1",
+     "bits": [
+      3,
+      3
+     ],
+     "values": {
+      "0": "input",
+      "1": "output"
+     }
+    },
+    {
+     "name": "source",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit3",
+     "bits": [
+      4,
+      6
+     ],
+     "values": {
+      "0": "primary",
+      "1": "secondary",
+      "7": "invalid"
+     }
+    },
+    {
+     "name": "leg",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit1",
+     "bits": [
+      7,
+      7
+     ],
+     "values": {
+      "0": "1",
+      "1": "2"
+     }
+    },
+    {
+     "name": "waveform",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "sine wave",
+      "1": "not true sine wave"
+     }
+    },
+    {
+     "name": "phase status",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit4",
+     "bits": [
+      2,
+      5
+     ],
+     "values": {
+      "0": "no complementary leg",
+      "1": "in phase",
+      "2": "180 degrees out of phase",
+      "3": "phase relationship is variable",
+      "14": "error",
+      "15": "no data"
+     }
+    },
+    {
+     "name": "real power",
+     "bytes": [
+      2,
+      3
+     ],
+     "type": "uint16",
+     "unit": "w",
+     "raw": true
+    },
+    {
+     "name": "reactive power",
+     "bytes": [
+      4,
+      5
+     ],
+     "type": "uint16",
+     "unit": "var",
+     "raw": true
+    },
+    {
+     "name": "harmonic distortion",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "complementary leg",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8"
+    }
+   ]
+  },
+  "1FFAC": {
+   "name": "ATS_AC_STATUS_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint3",
+     "bits": [
+      0,
+      2
+     ]
+    },
+    {
+     "name": "input output type",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit1",
+     "bits": [
+      3,
+      3
+     ],
+     "values": {
+      "0": "input",
+      "1": "output"
+     }
+    },
+    {
+     "name": "source",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit3",
+     "bits": [
+      4,
+      6
+     ],
+     "values": {
+      "0": "primary",
+      "1": "secondary",
+      "7": "invalid"
+     }
+    },
+    {
+     "name": "leg",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit1",
+     "bits": [
+      7,
+      7
+     ],
+     "values": {
+      "0": "1",
+      "1": "2"
+     }
+    },
+    {
+     "name": "peak voltage",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "peak current",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    },
+    {
+     "name": "ground current",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    },
+    {
+     "name": "capacity",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "A"
+    }
+   ]
+  },
+  "1FFAD": {
+   "name": "ATS_AC_STATUS_1",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint3",
+     "bits": [
+      0,
+      2
+     ]
+    },
+    {
+     "name": "input output type",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit1",
+     "bits": [
+      3,
+      3
+     ],
+     "values": {
+      "0": "input",
+      "1": "output"
+     }
+    },
+    {
+     "name": "source",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit3",
+     "bits": [
+      4,
+      6
+     ],
+     "values": {
+      "0": "primary",
+      "1": "secondary",
+      "7": "invalid"
+     }
+    },
+    {
+     "name": "leg",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit1",
+     "bits": [
+      7,
+      7
+     ],
+     "values": {
+      "0": "1",
+      "1": "2"
+     }
+    },
+    {
+     "name": "rms voltage",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "rms current",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    },
+    {
+     "name": "frequency",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.0078125,
+     "offset": 0,
+     "unit": "Hz"
+    },
+    {
+     "name": "fault open ground",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "open ground fault detected"
+     }
+    },
+    {
+     "name": "fault open neutral",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "open neutral fault detected"
+     }
+    },
+    {
+     "name": "fault reverse polarity",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "reverse polarity fault detected"
+     }
+    },
+    {
+     "name": "fault ground current",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "ground current fault detected"
+     }
+    }
+   ]
+  },
+  "1FFAE": {
+   "name": "WASTEDUMP_COMMAND",
+   "parameters": []
+  },
+  "1FFAF": {
+   "name": "WASTEDUMP_STATUS",
+   "parameters": []
+  },
+  "1FFB0": {
+   "name": "AUTOFILL_COMMAND",
+   "parameters": []
+  },
+  "1FFB1": {
+   "name": "AUTOFILL_STATUS",
+   "parameters": []
+  },
+  "1FFB2": {
+   "name": "WATER_PUMP_COMMAND",
+   "parameters": [
+    {
+     "name": "command",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "disable pump",
+      "1": "enable pump"
+     }
+    },
+    {
+     "name": "pump pressure setting",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "unit": "pa",
+     "raw": true
+    },
+    {
+     "name": "regulator pressure setting",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "unit": "pa",
+     "raw": true
+    }
+   ]
+  },
+  "1FFB3": {
+   "name": "WATER_PUMP_STATUS",
+   "parameters": [
+    {
+     "name": "operating status",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "pump disabled",
+      "1": "pump enabled"
+     }
+    },
+    {
+     "name": "pump status",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "pump not running",
+      "1": "pump running"
+     }
+    },
+    {
+     "name": "water hookup detected",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "outside water connected",
+      "1": "no outside water"
+     }
+    },
+    {
+     "name": "current system pressure",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "unit": "pa",
+     "raw": true
+    },
+    {
+     "name": "pump pressure setting",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "unit": "pa",
+     "raw": true
+    },
+    {
+     "name": "regulator pressure setting",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "unit": "pa",
+     "raw": true
+    },
+    {
+     "name": "operating current",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "A"
+    }
+   ]
+  },
+  "1FFB4": {
+   "name": "TANK_GEOMETRY_COMMAND",
+   "parameters": []
+  },
+  "1FFB5": {
+   "name": "TANK_GEOMETRY_STATUS",
+   "parameters": []
+  },
+  "1FFB6": {
+   "name": "TANK_CALIBRATION_COMMAND",
+   "parameters": []
+  },
+  "1FFB7": {
+   "name": "TANK_STATUS",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "fresh water",
+      "1": "black waste",
+      "2": "gray waste",
+      "3": "lpg",
+      "16": "second fresh water",
+      "17": "second black waste",
+      "18": "second gray waste",
+      "19": "second lpg"
+     }
+    },
+    {
+     "name": "relative level",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "resolution",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "absolute level",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "unit": "liter",
+     "raw": true
+    },
+    {
+     "name": "tank size",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "unit": "liter",
+     "raw": true
+    }
+   ]
+  },
+  "1FFB8": {
+   "name": "DIGITAL_INPUT_STATUS",
+   "parameters": []
+  },
+  "1FFB9": {
+   "name": "DC_DIMMER_COMMAND",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "master brightness",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "red brightness",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "green brightness",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "blue brightness",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "on duration",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "off duration",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8",
+     "bits": [
+      4,
+      7
+     ]
+    }
+   ]
+  },
+  "1FFBA": {
+   "name": "DC_DIMMER_STATUS_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "master current",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "A"
+    },
+    {
+     "name": "red current",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "A"
+    },
+    {
+     "name": "green current",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "A"
+    },
+    {
+     "name": "blue current",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "A"
+    },
+    {
+     "name": "master fault",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "bit",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "burnt bulb"
+     }
+    },
+    {
+     "name": "red fault",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "bit",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "burnt bulb"
+     }
+    },
+    {
+     "name": "green fault",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "bit",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "Burnt bulb"
+     }
+    },
+    {
+     "name": "blue fault",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "bit",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "Burnt bulb"
+     }
+    }
+   ]
+  },
+  "1FFBB": {
+   "name": "DC_DIMMER_STATUS_1",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "master brightness",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "red brightness",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "green brightness",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "blue brightness",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "on duration",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "off duration",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8",
+     "bits": [
+      4,
+      7
+     ]
+    }
+   ]
+  },
+  "1FFBC": {
+   "name": "DC_LOAD_COMMAND",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "group",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "bitmap": true
+    },
+    {
+     "name": "desired level",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "desired operating mode",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "automatic",
+      "1": "manual"
+     }
+    },
+    {
+     "name": "interlock",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "no interlock active",
+      "1": "interlock a",
+      "2": "interlock b"
+     }
+    },
+    {
+     "name": "command",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "set level",
+      "1": "on duration",
+      "2": "on delay",
+      "3": "off",
+      "4": "stop",
+      "5": "toggle",
+      "6": "memory off",
+      "33": "lock",
+      "34": "unlock",
+      "49": "flash"
+     }
+    },
+    {
+     "name": "delay/duration",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "s"
+    }
+   ]
+  },
+  "1FFBD": {
+   "name": "DC_LOAD_STATUS",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "group",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "bitmap": true
+    },
+    {
+     "name": "operating status",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "operating mode",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "automatic",
+      "1": "manual"
+     }
+    },
+    {
+     "name": "variable level capability",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "not variable",
+      "1": "variable"
+     }
+    },
+    {
+     "name": "priority",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit4",
+     "bits": [
+      4,
+      7
+     ],
+     "values": {
+      "0": "highest priority",
+      "13": "lowest priority",
+      "14": "error",
+      "15": "no data"
+     }
+    },
+    {
+     "name": "delay",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "demanded current",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "A"
+    },
+    {
+     "name": "present current",
+     "bytes": [
+      6,
+      7
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    }
+   ]
+  },
+  "1FFBE": {
+   "name": "AC_LOAD_COMMAND",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "group",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "bitmap": true
+    },
+    {
+     "name": "desired level",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "desired operating mode",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "automatic",
+      "1": "manual"
+     }
+    },
+    {
+     "name": "interlock",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "no interlock active",
+      "1": "interlock a",
+      "2": "interlock b"
+     }
+    },
+    {
+     "name": "priority",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit4",
+     "bits": [
+      4,
+      7
+     ],
+     "values": {
+      "0": "highest priority",
+      "13": "lowest priority",
+      "14": "error",
+      "15": "no data"
+     }
+    },
+    {
+     "name": "command",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "set level",
+      "1": "on duration",
+      "2": "on delay",
+      "3": "off",
+      "4": "stop",
+      "5": "toggle",
+      "6": "memory off",
+      "17": "ramp brightness",
+      "18": "ramp toggle",
+      "19": "ramp up",
+      "20": "ramp down",
+      "21": "ramp up/down",
+      "22": "increment one level",
+      "23": "decrement one level",
+      "33": "lock",
+      "34": "unlock",
+      "49": "flash",
+      "50": "flash momentarily"
+     }
+    },
+    {
+     "name": "delay/duration",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8"
+    }
+   ]
+  },
+  "1FFBF": {
+   "name": "AC_LOAD_STATUS",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "group",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "bitmap": true
+    },
+    {
+     "name": "operating status",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "operating mode",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "automatic",
+      "1": "manual"
+     }
+    },
+    {
+     "name": "variable level capability",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "not variable",
+      "1": "variable"
+     }
+    },
+    {
+     "name": "priority",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "bit4",
+     "bits": [
+      4,
+      7
+     ],
+     "values": {
+      "0": "highest priority",
+      "13": "lowest priority",
+      "14": "error",
+      "15": "no data"
+     }
+    },
+    {
+     "name": "delay",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "demanded current",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "A"
+    },
+    {
+     "name": "present current",
+     "bytes": [
+      6,
+      7
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    }
+   ]
+  },
+  "1FFC4": {
+   "name": "CHARGER_CONFIGURATION_COMMAND",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "charging algorithm",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "constant voltage",
+      "1": "constant current",
+      "2": "3-stage",
+      "3": "2-stage",
+      "4": "trickle",
+      "249": "custom 2",
+      "250": "custom 1"
+     }
+    },
+    {
+     "name": "charger mode",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "stand-alone",
+      "1": "primary",
+      "2": "secondary",
+      "3": "linked to dc source"
+     }
+    },
+    {
+     "name": "battery sensor present",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "no sensor in use",
+      "1": "sensor present and active"
+     }
+    },
+    {
+     "name": "charger installation line",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "1",
+      "1": "2"
+     }
+    },
+    {
+     "name": "battery bank size",
+     "bytes": [
+      4,
+      5
+     ],
+     "type": "uint16",
+     "unit": "ah",
+     "raw": true
+    },
+    {
+     "name": "battery type",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint4",
+     "bits": [
+      0,
+      3
+     ],
+     "values": {
+      "0": "flooded",
+      "1": "gel",
+      "2": "agm",
+      "3": "lithium iron phosphate"
+     }
+    },
+    {
+     "name": "maximum charging current",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "A"
+    }
+   ]
+  },
+  "1FFC5": {
+   "name": "CHARGER_COMMAND",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "status",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "disable",
+      "1": "enable charger",
+      "2": "start equalization"
+     }
+    },
+    {
+     "name": "default state on power-up",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "disabled",
+      "1": "enabled"
+     }
+    },
+    {
+     "name": "auto recharge enable",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "disabled",
+      "1": "enabled"
+     }
+    },
+    {
+     "name": "force charge",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "bits": [
+      4,
+      7
+     ],
+     "values": {
+      "0": "cancel forcing",
+      "1": "force charge to bulk",
+      "2": "force charge to float"
+     }
+    }
+   ]
+  },
+  "1FFC6": {
+   "name": "CHARGER_CONFIGURATION_STATUS",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "charging algorithm",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "constant voltage",
+      "1": "constant current",
+      "2": "3-stage",
+      "3": "2-stage",
+      "4": "trickle",
+      "249": "custom 2",
+      "250": "custom 1"
+     }
+    },
+    {
+     "name": "charger mode",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "stand-alone",
+      "1": "primary",
+      "2": "secondary",
+      "3": "linked to dc source"
+     }
+    },
+    {
+     "name": "battery sensor present",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "no sensor in use",
+      "1": "sensor present and active"
+     }
+    },
+    {
+     "name": "charger installation line",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "1",
+      "1": "2"
+     }
+    },
+    {
+     "name": "battery type",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint4",
+     "bits": [
+      4,
+      7
+     ],
+     "values": {
+      "0": "flooded",
+      "1": "gel",
+      "2": "agm",
+      "3": "lithium iron phosphate"
+     }
+    },
+    {
+     "name": "battery bank size",
+     "bytes": [
+      4,
+      5
+     ],
+     "type": "uint16",
+     "unit": "ah",
+     "raw": true
+    },
+    {
+     "name": "maximum charging current",
+     "bytes": [
+      6,
+      7
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    }
+   ]
+  },
+  "1FFC7": {
+   "name": "CHARGER_STATUS",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "charge voltage",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "charge current",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    },
+    {
+     "name": "charge current percent of maximum",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "operating state",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "undefined",
+      "1": "do not charge",
+      "2": "bulk",
+      "3": "absorption",
+      "4": "overcharge",
+      "5": "equalize",
+      "6": "float",
+      "7": "constant voltage/current"
+     }
+    },
+    {
+     "name": "default state on power-up",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "disabled",
+      "1": "enabled"
+     }
+    },
+    {
+     "name": "auto recharge enable",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "disabled",
+      "1": "enabled"
+     }
+    },
+    {
+     "name": "force charge",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8",
+     "bits": [
+      4,
+      7
+     ],
+     "values": {
+      "0": "charging not forced",
+      "1": "force charge to bulk",
+      "2": "force charge to float"
+     }
+    }
+   ]
+  },
+  "1FFC8": {
+   "name": "CHARGER_AC_STATUS_3",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "line",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "1",
+      "1": "2"
+     }
+    },
+    {
+     "name": "input/output",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "input",
+      "1": "output"
+     }
+    },
+    {
+     "name": "waveform",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "sine wave",
+      "1": "not true sine wave"
+     }
+    },
+    {
+     "name": "phase status",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit4",
+     "bits": [
+      2,
+      5
+     ],
+     "values": {
+      "0": "no complementary leg",
+      "1": "in phase",
+      "2": "180 degrees out of phase",
+      "3": "phase relationship is variable",
+      "14": "error",
+      "15": "no data"
+     }
+    },
+    {
+     "name": "real power",
+     "bytes": [
+      2,
+      3
+     ],
+     "type": "uint16",
+     "unit": "w",
+     "raw": true
+    },
+    {
+     "name": "reactive power",
+     "bytes": [
+      4,
+      5
+     ],
+     "type": "uint16",
+     "unit": "var",
+     "raw": true
+    },
+    {
+     "name": "harmonic distortion",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "complementary leg",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8"
+    }
+   ]
+  },
+  "1FFC9": {
+   "name": "CHARGER_AC_STATUS_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "line",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "1",
+      "1": "2"
+     }
+    },
+    {
+     "name": "input/output",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "input",
+      "1": "output"
+     }
+    },
+    {
+     "name": "peak voltage",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "peak current",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    },
+    {
+     "name": "ground current",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    },
+    {
+     "name": "capacity",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "A"
+    }
+   ]
+  },
+  "1FFCA": {
+   "name": "CHARGER_AC_STATUS_1",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "line",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "1",
+      "1": "2"
+     }
+    },
+    {
+     "name": "input/output",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "input",
+      "1": "output"
+     }
+    },
+    {
+     "name": "rms voltage",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "rms current",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    },
+    {
+     "name": "frequency",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.0078125,
+     "offset": 0,
+     "unit": "Hz"
+    },
+    {
+     "name": "fault open ground",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "open ground fault detected"
+     }
+    },
+    {
+     "name": "fault open neutral",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "open neutral fault detected"
+     }
+    },
+    {
+     "name": "fault reverse polarity",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "reverse polarity fault detected"
+     }
+    },
+    {
+     "name": "fault ground current",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "ground current fault detected"
+     }
+    }
+   ]
+  },
+  "1FFCB": {
+   "name": "INVERTER_OPE_STATUS",
+   "parameters": []
+  },
+  "1FFCC": {
+   "name": "INVERTER_DCBUS_STATUS",
+   "parameters": []
+  },
+  "1FFCD": {
+   "name": "INVERTER_APS_STATUS",
+   "parameters": []
+  },
+  "1FFCE": {
+   "name": "INVERTER_STATISTIC_STATUS",
+   "parameters": []
+  },
+  "1FFCF": {
+   "name": "INVERTER_CONFIGURATION_COMMAND_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "dc source shutdown voltage maximum",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "dc source warning voltage minimum",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "dc source shutdown voltage maximum",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    }
+   ]
+  },
+  "1FFD0": {
+   "name": "INVERTER_CONFIGURATION_COMMAND_1",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "load sense power threshold",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "unit": "w",
+     "raw": true
+    },
+    {
+     "name": "load sense interval",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 2,
+     "offset": 0,
+     "unit": "s"
+    },
+    {
+     "name": "dc source shutdown voltage minimum",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    }
+   ]
+  },
+  "1FFD1": {
+   "name": "INVERTER_CONFIGURATION_STATUS_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "dc source shutdown voltage maximum",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "dc source warning voltage minimum",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "dc source shutdown voltage maximum",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    }
+   ]
+  },
+  "1FFD2": {
+   "name": "INVERTER_CONFIGURATION_STATUS_1",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "load sense power threshold",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "unit": "w",
+     "raw": true
+    },
+    {
+     "name": "load sense interval",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 2,
+     "offset": 0,
+     "unit": "s"
+    },
+    {
+     "name": "dc source shutdown voltage minimum",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "inverter enable on startup",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "disabled",
+      "1": "enabled"
+     }
+    },
+    {
+     "name": "load sense enable on startup",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "disabled",
+      "1": "enabled"
+     }
+    },
+    {
+     "name": "ac pass-through enable on startup",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "disabled",
+      "1": "enabled"
+     }
+    }
+   ]
+  },
+  "1FFD3": {
+   "name": "INVERTER_COMMAND",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "inverter enable",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "disable",
+      "1": "enable"
+     }
+    },
+    {
+     "name": "load sense enable",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "disable",
+      "1": "enable"
+     }
+    },
+    {
+     "name": "pass-through enable",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "disable",
+      "1": "enable"
+     }
+    },
+    {
+     "name": "inverter enable on startup",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "disable",
+      "1": "enable"
+     }
+    },
+    {
+     "name": "pass-through enable on startup",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "disable",
+      "1": "enable"
+     }
+    },
+    {
+     "name": "load sense enable on startup",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "disable",
+      "1": "enable"
+     }
+    }
+   ]
+  },
+  "1FFD4": {
+   "name": "INVERTER_STATUS",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "status",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "disabled",
+      "1": "invert",
+      "2": "ac passthru",
+      "3": "aps only",
+      "4": "load sense",
+      "5": "waiting to invert"
+     }
+    },
+    {
+     "name": "battery temperature sensor present",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "no sensor in use",
+      "1": "sensor present and active"
+     }
+    },
+    {
+     "name": "load sense enabled",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "load sense disabled",
+      "1": "load sense enabled"
+     }
+    }
+   ]
+  },
+  "1FFD5": {
+   "name": "INVERTER_AC_STATUS_3",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "line",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "1",
+      "1": "2"
+     }
+    },
+    {
+     "name": "input/output",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "input",
+      "1": "output"
+     }
+    },
+    {
+     "name": "waveform",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "sine wave",
+      "1": "not true sine wave"
+     }
+    },
+    {
+     "name": "phase status",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit4",
+     "bits": [
+      2,
+      5
+     ],
+     "values": {
+      "0": "no complementary leg",
+      "1": "in phase",
+      "2": "180 degrees out of phase",
+      "3": "phase relationship is variable",
+      "14": "error",
+      "15": "no data"
+     }
+    },
+    {
+     "name": "real power",
+     "bytes": [
+      2,
+      3
+     ],
+     "type": "uint16",
+     "unit": "w",
+     "raw": true
+    },
+    {
+     "name": "reactive power",
+     "bytes": [
+      4,
+      5
+     ],
+     "type": "uint16",
+     "unit": "var",
+     "raw": true
+    },
+    {
+     "name": "harmonic distortion",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "complementary leg",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8"
+    }
+   ]
+  },
+  "1FFD6": {
+   "name": "INVERTER_AC_STATUS_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "line",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "1",
+      "1": "2"
+     }
+    },
+    {
+     "name": "input/output",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "input",
+      "1": "output"
+     }
+    },
+    {
+     "name": "peak voltage",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "peak current",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    },
+    {
+     "name": "ground current",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    },
+    {
+     "name": "capacity",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "A"
+    }
+   ]
+  },
+  "1FFD7": {
+   "name": "INVERTER_AC_STATUS_1",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "line",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "1",
+      "1": "2"
+     }
+    },
+    {
+     "name": "input/output",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "input",
+      "1": "output"
+     }
+    },
+    {
+     "name": "rms voltage",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "rms current",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    },
+    {
+     "name": "frequency",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.0078125,
+     "offset": 0,
+     "unit": "Hz"
+    },
+    {
+     "name": "fault open ground",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "open ground fault detected"
+     }
+    },
+    {
+     "name": "fault open neutral",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "open neutral fault detected"
+     }
+    },
+    {
+     "name": "fault reverse polarity",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "reverse polarity fault detected"
+     }
+    },
+    {
+     "name": "fault ground current",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "ground current fault detected"
+     }
+    }
+   ]
+  },
+  "1FFD8": {
+   "name": "GENERATOR_START_CONFIG_COMMAND",
+   "parameters": []
+  },
+  "1FFD9": {
+   "name": "GENERATOR_START_CONFIG_STATUS",
+   "parameters": []
+  },
+  "1FFDA": {
+   "name": "GENERATOR_COMMAND",
+   "parameters": [
+    {
+     "name": "command",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "stop",
+      "1": "start",
+      "2": "manual prime",
+      "3": "manual preheat"
+     }
+    }
+   ]
+  },
+  "1FFDB": {
+   "name": "GENERATOR_STATUS_2",
+   "parameters": [
+    {
+     "name": "temperature shutdown switch",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "temperature shutdown not active",
+      "1": "temperature shutdown active"
+     }
+    },
+    {
+     "name": "oil pressure shutdown switch",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "oil pressure shutdown not active",
+      "1": "oil pressure shutdown active"
+     }
+    },
+    {
+     "name": "oil level shutdown switch",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "oil level switch not active",
+      "1": "low oil level detected"
+     }
+    },
+    {
+     "name": "caution light",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "caution light off",
+      "1": "caution light on"
+     }
+    },
+    {
+     "name": "engine coolant temperature",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": -40,
+     "unit": "°C"
+    },
+    {
+     "name": "engine oil pressure",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "unit": "kpa",
+     "raw": true
+    },
+    {
+     "name": "engine rpm",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "unit": "rpm",
+     "raw": true
+    },
+    {
+     "name": "fuel rate",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "unit": "lph",
+     "raw": true
+    }
+   ]
+  },
+  "1FFDC": {
+   "name": "GENERATOR_STATUS_1",
+   "parameters": [
+    {
+     "name": "status",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "stopped",
+      "1": "preheat",
+      "2": "cranking",
+      "3": "running",
+      "4": "priming",
+      "5": "fault",
+      "6": "engine run only",
+      "7": "test mode",
+      "8": "voltage adjust mode",
+      "9": "fault bypass mode",
+      "10": "configuration mode"
+     }
+    },
+    {
+     "name": "engine run time",
+     "bytes": [
+      1,
+      4
+     ],
+     "type": "uint32"
+    },
+    {
+     "name": "engine load",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "start battery voltage",
+     "bytes": [
+      6,
+      7
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    }
+   ]
+  },
+  "1FFDD": {
+   "name": "GENERATOR_AC_STATUS_3",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit4",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "line",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit4",
+     "bits": [
+      4,
+      7
+     ]
+    },
+    {
+     "name": "waveform",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "sine wave",
+      "1": "not true sine wave"
+     }
+    },
+    {
+     "name": "phase status",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit4",
+     "bits": [
+      2,
+      5
+     ],
+     "values": {
+      "0": "no complementary leg",
+      "1": "in phase",
+      "2": "180 degrees out of phase",
+      "3": "phase relationship is variable",
+      "14": "error",
+      "15": "no data"
+     }
+    },
+    {
+     "name": "real power",
+     "bytes": [
+      2,
+      3
+     ],
+     "type": "uint16",
+     "unit": "w",
+     "raw": true
+    },
+    {
+     "name": "reactive power",
+     "bytes": [
+      4,
+      5
+     ],
+     "type": "uint16",
+     "unit": "var",
+     "raw": true
+    },
+    {
+     "name": "harmonic distortion",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "complementary leg",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8"
+    }
+   ]
+  },
+  "1FFDE": {
+   "name": "GENERATOR_AC_STATUS_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit4",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "line",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit4",
+     "bits": [
+      4,
+      7
+     ]
+    },
+    {
+     "name": "peak voltage",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "peak current",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    },
+    {
+     "name": "ground current",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    },
+    {
+     "name": "capacity",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "A"
+    }
+   ]
+  },
+  "1FFDF": {
+   "name": "GENERATOR_AC_STATUS_1",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit4",
+     "bits": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "line",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit4",
+     "bits": [
+      4,
+      7
+     ]
+    },
+    {
+     "name": "rms voltage",
+     "bytes": [
+      1,
+      2
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "rms current",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": -1600,
+     "unit": "A"
+    },
+    {
+     "name": "frequency",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.0078125,
+     "offset": 0,
+     "unit": "Hz"
+    },
+    {
+     "name": "fault open ground",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "open ground fault detected"
+     }
+    },
+    {
+     "name": "fault open neutral",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "open neutral fault detected"
+     }
+    },
+    {
+     "name": "fault reverse polarity",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "reverse polarity fault detected"
+     }
+    },
+    {
+     "name": "fault ground current",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit2",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "ground current fault detected"
+     }
+    }
+   ]
+  },
+  "1FFE0": {
+   "name": "AIR_CONDITIONER_COMMAND",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "operating mode",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "automatic",
+      "1": "manual"
+     }
+    },
+    {
+     "name": "max fan speed",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "max air conditioning output level",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "fan speed",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "air conditioning output level",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "dead band",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "second stage dead band",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8"
+    }
+   ]
+  },
+  "1FFE1": {
+   "name": "AIR_CONDITIONER_STATUS",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "operating mode",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "automatic",
+      "1": "manual"
+     }
+    },
+    {
+     "name": "max fan speed",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "max air conditioning output level",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "fan speed",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "air conditioning output level",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "dead band",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "second stage dead band",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8"
+    }
+   ]
+  },
+  "1FFE2": {
+   "name": "THERMOSTAT_STATUS_1",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "operating mode",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit4",
+     "bits": [
+      0,
+      3
+     ],
+     "values": {
+      "0": "off",
+      "1": "cool",
+      "2": "heat",
+      "3": "auto",
+      "4": "fan only"
+     }
+    },
+    {
+     "name": "fan mode",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "auto",
+      "1": "on"
+     }
+    },
+    {
+     "name": "schedule mode",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "disabled",
+      "1": "enabled"
+     }
+    },
+    {
+     "name": "fan speed",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "setpoint temp heat",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "scale": 0.03125,
+     "offset": -273,
+     "unit": "°C"
+    },
+    {
+     "name": "setpoint temp cool",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "scale": 0.03125,
+     "offset": -273,
+     "unit": "°C"
+    }
+   ]
+  },
+  "1FFE3": {
+   "name": "FURNACE_COMMAND",
+   "parameters": []
+  },
+  "1FFE4": {
+   "name": "FURNACE_STATUS",
+   "parameters": []
+  },
+  "1FFE5": {
+   "name": "SLIDE_MOTOR_STATUS",
+   "parameters": []
+  },
+  "1FFE6": {
+   "name": "SLIDE_SENSOR_STATUS",
+   "parameters": []
+  },
+  "1FFE7": {
+   "name": "SLIDE_COMMAND",
+   "parameters": []
+  },
+  "1FFE8": {
+   "name": "SLIDE_STATUS",
+   "parameters": []
+  },
+  "1FFE9": {
+   "name": "LEVELING_AIR_STATUS",
+   "parameters": []
+  },
+  "1FFEA": {
+   "name": "HYDRAULIC_PUMP_STATUS",
+   "parameters": []
+  },
+  "1FFEB": {
+   "name": "LEVELING_SENSOR_STATUS",
+   "parameters": []
+  },
+  "1FFEC": {
+   "name": "LEVELING_JACK_STATUS",
+   "parameters": []
+  },
+  "1FFED": {
+   "name": "LEVELING_CONTROL_STATUS",
+   "parameters": []
+  },
+  "1FFEE": {
+   "name": "LEVELING_CONTROL_COMMAND",
+   "parameters": []
+  },
+  "1FFEF": {
+   "name": "AAS_SENSOR_STATUS",
+   "parameters": [
+    {
+     "name": "left front sensor status low ride",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "under set point",
+      "1": "over set point"
+     }
+    },
+    {
+     "name": "left front sensor status medium ride",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "under set point",
+      "1": "over set point"
+     }
+    },
+    {
+     "name": "left front sensor status high ride",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "under set point",
+      "1": "over set point"
+     }
+    },
+    {
+     "name": "left front sensor transition",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "no transition",
+      "1": "transition was made"
+     }
+    },
+    {
+     "name": "left front quadrature encoder status channel A",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ]
+    },
+    {
+     "name": "left front quadrature encoder status channel B",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "bits": [
+      2,
+      3
+     ]
+    },
+    {
+     "name": "right front sensor status low ride",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "under set point",
+      "1": "over set point"
+     }
+    },
+    {
+     "name": "right front sensor status medium ride",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "under set point",
+      "1": "over set point"
+     }
+    },
+    {
+     "name": "right front sensor status high ride",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "under set point",
+      "1": "over set point"
+     }
+    },
+    {
+     "name": "right front sensor transition",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "no transition",
+      "1": "transition was made"
+     }
+    },
+    {
+     "name": "right front quadrature encoder status channel A",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ]
+    },
+    {
+     "name": "right front quadrature encoder status channel B",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "bits": [
+      2,
+      3
+     ]
+    },
+    {
+     "name": "steering sensor quadrature encoder status channel A",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "bits": [
+      4,
+      5
+     ]
+    },
+    {
+     "name": "steering sensor quadrature encoder status channel B",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "bits": [
+      6,
+      7
+     ]
+    },
+    {
+     "name": "left rear sensor status low ride",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "under set point",
+      "1": "over set point"
+     }
+    },
+    {
+     "name": "left rear sensor status medium ride",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "under set point",
+      "1": "over set point"
+     }
+    },
+    {
+     "name": "left rear sensor status high ride",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "under set point",
+      "1": "over set point"
+     }
+    },
+    {
+     "name": "left rear sensor transition",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "no transition",
+      "1": "transition was made"
+     }
+    },
+    {
+     "name": "left rear quadrature encoder status channel A",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ]
+    },
+    {
+     "name": "left rear quadrature encoder status channel B",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8",
+     "bits": [
+      2,
+      3
+     ]
+    },
+    {
+     "name": "right rear sensor status low ride",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "under set point",
+      "1": "over set point"
+     }
+    },
+    {
+     "name": "right rear sensor status medium ride",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "under set point",
+      "1": "over set point"
+     }
+    },
+    {
+     "name": "right rear sensor status high ride",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "under set point",
+      "1": "over set point"
+     }
+    },
+    {
+     "name": "right rear sensor transition",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "no transition",
+      "1": "transition was made"
+     }
+    },
+    {
+     "name": "right rear quadrature encoder status channel A",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8",
+     "bits": [
+      0,
+      1
+     ]
+    },
+    {
+     "name": "right rear quadrature encoder status channel B",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8",
+     "bits": [
+      2,
+      3
+     ]
+    }
+   ]
+  },
+  "1FFF0": {
+   "name": "AAS_STATUS",
+   "parameters": [
+    {
+     "name": "aas operating status",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "off",
+      "1": "on"
+     }
+    },
+    {
+     "name": "aas mode",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint4",
+     "bits": [
+      2,
+      5
+     ],
+     "values": {
+      "0": "normal",
+      "1": "fly mode",
+      "10": "reset",
+      "1110": "error",
+      "1111": "na"
+     }
+    },
+    {
+     "name": "left front sensor mode",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "right front sensor mode",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "right rear sensor mode",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "left rear sensor mode",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "tag axle position",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "bit",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "down",
+      "1": "up"
+     }
+    }
+   ]
+  },
+  "1FFF1": {
+   "name": "AAS_COMMAND",
+   "parameters": [
+    {
+     "name": "left front sensor mode",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "right front sensor mode",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "right rear sensor mode",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "left rear sensor mode",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "height correction threshold time",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "min"
+    },
+    {
+     "name": "solenoid on time",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "min"
+    }
+   ]
+  },
+  "1FFF2": {
+   "name": "AAS_CONFIG_STATUS",
+   "parameters": [
+    {
+     "name": "left front sensor mode",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "right front sensor mode",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "right rear sensor mode",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "left rear sensor mode",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "height correction threshold time",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "min"
+    },
+    {
+     "name": "solenoid on time",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": "min"
+    }
+   ]
+  },
+  "1FFF3": {
+   "name": "CHASSIS_MOBILITY_COMMAND",
+   "parameters": [
+    {
+     "name": "park brake command",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "please release chassis",
+      "1": "please immobilize chassis",
+      "2": "error",
+      "3": "do not care about status"
+     }
+    },
+    {
+     "name": "park brake user override",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "bit",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "normal priority",
+      "1": "override",
+      "2": "error",
+      "3": "na"
+     }
+    },
+    {
+     "name": "transmission command",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "please release transmission",
+      "1": "please lock transmission",
+      "2": "error",
+      "3": "do not care about status"
+     }
+    },
+    {
+     "name": "transmission lock user override",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "bit",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "normal priority",
+      "1": "override",
+      "2": "error",
+      "3": "na"
+     }
+    },
+    {
+     "name": "engine lock command",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "please release engine",
+      "1": "please lock engine",
+      "2": "error",
+      "3": "do not care about status"
+     }
+    },
+    {
+     "name": "engine lock user override",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "bit",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "normal priority",
+      "1": "override",
+      "2": "error",
+      "3": "na"
+     }
+    }
+   ]
+  },
+  "1FFF4": {
+   "name": "CHASSIS_MOBILITY_STATUS",
+   "parameters": [
+    {
+     "name": "engine rpms",
+     "bytes": [
+      0,
+      1
+     ],
+     "type": "uint16",
+     "unit": "rpm",
+     "raw": true
+    },
+    {
+     "name": "vehicle speed",
+     "bytes": [
+      2,
+      3
+     ],
+     "type": "uint16",
+     "unit": "kph",
+     "raw": true
+    },
+    {
+     "name": "park brake status",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "bit",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "park brake released",
+      "1": "park brake engaged"
+     }
+    },
+    {
+     "name": "transmission lock status",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "bit",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "transmission not locked",
+      "1": "transmission locked"
+     }
+    },
+    {
+     "name": "engine lock status",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "bit",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "engine free to start",
+      "1": "engine locked"
+     }
+    },
+    {
+     "name": "ignition switch status",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "bit",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "off",
+      "1": "on"
+     }
+    },
+    {
+     "name": "accessory switch status",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "bit",
+     "bits": [
+      2,
+      4
+     ],
+     "values": {
+      "0": "off",
+      "1": "on"
+     }
+    },
+    {
+     "name": "transmission current gear",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "byte",
+     "values": {
+      "124": "reverse 1",
+      "125": "neutral",
+      "126": "forward 1",
+      "127": "forward 2",
+      "128": "forward 3",
+      "129": "forward 4",
+      "130": "forward 5",
+      "131": "forward 6",
+      "132": "forward 7",
+      "251": "park"
+     }
+    },
+    {
+     "name": "transmission gear selected",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "byte",
+     "values": {
+      "124": "reverse 1",
+      "125": "neutral",
+      "126": "forward 1",
+      "127": "forward 2",
+      "128": "forward 3",
+      "129": "forward 4",
+      "130": "forward 5",
+      "131": "forward 6",
+      "132": "forward 7",
+      "251": "park"
+     }
+    }
+   ]
+  },
+  "1FFF5": {
+   "name": "GAS_SENSOR_STATUS",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "type",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "1": "co",
+      "2": "lp gas",
+      "3": "smoke"
+     }
+    },
+    {
+     "name": "ppm",
+     "bytes": [
+      2,
+      3
+     ],
+     "type": "uint16",
+     "unit": "ppm",
+     "raw": true
+    },
+    {
+     "name": "alarm",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "bit",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "no alarm",
+      "1": "alarm"
+     }
+    },
+    {
+     "name": "warning",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "bit",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "no warning",
+      "1": "warning"
+     }
+    },
+    {
+     "name": "dc supply failure",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "bit",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "no failure",
+      "1": "failure"
+     }
+    },
+    {
+     "name": "sensor failure",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "bit",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "no failure",
+      "1": "failure"
+     }
+    }
+   ]
+  },
+  "1FFF6": {
+   "name": "WATERHEATER_COMMAND",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "operating modes",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "off",
+      "1": "combustion",
+      "2": "electric",
+      "3": "gas electric",
+      "4": "automatic",
+      "5": "test combustion",
+      "6": "test electric"
+     }
+    },
+    {
+     "name": "set point temperature",
+     "bytes": [
+      2,
+      3
+     ],
+     "type": "uint16",
+     "scale": 0.03125,
+     "offset": -273,
+     "unit": "°C"
+    },
+    {
+     "name": "water temperature",
+     "bytes": [
+      4,
+      5
+     ],
+     "type": "uint16",
+     "scale": 0.03125,
+     "offset": -273,
+     "unit": "°C"
+    },
+    {
+     "name": "thermostat status",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "bit",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "set point met",
+      "1": "set point not met"
+     }
+    },
+    {
+     "name": "burner status",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "bit",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "off",
+      "1": "ac element is active"
+     }
+    },
+    {
+     "name": "ac element status",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "bit",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "open neutral fault detected"
+     }
+    },
+    {
+     "name": "high temperature limit switch status",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "bit",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "limit switch not tripped",
+      "1": "limit switch tripped"
+     }
+    },
+    {
+     "name": "failure to ignite status",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "no failure",
+      "1": "failed to ignite"
+     }
+    },
+    {
+     "name": "ac power failure status",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "ac power present",
+      "1": "ac power not present"
+     }
+    },
+    {
+     "name": "dc power failure status",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "dc power present",
+      "1": "dc power not present"
+     }
+    }
+   ]
+  },
+  "1FFF7": {
+   "name": "WATERHEATER_STATUS",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "operating modes",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "off",
+      "1": "combustion",
+      "2": "electric",
+      "3": "gas electric",
+      "4": "automatic",
+      "5": "test combustion",
+      "6": "test electric"
+     }
+    },
+    {
+     "name": "set point temperature",
+     "bytes": [
+      2,
+      3
+     ],
+     "type": "uint16",
+     "scale": 0.03125,
+     "offset": -273,
+     "unit": "°C"
+    },
+    {
+     "name": "water temperature",
+     "bytes": [
+      4,
+      5
+     ],
+     "type": "uint16",
+     "scale": 0.03125,
+     "offset": -273,
+     "unit": "°C"
+    },
+    {
+     "name": "thermostat status",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "bit",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "set point met",
+      "1": "set point not met"
+     }
+    },
+    {
+     "name": "burner status",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "bit",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "off",
+      "1": "ac element is active"
+     }
+    },
+    {
+     "name": "ac element status",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "bit",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "no fault",
+      "1": "open neutral fault detected"
+     }
+    },
+    {
+     "name": "high temperature limit switch status",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "bit",
+     "bits": [
+      6,
+      7
+     ],
+     "values": {
+      "0": "limit switch not tripped",
+      "1": "limit switch tripped"
+     }
+    },
+    {
+     "name": "failure to ignite status",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit",
+     "bits": [
+      0,
+      1
+     ],
+     "values": {
+      "0": "no failure",
+      "1": "failed to ignite"
+     }
+    },
+    {
+     "name": "ac power failure status",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit",
+     "bits": [
+      2,
+      3
+     ],
+     "values": {
+      "0": "ac power present",
+      "1": "ac power not present"
+     }
+    },
+    {
+     "name": "dc power failure status",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "bit",
+     "bits": [
+      4,
+      5
+     ],
+     "values": {
+      "0": "dc power present",
+      "1": "dc power not present"
+     }
+    }
+   ]
+  },
+  "1FFF8": {
+   "name": "COMMUNICATION_STATUS_3",
+   "parameters": [
+    {
+     "name": "bus-off error count",
+     "bytes": [
+      0,
+      1
+     ],
+     "type": "uint16"
+    },
+    {
+     "name": "receive frames dropped count",
+     "bytes": [
+      2,
+      3
+     ],
+     "type": "uint16"
+    },
+    {
+     "name": "transmit frames dropped count",
+     "bytes": [
+      4,
+      5
+     ],
+     "type": "uint16"
+    }
+   ]
+  },
+  "1FFF9": {
+   "name": "COMMUNICATION_STATUS_2",
+   "parameters": [
+    {
+     "name": "transmitted frames count",
+     "bytes": [
+      0,
+      3
+     ],
+     "type": "uint32"
+    },
+    {
+     "name": "received frames count",
+     "bytes": [
+      4,
+      7
+     ],
+     "type": "uint32"
+    }
+   ]
+  },
+  "1FFFA": {
+   "name": "COMMUNICATION_STATUS_1",
+   "parameters": [
+    {
+     "name": "timer count",
+     "bytes": [
+      0,
+      3
+     ],
+     "type": "uint32",
+     "unit": "ms",
+     "raw": true
+    },
+    {
+     "name": "receive error count",
+     "bytes": [
+      4,
+      5
+     ],
+     "type": "uint16"
+    },
+    {
+     "name": "transmit error count",
+     "bytes": [
+      6,
+      7
+     ],
+     "type": "uint16"
+    }
+   ]
+  },
+  "1FFFB": {
+   "name": "DC_SOURCE_STATUS_3",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "invalid",
+      "1": "main house battery bank",
+      "2": "chassis start battery",
+      "3": "secondary house battery bank"
+     }
+    },
+    {
+     "name": "device priority",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "120": "battery soc device",
+      "100": "inverter charger",
+      "80": "charger",
+      "60": "inverter",
+      "40": "voltmeter ammeter",
+      "20": "voltmeter"
+     }
+    },
+    {
+     "name": "state of health",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "capacity remaining",
+     "bytes": [
+      3,
+      4
+     ],
+     "type": "uint16",
+     "unit": "ah",
+     "raw": true
+    },
+    {
+     "name": "relative capacity",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "ac rms ripple",
+     "bytes": [
+      6,
+      7
+     ],
+     "type": "uint16",
+     "unit": "mv",
+     "raw": true
+    }
+   ]
+  },
+  "1FFFC": {
+   "name": "DC_SOURCE_STATUS_2",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "invalid",
+      "1": "main house battery bank",
+      "2": "chassis start battery",
+      "3": "secondary house battery bank"
+     }
+    },
+    {
+     "name": "device priority",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "120": "battery soc device",
+      "100": "inverter Charger",
+      "80": "charger",
+      "60": "inverter",
+      "40": "voltmeter ammeter",
+      "20": "voltmeter"
+     }
+    },
+    {
+     "name": "source temperature",
+     "bytes": [
+      2,
+      3
+     ],
+     "type": "uint16",
+     "scale": 0.03125,
+     "offset": -273,
+     "unit": "°C"
+    },
+    {
+     "name": "state of charge",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8",
+     "scale": 0.5,
+     "offset": 0,
+     "unit": "%"
+    },
+    {
+     "name": "time remaining",
+     "bytes": [
+      5,
+      6
+     ],
+     "type": "uint16",
+     "unit": "min",
+     "raw": true
+    }
+   ]
+  },
+  "1FFFD": {
+   "name": "DC_SOURCE_STATUS_1",
+   "parameters": [
+    {
+     "name": "instance",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "invalid",
+      "1": "main house battery bank",
+      "2": "chassis start battery",
+      "3": "secondary house battery bank"
+     }
+    },
+    {
+     "name": "device priority",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8",
+     "values": {
+      "120": "battery soc device",
+      "100": "inverter charger",
+      "80": "charger",
+      "60": "inverter",
+      "40": "voltmeter ammeter",
+      "20": "voltmeter"
+     }
+    },
+    {
+     "name": "dc voltage",
+     "bytes": [
+      2,
+      3
+     ],
+     "type": "uint16",
+     "scale": 0.05,
+     "offset": 0,
+     "unit": "V"
+    },
+    {
+     "name": "dc current",
+     "bytes": [
+      4,
+      7
+     ],
+     "type": "uint32",
+     "scale": 0.001,
+     "offset": -2000000,
+     "unit": "A"
+    }
+   ]
+  },
+  "1FFFE": {
+   "name": "SET_DATE_TIME_COMMAND",
+   "parameters": [
+    {
+     "name": "year",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": ""
+    },
+    {
+     "name": "month",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "date",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "day of week",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "values": {
+      "1": "Sunday",
+      "2": "Monday",
+      "3": "Tuesday",
+      "4": "Wednesday",
+      "5": "Thursday",
+      "6": "Friday",
+      "7": "Saturday"
+     }
+    },
+    {
+     "name": "hour",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "minute",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "second",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "time zone",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "Greenwich Mean Time",
+      "4": "Eastern Daylight Time",
+      "5": "Eastern Standard Time",
+      "7": "Pacific Daylight Time",
+      "8": "Pacific Standard Time",
+      "22": "Central European Summer Time"
+     }
+    }
+   ]
+  },
+  "1FFFF": {
+   "name": "DATE_TIME_STATUS",
+   "parameters": [
+    {
+     "name": "year",
+     "bytes": [
+      0,
+      0
+     ],
+     "type": "uint8",
+     "scale": 1,
+     "offset": 0,
+     "unit": ""
+    },
+    {
+     "name": "month",
+     "bytes": [
+      1,
+      1
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "date",
+     "bytes": [
+      2,
+      2
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "day of week",
+     "bytes": [
+      3,
+      3
+     ],
+     "type": "uint8",
+     "values": {
+      "1": "Sunday",
+      "2": "Monday",
+      "3": "Tuesday",
+      "4": "Wednesday",
+      "5": "Thursday",
+      "6": "Friday",
+      "7": "Saturday"
+     }
+    },
+    {
+     "name": "hour",
+     "bytes": [
+      4,
+      4
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "minute",
+     "bytes": [
+      5,
+      5
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "second",
+     "bytes": [
+      6,
+      6
+     ],
+     "type": "uint8"
+    },
+    {
+     "name": "time zone",
+     "bytes": [
+      7,
+      7
+     ],
+     "type": "uint8",
+     "values": {
+      "0": "Greenwich Mean Time",
+      "4": "Eastern Daylight Time",
+      "5": "Eastern Standard Time",
+      "7": "Pacific Daylight Time",
+      "8": "Pacific Standard Time",
+      "22": "Central European Summer Time"
+     }
+    }
+   ]
+  }
+ }
+}

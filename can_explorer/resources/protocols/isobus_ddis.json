@@ -1,0 +1,6989 @@
+{
+"source": "isobus_data_dictionary.cpp of github.com/Open-Agriculture/AgIsoStack-plus-plus (MIT, Copyright The Open-Agriculture Developers), generated from the ISOBUS Data Dictionary (isobus.net)",
+"ddis": {
+"65535": {
+"name": "Reserved",
+"unit": "",
+"resolution": 0.0,
+"range": [
+0.0,
+0.0
+]
+},
+"0": {
+"name": "Internal Data Base DDI",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"1": {
+"name": "Setpoint Volume Per Area Application Rate as [mm³/m²]",
+"unit": "mm³/m²",
+"resolution": 0.01,
+"range": [
+0.0,
+21474836.47
+]
+},
+"2": {
+"name": "Actual Volume Per Area Application Rate as [mm³/m²]",
+"unit": "mm³/m²",
+"resolution": 0.01,
+"range": [
+0.0,
+21474836.47
+]
+},
+"3": {
+"name": "Default Volume Per Area Application Rate as [mm³/m²]",
+"unit": "mm³/m²",
+"resolution": 0.01,
+"range": [
+0.0,
+21474836.47
+]
+},
+"4": {
+"name": "Minimum Volume Per Area Application Rate as [mm³/m²]",
+"unit": "mm³/m²",
+"resolution": 0.01,
+"range": [
+0.0,
+21474836.47
+]
+},
+"5": {
+"name": "Maximum Volume Per Area Application Rate as [mm³/m²]",
+"unit": "mm³/m²",
+"resolution": 0.01,
+"range": [
+0.0,
+21474836.47
+]
+},
+"6": {
+"name": "Setpoint Mass Per Area Application Rate",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"7": {
+"name": "Actual Mass Per Area Application Rate",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"8": {
+"name": "Default Mass Per Area Application Rate",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"9": {
+"name": "Minimum Mass Per Area Application Rate",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"10": {
+"name": "Maximum Mass Per Area Application Rate",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"11": {
+"name": "Setpoint Count Per Area Application Rate",
+"unit": "/m²",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"12": {
+"name": "Actual Count Per Area Application Rate",
+"unit": "/m²",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"13": {
+"name": "Default Count Per Area Application Rate",
+"unit": "/m²",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"14": {
+"name": "Minimum Count Per Area Application Rate",
+"unit": "/m²",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"15": {
+"name": "Maximum Count Per Area Application Rate",
+"unit": "/m²",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"16": {
+"name": "Setpoint Spacing Application Rate",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"17": {
+"name": "Actual Spacing Application Rate",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"18": {
+"name": "Default Spacing Application Rate",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"19": {
+"name": "Minimum Spacing Application Rate",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"20": {
+"name": "Maximum Spacing Application Rate",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"21": {
+"name": "Setpoint Volume Per Volume Application Rate",
+"unit": "mm³/m³",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"22": {
+"name": "Actual Volume Per Volume Application Rate",
+"unit": "mm³/m³",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"23": {
+"name": "Default Volume Per Volume Application Rate",
+"unit": "mm³/m³",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"24": {
+"name": "Minimum Volume Per Volume Application Rate",
+"unit": "mm³/m³",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"25": {
+"name": "Maximum Volume Per Volume Application Rate",
+"unit": "mm³/m³",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"26": {
+"name": "Setpoint Mass Per Mass Application Rate",
+"unit": "mg/kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"27": {
+"name": "Actual Mass Per Mass Application Rate",
+"unit": "mg/kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"28": {
+"name": "Default Mass Per Mass Application Rate",
+"unit": "mg/kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"29": {
+"name": "Minimum Mass Per Mass Application Rate",
+"unit": "mg/kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"30": {
+"name": "MaximumMass Per Mass Application Rate",
+"unit": "mg/kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"31": {
+"name": "Setpoint Volume Per Mass Application Rate",
+"unit": "mm³/kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"32": {
+"name": "Actual Volume Per Mass Application Rate",
+"unit": "mm³/kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"33": {
+"name": "Default Volume Per Mass Application Rate",
+"unit": "mm³/kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"34": {
+"name": "Minimum Volume Per Mass Application Rate",
+"unit": "mm³/kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"35": {
+"name": "Maximum Volume Per Mass Application Rate",
+"unit": "mm³/kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"36": {
+"name": "Setpoint Volume Per Time Application Rate",
+"unit": "mm³/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"37": {
+"name": "Actual Volume Per Time Application Rate",
+"unit": "mm³/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"38": {
+"name": "Default Volume Per Time Application Rate",
+"unit": "mm³/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"39": {
+"name": "Minimum Volume Per Time Application Rate",
+"unit": "mm³/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"40": {
+"name": "Maximum Volume Per Time Application Rate",
+"unit": "mm³/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"41": {
+"name": "Setpoint Mass Per Time Application Rate",
+"unit": "mg/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"42": {
+"name": "Actual Mass Per Time Application Rate",
+"unit": "mg/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"43": {
+"name": "Default Mass Per Time Application Rate",
+"unit": "mg/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"44": {
+"name": "Minimum Mass Per Time Application Rate",
+"unit": "mg/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"45": {
+"name": "Maximum Mass Per Time Application Rate",
+"unit": "mg/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"46": {
+"name": "Setpoint Count Per Time Application Rate",
+"unit": "/s",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"47": {
+"name": "Actual Count Per Time Application Rate",
+"unit": "/s",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"48": {
+"name": "Default Count Per Time Application Rate",
+"unit": "/s",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"49": {
+"name": "Minimum Count Per Time Application Rate",
+"unit": "/s",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"50": {
+"name": "Maximum Count Per Time Application Rate",
+"unit": "/s",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"51": {
+"name": "Setpoint Tillage Depth",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"52": {
+"name": "Actual Tillage Depth",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"53": {
+"name": "Default Tillage Depth",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"54": {
+"name": "Minimum Tillage Depth",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"55": {
+"name": "Maximum Tillage Depth",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"56": {
+"name": "Setpoint Seeding Depth",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"57": {
+"name": "Actual Seeding Depth",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"58": {
+"name": "Default Seeding Depth",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"59": {
+"name": "Minimum Seeding Depth",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"60": {
+"name": "Maximum Seeding Depth",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"61": {
+"name": "Setpoint Working Height",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"62": {
+"name": "Actual Working Height",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"63": {
+"name": "Default Working Height",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"64": {
+"name": "Minimum Working Height",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"65": {
+"name": "Maximum Working Height",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"66": {
+"name": "Setpoint Working Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"67": {
+"name": "Actual Working Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"68": {
+"name": "Default Working Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"69": {
+"name": "Minimum Working Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"70": {
+"name": "Maximum Working Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"71": {
+"name": "Setpoint Volume Content",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"72": {
+"name": "Actual Volume Content",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"73": {
+"name": "Maximum Volume Content",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"74": {
+"name": "Setpoint Mass Content",
+"unit": "g",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"75": {
+"name": "Actual Mass Content",
+"unit": "g",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"76": {
+"name": "Maximum Mass Content",
+"unit": "g",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"77": {
+"name": "Setpoint Count Content",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"78": {
+"name": "Actual Count Content",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"79": {
+"name": "Maximum Count Content",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"80": {
+"name": "Application Total Volume as [L]",
+"unit": "L",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"81": {
+"name": "Application Total Mass in [kg]",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"82": {
+"name": "Application Total Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"83": {
+"name": "Volume Per Area Yield",
+"unit": "ml/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"84": {
+"name": "Mass Per Area Yield",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"85": {
+"name": "Count Per Area Yield",
+"unit": "/m²",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"86": {
+"name": "Volume Per Time Yield",
+"unit": "ml/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"87": {
+"name": "Mass Per Time Yield",
+"unit": "mg/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"88": {
+"name": "Count Per Time Yield",
+"unit": "/s",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"89": {
+"name": "Yield Total Volume",
+"unit": "L",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"90": {
+"name": "Yield Total Mass",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"91": {
+"name": "Yield Total Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"92": {
+"name": "Volume Per Area Crop Loss",
+"unit": "ml/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"93": {
+"name": "Mass Per Area Crop Loss",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"94": {
+"name": "Count Per Area Crop Loss",
+"unit": "/m²",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"95": {
+"name": "Volume Per Time Crop Loss",
+"unit": "ml/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"96": {
+"name": "Mass Per Time Crop Loss",
+"unit": "mg/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"97": {
+"name": "Count Per Time Crop Loss",
+"unit": "/s",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"98": {
+"name": "Percentage Crop Loss",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"99": {
+"name": "Crop Moisture",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"100": {
+"name": "Crop Contamination",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"101": {
+"name": "Setpoint Bale Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"102": {
+"name": "Actual Bale Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"103": {
+"name": "Default Bale Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"104": {
+"name": "Minimum Bale Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"105": {
+"name": "Maximum Bale Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"106": {
+"name": "Setpoint Bale Height",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"107": {
+"name": "Actual Bale Height",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"108": {
+"name": "Default Bale Height",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"109": {
+"name": "Minimum Bale Height",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"110": {
+"name": "Maximum Bale Height",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"111": {
+"name": "Setpoint Bale Size",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"112": {
+"name": "Actual Bale Size",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"113": {
+"name": "Default Bale Size",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"114": {
+"name": "Minimum Bale Size",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"115": {
+"name": "Maximum Bale Size",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"116": {
+"name": "Total Area",
+"unit": "m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"117": {
+"name": "Effective Total Distance",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"118": {
+"name": "Ineffective Total Distance",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"119": {
+"name": "Effective Total Time",
+"unit": "s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"120": {
+"name": "Ineffective Total Time",
+"unit": "s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"121": {
+"name": "Product Density Mass Per Volume",
+"unit": "mg/l",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"122": {
+"name": "Product Density Mass PerCount",
+"unit": "mg/1000",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"123": {
+"name": "Product Density Volume Per Count",
+"unit": "ml/1000",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"124": {
+"name": "Auxiliary Valve Scaling Extend",
+"unit": "%",
+"resolution": 0.1,
+"range": [
+-214748364.8,
+214748364.7
+]
+},
+"125": {
+"name": "Auxiliary Valve Scaling Retract",
+"unit": "%",
+"resolution": 0.1,
+"range": [
+-214748364.8,
+214748364.7
+]
+},
+"126": {
+"name": "Auxiliary Valve Ramp Extend Up",
+"unit": "ms",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"127": {
+"name": "Auxiliary Valve Ramp Extend Down",
+"unit": "ms",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"128": {
+"name": "Auxiliary Valve Ramp Retract Up",
+"unit": "ms",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"129": {
+"name": "Auxiliary Valve Ramp Retract Down",
+"unit": "ms",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"130": {
+"name": "Auxiliary Valve Float Threshold",
+"unit": "%",
+"resolution": 0.1,
+"range": [
+-214748364.8,
+214748364.7
+]
+},
+"131": {
+"name": "Auxiliary Valve Progressivity Extend",
+"unit": "",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"132": {
+"name": "Auxiliary Valve Progressivity Retract",
+"unit": "",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"133": {
+"name": "Auxiliary Valve Invert Ports",
+"unit": "",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"134": {
+"name": "Device Element Offset X",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"135": {
+"name": "Device Element Offset Y",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"136": {
+"name": "Device Element Offset Z",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"137": {
+"name": "Device Volume Capacity (Deprecated)",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"138": {
+"name": "Device Mass Capacity (Deprecated)",
+"unit": "g",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"139": {
+"name": "Device Count Capacity (Deprecated)",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"140": {
+"name": "Setpoint Percentage Application Rate",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"141": {
+"name": "Actual Work State",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+3.0
+]
+},
+"142": {
+"name": "Physical Setpoint Time Latency",
+"unit": "ms",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"143": {
+"name": "Physical Actual Value Time Latency",
+"unit": "ms",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"144": {
+"name": "Yaw Angle",
+"unit": "°",
+"resolution": 0.001,
+"range": [
+-180.0,
+180.0
+]
+},
+"145": {
+"name": "Roll Angle",
+"unit": "°",
+"resolution": 0.001,
+"range": [
+-180.0,
+180.0
+]
+},
+"146": {
+"name": "Pitch Angle",
+"unit": "°",
+"resolution": 0.001,
+"range": [
+-180.0,
+180.0
+]
+},
+"147": {
+"name": "Log Count",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"148": {
+"name": "Total Fuel Consumption",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"149": {
+"name": "Instantaneous Fuel Consumption per Time",
+"unit": "mm³/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"150": {
+"name": "Instantaneous Fuel Consumption per Area",
+"unit": "mm³/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"151": {
+"name": "Instantaneous Area Per Time Capacity",
+"unit": "mm²/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"153": {
+"name": "Actual Normalized Difference Vegetative Index (NDVI)",
+"unit": "",
+"resolution": 0.001,
+"range": [
+-1.0,
+1.0
+]
+},
+"154": {
+"name": "Physical Object Length",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"155": {
+"name": "Physical Object Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"156": {
+"name": "Physical Object Height",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"157": {
+"name": "Connector Type",
+"unit": "",
+"resolution": 1.0,
+"range": [
+-1.0,
+10.0
+]
+},
+"158": {
+"name": "Prescription Control State",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+3.0
+]
+},
+"159": {
+"name": "Number of Sub-Units per Section",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"160": {
+"name": "Section Control State",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+3.0
+]
+},
+"161": {
+"name": "Actual Condensed Work State (1-16)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"162": {
+"name": "Actual Condensed Work State (17-32)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"163": {
+"name": "Actual Condensed Work State (33-48)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"164": {
+"name": "Actual Condensed Work State (49-64)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"165": {
+"name": "Actual Condensed Work State (65-80)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"166": {
+"name": "Actual Condensed Work State (81-96)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"167": {
+"name": "Actual Condensed Work State (97-112)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"168": {
+"name": "Actual Condensed Work State (113-128)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"169": {
+"name": "Actual Condensed Work State (129-144)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"170": {
+"name": "Actual Condensed Work State (145-160)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"171": {
+"name": "Actual Condensed Work State (161-176)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"172": {
+"name": "Actual Condensed Work State (177-192)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"173": {
+"name": "Actual Condensed Work State (193-208)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"174": {
+"name": "Actual Condensed Work State (209-224)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"175": {
+"name": "Actual Condensed Work State (225-240)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"176": {
+"name": "Actual Condensed Work State (241-256)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"177": {
+"name": "Actual length of cut",
+"unit": "mm",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"178": {
+"name": "Element Type Instance",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+65533.0
+]
+},
+"179": {
+"name": "Actual Cultural Practice",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"180": {
+"name": "Device Reference Point (DRP) to Ground distance",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"181": {
+"name": "Dry Mass Per Area Yield",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"182": {
+"name": "Dry Mass Per Time Yield",
+"unit": "mg/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"183": {
+"name": "Yield Total Dry Mass",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"184": {
+"name": "Reference Moisture For Dry Mass",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"185": {
+"name": "Seed Cotton Mass Per Area Yield",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"186": {
+"name": "Lint Cotton Mass Per Area Yield",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"187": {
+"name": "Seed Cotton Mass Per Time Yield",
+"unit": "mg/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"188": {
+"name": "Lint Cotton Mass Per Time Yield",
+"unit": "mg/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"189": {
+"name": "Yield Total Seed Cotton Mass",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"190": {
+"name": "Yield Total Lint Cotton Mass",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"191": {
+"name": "Lint Turnout Percentage",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"192": {
+"name": "Ambient temperature",
+"unit": "mK",
+"resolution": 1.0,
+"range": [
+0.0,
+1000000.0
+]
+},
+"193": {
+"name": "Setpoint Product Pressure",
+"unit": "Pa",
+"resolution": 0.1,
+"range": [
+-214748364.8,
+214748364.7
+]
+},
+"194": {
+"name": "Actual Product Pressure",
+"unit": "Pa",
+"resolution": 0.1,
+"range": [
+-214748364.8,
+214748364.7
+]
+},
+"195": {
+"name": "Minimum Product Pressure",
+"unit": "Pa",
+"resolution": 0.1,
+"range": [
+-214748364.8,
+214748364.7
+]
+},
+"196": {
+"name": "Maximum Product Pressure",
+"unit": "Pa",
+"resolution": 0.1,
+"range": [
+-214748364.8,
+214748364.7
+]
+},
+"197": {
+"name": "Setpoint Pump Output Pressure",
+"unit": "Pa",
+"resolution": 0.1,
+"range": [
+-214748364.8,
+214748364.7
+]
+},
+"198": {
+"name": "Actual Pump Output Pressure",
+"unit": "Pa",
+"resolution": 0.1,
+"range": [
+-214748364.8,
+214748364.7
+]
+},
+"199": {
+"name": "Minimum Pump Output Pressure",
+"unit": "Pa",
+"resolution": 0.1,
+"range": [
+-214748364.8,
+214748364.7
+]
+},
+"200": {
+"name": "Maximum Pump Output Pressure",
+"unit": "Pa",
+"resolution": 0.1,
+"range": [
+-214748364.8,
+214748364.7
+]
+},
+"201": {
+"name": "Setpoint Tank Agitation Pressure",
+"unit": "Pa",
+"resolution": 0.1,
+"range": [
+-214748364.8,
+214748364.7
+]
+},
+"202": {
+"name": "Actual Tank Agitation Pressure",
+"unit": "Pa",
+"resolution": 0.1,
+"range": [
+-214748364.8,
+214748364.7
+]
+},
+"203": {
+"name": "Minimum Tank Agitation Pressure",
+"unit": "Pa",
+"resolution": 0.1,
+"range": [
+-214748364.8,
+214748364.7
+]
+},
+"204": {
+"name": "Maximum Tank Agitation Pressure",
+"unit": "Pa",
+"resolution": 0.1,
+"range": [
+-214748364.8,
+214748364.7
+]
+},
+"205": {
+"name": "SC Setpoint Turn On Time",
+"unit": "ms",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"206": {
+"name": "SC Setpoint Turn Off Time",
+"unit": "ms",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"207": {
+"name": "Wind speed",
+"unit": "mm/s",
+"resolution": 1.0,
+"range": [
+0.0,
+100000000.0
+]
+},
+"208": {
+"name": "Wind direction",
+"unit": "°",
+"resolution": 1.0,
+"range": [
+0.0,
+359.0
+]
+},
+"209": {
+"name": "Relative Humidity",
+"unit": "%",
+"resolution": 1.0,
+"range": [
+0.0,
+100.0
+]
+},
+"210": {
+"name": "Sky conditions",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"211": {
+"name": "Last Bale Flakes per Bale",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+1000.0
+]
+},
+"212": {
+"name": "Last Bale Average Moisture",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+100000000.0
+]
+},
+"213": {
+"name": "Last Bale Average Strokes per Flake",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+1000.0
+]
+},
+"214": {
+"name": "Lifetime Bale Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"215": {
+"name": "Lifetime Working Hours",
+"unit": "h",
+"resolution": 0.05,
+"range": [
+0.0,
+210554060.75
+]
+},
+"216": {
+"name": "Actual Bale Hydraulic Pressure",
+"unit": "Pa",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"217": {
+"name": "Last Bale Average Hydraulic Pressure",
+"unit": "Pa",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"218": {
+"name": "Setpoint Bale Compression Plunger Load",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"219": {
+"name": "Actual Bale Compression Plunger Load",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"220": {
+"name": "Last Bale Average Bale Compression Plunger Load",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"221": {
+"name": "Last Bale Applied Preservative",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"222": {
+"name": "Last Bale Tag Number",
+"unit": "",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"223": {
+"name": "Last Bale Mass",
+"unit": "g",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"224": {
+"name": "Delta T",
+"unit": "mK",
+"resolution": 1.0,
+"range": [
+0.0,
+1000000.0
+]
+},
+"225": {
+"name": "Setpoint Working Length",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"226": {
+"name": "Actual Working Length",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"227": {
+"name": "Minimum Working Length",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"228": {
+"name": "Maximum Working Length",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"229": {
+"name": "Actual Net Weight",
+"unit": "g",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"230": {
+"name": "Net Weight State",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+3.0
+]
+},
+"231": {
+"name": "Setpoint Net Weight",
+"unit": "g",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"232": {
+"name": "Actual Gross Weight",
+"unit": "g",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"233": {
+"name": "Gross Weight State",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+3.0
+]
+},
+"234": {
+"name": "Minimum Gross Weight",
+"unit": "g",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"235": {
+"name": "Maximum Gross Weight",
+"unit": "g",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"236": {
+"name": "Thresher Engagement Total Time",
+"unit": "s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"237": {
+"name": "Actual Header Working Height Status",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+3.0
+]
+},
+"238": {
+"name": "Actual Header Rotational Speed Status",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+3.0
+]
+},
+"239": {
+"name": "Yield Hold Status",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+3.0
+]
+},
+"240": {
+"name": "Actual (Un)Loading System Status",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"241": {
+"name": "Crop Temperature",
+"unit": "mK",
+"resolution": 1.0,
+"range": [
+0.0,
+1000000.0
+]
+},
+"242": {
+"name": "Setpoint Sieve Clearance",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"243": {
+"name": "Actual Sieve Clearance",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"244": {
+"name": "Minimum Sieve Clearance",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"245": {
+"name": "Maximum Sieve Clearance",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"246": {
+"name": "Setpoint Chaffer Clearance",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"247": {
+"name": "Actual Chaffer Clearance",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"248": {
+"name": "Minimum Chaffer Clearance",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"249": {
+"name": "Maximum Chaffer Clearance",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"250": {
+"name": "Setpoint Concave Clearance",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"251": {
+"name": "Actual Concave Clearance",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"252": {
+"name": "Minimum Concave Clearance",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"253": {
+"name": "Maximum Concave Clearance",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"254": {
+"name": "Setpoint Separation Fan Rotational Speed",
+"unit": "/s",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"255": {
+"name": "Actual Separation Fan Rotational Speed",
+"unit": "/s",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"256": {
+"name": "Minimum Separation Fan Rotational Speed",
+"unit": "/s",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"257": {
+"name": "Maximum Separation Fan Rotational Speed",
+"unit": "/s",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"258": {
+"name": "Hydraulic Oil Temperature",
+"unit": "mK",
+"resolution": 1.0,
+"range": [
+0.0,
+2000000.0
+]
+},
+"259": {
+"name": "Yield Lag Ignore Time",
+"unit": "ms",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"260": {
+"name": "Yield Lead Ignore Time",
+"unit": "ms",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"261": {
+"name": "Average Yield Mass Per Time",
+"unit": "mg/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"262": {
+"name": "Average Crop Moisture",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"263": {
+"name": "Average Yield Mass Per Area",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"264": {
+"name": "Connector Pivot X-Offset",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"265": {
+"name": "Remaining Area",
+"unit": "m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"266": {
+"name": "Lifetime Application Total Mass",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"267": {
+"name": "Lifetime Application Total Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"268": {
+"name": "Lifetime Yield Total Volume",
+"unit": "L",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"269": {
+"name": "Lifetime Yield Total Mass",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"270": {
+"name": "Lifetime Yield Total Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"271": {
+"name": "Lifetime Total Area",
+"unit": "m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"272": {
+"name": "Lifetime Effective Total Distance",
+"unit": "m",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"273": {
+"name": "Lifetime Ineffective Total Distance",
+"unit": "m",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"274": {
+"name": "Lifetime Effective Total Time",
+"unit": "s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"275": {
+"name": "Lifetime Ineffective Total Time",
+"unit": "s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"276": {
+"name": "Lifetime Fuel Consumption",
+"unit": "L",
+"resolution": 0.5,
+"range": [
+0.0,
+1073741823.5
+]
+},
+"277": {
+"name": "Lifetime Average Fuel Consumption per Time",
+"unit": "mm³/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"278": {
+"name": "Lifetime Average Fuel Consumption per Area",
+"unit": "mm³/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"279": {
+"name": "Lifetime Yield Total Dry Mass",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"280": {
+"name": "Lifetime Yield Total Seed Cotton Mass",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"281": {
+"name": "Lifetime Yield Total Lint Cotton Mass",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"282": {
+"name": "Lifetime Threshing Engagement Total Time",
+"unit": "s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"283": {
+"name": "Precut Total Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"284": {
+"name": "Uncut Total Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"285": {
+"name": "Lifetime Precut Total Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"286": {
+"name": "Lifetime Uncut Total Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"287": {
+"name": "Setpoint Prescription Mode",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+6.0
+]
+},
+"288": {
+"name": "Actual Prescription Mode",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+5.0
+]
+},
+"289": {
+"name": "Setpoint Work State",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+3.0
+]
+},
+"290": {
+"name": "Setpoint Condensed Work State (1-16)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"291": {
+"name": "Setpoint Condensed Work State (17-32)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"292": {
+"name": "Setpoint Condensed Work State (33-48)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"293": {
+"name": "Setpoint Condensed Work State (49-64)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"294": {
+"name": "Setpoint Condensed Work State (65-80)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"295": {
+"name": "Setpoint Condensed Work State (81-96)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"296": {
+"name": "Setpoint Condensed Work State (97-112)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"297": {
+"name": "Setpoint Condensed Work State (113-128)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"298": {
+"name": "Setpoint Condensed Work State (129-144)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"299": {
+"name": "Setpoint Condensed Work State (145-160)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"300": {
+"name": "Setpoint Condensed Work State (161-176)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"301": {
+"name": "Setpoint Condensed Work State (177-192)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"302": {
+"name": "Setpoint Condensed Work State (193-208)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"303": {
+"name": "Setpoint Condensed Work State (209-224)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"304": {
+"name": "Setpoint Condensed Work State (225-240)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"305": {
+"name": "Setpoint Condensed Work State (241-256)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"306": {
+"name": "True Rotation Point  X-Offset",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"307": {
+"name": "True Rotation Point Y-Offset",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"308": {
+"name": "Actual Percentage Application Rate",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"309": {
+"name": "Minimum Percentage Application Rate",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"310": {
+"name": "Maximum Percentage Application Rate",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"311": {
+"name": "Relative Yield Potential",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"312": {
+"name": "Minimum Relative Yield Potential",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"313": {
+"name": "Maximum Relative Yield Potential",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"314": {
+"name": "Actual Percentage Crop Dry Matter",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"315": {
+"name": "Average Percentage Crop Dry Matter",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"316": {
+"name": "Effective Total Fuel Consumption",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"317": {
+"name": "Ineffective Total Fuel Consumption",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"318": {
+"name": "Effective Total Diesel Exhaust Fluid Consumption",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"319": {
+"name": "Ineffective Total Diesel Exhaust Fluid Consumption",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"320": {
+"name": "Last loaded Weight",
+"unit": "g",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"321": {
+"name": "Last unloaded Weight",
+"unit": "g",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"322": {
+"name": "Load Identification Number",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"323": {
+"name": "Unload Identification Number",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"324": {
+"name": "Chopper Engagement Total Time",
+"unit": "s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"325": {
+"name": "Lifetime Application Total Volume",
+"unit": "L",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"326": {
+"name": "Setpoint Header Speed",
+"unit": "/s",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"327": {
+"name": "Actual Header Speed",
+"unit": "/s",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"328": {
+"name": "Minimum Header Speed",
+"unit": "/s",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"329": {
+"name": "Maximum Header Speed",
+"unit": "/s",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"330": {
+"name": "Setpoint Cutting drum speed",
+"unit": "/s",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"331": {
+"name": "Actual Cutting drum speed",
+"unit": "/s",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"332": {
+"name": "Minimum Cutting drum speed",
+"unit": "/s",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"333": {
+"name": "Maximum Cutting drum speed",
+"unit": "/s",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"334": {
+"name": "Operating Hours Since Last Sharpening",
+"unit": "s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"335": {
+"name": "Front PTO hours",
+"unit": "s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"336": {
+"name": "Rear PTO hours",
+"unit": "s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"337": {
+"name": "Lifetime Front PTO hours",
+"unit": "h",
+"resolution": 0.1,
+"range": [
+0.0,
+214748364.7
+]
+},
+"338": {
+"name": "Lifetime Rear PTO Hours",
+"unit": "h",
+"resolution": 0.1,
+"range": [
+0.0,
+214748364.7
+]
+},
+"339": {
+"name": "Total Loading Time",
+"unit": "s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"340": {
+"name": "Total Unloading Time",
+"unit": "s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"341": {
+"name": "Setpoint Grain Kernel Cracker Gap",
+"unit": "mm",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"342": {
+"name": "Actual Grain Kernel Cracker Gap",
+"unit": "mm",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"343": {
+"name": "Minimum Grain Kernel Cracker Gap",
+"unit": "mm",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"344": {
+"name": "Maximum Grain Kernel Cracker Gap",
+"unit": "mm",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"345": {
+"name": "Setpoint Swathing Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"346": {
+"name": "Actual Swathing Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"347": {
+"name": "Minimum Swathing Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"348": {
+"name": "Maximum Swathing Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"349": {
+"name": "Nozzle Drift Reduction",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+100.0
+]
+},
+"350": {
+"name": "Function or Operation Technique",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"351": {
+"name": "Application Total Volume in [ml]",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"352": {
+"name": "Application Total Mass in gram [g]",
+"unit": "g",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"353": {
+"name": "Total Application of Nitrogen [N2]",
+"unit": "g",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"354": {
+"name": "Total Application of Ammonium",
+"unit": "g",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"355": {
+"name": "Total Application of Phosphor",
+"unit": "g",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"356": {
+"name": "Total Application of Potassium",
+"unit": "g",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"357": {
+"name": "Total Application of Dry Matter",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"358": {
+"name": "Average Dry Yield Mass Per Time",
+"unit": "mg/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"359": {
+"name": "Average Dry Yield Mass Per Area",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"360": {
+"name": "Last Bale Size",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"361": {
+"name": "Last Bale Density",
+"unit": "mg/l",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"362": {
+"name": "Total Bale Length",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"363": {
+"name": "Last Bale Dry Mass",
+"unit": "g",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"364": {
+"name": "Actual Flake Size",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+1000.0
+]
+},
+"365": {
+"name": "Setpoint Downforce Pressure",
+"unit": "Pa",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"366": {
+"name": "Actual Downforce Pressure",
+"unit": "Pa",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"367": {
+"name": "Condensed Section Override State (1-16)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"368": {
+"name": "Condensed Section Override State (17-32)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"369": {
+"name": "Condensed Section Override State (33-48)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"370": {
+"name": "Condensed Section Override State (49-64)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"371": {
+"name": "Condensed Section Override State (65-80)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"372": {
+"name": "Condensed Section Override State (81-96)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"373": {
+"name": "Condensed Section Override State (97-112)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"374": {
+"name": "Condensed Section Override State (113-128)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"375": {
+"name": "Condensed Section Override State (129-144)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"376": {
+"name": "Condensed Section Override State (145-160)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"377": {
+"name": "Condensed Section Override State (161-176)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"378": {
+"name": "Condensed Section Override State (177-192)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"379": {
+"name": "Condensed Section Override State (193-208)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"380": {
+"name": "Condensed Section Override State (209-224)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"381": {
+"name": "Condensed Section Override State (225-240)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"382": {
+"name": "Condensed Section Override State (241-256)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"383": {
+"name": "Apparent Wind Direction",
+"unit": "°",
+"resolution": 1.0,
+"range": [
+0.0,
+359.0
+]
+},
+"384": {
+"name": "Apparent Wind Speed",
+"unit": "mm/s",
+"resolution": 1.0,
+"range": [
+0.0,
+100000000.0
+]
+},
+"385": {
+"name": "MSL Atmospheric Pressure",
+"unit": "Pa",
+"resolution": 0.1,
+"range": [
+0.0,
+200000.0
+]
+},
+"386": {
+"name": "Actual Atmospheric Pressure",
+"unit": "Pa",
+"resolution": 0.1,
+"range": [
+0.0,
+200000.0
+]
+},
+"387": {
+"name": "Total Revolutions in Fractional Revolutions",
+"unit": "#",
+"resolution": 0.0001,
+"range": [
+-214748.3648,
+214748.3647
+]
+},
+"388": {
+"name": "Total Revolutions in Complete Revolutions",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"389": {
+"name": "Setpoint Revolutions specified as count per time",
+"unit": "r/min",
+"resolution": 0.0001,
+"range": [
+-214748.3648,
+214748.3647
+]
+},
+"390": {
+"name": "Actual Revolutions Per Time",
+"unit": "r/min",
+"resolution": 0.0001,
+"range": [
+-214748.3648,
+214748.3647
+]
+},
+"391": {
+"name": "Default Revolutions Per Time",
+"unit": "r/min",
+"resolution": 0.0001,
+"range": [
+-214748.3648,
+214748.3647
+]
+},
+"392": {
+"name": "Minimum Revolutions Per Time",
+"unit": "r/min",
+"resolution": 0.0001,
+"range": [
+-214748.3648,
+214748.3647
+]
+},
+"393": {
+"name": "Maximum Revolutions Per Time",
+"unit": "r/min",
+"resolution": 0.0001,
+"range": [
+-214748.3648,
+214748.3647
+]
+},
+"394": {
+"name": "Actual Fuel Tank Content",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"395": {
+"name": "Actual Diesel Exhaust Fluid Tank Content",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"396": {
+"name": "Setpoint Speed",
+"unit": "mm/s",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"397": {
+"name": "Actual Speed",
+"unit": "mm/s",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"398": {
+"name": "Minimum Speed",
+"unit": "mm/s",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"399": {
+"name": "Maximum Speed",
+"unit": "mm/s",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"400": {
+"name": "Speed Source",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+255.0
+]
+},
+"401": {
+"name": "Actual Application of Nitrogen [N2] as [mg/l]",
+"unit": "mg/l",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"402": {
+"name": "Actual application of Ammonium",
+"unit": "mg/l",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"403": {
+"name": "Actual application of Phosphor",
+"unit": "mg/l",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"404": {
+"name": "Actual application of Potassium",
+"unit": "mg/l",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"405": {
+"name": "Actual application of Dry Matter",
+"unit": "mg/l",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"406": {
+"name": "Actual Crude Protein Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"407": {
+"name": "Average Crude Protein Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"408": {
+"name": "Average Crop Contamination",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"409": {
+"name": "Total Diesel Exhaust Fluid Consumption",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"410": {
+"name": "Instantaneous Diesel Exhaust Fluid Consumption per Time",
+"unit": "mm³/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"411": {
+"name": "Instantaneous Diesel Exhaust Fluid Consumption per Area",
+"unit": "mm³/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"412": {
+"name": "Lifetime Diesel Exhaust Fluid Consumption",
+"unit": "L",
+"resolution": 0.5,
+"range": [
+0.0,
+1073741823.5
+]
+},
+"413": {
+"name": "Lifetime Average Diesel Exhaust Fluid Consumption per Time",
+"unit": "mm³/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"414": {
+"name": "Lifetime Average Diesel Exhaust Fluid Consumption per Area",
+"unit": "mm³/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"415": {
+"name": "Actual Seed Singulation Percentage",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+1000000.0
+]
+},
+"416": {
+"name": "Average Seed Singulation Percentage",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+1000000.0
+]
+},
+"417": {
+"name": "Actual Seed Skip Percentage",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+1000000.0
+]
+},
+"418": {
+"name": "Average Seed Skip Percentage",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+1000000.0
+]
+},
+"419": {
+"name": "Actual Seed Multiple Percentage",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+1000000.0
+]
+},
+"420": {
+"name": "Average Seed Multiple Percentage",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+1000000.0
+]
+},
+"421": {
+"name": "Actual Seed Spacing Deviation",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"422": {
+"name": "Average Seed Spacing Deviation",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"423": {
+"name": "Actual Coefficient of Variation of Seed Spacing Percentage",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+1000000.0
+]
+},
+"424": {
+"name": "Average Coefficient of Variation of Seed Spacing Percentage",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+1000000.0
+]
+},
+"425": {
+"name": "Setpoint Maximum Allowed Seed Spacing Deviation",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"426": {
+"name": "Setpoint Downforce as Force",
+"unit": "N",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"427": {
+"name": "Actual Downforce as Force",
+"unit": "N",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"428": {
+"name": "Loaded Total Mass",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"429": {
+"name": "Unloaded Total Mass",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"430": {
+"name": "Lifetime Loaded Total Mass",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"431": {
+"name": "Lifetime Unloaded Total Mass",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"432": {
+"name": "Setpoint Application Rate of Nitrogen [N2]",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"433": {
+"name": "Actual  Application Rate of Nitrogen [N2]",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"434": {
+"name": "Minimum Application Rate of Nitrogen [N2]",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"435": {
+"name": "Maximum  Application Rate of Nitrogen [N2]",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"436": {
+"name": "Setpoint  Application Rate of Ammonium",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"437": {
+"name": "Actual  Application Rate of Ammonium",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"438": {
+"name": "Minimum  Application Rate of Ammonium",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"439": {
+"name": "Maximum  Application Rate of Ammonium",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"440": {
+"name": "Setpoint  Application Rate of Phosphor",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"441": {
+"name": "Actual  Application Rate of Phosphor",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"442": {
+"name": "Minimum  Application Rate of Phosphor",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"443": {
+"name": "Maximum  Application Rate of Phosphor",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"444": {
+"name": "Setpoint  Application Rate of Potassium",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"445": {
+"name": "Actual  Application Rate of Potassium",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"446": {
+"name": "Minimum Application Rate of Potassium",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"447": {
+"name": "Maximum Application Rate of Potassium",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"448": {
+"name": "Setpoint Application Rate of Dry Matter",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"449": {
+"name": "Actual  Application Rate of Dry Matter",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"450": {
+"name": "Minimum Application Rate of Dry Matter",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"451": {
+"name": "Maximum Application Rate of Dry Matter",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"452": {
+"name": "Loaded Total Volume",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"453": {
+"name": "Unloaded Total Volume",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"454": {
+"name": "Lifetime loaded Total Volume",
+"unit": "L",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"455": {
+"name": "Lifetime Unloaded Total Volume",
+"unit": "L",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"456": {
+"name": "Last loaded Volume",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"457": {
+"name": "Last unloaded Volume",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"458": {
+"name": "Loaded Total Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"459": {
+"name": "Unloaded Total Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"460": {
+"name": "Lifetime Loaded Total Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"461": {
+"name": "Lifetime Unloaded Total Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"462": {
+"name": "Last loaded Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"463": {
+"name": "Last unloaded Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"464": {
+"name": "Haul Counter",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"465": {
+"name": "Lifetime Haul Counter",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"466": {
+"name": "Actual relative connector angle",
+"unit": "°",
+"resolution": 0.001,
+"range": [
+-180.0,
+180.0
+]
+},
+"467": {
+"name": "Actual Percentage Content",
+"unit": "%",
+"resolution": 0.01,
+"range": [
+0.0,
+100.0
+]
+},
+"468": {
+"name": "Soil Snow/Frozen Condtion",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+3.0
+]
+},
+"469": {
+"name": "Estimated Soil Water Condtion",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+6.0
+]
+},
+"470": {
+"name": "Soil Compaction",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4.0
+]
+},
+"471": {
+"name": "Setpoint Cultural Practice",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"472": {
+"name": "Setpoint Length of Cut",
+"unit": "mm",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"473": {
+"name": "Minimum length of cut",
+"unit": "mm",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"474": {
+"name": "Maximum Length of Cut",
+"unit": "mm",
+"resolution": 0.001,
+"range": [
+0.001,
+2147483.647
+]
+},
+"475": {
+"name": "Setpoint Bale Hydraulic Pressure",
+"unit": "Pa",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"476": {
+"name": "Minimum Bale Hydraulic Pressure",
+"unit": "Pa",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"477": {
+"name": "Maximum Bale Hydraulic Pressure",
+"unit": "Pa",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"478": {
+"name": "Setpoint Flake Size",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+1000.0
+]
+},
+"479": {
+"name": "Minimum Flake Size",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+1000.0
+]
+},
+"480": {
+"name": "Maximum Flake Size",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+1000.0
+]
+},
+"481": {
+"name": "Setpoint Number of Subbales",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"482": {
+"name": "Last Bale Number of Subbales",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"483": {
+"name": "Setpoint Engine Speed",
+"unit": "r/min",
+"resolution": 0.0001,
+"range": [
+0.0,
+214748.3647
+]
+},
+"484": {
+"name": "Actual Engine Speed",
+"unit": "r/min",
+"resolution": 0.0001,
+"range": [
+0.0,
+214748.3647
+]
+},
+"485": {
+"name": "Minimum Engine Speed",
+"unit": "r/min",
+"resolution": 0.0001,
+"range": [
+0.0,
+214748.3647
+]
+},
+"486": {
+"name": "Maximum Engine Speed",
+"unit": "r/min",
+"resolution": 0.0001,
+"range": [
+0.0,
+214748.3647
+]
+},
+"488": {
+"name": "Diesel Exhaust Fluid Tank Percentage Level",
+"unit": "%",
+"resolution": 0.01,
+"range": [
+0.0,
+100.0
+]
+},
+"489": {
+"name": "Maximum Diesel Exhaust Fluid Tank Content",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"490": {
+"name": "Maximum Fuel Tank Content",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"491": {
+"name": "Fuel Percentage Level",
+"unit": "%",
+"resolution": 0.01,
+"range": [
+0.0,
+21474836.47
+]
+},
+"492": {
+"name": "Total Engine Hours",
+"unit": "h",
+"resolution": 0.05,
+"range": [
+0.0,
+210554060.75
+]
+},
+"493": {
+"name": "Lifetime Engine Hours",
+"unit": "h",
+"resolution": 0.1,
+"range": [
+0.0,
+214748364.7
+]
+},
+"494": {
+"name": "Last Event Partner ID (Byte 1-4)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"495": {
+"name": "Last Event Partner ID (Byte 5-8)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"496": {
+"name": "Last Event Partner ID (Byte 9-12)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"497": {
+"name": "Last Event Partner ID (Byte 13-16)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"498": {
+"name": "Last Event Partner ID Type",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"499": {
+"name": "Last Event Partner ID Manufacturer ID Code",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"500": {
+"name": "Last Event Partner ID Device Class",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"501": {
+"name": "Setpoint Engine Torque",
+"unit": "%",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"502": {
+"name": "Actual Engine Torque",
+"unit": "%",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"503": {
+"name": "Minimum Engine Torque",
+"unit": "%",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"504": {
+"name": "Maximum Engine Torque",
+"unit": "%",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"505": {
+"name": "Supported Track Control Levels",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+7.0
+]
+},
+"506": {
+"name": "Setpoint Track Control Level",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+3.0
+]
+},
+"507": {
+"name": "Guidance Track Sequence Number",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"508": {
+"name": "Unique Guidance Reference Line ID",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"509": {
+"name": "Actual Guidance Track Number",
+"unit": "",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"510": {
+"name": "Guidance Track Number to the right",
+"unit": "",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"511": {
+"name": "Guidance Track Number to the left",
+"unit": "",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"512": {
+"name": "Guidance Line Swath Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"513": {
+"name": "Guidance Line Deviation",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"514": {
+"name": "GNSS Quality",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"515": {
+"name": "Track Control State",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+3.0
+]
+},
+"516": {
+"name": "Tramline Overdosing Rate",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"517": {
+"name": "Setpoint Tramline Condensed Work State (1-16)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"518": {
+"name": "Actual Tramline Condensed Work State (1-16)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"519": {
+"name": "Last Bale Lifetime Count",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"520": {
+"name": "Actual Canopy Height",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"521": {
+"name": "GNSS Installation Type",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+100.0
+]
+},
+"522": {
+"name": "Twine Bale Total Count (Deprecated)",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"523": {
+"name": "Mesh Bale Total Count (Deprecated)",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"524": {
+"name": "Lifetime Twine Bale Total Count (Deprecated)",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"525": {
+"name": "Lifetime Mesh Bale Total Count (Deprecated)",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"526": {
+"name": "Actual Cooling Fluid Temperature",
+"unit": "mK",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"528": {
+"name": "Last Bale Capacity",
+"unit": "kg/h",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"529": {
+"name": "Setpoint Tillage Disc Gang Angle",
+"unit": "°",
+"resolution": 0.001,
+"range": [
+-180.0,
+180.0
+]
+},
+"530": {
+"name": "Actual Tillage Disc Gang Angle",
+"unit": "°",
+"resolution": 0.001,
+"range": [
+-180.0,
+180.0
+]
+},
+"531": {
+"name": "Actual Applied Preservative Per Yield Mass",
+"unit": "mm³/kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"532": {
+"name": "Setpoint Applied Preservative Per Yield Mass",
+"unit": "mm³/kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"533": {
+"name": "Default Applied Preservative Per Yield Mass",
+"unit": "mm³/kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"534": {
+"name": "Minimum Applied Preservative Per Yield Mass",
+"unit": "mm³/kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"535": {
+"name": "Maximum Applied Preservative Per Yield Mass",
+"unit": "mm³/kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"536": {
+"name": "Total Applied Preservative",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"537": {
+"name": "Lifetime Applied Preservative",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"538": {
+"name": "Average Applied Preservative Per Yield Mass",
+"unit": "mm³/kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"539": {
+"name": "Actual Preservative Tank Volume",
+"unit": "ml",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"540": {
+"name": "Actual Preservative Tank Level",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"541": {
+"name": "Actual PTO Speed",
+"unit": "r/min",
+"resolution": 0.0001,
+"range": [
+0.0,
+214748.3647
+]
+},
+"542": {
+"name": "Setpoint PTO Speed",
+"unit": "r/min",
+"resolution": 0.0001,
+"range": [
+0.0,
+214748.3647
+]
+},
+"543": {
+"name": "Default PTO Speed",
+"unit": "r/min",
+"resolution": 0.0001,
+"range": [
+0.0,
+214748.3647
+]
+},
+"544": {
+"name": "Minimum PTO Speed",
+"unit": "r/min",
+"resolution": 0.0001,
+"range": [
+0.0,
+214748.3647
+]
+},
+"545": {
+"name": "Maximum PTO Speed",
+"unit": "r/min",
+"resolution": 0.0001,
+"range": [
+0.0,
+214748.3647
+]
+},
+"546": {
+"name": "Lifetime Chopping Engagement Total Time",
+"unit": "s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"547": {
+"name": "Setpoint Bale Compression Plunger Load (N)",
+"unit": "N",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"548": {
+"name": "Actual Bale Compression Plunger Load (N)",
+"unit": "N",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"549": {
+"name": "Last Bale Average Bale Compression Plunger Load (N)",
+"unit": "N",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"550": {
+"name": "Ground Cover",
+"unit": "%",
+"resolution": 0.1,
+"range": [
+0.0,
+100.0
+]
+},
+"551": {
+"name": "Actual PTO Torque",
+"unit": "N*m",
+"resolution": 0.0001,
+"range": [
+0.0,
+214748.3647
+]
+},
+"552": {
+"name": "Setpoint PTO Torque",
+"unit": "N*m",
+"resolution": 0.0001,
+"range": [
+0.0,
+214748.3647
+]
+},
+"553": {
+"name": "Default PTO Torque",
+"unit": "N*m",
+"resolution": 0.0001,
+"range": [
+0.0,
+214748.3647
+]
+},
+"554": {
+"name": "Minimum PTO Torque",
+"unit": "N*m",
+"resolution": 0.0001,
+"range": [
+0.0,
+214748.3647
+]
+},
+"555": {
+"name": "Maximum PTO Torque",
+"unit": "N*m",
+"resolution": 0.0001,
+"range": [
+0.0,
+214748.3647
+]
+},
+"556": {
+"name": "Present Weather Conditions",
+"unit": "",
+"resolution": 1.0,
+"range": [
+1.0,
+6.0
+]
+},
+"557": {
+"name": "Setpoint Electrical Current",
+"unit": "A",
+"resolution": 0.005,
+"range": [
+0.0,
+10737418.235
+]
+},
+"558": {
+"name": "Actual Electrical Current",
+"unit": "A",
+"resolution": 0.005,
+"range": [
+0.0,
+10737418.235
+]
+},
+"559": {
+"name": "Minimum Electrical Current",
+"unit": "A",
+"resolution": 0.005,
+"range": [
+0.0,
+10737418.235
+]
+},
+"560": {
+"name": "Maximum Electrical Current",
+"unit": "A",
+"resolution": 0.005,
+"range": [
+0.0,
+10737418.235
+]
+},
+"561": {
+"name": "Default Electrical Current",
+"unit": "A",
+"resolution": 0.005,
+"range": [
+0.0,
+10737418.235
+]
+},
+"562": {
+"name": "Setpoint Voltage",
+"unit": "V",
+"resolution": 0.001,
+"range": [
+-2147483.648,
+2147483.647
+]
+},
+"563": {
+"name": "Default Voltage",
+"unit": "V",
+"resolution": 0.001,
+"range": [
+-2147483.648,
+2147483.647
+]
+},
+"564": {
+"name": "Actual Voltage",
+"unit": "V",
+"resolution": 0.001,
+"range": [
+-2147483.648,
+2147483.647
+]
+},
+"565": {
+"name": "Minimum Voltage",
+"unit": "V",
+"resolution": 0.001,
+"range": [
+-2147483.648,
+2147483.647
+]
+},
+"566": {
+"name": "Maximum Voltage",
+"unit": "V",
+"resolution": 0.001,
+"range": [
+-2147483.648,
+2147483.647
+]
+},
+"567": {
+"name": "Actual Electrical Resistance",
+"unit": "Ohm",
+"resolution": 0.01,
+"range": [
+0.0,
+21474836.47
+]
+},
+"568": {
+"name": "Setpoint Electrical Power",
+"unit": "W",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"569": {
+"name": "Actual Electrical Power",
+"unit": "W",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"570": {
+"name": "Default Electrical Power",
+"unit": "W",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"571": {
+"name": "Maximum Electrical Power",
+"unit": "W",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"572": {
+"name": "Minimum Electrical Power",
+"unit": "W",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"573": {
+"name": "Total Electrical Energy",
+"unit": "kWh",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"574": {
+"name": "Setpoint Electrical Energy per Area Application Rate",
+"unit": "kWh/m²",
+"resolution": 1e-07,
+"range": [
+0.0,
+214.7483647
+]
+},
+"575": {
+"name": "Actual  Electrical Energy per Area Application Rate",
+"unit": "kWh/m²",
+"resolution": 1e-07,
+"range": [
+0.0,
+214.7483647
+]
+},
+"576": {
+"name": "Maximum  Electrical Energy  per Area Application Rate",
+"unit": "kWh/m²",
+"resolution": 1e-07,
+"range": [
+0.0,
+214.7483647
+]
+},
+"577": {
+"name": "Minimum  Electrical Energy per Area Application Rate",
+"unit": "kWh/m²",
+"resolution": 1e-07,
+"range": [
+0.0,
+214.7483647
+]
+},
+"578": {
+"name": "Setpoint Temperature",
+"unit": "mK",
+"resolution": 1.0,
+"range": [
+0.0,
+1000000.0
+]
+},
+"579": {
+"name": "Actual Temperature",
+"unit": "mK",
+"resolution": 1.0,
+"range": [
+0.0,
+1000000.0
+]
+},
+"580": {
+"name": "Minimum Temperature",
+"unit": "mK",
+"resolution": 1.0,
+"range": [
+0.0,
+1000000.0
+]
+},
+"581": {
+"name": "Maximum Temperature",
+"unit": "mK",
+"resolution": 1.0,
+"range": [
+0.0,
+1000000.0
+]
+},
+"582": {
+"name": "Default Temperature",
+"unit": "mK",
+"resolution": 1.0,
+"range": [
+0.0,
+1000000.0
+]
+},
+"583": {
+"name": "Setpoint Frequency",
+"unit": "Hz",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"584": {
+"name": "Actual Frequency",
+"unit": "Hz",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"585": {
+"name": "Minimum Frequency",
+"unit": "Hz",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"586": {
+"name": "Maximum Frequency",
+"unit": "Hz",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"587": {
+"name": "Previous Rainfall",
+"unit": "",
+"resolution": 1.0,
+"range": [
+1.0,
+6.0
+]
+},
+"588": {
+"name": "Setpoint Volume Per Area Application Rate as [ml/m²]",
+"unit": "ml/m²",
+"resolution": 0.1,
+"range": [
+0.0,
+214748364.7
+]
+},
+"589": {
+"name": "Actual Volume Per Area Application Rate as [ml/m²]",
+"unit": "ml/m²",
+"resolution": 0.1,
+"range": [
+0.0,
+214748364.7
+]
+},
+"590": {
+"name": "Minimum Volume Per Area Application Rate as [ml/m²]",
+"unit": "ml/m²",
+"resolution": 0.1,
+"range": [
+0.0,
+214748364.7
+]
+},
+"591": {
+"name": "Maximum Volume Per Area Application Rate as [ml/m²]",
+"unit": "ml/m²",
+"resolution": 0.1,
+"range": [
+0.0,
+214748364.7
+]
+},
+"592": {
+"name": "Default Volume Per Area Application Rate as [ml/m²]",
+"unit": "ml/m²",
+"resolution": 0.1,
+"range": [
+0.0,
+214748364.7
+]
+},
+"593": {
+"name": "Traction Type",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+5.0
+]
+},
+"594": {
+"name": "Steering Type",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+7.0
+]
+},
+"595": {
+"name": "Machine Mode",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"596": {
+"name": "Cargo Area Cover State",
+"unit": "%",
+"resolution": 1.0,
+"range": [
+-1.0,
+100.0
+]
+},
+"597": {
+"name": "Total Distance",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"598": {
+"name": "Lifetime Total Distance",
+"unit": "m",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"599": {
+"name": "Total Distance Field",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"600": {
+"name": "Lifetime Total Distance Field",
+"unit": "m",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"601": {
+"name": "Total Distance Street",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"602": {
+"name": "Lifetime Total Distance Street",
+"unit": "m",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"603": {
+"name": "Actual Tramline Condensed Work State (17-32)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"604": {
+"name": "Actual Tramline Condensed Work State (33-48)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"605": {
+"name": "Actual Tramline Condensed Work State (49-64)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"606": {
+"name": "Actual Tramline Condensed Work State (65-80)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"607": {
+"name": "Actual Tramline Condensed Work State (81-96)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"608": {
+"name": "Actual Tramline Condensed Work State (97-112)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"609": {
+"name": "Actual Tramline Condensed Work State (113-128)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"610": {
+"name": "Actual Tramline Condensed Work State (129-144)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"611": {
+"name": "Actual Tramline Condensed Work State (145-160)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"612": {
+"name": "Actual Tramline Condensed Work State (161-176)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"613": {
+"name": "Actual Tramline Condensed Work State (177-192)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"614": {
+"name": "Actual Tramline Condensed Work State (193-208)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"615": {
+"name": "Actual Tramline Condensed Work State (209-224)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"616": {
+"name": "Actual Tramline Condensed Work State (225-240)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"617": {
+"name": "Actual Tramline Condensed Work State (241-256)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"618": {
+"name": "Setpoint Tramline Condensed Work State (17-32)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"619": {
+"name": "Setpoint Tramline Condensed Work State (33-48)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"620": {
+"name": "Setpoint Tramline Condensed Work State (49-64)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"621": {
+"name": "Setpoint Tramline Condensed Work State (65-80)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"622": {
+"name": "Setpoint Tramline Condensed Work State (81-96)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"623": {
+"name": "Setpoint Tramline Condensed Work State (97-112)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"624": {
+"name": "Setpoint Tramline Condensed Work State (113-128)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"625": {
+"name": "Setpoint Tramline Condensed Work State (129-144)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"626": {
+"name": "Setpoint Tramline Condensed Work State (145-160)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"627": {
+"name": "Setpoint Tramline Condensed Work State (161-176)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"628": {
+"name": "Setpoint Tramline Condensed Work State (177-192)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"629": {
+"name": "Setpoint Tramline Condensed Work State (193-208)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"630": {
+"name": "Setpoint Tramline Condensed Work State (209-224)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"631": {
+"name": "Setpoint Tramline Condensed Work State (225-240)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"632": {
+"name": "Setpoint Tramline Condensed Work State (241-256)",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+4294967295.0
+]
+},
+"633": {
+"name": "Setpoint Volume per distance Application Rate",
+"unit": "ml/m",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"634": {
+"name": "Actual Volume per distance Application Rate",
+"unit": "ml/m",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"635": {
+"name": "Default Volume per distance Application Rate",
+"unit": "ml/m",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"636": {
+"name": "Minimum Volume per distance Application Rate",
+"unit": "ml/m",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"637": {
+"name": "Maximum Volume per distance Application Rate",
+"unit": "ml/m",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"638": {
+"name": "Setpoint Tire Pressure",
+"unit": "Pa",
+"resolution": 0.1,
+"range": [
+0.0,
+214748364.7
+]
+},
+"639": {
+"name": "Actual Tire Pressure",
+"unit": "Pa",
+"resolution": 0.1,
+"range": [
+0.0,
+214748364.7
+]
+},
+"640": {
+"name": "Default Tire Pressure",
+"unit": "Pa",
+"resolution": 0.1,
+"range": [
+0.0,
+214748364.7
+]
+},
+"641": {
+"name": "Minimum Tire Pressure",
+"unit": "Pa",
+"resolution": 0.1,
+"range": [
+0.0,
+214748364.7
+]
+},
+"642": {
+"name": "Maximum Tire Pressure",
+"unit": "Pa",
+"resolution": 0.1,
+"range": [
+0.0,
+214748364.7
+]
+},
+"643": {
+"name": "Actual Tire Temperature",
+"unit": "mK",
+"resolution": 1.0,
+"range": [
+0.0,
+1000000.0
+]
+},
+"644": {
+"name": "Binding Method",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+5.0
+]
+},
+"645": {
+"name": "Last Bale Number of Knives",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"646": {
+"name": "Last Bale Binding Twine Consumption",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"647": {
+"name": "Last Bale Binding Mesh Consumption",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"648": {
+"name": "Last Bale Binding Film Consumption",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"649": {
+"name": "Last Bale Binding Film Stretching",
+"unit": "%",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"650": {
+"name": "Last Bale Wrapping Film Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"651": {
+"name": "Last Bale Wrapping Film Consumption",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"652": {
+"name": "Last Bale Wrapping Film Stretching",
+"unit": "%",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"653": {
+"name": "Last Bale Wrapping Film Overlap Percentage",
+"unit": "%",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483.647
+]
+},
+"654": {
+"name": "Last Bale Wrapping Film Layers",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"655": {
+"name": "Electrical Apparent Soil Conductivity",
+"unit": "mS/m",
+"resolution": 0.1,
+"range": [
+-3300.0,
+3300.0
+]
+},
+"656": {
+"name": "SC Actual Turn On Time",
+"unit": "",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"657": {
+"name": "SC Actual Turn Off Time",
+"unit": "",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"658": {
+"name": "Actual CO2 equivalent specified as mass per area",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"659": {
+"name": "Actual CO2 equivalent specified as mass per time",
+"unit": "mg/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"660": {
+"name": "Actual CO2 equivalent specified as mass per mass",
+"unit": "mg/kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"661": {
+"name": "Actual CO2 equivalent specified as mass per yield",
+"unit": "mg/kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"662": {
+"name": "Actual CO2 equivalent specified as mass per volume",
+"unit": "mg/l",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"663": {
+"name": "Actual CO2 equivalent specified as mass per count",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"664": {
+"name": "Total CO2 equivalent",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"665": {
+"name": "Lifetime total CO2 equivalent",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"666": {
+"name": "Working Direction",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+2.0
+]
+},
+"667": {
+"name": "Distance between Guidance Track Number 0R and 1",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"668": {
+"name": "Distance between Guidance Track Number 0R and 0L",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"669": {
+"name": "Track Number Shift",
+"unit": "",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"670": {
+"name": "Primary Working Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"671": {
+"name": "Primary Tire Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"672": {
+"name": "Primary Wheel Distance",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"673": {
+"name": "Secondary Working Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"674": {
+"name": "Secondary Tire Width",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"675": {
+"name": "Secondary Wheel Distance",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"676": {
+"name": "Last Bale Binding Mesh Layers",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"677": {
+"name": "Last Bale Binding Film Layers",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"678": {
+"name": "Last Bale Binding Twine Layers",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"679": {
+"name": "Crop Contamination Total Mass",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"680": {
+"name": "Crop Contamination Lifetime Total Mass",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"681": {
+"name": "Film bale Total Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"682": {
+"name": "Mesh bale Total Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"683": {
+"name": "Twine bale Total Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"684": {
+"name": "Wrapping Film bale Total Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"685": {
+"name": "Lifetime Film Bale Total Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"686": {
+"name": "Lifetime Mesh Bale Total Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"687": {
+"name": "Lifetime Twine Bale Total Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"688": {
+"name": "Lifetime Wrapping Film Bale Total Count",
+"unit": "#",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"689": {
+"name": "Effective Total Electrical Battery Energy Consumption",
+"unit": "kWh",
+"resolution": 0.001,
+"range": [
+-2147483.648,
+2147483.647
+]
+},
+"690": {
+"name": "Ineffective Total Electrical Battery Energy Consumption",
+"unit": "kWh",
+"resolution": 0.001,
+"range": [
+-2147483.648,
+2147483.647
+]
+},
+"691": {
+"name": "Instantaneous Electrical Battery Energy Consumption per Time",
+"unit": "W",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"692": {
+"name": "Instantaneous Electrical Battery Energy Consumption per Area",
+"unit": "kWh/m²",
+"resolution": 1e-05,
+"range": [
+-21474.83648,
+21474.836470000002
+]
+},
+"693": {
+"name": "Lifetime Total Loading Time",
+"unit": "s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"694": {
+"name": "Lifetime Total Unloading Time",
+"unit": "s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"695": {
+"name": "Mesh Total Used",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"696": {
+"name": "Film Total Used",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"697": {
+"name": "Twine Total Used",
+"unit": "mm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"698": {
+"name": "Average Mass Per Bale",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"699": {
+"name": "Average Mass Per Load",
+"unit": "kg",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"700": {
+"name": "Nutrient Analysis Method",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"701": {
+"name": "Actual Starch Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"702": {
+"name": "Average Starch Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"703": {
+"name": "Actual Ash Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"704": {
+"name": "Average Ash Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"705": {
+"name": "Actual Sugar Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"706": {
+"name": "Average Sugar Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"707": {
+"name": "Actual Lipids Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"708": {
+"name": "Average Lipids Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"709": {
+"name": "Actual Crude Fat Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"710": {
+"name": "Average Crude Fat Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"711": {
+"name": "Actual Crude Fiber Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"712": {
+"name": "Average Crude Fiber Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"713": {
+"name": "Actual Nitrogen (TKN) Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"714": {
+"name": "Average Nitrogen (TKN) Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"715": {
+"name": "Actual Phosphates Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"716": {
+"name": "Average Phosphates Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"717": {
+"name": "Actual Potassium Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"718": {
+"name": "Average Potassium Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"719": {
+"name": "Actual ADL Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"720": {
+"name": "Average ADL Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"721": {
+"name": "Actual ADF Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"722": {
+"name": "Average ADF Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"723": {
+"name": "Actual NDF Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"724": {
+"name": "Average NDF Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"725": {
+"name": "Actual uNDFom240 Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"726": {
+"name": "Average uNDFom240 Content",
+"unit": "ppm",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"727": {
+"name": "Actual Biomethanation Production Potential",
+"unit": "mm³/kg",
+"resolution": 1e-06,
+"range": [
+0.0,
+2147.483647
+]
+},
+"728": {
+"name": "Average Biomethanation Production Potential",
+"unit": "mm³/kg",
+"resolution": 1e-06,
+"range": [
+0.0,
+2147.483647
+]
+},
+"729": {
+"name": "Average Corn Silage Processing Score",
+"unit": "%",
+"resolution": 0.001,
+"range": [
+0.0,
+100.0
+]
+},
+"730": {
+"name": "Actual Tare Weight",
+"unit": "g",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"731": {
+"name": "Component Description",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"732": {
+"name": "Average Transmission Shaft Torque",
+"unit": "N*m",
+"resolution": 0.0001,
+"range": [
+-214748.3648,
+214748.3647
+]
+},
+"733": {
+"name": "Maximum Transmission Shaft Torque",
+"unit": "N*m",
+"resolution": 0.0001,
+"range": [
+-214748.3648,
+214748.3647
+]
+},
+"734": {
+"name": "Actual Transmission Shaft Joint Working Angle",
+"unit": "°",
+"resolution": 0.001,
+"range": [
+-180.0,
+180.0
+]
+},
+"735": {
+"name": "Average Revolutions Per Time",
+"unit": "r/min",
+"resolution": 0.0001,
+"range": [
+-214748.3648,
+214748.3647
+]
+},
+"736": {
+"name": "Actual Vibrations X",
+"unit": "m/s²",
+"resolution": 0.001,
+"range": [
+-2147483.648,
+2147483.647
+]
+},
+"737": {
+"name": "Actual Vibrations Y",
+"unit": "m/s²",
+"resolution": 0.001,
+"range": [
+-2147483.648,
+2147483.647
+]
+},
+"738": {
+"name": "Actual Vibrations Z",
+"unit": "%",
+"resolution": 0.001,
+"range": [
+-2147483.648,
+2147483.647
+]
+},
+"739": {
+"name": "Average Mechanical Power",
+"unit": "W",
+"resolution": 0.1,
+"range": [
+-214748364.8,
+214748364.7
+]
+},
+"740": {
+"name": "Maximum Mechanical Power",
+"unit": "W",
+"resolution": 0.1,
+"range": [
+-214748364.8,
+214748364.7
+]
+},
+"32768": {
+"name": "Maximum Droplet Size",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+255.0
+]
+},
+"32769": {
+"name": "Maximum Crop Grade Diameter",
+"unit": "mm",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"32770": {
+"name": "Maximum Crop Grade Length",
+"unit": "mm",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"32771": {
+"name": "Maximum Crop Contamination Mass per Area",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"32772": {
+"name": "Maximum Crop Contamination Mass per Time",
+"unit": "mg/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"32773": {
+"name": "Maximum Crop Conditioning Intensity",
+"unit": "%",
+"resolution": 0.01,
+"range": [
+0.0,
+100.0
+]
+},
+"32774": {
+"name": "Maximum Corn Silage Processing Score",
+"unit": "%",
+"resolution": 0.001,
+"range": [
+0.0,
+100.0
+]
+},
+"36864": {
+"name": "Minimum Droplet Size",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+255.0
+]
+},
+"36865": {
+"name": "Minimum Crop Grade Diameter",
+"unit": "mm",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"36866": {
+"name": "Minimum Crop Grade Length",
+"unit": "mm",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"36867": {
+"name": "Minimum Crop Contamination Mass per Area",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"36868": {
+"name": "Minimum Crop Contamination Mass per Time",
+"unit": "mg/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"36869": {
+"name": "Minimum Crop Conditioning Intensity",
+"unit": "%",
+"resolution": 0.01,
+"range": [
+0.0,
+100.0
+]
+},
+"36870": {
+"name": "Minimum Corn Silage Processing Score",
+"unit": "%",
+"resolution": 0.001,
+"range": [
+0.0,
+100.0
+]
+},
+"40960": {
+"name": "Default Droplet Size",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+255.0
+]
+},
+"40961": {
+"name": "Default Crop Grade Diameter",
+"unit": "mm",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"40962": {
+"name": "Default Crop Grade Length",
+"unit": "mm",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"40963": {
+"name": "Default Crop Contamination Mass per Area",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"40964": {
+"name": "Default Crop Contamination Mass per Time",
+"unit": "mg/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"40965": {
+"name": "Default Crop Conditioning Intensity",
+"unit": "%",
+"resolution": 0.01,
+"range": [
+0.0,
+100.0
+]
+},
+"45056": {
+"name": "Actual Droplet Size",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+255.0
+]
+},
+"45057": {
+"name": "Actual Crop Grade Diameter",
+"unit": "mm",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"45058": {
+"name": "Actual Crop Grade Length",
+"unit": "mm",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"45059": {
+"name": "Actual Crop Contamination Mass per Area",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"45060": {
+"name": "Actual Crop Contamination Mass per Time",
+"unit": "mg/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"45061": {
+"name": "Actual Crop Conditioning Intensity",
+"unit": "%",
+"resolution": 0.01,
+"range": [
+0.0,
+100.0
+]
+},
+"45062": {
+"name": "Actual Corn Silage Processing Score",
+"unit": "%",
+"resolution": 0.001,
+"range": [
+0.0,
+100.0
+]
+},
+"49152": {
+"name": "Setpoint Droplet Size",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+255.0
+]
+},
+"49153": {
+"name": "Setpoint Crop Grade Diameter",
+"unit": "mm",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"49154": {
+"name": "Setpoint Crop Grade Length",
+"unit": "mm",
+"resolution": 0.001,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"49155": {
+"name": "Setpoint Crop Contamination Mass per Area",
+"unit": "mg/m²",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"49156": {
+"name": "Setpoint Crop Contamination Mass per Time",
+"unit": "mg/s",
+"resolution": 1.0,
+"range": [
+0.0,
+2147483647.0
+]
+},
+"49157": {
+"name": "Setpoint Crop Conditioning Intensity",
+"unit": "%",
+"resolution": 0.01,
+"range": [
+0.0,
+100.0
+]
+},
+"49158": {
+"name": "Setpoint Corn Silage Processing Score",
+"unit": "%",
+"resolution": 0.001,
+"range": [
+0.0,
+100.0
+]
+},
+"57342": {
+"name": "PGN Based Data",
+"unit": "",
+"resolution": 1.0,
+"range": [
+-2147483648.0,
+2147483647.0
+]
+},
+"57343": {
+"name": "Request Default Process Data",
+"unit": "",
+"resolution": 1.0,
+"range": [
+0.0,
+0.0
+]
+},
+"57344": {
+"name": "65534 Proprietary DDI Range",
+"unit": "",
+"resolution": 0.0,
+"range": [
+0.0,
+0.0
+]
+}
+}
+}

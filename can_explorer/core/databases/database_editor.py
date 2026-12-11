@@ -329,6 +329,16 @@ class DatabaseEditor(UndoableEditor):
         self._check_frame_id(frame_id, extended)
         is_fd = bool(fields.get('is_fd', message.is_fd))
         length = _number(fields['length'], 'Length', integer=True) if 'length' in fields else message.length
+        if 'length' not in fields and not is_fd and length > max(CAN_LENGTHS):
+            # Turning CAN FD off: shrink to 8 bytes when the signals fit, rather than refusing the length
+            beyond = [s.name for s in message.signals if any(bit >= 8 * max(CAN_LENGTHS) for bit in signal_bits(s))]
+            if beyond:
+                raise EditError(
+                    f'A CAN frame has at most {max(CAN_LENGTHS)} bytes, but {", ".join(beyond)} '
+                    f'{"uses" if len(beyond) == 1 else "use"} later bytes: move or shorten '
+                    f'{"it" if len(beyond) == 1 else "them"} first'
+                )
+            length = max(CAN_LENGTHS)
         if length not in (CAN_FD_LENGTHS if is_fd else CAN_LENGTHS):
             allowed = ', '.join(map(str, CAN_FD_LENGTHS if is_fd else CAN_LENGTHS))
             raise EditError(f'Length {length} is not possible for {"CAN FD" if is_fd else "CAN"} frames ({allowed})')

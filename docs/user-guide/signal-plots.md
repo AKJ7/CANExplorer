@@ -71,8 +71,17 @@ All charts share one time axis, in seconds since the start of the session:
 | **Fit all** | Show everything recorded for the plotted signals |
 | **Live**, or a double click | Follow the newest values again |
 
-Zooming or moving stops following the newest values; the range above the charts shows what is visible.
+While following the newest values on a live bus, the time axis moves on with the bus clock at every refresh of the
+views (see the refresh interval in Preferences), also between two values of a plotted signal and while the bus is
+quiet, so the charts scroll smoothly. Zooming or moving stops following the newest values; the range above the charts
+shows what is visible.
 **Pause view** freezes the plots as well.
+
+## Values under the mouse
+
+Moving the mouse over a chart shows the values at that time: a vertical line, a dot on each signal and a box with
+the time and each signal's value, with its unit or the name from its value table. As with the cursors, the value is
+that of the last frame at or before that time. The readout is hidden while dragging and in X–Y charts.
 
 ## Cursors
 

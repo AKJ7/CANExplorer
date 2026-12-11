@@ -48,6 +48,7 @@ DIAGNOSTIC_READS = {
     'coding_read',
 }
 CONTROL_TOOLS = {
+    'set_variable',
     'obd_clear',
     'uds_reset',
     'uds_routine',
@@ -68,6 +69,7 @@ CONTROL_TOOLS = {
 }
 SEND_TOOLS = {
     'send_frame',
+    'canxl_send',
     'send_message',
     'j1939_send',
     # Active security tests on authorised benches
@@ -89,6 +91,17 @@ SEND_TOOLS = {
     'nm_command',
 }
 # Files only (offline calibration, CDFX, MF4 recording) and status: every tier
+HIL_READ_ONLY = {
+    'list_variables',
+    'get_variable',
+    'declare_variables',
+    'list_io_devices',
+    'open_io_device',
+    'close_io_device',
+    'read_io',
+    'io_safe_state',
+}
+IO_TOOLS = {'write_io', 'force_io'}  # Physical outputs: only with --allow-io
 BENCH_READ_ONLY = {
     'offline_open',
     'offline_read',
@@ -172,6 +185,7 @@ async def test_tools_registered_read_only():
             'get_frames',
             'decode_frame',
             'decode_protocol',
+            'isobus_object_pools',
             'bap_summary',
             'timing',
             'analyze_identifier',
@@ -188,17 +202,21 @@ async def test_tools_registered_read_only():
             'correlate',
             'promote_to_dbc',
             'list_interfaces',
+            'list_plugins',
             'flexray_load_cluster',
             'flexray_read_log',
             'flexray_analyze_log',
             'flexray_decode',
+            'canxl_read_log',
+            'canxl_capture',
             'xcp_list_variables',
         }
         | SECURITY_ANALYSIS
         | BENCH_READ_ONLY
+        | HIL_READ_ONLY
     )
-    # No diagnostics, control or send tools in read-only mode
-    assert not (names & (DIAGNOSTIC_READS | CONTROL_TOOLS | SEND_TOOLS))
+    # No diagnostics, control, send or I/O tools in read-only mode
+    assert not (names & (DIAGNOSTIC_READS | CONTROL_TOOLS | SEND_TOOLS | IO_TOOLS))
 
 
 async def test_permission_tiers_gate_tools():
@@ -210,7 +228,11 @@ async def test_permission_tiers_gate_tools():
     assert (DIAGNOSTIC_READS | CONTROL_TOOLS) <= control and not (control & SEND_TOOLS)
 
     send = await _tool_names(allow_send=True)
-    assert (DIAGNOSTIC_READS | CONTROL_TOOLS | SEND_TOOLS) <= send  # --allow-send grants everything
+    assert (DIAGNOSTIC_READS | CONTROL_TOOLS | SEND_TOOLS) <= send  # --allow-send grants every bus tier
+    assert not (send & IO_TOOLS)  # but not physical outputs
+
+    io = await _tool_names(allow_io=True)
+    assert IO_TOOLS <= io and not (io & (DIAGNOSTIC_READS | CONTROL_TOOLS | SEND_TOOLS))
 
 
 async def test_resources_and_prompts_registered():
@@ -230,7 +252,7 @@ async def test_everything_has_a_name_title_and_description():
     pytest.importorskip('mcp')
     from can_explorer.mcp.server import build_mcp
 
-    server = build_mcp(_service(allow_send=True))  # Every tier
+    server = build_mcp(_service(allow_send=True, allow_io=True))  # Every tier
     tools = await server.list_tools()
     resources = await server.list_resources()
     prompts = await server.list_prompts()
@@ -244,6 +266,8 @@ async def test_everything_has_a_name_title_and_description():
             assert '--allow-control' in tool.description, tool.name
         elif tool.name in SEND_TOOLS:
             assert '--allow-send' in tool.description, tool.name
+        elif tool.name in IO_TOOLS:
+            assert '--allow-io' in tool.description, tool.name
         else:
             assert '--allow-' not in tool.description, tool.name
     # Resources are named for what they hold, not after the Python function behind them

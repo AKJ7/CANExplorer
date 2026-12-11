@@ -328,8 +328,15 @@ ColumnLayout {
                         ComboBox {
                             id: didBox
                             editable: true
-                            model: root.diagnostics.known_dids.map(entry => `${entry.did}  ${entry.name}`)
-                            currentIndex: model.findIndex(text => text.startsWith("F190"))
+                            model: root.diagnostics.did_list  // A Python model: see did_list
+                            textRole: "text"
+                            // The VIN by default, and again when a description changes the list
+                            function selectDefault() { currentIndex = find("F190", Qt.MatchStartsWith) }
+                            Component.onCompleted: selectDefault()
+                            Connections {
+                                target: root.diagnostics.did_list
+                                function onModelReset() { didBox.selectDefault() }
+                            }
                             Layout.fillWidth: true
                             Layout.maximumWidth: Infinity
                         }

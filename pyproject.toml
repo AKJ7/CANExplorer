@@ -1,6 +1,6 @@
 [project]
 name = "canexplorer-full"
-version = "1.13.0"
+version = "1.14.0"
 description = "Monitor, analyse, diagnose, simulate and test CAN, CAN FD and LIN buses"
 authors = [{ name = "AKJ7", email = "akj123429@gmail.com" }]
 license = "MIT"
@@ -45,6 +45,8 @@ dependencies = [
     # IPsec ESP and MACsec in Ethernet captures
     "cryptography>=42",
     "keyring>=25",  # Remembering the key store password in the OS keychain (optional, off by default)
+    # Bluetooth LE OBD dongles (core/interfaces/elm327_ble.py): WinRT on Windows, CoreBluetooth on macOS, BlueZ on Linux
+    "bleak>=0.22",
 ]
 
 [project.urls]
@@ -95,6 +97,10 @@ rp1210 = "can_explorer.core.interfaces.rp1210:Rp1210Bus"
 zlg = "can_explorer.core.interfaces.zlg:ZlgBus"
 # Toomoss USB2CAN and USB2CANFD adapters (USB2XXX library), usable as python-can interface "toomoss" — experimental
 toomoss = "can_explorer.core.interfaces.toomoss:ToomossBus"
+# CH340 "USB-CAN Analyzer" modules (Seeed Studio and others), usable as python-can interface "usbcan_analyzer" — experimental
+usbcan_analyzer = "can_explorer.core.interfaces.usbcan_analyzer:UsbCanAnalyzerBus"
+# ETAS BOA devices (ES581, ES582, ES584, ES891, …), replacing python-can's own "etas" backend under the same name
+etas = "can_explorer.core.interfaces.etas:EtasBus"
 # TOSUN CAN/CAN FD devices (libTSCAN, Windows and Linux), usable as python-can interface "tosun" — experimental
 tosun = "can_explorer.core.interfaces.tosun:TosunBus"
 # LIN channels of TOSUN devices (libTSCAN), usable as python-can interface "tosun_lin" — experimental
@@ -139,6 +145,20 @@ pkcs11 = [
 fmi = [
     "fmpy>=0.3.20",
 ]
+# HIL I/O devices (core/hil/): NI-DAQmx multifunction DAQ (the NI-DAQmx driver is installed separately from NI)
+daq = [
+    "nidaqmx>=1.0",
+]
+# HIL I/O devices: LabJack T4/T7/T8 (the LJM library comes from LabJack's installer)
+labjack = [
+    "labjack-ljm>=1.21",
+]
+# HIL I/O devices: Modbus TCP I/O modules (device_id keyword: pymodbus 3.10 or newer)
+modbus = [
+    "pymodbus>=3.10",
+]
+# Kept so that canexplorer-full[ble] still installs: bleak is a dependency of its own now
+ble = []
 
 [dependency-groups]
 dev = [

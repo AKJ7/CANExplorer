@@ -77,6 +77,10 @@ class McpServerController(QObject):
         from can_explorer.mcp.service import CanService
 
         service = CanService.attach(self.connection.session, **TIER_FLAGS.get(self._tier, {}))
+        # The hil_* tools work on this connection's simulation variables and the application's I/O devices
+        service.variables = self.connection.simulation.runtime.variables
+        hil_io = getattr(self.connection.parent(), '_hil_io', None)
+        service.io = hil_io.manager if hil_io is not None else None
         self._error = ''
         self._starting = True
         self.changed.emit()

@@ -29,17 +29,19 @@ from can_explorer.core.interfaces.channel_detection import (
     configs_of,
     detect_channels,
 )
-from can_explorer.core.databases.database_io import WRITE_SUFFIXES, convert_database
+from can_explorer.core.app import plugins
+from can_explorer.core.app.registry import LiveMapping
+from can_explorer.core.databases.database_io import WRITE_SUFFIXES, convert_database, plugin_format_names
 from can_explorer.core.databases.decoding import DATABASE_SUFFIXES, FrameDecoder, open_signal_database
 from can_explorer.core.security.secoc_check import SecOcError
 from can_explorer.core.security.security_events import SecurityMonitor
 from can_explorer.core.diagnostics.diagnostic_description import DESCRIPTION_SUFFIXES
 from can_explorer.core.trace.filters import MessageFilter
-from can_explorer.core.bus.frames import parse_can_id, parse_hex_bytes
+from can_explorer.core.bus.frames import format_key, pad_fd_payload, parse_can_id, parse_hex_bytes
 from can_explorer.core.lin.ldf import LdfDecoder
 from can_explorer.core.lin.lin import DEFAULT_BAUDRATE, LIN_BAUDRATES, MAX_FRAME_ID
 from can_explorer.core.lin.lin_schedule import LinScheduler
-from can_explorer.core.protocols import PROTOCOL_DECODERS, create_protocol_decoder
+from can_explorer.core.protocols import DECODERS, PROTOCOL_DECODERS, create_protocol_decoder
 from can_explorer.core.logs.recording import RecordingBlock, RecordingBlockError, Trigger, TriggeredRecorder
 from can_explorer.core.reverse.fields import BitField
 from can_explorer.core.bus.session import BusSession, SessionError, SessionState
@@ -66,6 +68,7 @@ from can_explorer.gui.restbus import RestbusController
 from can_explorer.gui.bench import BenchController
 from can_explorer.gui.ethercat import EtherCatController
 from can_explorer.gui.flexray import FlexRayController
+from can_explorer.gui.hil_io import HilIoController
 from can_explorer.gui.physical_io import PhysicalIoController
 from can_explorer.gui.canopen import CanOpenController
 from can_explorer.gui.bushealth import BusHealthController
@@ -73,6 +76,7 @@ from can_explorer.gui.dashboard import DashboardController
 from can_explorer.gui.diagnostics import DiagnosticsController
 from can_explorer.gui.flashing import FlashController
 from can_explorer.gui.obd import ObdController
+from can_explorer.gui.isobus import IsobusController
 from can_explorer.gui.j1939 import J1939Controller
 from can_explorer.gui.playback import BusReplay, ReplayPlayback
 from can_explorer.gui.mcp_server import McpServerController
@@ -94,7 +98,7 @@ from can_explorer.gui.trace_tools import TraceTools
 from can_explorer.gui.workspace import SUFFIX as WORKSPACE_SUFFIX
 from can_explorer.gui.workspace import WorkspaceError, open_workspace, save_workspace
 from can_explorer.gui.media import MediaController
-from can_explorer.gui.models import OverviewModel, TraceModel
+from can_explorer.gui.models import OverviewModel, RowsModel, TraceModel
 from can_explorer.sys.log_handler import get_logger
 from can_explorer.sys.system_report import application_header, system_report
 from can_explorer.util import canutils
@@ -106,7 +110,7 @@ logger = get_logger(__name__)
 STATISTICS_INTERVAL_MS = 1_000
 HISTORY_SECONDS = 60
 TOP_IDENTIFIERS = 8
-DATABASE_FORMAT_NAMES = {
+BUILTIN_DATABASE_FORMAT_NAMES = {
     '.dbc': 'Vector DBC',
     '.dbf': 'BUSMASTER DBF',
     '.arxml': 'AUTOSAR ARXML',
@@ -118,6 +122,8 @@ DATABASE_FORMAT_NAMES = {
     '.odx-d': 'ODX diagnostic description',
     '.pdx': 'Packaged ODX',
 }
+# Built-in names, then the plugin database formats (core/databases/database_io.py)
+DATABASE_FORMAT_NAMES = LiveMapping(lambda: {**BUILTIN_DATABASE_FORMAT_NAMES, **plugin_format_names()})
 FD_DATA_BITRATES = (1_000_000, 2_000_000, 4_000_000, 5_000_000, 8_000_000)
 
 
@@ -141,6 +147,7 @@ class CanConnection(QObject):
     periodic_changed = pyqtSignal()
     tracked_signals_changed = pyqtSignal()
     signals_updated = pyqtSignal()
+    clock_ticked = pyqtSignal()  # Each refresh of an open bus while the views are not paused: live views move on
     schedule_changed = pyqtSignal()
     error_occurred = pyqtSignal(str)
     recording_event = pyqtSignal(str)  # Trigger events of a triggered recording
@@ -194,6 +201,14 @@ class CanConnection(QObject):
             signal_values=values,
         )
         self._plot_view = PlotView(self, parent=self)
+        # The Signals page's list: filtered in Python, as a QML filter over database_signals took O(n²) per key
+        self._signal_rows: List[Dict[str, Any]] = []
+        self._signal_search = ''
+        self._signal_list = RowsModel(('key', 'tracked'), key=lambda row: row['key'], parent=self)
+        self._signal_keys = RowsModel(('key',), parent=self)  # Choices of the dashboard's pin dialog
+        self.database_changed.connect(self._database_signals_changed)
+        self.tracked_signals_changed.connect(self._update_signal_list)
+        self._database_signals_changed()
         self._trace_tools = TraceTools(self._trace, lambda: session.decoder.database, describe, parent=self)
         self._filter = MessageFilter()
         self._filter_error = ''
@@ -214,6 +229,7 @@ class CanConnection(QObject):
         self._obd = ObdController(self, parent=self)
         self._j1939 = J1939Controller(self, parent=self)
         self._canopen = CanOpenController(self, parent=self)
+        self._isobus = IsobusController(self, parent=self)
         self._flashing = FlashController(self._diagnostics, parent=self)
         self._uds_scan = UdsScanController(self, parent=self)
         self._xcp = XcpController(self, parent=self)
@@ -521,7 +537,7 @@ class CanConnection(QObject):
             definition = database.message_definition(msg) if database is not None else None
             result.append(
                 {
-                    'id': f'{msg.arbitration_id:08X}' if msg.is_extended_id else f'{msg.arbitration_id:03X}',
+                    'id': format_key(msg.arbitration_id, msg.is_extended_id),
                     'name': definition.name if definition is not None else '',
                     'direction': 'Rx' if msg.is_rx else 'Tx',
                     'count': entry.count,
@@ -606,6 +622,8 @@ class CanConnection(QObject):
         if self._frame_count != self.session.trace.total:
             self._frame_count = self.session.trace.total
             self.statistics_changed.emit()
+        if not self._paused:
+            self.clock_ticked.emit()
         self._replay.refresh()
         self._bus_replay.refresh()
         self._media.refresh()
@@ -962,6 +980,37 @@ class CanConnection(QObject):
             for info in database.signals()
         ]
 
+    @pyqtProperty(QObject, constant=True)
+    def signal_list(self) -> RowsModel:
+        """The database signals matching the search (`set_signal_search`), each with whether it is plotted."""
+        return self._signal_list
+
+    @pyqtSlot(str)
+    def set_signal_search(self, text: str):
+        """Show the signals whose key contains `text` (case ignored)."""
+        self._signal_search = text.strip().lower()
+        search = self._signal_search
+        self._signal_list.set_filter((lambda row: search in row['search']) if search else None)
+
+    def _database_signals_changed(self) -> None:
+        self._signal_rows = self.database_signals
+        for row in self._signal_rows:
+            row['search'] = row['key'].lower()
+        self._update_signal_list()
+
+    @pyqtProperty(QObject, constant=True)
+    def signal_keys(self) -> RowsModel:
+        """Every signal that can be pinned: those of the database, then plotted ones it lacks (bit fields, math)."""
+        return self._signal_keys
+
+    def _update_signal_list(self) -> None:
+        tracked = self.session.signals.tracked
+        tracked_set = set(tracked)
+        self._signal_list.set_rows({**row, 'tracked': row['key'] in tracked_set} for row in self._signal_rows)
+        known = {row['key'] for row in self._signal_rows}
+        keys = [row['key'] for row in self._signal_rows] + [key for key in tracked if key not in known]
+        self._signal_keys.set_rows({'key': key} for key in keys)
+
     @pyqtProperty('QStringList', notify=tracked_signals_changed)
     def tracked_signals(self) -> List[str]:
         return self.session.signals.tracked
@@ -1008,18 +1057,32 @@ class CanConnection(QObject):
     # Transmission
 
     @pyqtSlot(str, str, bool, bool, int, bool, bool, result=str)
+    @pyqtSlot(str, str, bool, bool, int, bool, bool, bool, bool, result=str)
     def send(
-        self, can_id: str, data: str, extended: bool, fd: bool, period_ms: int, hardware: bool, remote: bool
+        self,
+        can_id: str,
+        data: str,
+        extended: bool,
+        fd: bool,
+        period_ms: int,
+        hardware: bool,
+        remote: bool,
+        brs: bool = True,
+        esi: bool = False,
     ) -> str:
         """Send once (period_ms == 0) or periodically. Returns an error message, or '' on success.
 
         remote: send an RTR frame; on LIN connections this is a header only, answered by a slave.
+        brs, esi: the CAN FD flags bit rate switch and error state indicator; ignored for classic CAN frames. A
+        CAN FD payload is zero-padded to the next length a DLC can give (e.g. 13 bytes to 16).
         """
         try:
             payload = b'' if remote else parse_hex_bytes(data)
             max_length = 64 if fd else 8
             if len(payload) > max_length:
                 raise ValueError(f'At most {max_length} data bytes allowed')
+            if fd:
+                payload = pad_fd_payload(payload)
             frame_id = parse_can_id(can_id, extended)
             if self.is_lin:
                 if extended or fd:
@@ -1032,7 +1095,8 @@ class CanConnection(QObject):
                 arbitration_id=frame_id,
                 is_extended_id=extended,
                 is_fd=fd,
-                bitrate_switch=fd,
+                bitrate_switch=fd and brs,
+                error_state_indicator=fd and esi,
                 is_remote_frame=remote,
                 dlc=8 if remote else None,
                 data=payload,
@@ -1162,6 +1226,11 @@ class CanConnection(QObject):
         return self._j1850
 
     @pyqtProperty(QObject, constant=True)
+    def isobus(self) -> IsobusController:
+        """VT object pools and Task Controller DDOPs on ISOBUS connections."""
+        return self._isobus
+
+    @pyqtProperty(QObject, constant=True)
     def canopen(self) -> CanOpenController:
         """NMT, SDO access and PDOs on CANopen connections."""
         return self._canopen
@@ -1218,6 +1287,13 @@ class CanConnection(QObject):
         frame = self._trace.frame(row)
         if frame is not None and self.is_replay:
             self._replay.seek(self._trace.time(frame))
+
+    @pyqtSlot(str, QObject, result=str)
+    def run_plugin_trace_action(self, key: str, selection_model: Optional[QObject]) -> str:
+        """Run a plugin's trace context-menu action on the selected frames (all displayed frames without a
+        selection). Returns the text to show: the action's answer, or why it failed."""
+        messages = (frame.message for frame in self._trace.selected_frames(selection_model))
+        return plugins.run_trace_action(key, messages)
 
     @pyqtProperty(QObject, constant=True)
     def tests(self) -> TestController:
@@ -1323,9 +1399,11 @@ class ConnectionManager(QObject):
     detected_channels_changed = pyqtSignal()
     system_report_copied = pyqtSignal()
     error_occurred = pyqtSignal(str)
+    protocols_changed = pyqtSignal()  # A plugin added or withdrew a protocol decoder
 
     def __init__(self, app_state: Optional[AppState] = None, parent: Optional[QObject] = None):
         super().__init__(parent)
+        DECODERS.on_change(self._decoders_changed)  # Held weakly
         self._connections: List[CanConnection] = []
         self._app_state = app_state if app_state is not None else AppState(parent=self)
         self._app_state.preferences_changed.connect(self._apply_preferences)
@@ -1344,6 +1422,7 @@ class ConnectionManager(QObject):
         self._ethercat = EtherCatController(parent=self)
         self._flexray = FlexRayController(parent=self)
         self._physical_io = PhysicalIoController(parent=self)
+        self._hil_io = HilIoController(parent=self)
         self._doip = DoipController(security=self._security, parent=self)
         self._someip = SomeIpController(self._app_state.settings, parent=self)
         self._ethernet = EthernetController(security=self._security, someip=self._someip, parent=self)
@@ -1457,6 +1536,11 @@ class ConnectionManager(QObject):
         return self._physical_io
 
     @pyqtProperty(QObject, constant=True)
+    def hil_io(self) -> HilIoController:
+        """The I/O devices of a HIL bench, read and written by bindings and tests."""
+        return self._hil_io
+
+    @pyqtProperty(QObject, constant=True)
     def measurement_setup(self) -> MeasurementSetupController:
         """The graph of all connections, their senders, filters, recordings and the gateway."""
         return self._measurement_setup
@@ -1526,15 +1610,18 @@ class ConnectionManager(QObject):
     def lin_baudrates(self) -> List[str]:
         return [str(baudrate) for baudrate in LIN_BAUDRATES]
 
-    @pyqtProperty('QStringList', constant=True)
+    def _decoders_changed(self) -> None:
+        self.protocols_changed.emit()
+
+    @pyqtProperty('QStringList', notify=protocols_changed)
     def protocols(self) -> List[str]:
         return list(PROTOCOL_DECODERS)
 
-    @pyqtProperty('QStringList', constant=True)
+    @pyqtProperty('QStringList', notify=protocols_changed)
     def log_file_filters(self) -> List[str]:
         return file_filters()
 
-    @pyqtProperty('QStringList', constant=True)
+    @pyqtProperty('QStringList', notify=protocols_changed)
     def database_file_filters(self) -> List[str]:
         suffixes = DATABASE_SUFFIXES + DESCRIPTION_SUFFIXES
         return [
@@ -1543,7 +1630,7 @@ class ConnectionManager(QObject):
             'All files (*)',
         ]
 
-    @pyqtProperty('QStringList', constant=True)
+    @pyqtProperty('QStringList', notify=protocols_changed)
     def database_output_filters(self) -> List[str]:
         return [f'{DATABASE_FORMAT_NAMES[suffix]} (*{suffix})' for suffix in WRITE_SUFFIXES]
 
@@ -1788,6 +1875,7 @@ class ConnectionManager(QObject):
         self._ethercat.shutdown()
         self._flexray.shutdown()
         self._physical_io.shutdown()
+        self._hil_io.shutdown()  # Outputs to their safe values
         self._doip.shutdown()
         self._someip.shutdown()
         self._ethernet.shutdown()

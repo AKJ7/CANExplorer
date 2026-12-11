@@ -18,7 +18,7 @@ from can_explorer.core.interfaces.channel_detection import configs_of, detect_ch
 from can_explorer.core.databases.database_editor import DatabaseEditor
 from can_explorer.core.databases.database_io import DatabaseFormatError, WRITE_SUFFIXES
 from can_explorer.core.databases.decoding import DbcDecoder, FrameDecoder, open_signal_database
-from can_explorer.core.bus.frames import parse_hex_bytes
+from can_explorer.core.bus.frames import pad_fd_payload, parse_hex_bytes
 from can_explorer.core.diagnostics.isotp_client import IsoTpClient
 from can_explorer.core.diagnostics.kwp2000_client import KwpError
 from can_explorer.core.diagnostics.coding import CodingError, CodingRecord, write_record
@@ -42,6 +42,7 @@ from can_explorer.core.reverse.reference import (
 )
 from can_explorer.core.reverse.related import signal_groups
 from can_explorer.core.security.secoc_check import KeyStoreSecOcKeys, SecOcVerifier
+from can_explorer.core.databases.fd_attributes import bitrate_switch_of, is_fd_message
 from can_explorer.core.bus.session import BusSession, SessionError
 from can_explorer.core.calibration.calibration_session import CalibrationSession, a2l_path
 from can_explorer.core.bus.sources import BusConfig, LiveSource, MessageSource
@@ -172,6 +173,7 @@ class CanService:
         allow_send: bool = False,
         allow_diagnostics: bool = False,
         allow_control: bool = False,
+        allow_io: bool = False,
         buffer_size: int = 200_000,
     ):
         if protocol not in PROTOCOL_DECODERS:
@@ -187,6 +189,11 @@ class CanService:
         self.allow_send = allow_send
         self.allow_diagnostics = allow_diagnostics
         self.allow_control = allow_control
+        # Driving physical outputs (I/O channels) is a separate permission: no other tier grants it
+        self.allow_io = allow_io
+        # Simulation variables and I/O devices of the hil_* tools (mcp/hil_tools.py); the GUI hands in its own
+        self.variables = None
+        self.io = None
         self._manage = True  # False when attached to a session owned by someone else (the GUI)
         self._markers: List[Marker] = []  # Moments the agent marked, for reaction_at_markers
         self._flexray = None  # The FlexRay cluster description (a FlexRayDatabase), for the flexray_* tools
@@ -203,10 +210,13 @@ class CanService:
         allow_send: bool = False,
         allow_diagnostics: bool = False,
         allow_control: bool = False,
+        allow_io: bool = False,
     ) -> 'CanService':
         """A service exposing an existing, externally-managed bus session (e.g. a GUI connection). The connect and
         disconnect tools are not offered, and stopping the service does not close the session — its owner does."""
-        service = cls(allow_send=allow_send, allow_diagnostics=allow_diagnostics, allow_control=allow_control)
+        service = cls(
+            allow_send=allow_send, allow_diagnostics=allow_diagnostics, allow_control=allow_control, allow_io=allow_io
+        )
         service.session = session
         service._decoder = session.decoder
         service.protocol = getattr(session.decoder.protocol, 'name', None) or 'Raw'
@@ -227,6 +237,7 @@ class CanService:
         allow_send: bool = False,
         allow_diagnostics: bool = False,
         allow_control: bool = False,
+        allow_io: bool = False,
     ) -> 'CanService':
         """Build a service. With `interface` and `channel`, it opens that bus on start(); without them, it starts
         unconnected and the agent opens a bus with connect()."""
@@ -241,6 +252,7 @@ class CanService:
             allow_send=allow_send,
             allow_diagnostics=allow_diagnostics,
             allow_control=allow_control,
+            allow_io=allow_io,
         )
 
     # Permission tiers (a higher tier grants the ones below it)
@@ -266,6 +278,10 @@ class CanService:
     def _require_control(self) -> None:
         if not self.can_control:
             raise SendNotAllowed('Active control is disabled; start with --allow-control (or --allow-send)')
+
+    def _require_io(self) -> None:
+        if not self.allow_io:
+            raise SendNotAllowed('Driving I/O outputs is disabled; start the server with --allow-io to enable it')
 
     # Lifecycle
 
@@ -331,7 +347,12 @@ class CanService:
             'protocol': self.protocol,
             'database': str(database.path) if database is not None else None,
             'sending_allowed': self.allow_send,
-            'capabilities': {'diagnostics': self.can_diagnose, 'control': self.can_control, 'send': self.allow_send},
+            'capabilities': {
+                'diagnostics': self.can_diagnose,
+                'control': self.can_control,
+                'send': self.allow_send,
+                'io': self.allow_io,
+            },
         }
         if self.session is None:
             return {
@@ -603,6 +624,131 @@ class CanService:
 
     # Database
 
+    # CAN XL: read from logs or from a SocketCAN interface set up for CAN XL, beside the connected bus
+
+    @staticmethod
+    def _canxl_summary(frames: List[Any], vcid: Optional[int], sdt: Optional[str], limit: int, data_bytes: int):
+        from can_explorer.core.bus.canxl import CanXlFrame
+
+        xl = [f for f in frames if isinstance(f, CanXlFrame)]
+        others = [f for f in frames if not isinstance(f, CanXlFrame)]
+        wanted_sdt = None if sdt in (None, '') else int(str(sdt), 16)
+        matching = [f for f in xl if (vcid is None or f.vcid == vcid) and (wanted_sdt is None or f.sdt == wanted_sdt)]
+        groups: Dict[Tuple[int, int, int], Dict[str, Any]] = {}
+        for frame in xl:
+            group = groups.setdefault(
+                (frame.vcid, frame.priority, frame.sdt),
+                {
+                    'vcid': frame.vcid,
+                    'priority': f'{frame.priority:03X}',
+                    'sdt': f'{frame.sdt:02X}',
+                    'sdt_name': frame.sdt_name,
+                    'count': 0,
+                    'lengths': set(),
+                },
+            )
+            group['count'] += 1
+            group['lengths'].add(len(frame.data))
+        for group in groups.values():
+            group['lengths'] = sorted(group['lengths'])
+        return {
+            'canxl_frames': len(xl),
+            'can_fd_frames': sum(1 for m in others if m.is_fd),
+            'can_cc_frames': sum(1 for m in others if not m.is_fd),
+            'sec_frames': sum(1 for f in xl if f.sec),
+            'streams': sorted(groups.values(), key=lambda g: (g['vcid'], g['priority'], g['sdt'])),
+            'matching': len(matching),
+            'frames': [f.to_dict(max(1, data_bytes)) for f in matching[: max(0, limit)]],
+            'note': 'SEC frames carry a CANsec or segmentation header; it is labelled, not expanded (the CiA 613 '
+            'specifications are not public). Payloads are named by SDU type, not decoded.',
+        }
+
+    def canxl_read_log(
+        self, path: str, vcid: Optional[int] = None, sdt: Optional[str] = None, limit: int = 50, data_bytes: int = 64
+    ) -> Dict[str, Any]:
+        """The CAN XL frames of a candump log or a LINKTYPE_CAN_SOCKETCAN pcap/pcapng capture, grouped by VCID,
+        priority and SDU type, the first `limit` (optionally of one VCID or SDU type) in full."""
+        from can_explorer.core.bus.canxl import CanXlError
+        from can_explorer.core.ethernet.ethernet import PcapError
+        from can_explorer.core.logs.canxl_logs import read_log
+
+        try:
+            frames = read_log(path)
+        except (CanXlError, PcapError, OSError) as e:
+            raise ValueError(str(e)) from e
+        return {'path': path, **self._canxl_summary(frames, vcid, sdt, limit, data_bytes)}
+
+    async def canxl_capture(
+        self,
+        channel: str,
+        seconds: float = 2.0,
+        vcid: Optional[int] = None,
+        sdt: Optional[str] = None,
+        limit: int = 50,
+        data_bytes: int = 64,
+        save: str = '',
+    ) -> Dict[str, Any]:
+        """Listen on a SocketCAN interface set up for CAN XL for `seconds` (at most 60) and summarise what was seen;
+        `save` writes the frames to a candump log (.log) or a pcap (.pcap). Sends nothing."""
+        import time
+
+        from can_explorer.core.bus.canxl_socket import CanXlSocket, CanXlSocketError
+        from can_explorer.core.logs.canxl_logs import write_candump, write_pcap
+
+        seconds = min(max(0.0, seconds), 60.0)
+
+        def listen() -> List[Any]:
+            frames: List[Any] = []
+            with CanXlSocket(channel) as sock:
+                end = time.monotonic() + seconds
+                while (left := end - time.monotonic()) > 0 and len(frames) < 1_000_000:
+                    frame = sock.recv(left)
+                    if frame is not None:
+                        frames.append(frame)
+            return frames
+
+        try:
+            frames = await asyncio.to_thread(listen)
+        except CanXlSocketError as e:
+            return {'captured': False, 'error': str(e)}
+        result: Dict[str, Any] = {'captured': True, 'channel': channel, 'seconds': seconds}
+        if save:
+            writer = write_pcap if Path(save).suffix.lower() in ('.pcap', '.cap') else write_candump
+            result['saved'] = {'path': save, 'frames': writer(save, frames)}
+        return {**result, **self._canxl_summary(frames, vcid, sdt, limit, data_bytes)}
+
+    def canxl_send(
+        self,
+        channel: str,
+        priority: str,
+        data: str,
+        sdt: str = '01',
+        vcid: int = 0,
+        acceptance_field: str = '0',
+        sec: bool = False,
+        rrs: bool = False,
+    ) -> Dict[str, Any]:
+        """Send one CAN XL frame on a SocketCAN interface set up for CAN XL (requires --allow-send)."""
+        from can_explorer.core.bus.canxl import CanXlError, CanXlFrame
+        from can_explorer.core.bus.canxl_socket import CanXlSocket, CanXlSocketError
+
+        self._require_send()
+        try:
+            prio, sdu_type, af = int(str(priority), 16), int(str(sdt), 16), int(str(acceptance_field), 16)
+        except ValueError as e:
+            return {'sent': False, 'error': f'Priority, SDU type and acceptance field are hex: {e}'}
+        if not 0 <= prio <= 0x7FF or not 0 <= sdu_type <= 0xFF or not 0 <= vcid <= 0xFF or not 0 <= af <= 0xFFFFFFFF:
+            return {'sent': False, 'error': 'Priority 000-7FF, SDU type 00-FF, VCID 0-255, acceptance field 32 bits'}
+        frame = CanXlFrame(prio, vcid, sdu_type, af, parse_hex_bytes(data), sec=sec, rrs=rrs)
+        try:
+            with CanXlSocket(channel) as sock:
+                sock.send(frame)
+        except (CanXlError, CanXlSocketError) as e:
+            return {'sent': False, 'error': str(e)}
+        sent = frame.to_dict(64)
+        del sent['timestamp'], sent['direction']
+        return {'sent': True, **sent, 'channel': channel}
+
     def load_database(self, path: str) -> Dict[str, Any]:
         """Load a signal database (DBC, ARXML, KCD, SYM, DBF) for decoding."""
         database = open_signal_database(path)
@@ -828,17 +974,26 @@ class CanService:
 
     # Transmitting (only when allowed)
 
-    def send_frame(self, identifier: Any, data: str, extended: bool = False, fd: bool = False) -> Dict[str, Any]:
-        """Send a single CAN frame (requires --allow-send)."""
+    def send_frame(
+        self, identifier: Any, data: str, extended: bool = False, fd: bool = False, brs: bool = True, esi: bool = False
+    ) -> Dict[str, Any]:
+        """Send a single CAN frame (requires --allow-send). A CAN FD payload is zero-padded to the next length a
+        DLC can give; `brs` and `esi` are its bit rate switch and error state indicator flags."""
         self._require_send()
         if self.session is None:
             return {'sent': False, 'error': NOT_CONNECTED}
         payload = parse_hex_bytes(data)
+        if fd:
+            try:
+                payload = pad_fd_payload(payload)
+            except ValueError as e:
+                return {'sent': False, 'error': str(e)}
         message = can.Message(
             arbitration_id=_parse_id(identifier),
             is_extended_id=extended,
             is_fd=fd,
-            bitrate_switch=fd,
+            bitrate_switch=fd and brs,
+            error_state_indicator=fd and esi,
             data=payload,
             check=False,
         )
@@ -904,7 +1059,8 @@ class CanService:
         message = can.Message(
             arbitration_id=definition.frame_id,
             is_extended_id=definition.is_extended_frame,
-            is_fd=definition.length > 8,
+            is_fd=is_fd_message(definition),
+            bitrate_switch=bitrate_switch_of(definition, database),
             data=data,
             check=False,
         )
@@ -938,6 +1094,43 @@ class CanService:
             'protocol': protocol,
             'description': decoder.describe(message),
         }
+
+    def isobus_object_pools(self, frames: int = 500_000, tree: bool = False, save_dir: str = '') -> Dict[str, Any]:
+        """The ISOBUS VT object pools and Task Controller DDOPs transferred in the newest `frames` frames: sender,
+        size, and what they contain (object counts by type; with `tree`, the objects as indented rows). With
+        `save_dir`, each pool is also written there (pool-<n>-<sender>.iop or .ddop). Sends nothing."""
+        from can_explorer.core.networks.isobus_objects import ddop_rows, parse_ddop, parse_object_pool, pool_rows
+        from can_explorer.core.protocols.isobus import collect_pools, ddi_name
+
+        if self.session is None:
+            return {'error': NOT_CONNECTED}
+        trace = self.session.trace
+        start = max(trace.first, trace.total - max(1, int(frames)))
+        found, scanned = collect_pools(frame.message for frame in trace.iter_from(start))
+        directory = Path(save_dir).expanduser() if str(save_dir).strip() else None
+        if directory is not None and not directory.is_dir():
+            return {'error': f'{directory} is not a folder'}
+        pools = []
+        for number, pool in enumerate(found, 1):
+            entry: Dict[str, Any] = {'kind': pool.kind, 'source': f'0x{pool.source:02X}', 'bytes': len(pool.data)}
+            if pool.kind == 'vt':
+                parsed = parse_object_pool(pool.data)
+                entry.update(parsed.summary())
+                rows = pool_rows(parsed) if tree else None
+            else:
+                parsed = parse_ddop(pool.data)
+                entry.update({'objects': len(parsed.objects), 'unparsed_bytes': parsed.unparsed, 'note': parsed.note})
+                rows = ddop_rows(parsed, ddi_name) if tree else None
+            if rows is not None:
+                entry['rows'] = [
+                    '  ' * row['depth'] + f'{row["id"]} {row["type"]} {row["detail"]}'.rstrip() for row in rows
+                ]
+            if directory is not None:
+                path = directory / f'pool-{number}-{pool.source:02X}.{"iop" if pool.kind == "vt" else "ddop"}'
+                path.write_bytes(pool.data)
+                entry['saved'] = str(path)
+            pools.append(entry)
+        return {'frames_scanned': scanned, 'pools': pools}
 
     def bap_summary(self, ids: str = '', labels: str = '', skeleton: bool = False) -> Dict[str, Any]:
         """The VW BAP functions in the recent frames: one row per LSG and function (count, opcodes, identifiers,

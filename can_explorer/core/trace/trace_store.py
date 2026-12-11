@@ -15,19 +15,30 @@ from typing import Callable, Deque, Iterator, List, Optional
 import can
 
 from can_explorer.core.trace.filters import MessageFilter
+from can_explorer.core.bus.canxl import XlMessage
+from can_explorer.core.bus.frame_batch import build_message
 from can_explorer.core.bus.frames import Frame
 
-# timestamp, identifier, flags, DLC, data length, protocol text offset and length, data
-RECORD = struct.Struct('<dIBBBxQI64s')
+# timestamp, identifier, flags, DLC, data length, protocol text offset and length, extra length, data. A CAN XL
+# frame's extra bytes (its SDU type, CAN XL flags, acceptance field and whole payload) follow its text.
+RECORD = struct.Struct('<dIBBHQII64s')
 SEGMENT_FRAMES = 1 << 18  # Frames per temporary file pair (about 24 MB of records)
 SPILL_CHUNK = 4096  # Frames moved to disk at once
 PAGE_FRAMES = 256  # Frames read from disk at once
 CACHED_PAGES = 64
 
-_EXTENDED, _RX, _FD, _BRS, _ESI, _REMOTE, _ERROR = (1 << bit for bit in range(7))
+_EXTENDED, _RX, _FD, _BRS, _ESI, _REMOTE, _ERROR, _XL = (1 << bit for bit in range(8))
 
 
-def _pack(frame: Frame, text_offset: int, text_length: int) -> bytes:
+def _extra(frame: Frame) -> bytes:
+    """The bytes a record keeps beside the text: a CAN XL frame's fields and payload."""
+    msg = frame.message
+    if not isinstance(msg, XlMessage):
+        return b''
+    return bytes([msg.sdt, msg.xl_flags]) + msg.acceptance_field.to_bytes(4, 'little') + bytes(msg.data)
+
+
+def _pack(frame: Frame, text_offset: int, text_length: int, extra_length: int = 0) -> bytes:
     msg = frame.message
     flags = (
         (_EXTENDED if msg.is_extended_id else 0)
@@ -39,11 +50,28 @@ def _pack(frame: Frame, text_offset: int, text_length: int) -> bytes:
         | (_ERROR if msg.is_error_frame else 0)
     )
     data = bytes(msg.data)
-    return RECORD.pack(msg.timestamp, msg.arbitration_id, flags, msg.dlc, len(data), text_offset, text_length, data)
+    dlc = msg.dlc
+    if isinstance(msg, XlMessage):
+        flags |= _XL
+        dlc, data = 0, data[:64]
+    return RECORD.pack(
+        msg.timestamp, msg.arbitration_id, flags, dlc, len(data), text_offset, text_length, extra_length, data
+    )
 
 
-def _unpack(record: tuple, text: str) -> Frame:
-    timestamp, arbitration_id, flags, dlc, length, _, _, data = record
+def _unpack(record: tuple, text: str, extra: bytes = b'') -> Frame:
+    timestamp, arbitration_id, flags, dlc, length, _, _, _, data = record
+    if flags & _XL:
+        msg = build_message(
+            timestamp,
+            arbitration_id,
+            flags,
+            0,
+            extra[6:],
+            None,
+            (extra[0], extra[1], int.from_bytes(extra[2:6], 'little')),
+        )
+        return Frame(msg, text)
     msg = can.Message(
         timestamp=timestamp,
         arbitration_id=arbitration_id,
@@ -80,9 +108,10 @@ class _Segment:
         texts = []
         for frame in frames:
             text = frame.info.encode('utf-8') if frame.info else b''
-            records.append(_pack(frame, self._text_size, len(text)))
-            texts.append(text)
-            self._text_size += len(text)
+            extra = _extra(frame)
+            records.append(_pack(frame, self._text_size, len(text), len(extra)))
+            texts.append(text + extra)
+            self._text_size += len(text) + len(extra)
         self._records.seek(0, 2)
         self._records.write(b''.join(records))
         self._texts.seek(0, 2)
@@ -98,13 +127,15 @@ class _Segment:
         self._records.seek(first * RECORD.size)
         records = list(RECORD.iter_unpack(self._records.read(count * RECORD.size)))
         text_start = records[0][5]
-        text_end = records[-1][5] + records[-1][6]
+        text_end = records[-1][5] + records[-1][6] + records[-1][7]
         self._texts.seek(text_start)
         texts = self._texts.read(text_end - text_start)
-        return [
-            _unpack(record, texts[record[5] - text_start : record[5] - text_start + record[6]].decode('utf-8'))
-            for record in records
-        ]
+        frames = []
+        for record in records:
+            start, text_length, extra_length = record[5] - text_start, record[6], record[7]
+            text = texts[start : start + text_length].decode('utf-8')
+            frames.append(_unpack(record, text, texts[start + text_length : start + text_length + extra_length]))
+        return frames
 
     def close(self) -> None:
         self._records.close()

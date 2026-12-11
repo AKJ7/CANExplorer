@@ -9,6 +9,165 @@ development stages are listed by date and commit, newest first.
 ## [Unreleased]
 
 
+## [1.14.0] – 2026-12-11
+
+### Added
+
+- **Declared variables** (HIL roadmap phase 1, `core/hil/variables.py`): simulation variables can be declared with a
+  namespaced name (`Bench::KL30`), a type (`bool`, `int`, `float`, `string`, `enum` with value names, `array`), a
+  unit, a range, an initial value, a description and a read-only flag. A declared variable refuses values of the
+  wrong type or outside its range (`VariableError`, never clamped), in scripts, tests, panels, the GUI and MCP;
+  read-only variables are written by bindings, nodes and tests only. Undeclared names keep working, and are
+  reported once each as soon as a simulation declares any. The Variables list of the Simulation view groups them by
+  namespace, edits declarations, imports CANoe `.vsysvar` files (what is not taken over is listed), exports and
+  imports `.json` declaration files, and plots variables as `var:NAME`. Variable changes are written into running
+  MF4 recordings as channels with their units, on the frames' time axis (`core/logs/mf4_channels.py`). Declarations
+  are saved in workspaces; `can-test --variables FILE` declares them for headless runs.
+- **Bindings** (`core/hil/bindings.py`): one place that says what feeds what between variables (`var:NAME`),
+  database signals (`Message.Signal`, received or sent through the restbus or cyclically) and I/O channels
+  (`io:ALIAS/CHANNEL`), with scale and offset or a lookup table, run while the simulation runs. Changes spread along
+  chains without looping. The **Bindings…** dialog shows each binding's writes and errors and checks the set:
+  undeclared variables, unknown signals and channels, channels used against their direction, two writers on one
+  target (FMU outputs and signal generators included), units without a conversion and ranges that do not fit.
+- **HIL I/O** (HIL roadmap phase 2, `core/hil/io.py`, `core/hil/io_manager.py`): a tool that opens a bench's I/O
+  devices under an alias, with channel kinds for digital and analogue in/out, PWM out/in, frequency, resistance and
+  current, each with its range, unit, safe value and whether its timing runs in the device. Writes outside a
+  channel's range are refused before anything is sent; channels can be forced (with a banner) and released;
+  **All outputs safe** writes every safe value, as closing a device and quitting do. Inputs are polled on a worker
+  thread per device and, with written outputs, recorded into MF4 recordings. Drivers: `simulated` (every kind,
+  outputs wired back to inputs), `aio_usb`, and as new extras `nidaqmx` (`daq`), `labjack` (`labjack`) and Modbus
+  TCP (`modbus`); the vendor drivers are experimental (written from the vendors' Python packages, tested against
+  fakes). Devices are saved in workspaces.
+- **MCP tools for variables and I/O**: `list_variables`, `get_variable`, `declare_variables`, `list_io_devices`,
+  `open_io_device`, `read_io`, `close_io_device` and `io_safe_state` in every tier, `set_variable` in the control
+  tier, and `write_io` / `force_io` behind the new `can-mcp --allow-io`, which `--allow-send` does not grant. The
+  in-app server uses the connection's variables and the HIL I/O tool's devices.
+- **Plugins**: installable packages extend CANExplorer through one versioned API (`can_explorer.plugins`, API
+  1.0, entry point group `can_explorer.plugins`), or a `plugin.py` in a folder of the user's plugin directory. A
+  plugin adds protocol decoders, MCP tools, log formats, signal database formats, receive listeners, views in the
+  sidebar, command palette actions, entries of the trace's context menu (run on the selected frames, their answer
+  shown under the trace), translations of their QML texts (`.ts` or `.qm`, following the interface language) and
+  security add-ons through a context, so CANExplorer withdraws everything when it is disabled. **⋮ → Plugins…** lists each plugin with its origin, signature, state and reason, contributions and
+  errors; a newly found plugin is disabled until enabled, *Signed plugins only* refuses unsigned ones (signers shared
+  with security add-ons), *Expose to MCP* offers its tools to agents, and *Install from wheel…* installs pure-Python
+  wheels into packaged builds. Failures are contained: a plugin that fails to import or register is marked broken,
+  a raising decoder or listener is switched off and its error recorded once, a broken view shows an error page.
+  `canexplorer --no-plugins` / `--plugins-only=NAMES` (also for `can-mcp`), plugins in the system report and
+  `--check-interfaces`, the MCP tool `list_plugins`, the conformance kit `can_explorer.testing.plugin`, the template
+  `examples/plugin-template` and `python -m can_explorer.plugins new <name>`. Built-in decoders, log formats and
+  database formats register in the same registries. See [Plugins](https://akj7.github.io/CANExplorer/user-guide/plugins/)
+  and [Writing a plugin](https://akj7.github.io/CANExplorer/development/writing-a-plugin/).
+- **CAN XL** on Linux SocketCAN (`core/bus/canxl_socket.py`): frames are received and sent on an interface set up
+  for CAN XL (MTU 2060), with every VCID received by default and VCID options for sending and filtering; CAN CC and
+  CAN FD frames on the same interface come back as before. CAN XL frames are read from and written to candump logs
+  and SocketCAN pcap captures (`core/logs/canxl_logs.py`), SDU types are named, and the MCP tools `canxl_read_log`,
+  `canxl_capture` and `canxl_send` (send tier) use them. See [CAN XL](https://akj7.github.io/CANExplorer/user-guide/can-xl/).
+- **CAN XL in the trace and the overview**: a *socketcan* connection on an interface set up for CAN XL receives its
+  CAN XL frames with the CAN CC and CAN FD frames, and sends them; candump logs replay and record them. A CAN XL
+  frame shows its priority and VCID as identifier, `XL` (`SEC`, `RRS`) as type, its length, the first 64 bytes of
+  its payload (the row expands into the rest; copying gives all of it) and its SDU type and acceptance field; the
+  overview counts them per priority, VCID and direction. The display filter has the keyword `xl`, and identifiers
+  match a CAN XL frame's priority. Signal databases, protocol decoders, reverse engineering and the security
+  checks leave CAN XL frames alone; recordings to formats other than candump logs leave them out, with a warning.
+  Bus load estimates a CAN XL frame's time at the CAN FD data bit rate (an upper bound).
+- **RV-C** (recreational vehicles): a protocol decoder for the 204 DGNs of the RV-C table, with their fields in
+  units (tanks, lights, thermostats, generator, inverter, chargers, batteries …) and J1939 transport reassembly;
+  `examples/rvc/rvc.dbc`, the same table as a J1939 DBC, and `examples/rvc/rv_simulation.py`, a small RV for the
+  simulation. The table comes from `rvc-spec.yml` of the open-source rvc-monitor-py (Apache-2.0), generated with
+  `tools/generate_rvc.py`; units without a published scaling stay raw.
+- **ISOBUS** (ISO 11783, agricultural machines): a protocol decoder for Virtual Terminal and Task Controller
+  messages (process data with DDI names, units and resolutions from the ISOBUS Data Dictionary), working sets,
+  speeds, guidance, language, time and date, maintain power and heartbeat, and the agricultural device class of
+  address claims. A new **ISOBUS** view collects the VT object pools and DDOPs transferred on the bus (or opens
+  `.iop` and DDOP files), shows them as object trees, draws masks roughly, saves them, and — experimental — uploads
+  an object pool to a VT as a minimal working set. MCP tool `isobus_object_pools`. ISO 11783 is not public: the
+  layouts follow AgIsoStack++ (MIT) and were tested on its sample pools; a Task Controller client is not available.
+- **J1939 databases match any source address**: a DBC message marked as J1939 (`VFrameFormat J1939PG`) now decodes
+  frames of its PGN from every sender and priority, not only the identifier written in the DBC.
+- The **J1939** view also opens for ISOBUS and RV-C connections.
+- **Bluetooth Low Energy OBD dongles** (experimental): the `elm327` interface opens BLE dongles with
+  `ble://<address or name>` on Windows, macOS and Linux, finds the dongle's GATT service by itself (known layouts
+  FFF0, FFE0 and 18F0, else any notify/write pair, or UUIDs given in the channel) and lists the dongles in range in
+  **Detect**. Bluetooth LE support (bleak) is part of CANExplorer and its installers: WinRT on Windows,
+  CoreBluetooth on macOS (the app asks for Bluetooth permission), BlueZ on Linux; the snap has a `bluez` plug.
+  `--check-interfaces` checks that the platform's Bluetooth LE backend loads.
+- **USB-CAN Analyzer modules** (experimental): interface `usbcan_analyzer` for the CH340 "USB-CAN Analyzer"
+  modules, with all their bit rates, silent and loopback modes, standard and extended frames, resynchronisation
+  after garbage, batched receive and detection by USB ID. The protocol was checked against kobolt/usb-can and
+  python-can's `seeedstudio` backend.
+- **Which adapter do I pick**: a user guide page on choosing an adapter, with a decision chart, illustrations of each
+  kind of adapter, indicative prices, and wiring diagrams (OBD-II and D-sub 9 pinouts, an OBD-II cable, bus
+  termination, a bare MCP2515 module on a Raspberry Pi).
+- **CAN FD bit rate switch and error state indicator** (issue #34). The transmit panel has **BRS** (on by
+  default) and **ESI** next to **FD**, so CAN FD frames can be sent with the data phase at the nominal bit rate, or
+  marked as sent by an error passive node. The Type column of the trace and the overview shows them
+  (`Std FD BRS`, `Ext FD ESI`), and the filter takes the keywords `brs` and `esi`. Scripts and tests send with
+  `brs=` and `esi=`, the MCP tool `send_frame` with `brs` and `esi`. A CAN FD payload whose length no DLC gives is
+  zero-padded to the next valid length (13 bytes are sent as 16).
+
+- **Signals**: hovering a chart shows the values under the mouse: a line at that time, a dot on each signal and a
+  box with the time and each signal's value (with its unit, or its name from the value table).
+
+- **RV-C simulation panel**: `examples/rvc/rv_panel.qml` controls the RV-C example simulation (water pump, light
+  brightness, cooling setpoint) and shows the tanks, lights, thermostat and house battery decoded from the bus.
+- **Panels watch one instance of a shared message**: `panel.signal("TANK_STATUS.relative_level", {instance: "fresh
+  water"})` is updated only by frames whose other signals have these values (value-table names or numbers), for
+  protocols like RV-C that send one message for several devices.
+
+### Fixed
+
+- **Large signal databases made the UI hang**: a few lists filtered or mapped a Python list in QML, and Qt 6 reads
+  such a list from Python again for every element, so each pass cost O(n²): with 2,000 signals a search keystroke
+  took about 7 s, and with 10,000 loading the database froze the app for minutes. The Signals page's list, the
+  dashboard's pin dialog, the Compare view's identifier and signal lists and the Diagnostics DID box are now Python
+  models, filtered in Python (a search over 10,000 signals takes a few milliseconds). A signal's checkbox also
+  follows **Stop plotting** from a chart after it was clicked.
+
+- **candump logs with CAN XL lines** could not be replayed, compared or analysed: python-can's reader stopped at the
+  first CAN XL frame. Every log consumer now reads such logs, using their CAN CC and CAN FD frames and skipping the
+  CAN XL ones.
+- **macOS camera permission**: the installer's app (PyInstaller build) had no camera usage description, so macOS
+  refused the camera for Video & map recordings. The app now carries the camera and Bluetooth usage descriptions.
+- **ETAS interfaces** (issue #7). CANExplorer has its own `etas` backend in place of python-can's (see *ETAS
+  devices* in `docs/reference/interfaces.md`). **Detect** listed a device whose name contains `CAN:`,
+  such as `SuperCAN:3c04469d`, instead of its channels. Before opening a channel, the backend now reads what the
+  controller supports: CAN FD is refused with a plain message on a controller without it or above its maximum
+  data bit rate. CAN FD channels sample once per bit; python-can asked for three samples in every mode, which some
+  drivers refuse. A channel that failed to open is released; before, it stayed held until restart. Errors include
+  the driver's description, and filters given to the bus are applied. Without BOA (off Windows), **Detect**
+  reports ETAS as unavailable rather than as an error, and `--check-interfaces` reports BOA as an optional library.
+- **CAN FD database messages** sent from scripts, tests, panels, the signal generator, MQTT and the MCP tool
+  `send_message` follow the DBC attribute `CANFD_BRS`, as the Restbus already did; before, they always switched bit
+  rate. `send_message` also sent a CAN FD message of 8 bytes or fewer as a classic CAN frame, and never set BRS.
+- Periodic transmission and recording dropped the CAN FD error state indicator of a frame.
+- **Database editor**: **CAN FD** could be turned on but not off for a message longer than 8 bytes ("Length 64 is
+  not possible for CAN frames"). Turning it off now shortens the message to 8 bytes when its signals fit, and
+  otherwise names the signals in the way.
+- **J2534 devices whose name contains a slash** could not be connected (issue #35): a registered name such as
+  Tactrix's *OpenPort 2.0 J2534 ISO/CAN/VPW/PWM* was taken for the path of a driver library. Registered device
+  names are now matched first, and a channel is treated as a library path only when no device has that name.
+
+### Changed
+
+- The Variables list of the Simulation view shows Booleans as `true`/`false` (the text **Set** accepts) and the
+  values of declared variables with their units and value names; panels writing a read-only or out-of-range variable
+  get an error in the console instead of the value.
+- **Signals**: following the newest values on a live bus, the time axis moves on with the bus clock at every
+  refresh, so charts scroll smoothly instead of jumping with each value of a plotted signal, and keep scrolling
+  while the bus is quiet. A paused view keeps its time range.
+
+- The protocol list in the description of the MCP `decode_protocol` tool is generated from the decoder registry
+  instead of being written by hand, so it includes plugin decoders. `can-mcp --protocol` accepts them too.
+- Package signatures, origins and the API version rule moved from `core/security/security_addon.py` to
+  `core/security/package_signature.py`, shared by security add-ons and plugins; the add-on names keep working.
+- **SecOC key recovery now tries CMAC-AES-128.** The reverse-engineering key-recovery and shared-key tools
+  (`try_secoc_key_recovery`, `detect_shared_secoc_keys`, and their MCP tools) test each candidate weak/derived key
+  under both CMAC-AES-128 (the AUTOSAR default) and HMAC-SHA-256, and report which algorithm matched; previously
+  only the HMAC-SHA-256 stand-in was tried, so a weak key on a CMAC-AES bus went undetected. The synthetic SecOC
+  generator can emit real CMAC-AES frames (`SecOcProfile.mac_algorithm`). The analysis still recognises only weak,
+  default or derived keys — it is not a break of the cipher.
+
+
 ## [1.13.0] – 2026-12-05
 
 ### Added
@@ -2094,7 +2253,8 @@ Called "Milestone 0.1.0" in the commit message and the README roadmap.
 - Qt Widgets user interface: main window, new connection dialog, about dialog and a raw CAN frame table.
 - Pipenv based project setup, VS Code development container, Dockerfile and a CI workflow skeleton.
 
-[Unreleased]: https://github.com/AKJ7/CANExplorer/compare/v1.13.0...HEAD
+[Unreleased]: https://github.com/AKJ7/CANExplorer/compare/v1.14.0...HEAD
+[1.14.0]: https://github.com/AKJ7/CANExplorer/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/AKJ7/CANExplorer/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/AKJ7/CANExplorer/compare/v1.11.1...v1.12.0
 [1.11.1]: https://github.com/AKJ7/CANExplorer/compare/v1.11.0...v1.11.1

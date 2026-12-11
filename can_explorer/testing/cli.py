@@ -1,8 +1,8 @@
 """Command line test runner, e.g. for continuous integration.
 
 Usage: can-test SCRIPT [SCRIPT ...] [--interface virtual] [--channel test] [--database vehicle.dbc]
-                [--simulation nodes.py] [-k FILTER] [-r REQUIREMENT] [--report report.html] [--junit results.xml]
-                [--markdown summary.md]
+                [--simulation nodes.py] [--variables bench.json] [-k FILTER] [-r REQUIREMENT]
+                [--report report.html] [--junit results.xml] [--markdown summary.md]
 
 Exit code 0 when all selected test cases passed (or were skipped), 1 when any failed or had an error, 2 when the
 scripts or the bus could not be loaded.
@@ -17,6 +17,7 @@ from typing import List, Optional
 from can_explorer.core.databases.decoding import open_signal_database
 from can_explorer.core.bus.session import BusSession, SessionState
 from can_explorer.core.bus.sources import BusConfig, LiveSource
+from can_explorer.core.hil.variables import VariableError, load_declarations
 from can_explorer.scripting import ScriptRuntime
 from can_explorer.testing.api import Verdict
 from can_explorer.testing.report import to_markdown, write_report
@@ -36,6 +37,13 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument('--database', type=Path, help='signal database (DBC, DBF, KCD, SYM, ARXML, LDF)')
     parser.add_argument(
         '--simulation', type=Path, action='append', default=[], help='simulation script to run alongside (repeatable)'
+    )
+    parser.add_argument(
+        '--variables',
+        type=Path,
+        action='append',
+        default=[],
+        help='declare the variables of a declaration file (.json, or CANoe .vsysvar) (repeatable)',
     )
     parser.add_argument('-k', dest='filter', help='run only test cases whose "Module.case" contains this text')
     parser.add_argument(
@@ -91,6 +99,16 @@ async def run(args: argparse.Namespace) -> int:
         lambda: session.decoder.database,
         lambda level, source, text: print(f'  [{source}] {text}', file=sys.stderr, flush=True),
     )
+    for path in args.variables:
+        try:
+            declarations, problems = load_declarations(path)
+        except VariableError as e:
+            print(f'error: {e}', file=sys.stderr)
+            return 2
+        for problem in problems:
+            print(f'warning: {path.name}: {problem}', file=sys.stderr)
+        for declaration in declarations:
+            simulation.variables.declare(declaration)
     for path in args.simulation:
         if simulation.load(path).error:
             return 2

@@ -26,10 +26,11 @@ from typing import Deque, Dict, List, Optional, Tuple
 import can
 import numpy as np
 
+from can_explorer.core.bus.canxl import XlMessage
 from can_explorer.core.diagnostics import uds_auth
 from can_explorer.core.databases.decoding import contained_parts
 from can_explorer.core.security.e2e_check import e2e_config_of
-from can_explorer.core.bus.frame_batch import ERROR, RX, identifier_key
+from can_explorer.core.bus.frame_batch import ERROR, RX, XL, identifier_key
 
 SECURITY_NRCS = {
     0x33: 'securityAccessDenied',
@@ -167,7 +168,7 @@ class SecurityMonitor(EventCollector):
                 self.on_message(msg)
             return
         flags = batch.flags
-        received = (flags & (RX | ERROR)) == RX
+        received = (flags & (RX | ERROR | XL)) == RX
         if not received.any():
             return
         if self.start is None:
@@ -186,8 +187,8 @@ class SecurityMonitor(EventCollector):
                 self.on_message(messages[row] if messages is not None else batch.message(row))
 
     def on_message(self, msg: can.Message) -> None:
-        if msg.is_error_frame or not getattr(msg, 'is_rx', True):
-            return  # Error frames are bus health; own frames are not attacks on us
+        if msg.is_error_frame or not getattr(msg, 'is_rx', True) or isinstance(msg, XlMessage):
+            return  # Error frames are bus health; own frames are not attacks on us; CAN XL carries no ISO-TP/SecOC PDU
         if self.start is None:
             self.start = msg.timestamp  # Times are relative to the first frame seen
         self._check_secoc(msg)

@@ -26,6 +26,7 @@ from bisect import bisect_right
 from dataclasses import asdict, dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
+from can_explorer.core.databases.fd_attributes import bitrate_switch_of
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)
@@ -539,7 +540,7 @@ class SignalSender:
             arbitration_id=message.frame_id,
             is_extended_id=message.is_extended_frame,
             is_fd=bool(message.is_fd),
-            bitrate_switch=bool(message.is_fd),
+            bitrate_switch=bitrate_switch_of(message, self.database),
             data=data,
         )
 
@@ -658,9 +659,9 @@ def recording_stimulus(
 ) -> List[Generator]:
     """Generators replaying recorded signals of a log file (any format python-can reads; see `recorded_waveforms`).
     Reads the file; run it in a worker thread for large logs."""
-    import can
+    from can_explorer.core.logs.canxl_logs import open_log_reader
 
-    with can.LogReader(str(path)) as reader:
+    with open_log_reader(str(path)) as reader:
         waveforms = recorded_waveforms(reader, database, signals, start, end, speed, loop)
     missing = [name for name in signals if Target.parse(name) not in waveforms]
     if missing:

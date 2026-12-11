@@ -25,25 +25,26 @@ hashed again, so a changed file breaks the signature too. Trusted signers are ke
 permissions.
 """
 
-import base64
-import csv
-import hashlib
 import importlib.metadata
 import inspect
-import io
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any, Callable, Dict, List, Mapping, Optional, Protocol, Sequence, Tuple, runtime_checkable
 
-from cryptography import x509
-from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric import ec, ed25519
+from can_explorer.core.security import audit, package_signature
 
-from can_explorer.core.security import audit
+# Shared with plugins (core/security/package_signature.py); kept here under their add-on names
+from can_explorer.core.security.package_signature import (  # noqa: F401 - re-exported
+    SIGNATURE_FILE,
+    check_signature,
+    load_signer_key,
+    manifest,
+    sign_manifest,
+)
+from can_explorer.core.security.package_signature import PackageError as AddonError  # noqa: F401
+from can_explorer.core.security.package_signature import PackageOrigin as AddonOrigin
 
 API_VERSION = '1.0'
 ENTRY_POINT_GROUP = 'can_explorer.security_addons'
-SIGNATURE_FILE = 'RECORD.jws'
 PROFILE_CAPABILITIES = (
     'secoc_key',
     'secoc_authenticator',
@@ -63,10 +64,6 @@ CAPABILITIES = PROFILE_CAPABILITIES + (
     'roles',
     'image_container',
 )
-
-
-class AddonError(Exception):
-    pass
 
 
 @runtime_checkable
@@ -107,11 +104,7 @@ def capabilities(addon: Any) -> List[str]:
 
 
 def parse_version(text: str) -> Tuple[int, int]:
-    try:
-        major, _, minor = str(text).strip().partition('.')
-        return int(major), int(minor or 0)
-    except ValueError:
-        raise AddonError(f'API version {text!r} is not MAJOR.MINOR') from None
+    return package_signature.parse_version(text)
 
 
 def compatibility(addon: Any) -> str:
@@ -119,114 +112,10 @@ def compatibility(addon: Any) -> str:
     for attribute in ('name', 'vendor', 'version', 'api_version'):
         if not str(getattr(addon, attribute, '') or '').strip():
             return f'The add-on has no {attribute}'
-    try:
-        wanted = parse_version(addon.api_version)
-    except AddonError as e:
-        return str(e)
-    ours = parse_version(API_VERSION)
-    if wanted[0] > ours[0]:
-        return f'{addon.name} needs add-on API {addon.api_version}; this CANExplorer supports {API_VERSION}'
-    if wanted[0] < 1:
-        return f'{addon.name} declares API {addon.api_version}; the first version is 1.0'
-    return ''
-
-
-# --- Signatures over a distribution ---
-
-
-def manifest(record_text: str) -> bytes:
-    """The signed manifest of a distribution: its RECORD lines (path, hash, size) without the .dist-info files,
-    compiled files and files outside the package (scripts), sorted, one per line."""
-    lines = []
-    for row in csv.reader(io.StringIO(record_text)):
-        if not row or not row[0]:
-            continue
-        path = row[0]
-        top = path.split('/', 1)[0]
-        if top.endswith('.dist-info') or path.endswith('.pyc') or path.startswith('..') or not row[1:2] or not row[1]:
-            continue
-        lines.append(f'{path},{row[1]}')
-    return ('\n'.join(sorted(lines)) + '\n').encode('utf-8')
-
-
-def sign_manifest(private_key, record_text: str, signer: str = '') -> str:
-    """The content of RECORD.jws for a distribution with this RECORD (for add-on authors: sign the wheel's RECORD
-    and add RECORD.jws to its .dist-info)."""
-    from can_explorer.core.security import offline_tickets
-
-    claims = {'manifest_sha256': hashlib.sha256(manifest(record_text)).hexdigest(), 'signer': signer}
-    return offline_tickets.issue(private_key, claims)
-
-
-def load_signer_key(pem: bytes | str) -> str:
-    """A trusted signer's public key (PEM) from a PEM public key or certificate; Ed25519 or ECDSA P-256."""
-    data = pem.encode('ascii') if isinstance(pem, str) else bytes(pem)
-    try:
-        if b'BEGIN CERTIFICATE' in data:
-            key = x509.load_pem_x509_certificate(data).public_key()
-        else:
-            key = serialization.load_pem_public_key(data)
-    except ValueError as e:
-        raise AddonError(f'Cannot read the signer key (PEM public key or certificate): {e}') from e
-    if not isinstance(key, (ed25519.Ed25519PublicKey, ec.EllipticCurvePublicKey)) or (
-        isinstance(key, ec.EllipticCurvePublicKey) and not isinstance(key.curve, ec.SECP256R1)
-    ):
-        raise AddonError('Add-on signers use Ed25519 or ECDSA P-256 keys')
-    return key.public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo).decode()
-
-
-def _file_hash_ok(base: Path, path: str, expected: str) -> bool:
-    algorithm, _, value = expected.partition('=')
-    try:
-        digest = hashlib.new(algorithm, (base / path).read_bytes()).digest()
-    except (OSError, ValueError):
-        return False
-    return base64.urlsafe_b64encode(digest).rstrip(b'=').decode('ascii') == value
-
-
-def check_signature(distribution, signers: Mapping[str, str]) -> Tuple[str, str]:
-    """(state, detail): ('signed', signer name), ('unsigned', ''), ('invalid', why) or ('untrusted', why).
-    `signers`: {name: PEM public key} of the trusted add-on signers."""
-    from can_explorer.core.security import offline_tickets
-
-    try:
-        token = distribution.read_text(SIGNATURE_FILE)
-        record = distribution.read_text('RECORD')
-    except Exception:  # noqa: BLE001 - metadata that cannot be read counts as missing
-        token, record = None, None
-    if not token:
-        return 'unsigned', ''
-    if not record:
-        return 'invalid', 'no RECORD to check the signature against'
-    base = Path(str(distribution.locate_file('')))
-    for row in csv.reader(io.StringIO(record)):
-        if len(row) >= 2 and row[1] and not row[0].split('/', 1)[0].endswith('.dist-info'):
-            if not row[0].endswith('.pyc') and not row[0].startswith('..') and not _file_hash_ok(base, row[0], row[1]):
-                return 'invalid', f'{row[0]} was changed after installation'
-    wanted = hashlib.sha256(manifest(record)).hexdigest()
-    for name, pem in signers.items():
-        try:
-            _header, claims = offline_tickets.verify_token(
-                token.strip(), serialization.load_pem_public_key(pem.encode())
-            )
-        except offline_tickets.TicketError:
-            continue
-        if claims.get('manifest_sha256') == wanted:
-            return 'signed', name
-        return 'invalid', f'signed by {name}, but for other files'
-    return 'untrusted', 'signed by a key that is not a trusted add-on signer'
+    return package_signature.api_problem(str(addon.name), str(addon.api_version), API_VERSION, 'add-on')
 
 
 # --- Loading ---
-
-
-@dataclass
-class AddonOrigin:
-    distribution: str = ''
-    version: str = ''
-    installer: str = ''
-    signature: str = 'not checked'  # 'signed', 'unsigned', 'invalid', 'untrusted' or 'not checked'
-    signature_detail: str = ''
 
 
 @dataclass
@@ -272,20 +161,6 @@ class Refused:
         }
 
 
-def _origin(entry_point, signers: Optional[Mapping[str, str]]) -> AddonOrigin:
-    distribution = getattr(entry_point, 'dist', None)
-    if distribution is None:
-        return AddonOrigin()
-    try:
-        installer = (distribution.read_text('INSTALLER') or '').strip()
-    except Exception:  # noqa: BLE001
-        installer = ''
-    origin = AddonOrigin(str(distribution.metadata['Name'] or ''), str(distribution.version or ''), installer)
-    if signers is not None:
-        origin.signature, origin.signature_detail = check_signature(distribution, signers)
-    return origin
-
-
 def load_addons(
     entry_points: Optional[Sequence[Any]] = None,
     signers: Optional[Mapping[str, str]] = None,
@@ -297,7 +172,9 @@ def load_addons(
         entry_points = list(importlib.metadata.entry_points(group=ENTRY_POINT_GROUP))
     loaded, refused = [], []
     for entry_point in entry_points:
-        origin = _origin(entry_point, signers if (signers is not None or require_signature) else None)
+        origin = package_signature.origin_of(
+            entry_point, signers if (signers is not None or require_signature) else None
+        )
         if signers is None and require_signature:
             origin.signature = 'unsigned' if origin.signature == 'not checked' else origin.signature
         if require_signature and origin.signature != 'signed':
@@ -331,6 +208,23 @@ def load_addons(
             signature=origin.signature,
         )
     return loaded, refused
+
+
+def plugin_addons(require_signature: bool = False) -> List[LoadedAddon]:
+    """The security add-ons carried by loaded plugins (PluginContext.add_security_addon), with their plugin's origin.
+    With `require_signature`, only those of plugins signed by a trusted signer."""
+    from can_explorer.core.app import plugins
+
+    loaded = []
+    records = plugins.manager().records
+    for name, addon in plugins.SECURITY_ADDONS.items():
+        owner = plugins.SECURITY_ADDONS.owner_of(name)
+        record = records.get(owner)
+        origin = record.origin if record is not None else AddonOrigin()
+        if require_signature and origin.signature != 'signed':
+            continue
+        loaded.append(LoadedAddon(addon, f'plugin {owner}', origin))
+    return loaded
 
 
 def install(loaded: Sequence[LoadedAddon], profiles=None, providers=None, freshness_registry=None) -> None:

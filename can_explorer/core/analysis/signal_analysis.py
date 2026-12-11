@@ -13,6 +13,7 @@ import can
 import numpy as np
 
 from can_explorer.core.trace.conditions import ConditionError, parse_condition
+from can_explorer.core.logs.canxl_logs import open_log_reader
 
 Span = Tuple[float, float]
 
@@ -184,7 +185,7 @@ def read_overlay(
                         values.append(value)
 
     if messages is None:
-        with can.LogReader(str(path)) as reader:
+        with open_log_reader(str(path)) as reader:
             read_all(reader)
     else:
         read_all(messages)

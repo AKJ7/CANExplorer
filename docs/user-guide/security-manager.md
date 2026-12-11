@@ -958,8 +958,8 @@ the parameter sets such as *Distributed SAK* — but the keys they distribute ar
   `routine_transport` is a convention (option record M1 | M2 | M3, status record M4 | M5), not a standard.
 - Image signatures: the built-in container is a detached file and the raw signature bytes; VBF signature blocks
   and OEM containers are not built in (add-ons supply containers).
-- CAN XL and CANsec: no backend delivers CAN XL frames yet. `core/bus/canxl.py` decodes the SocketCAN CAN XL frame
-  layout and labels frames with the SEC bit (a CANsec, CiA 613-2, or segmentation, CiA 613-3, header in front of the
+- CAN XL and CANsec: [CAN XL](can-xl.md) frames are read from Linux SocketCAN interfaces, candump logs and pcap
+  captures (not yet in the main trace); frames with the SEC bit are labelled (a CANsec, CiA 613-2, or segmentation, CiA 613-3, header in front of the
   payload); those headers are not expanded or verified, since the CiA specifications are not public.
 - Post-quantum: ML-DSA needs `cryptography` 46 or newer; offline tickets and the 0x29 algorithm indicators of the
   simulated ECU stay classical until the JOSE and OID assignments settle.

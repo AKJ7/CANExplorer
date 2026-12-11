@@ -17,6 +17,8 @@ from typing import Callable, Deque, Dict, List, Optional, Tuple
 
 import can
 
+from can_explorer.core.bus.canxl import XlMessage
+from can_explorer.core.bus.frames import clone_message
 from can_explorer.core.trace.filters import MessageFilter
 from can_explorer.core.bus.session import BusSession, SessionError
 
@@ -56,6 +58,8 @@ class GatewayRule:
         return (msg.arbitration_id + self.id_offset) & mask, msg.is_extended_id
 
     def build(self, msg: can.Message) -> can.Message:
+        if isinstance(msg, XlMessage):  # Forwarded as it is: identifier rewrites are for CAN identifiers
+            return clone_message(msg)
         arbitration_id, extended = self.target_id(msg)
         return can.Message(
             arbitration_id=arbitration_id,

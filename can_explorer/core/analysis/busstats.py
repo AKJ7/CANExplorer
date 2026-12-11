@@ -4,7 +4,8 @@ from typing import Optional, Tuple
 import can
 import numpy as np
 
-from can_explorer.core.bus.frame_batch import BRS, ERROR, EXTENDED, FD, REMOTE, RX, FrameBatch
+from can_explorer.core.bus.canxl import XlMessage
+from can_explorer.core.bus.frame_batch import BRS, ERROR, EXTENDED, FD, REMOTE, RX, XL, FrameBatch
 from can_explorer.core.lin.lin import frame_duration as lin_frame_duration
 
 # Bits of a classic frame excluding the data field and bit stuffing (SOF up to the interframe space)
@@ -14,11 +15,20 @@ _FD_NOMINAL = {False: 30, True: 49}
 # ... and bits of the data phase besides the data: ESI, DLC, stuff count and CRC (17 or 21 bits)
 _FD_DATA_OVERHEAD_SHORT = 26
 _FD_DATA_OVERHEAD_LONG = 30
+# CAN XL (ISO 11898-1:2024), an estimate from the frame's fields: at the nominal rate the arbitration phase (SOF,
+# priority, RRS, IDE, FDF, XLF, resXL, the switch to the data phase) and ACK, EOF and IFS; in the data phase SDT,
+# SEC, DLC, stuff count, preface CRC, VCID, acceptance field, frame CRC, the format check pattern and the switch back.
+# The fixed stuff bits of the data phase are not counted, like stuffing elsewhere. The data phase goes at the data
+# bit rate of the connection (CAN XL's own is not configured), so the load of CAN XL frames is an upper bound.
+_XL_NOMINAL = 34
+_XL_DATA_OVERHEAD = 115
 
 
 def frame_duration(msg: can.Message, bitrate: int, data_bitrate: Optional[int] = None) -> float:
     """Time a frame occupies the bus in seconds, excluding bit stuffing (adds up to ~20% on real buses)."""
     payload_bits = 0 if msg.is_remote_frame else 8 * len(msg.data)
+    if isinstance(msg, XlMessage):
+        return _XL_NOMINAL / bitrate + (_XL_DATA_OVERHEAD + payload_bits) / (data_bitrate or bitrate)
     if not msg.is_fd:
         return (_CLASSIC_OVERHEAD[msg.is_extended_id] + payload_bits) / bitrate
     data_overhead = _FD_DATA_OVERHEAD_SHORT if len(msg.data) <= 16 else _FD_DATA_OVERHEAD_LONG
@@ -44,6 +54,10 @@ def frame_bits(batch: FrameBatch) -> Tuple[np.ndarray, np.ndarray]:
     fd_data = np.where(batch.length <= 16, _FD_DATA_OVERHEAD_SHORT, _FD_DATA_OVERHEAD_LONG) + payload
     nominal = np.where(fd, np.where(brs, fd_nominal, fd_nominal + fd_data), classic)
     data = np.where(brs, fd_data, 0.0)
+    xl = (flags & XL) != 0
+    if xl.any():  # Arbitration at the nominal rate, the rest at the data rate (estimate, see _XL_NOMINAL)
+        nominal = np.where(xl, float(_XL_NOMINAL), nominal)
+        data = np.where(xl, _XL_DATA_OVERHEAD + payload, data)
     return np.where(frames, nominal, 0.0), np.where(frames, data, 0.0)
 
 
@@ -121,7 +135,9 @@ class BusStatistics:
         elif self._bitrates is not None:
             duration = frame_duration(msg, *self._bitrates)
             self._busy_time += duration
-            if msg.is_fd and msg.bitrate_switch and self._bitrates[1]:
+            if isinstance(msg, XlMessage) and self._bitrates[1]:
+                self._data_time += duration - _XL_NOMINAL / self._bitrates[0]
+            elif msg.is_fd and msg.bitrate_switch and self._bitrates[1]:
                 nominal = _FD_NOMINAL[msg.is_extended_id] / self._bitrates[0]
                 self._data_time += duration - nominal
 

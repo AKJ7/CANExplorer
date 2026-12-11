@@ -15,6 +15,10 @@ exclude_docs: |
   roadmaps/tool-parity/
   roadmaps/car-hacking-community/
   roadmaps/oem-diagnostics/
+  roadmaps/plugins/
+  roadmaps/vehicle-spy/
+  roadmaps/hardware/
+  roadmaps/hil/
 
 theme:
   name: material
@@ -88,12 +92,17 @@ nav:
       - Ethernet capture: user-guide/ethernet.md
       - Security manager: user-guide/security-manager.md
       - Security add-ons: user-guide/security-addons.md
+      - Plugins: user-guide/plugins.md
       - SecOC reverse engineering: user-guide/secoc-reverse-engineering.md
       - J1939: user-guide/j1939.md
+      - ISOBUS: user-guide/isobus.md
+      - Which adapter do I pick: user-guide/adapters.md
       - CANopen: user-guide/canopen.md
       - EtherCAT (CoE): user-guide/ethercat.md
       - Physical I/O: user-guide/physical-io.md
+      - HIL I/O and variables: user-guide/hil-io.md
       - FlexRay: user-guide/flexray.md
+      - CAN XL: user-guide/can-xl.md
       - LIN: user-guide/lin.md
       - Simulation and scripting: user-guide/simulation.md
       - Test automation: user-guide/test-automation.md
@@ -105,6 +114,7 @@ nav:
       - Scripting API: reference/scripting-api.md
       - Test API: reference/test-api.md
       - QML panel API: reference/panel-api.md
+      - Variables and bindings: reference/variables.md
       - Supported interfaces: reference/interfaces.md
       - Command line: reference/command-line.md
       - File formats: reference/file-formats.md
@@ -116,6 +126,7 @@ nav:
       - Building and testing: development/building.md
       - Packaging: development/packaging.md
       - Translations: development/translations.md
+      - Writing a plugin: development/writing-a-plugin.md
       - Contributing: development/contributing.md
   - Roadmaps:
       - Security reverse engineering: roadmaps/security-reverse-engineering.md

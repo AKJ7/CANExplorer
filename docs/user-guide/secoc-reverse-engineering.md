@@ -98,9 +98,21 @@ observed truncated MACs:
 - Keys derived from the Data ID (key = Data ID repeated).
 - Keys derived from the ECU serial number (if available).
 
-A recovered key is verified against multiple frames. When multiple identifiers
+Each candidate key is tried under both **CMAC-AES-128** (the AUTOSAR default,
+NIST SP 800-38B) and **HMAC-SHA-256**, so a weak key is caught whichever
+algorithm the bus actually uses; the result names the algorithm that matched. A
+recovered key is verified against multiple frames. When multiple identifiers
 share a recovered key, the tool reports the shared key group and the
 implications.
+
+This is **not** a break of the cryptography — AES-CMAC with a proper random key
+cannot be brute-forced, and the tool does not try. It only catches deployments
+that use a weak, default or derived key. The MAC is computed over the observed
+authentic bytes; a real ECU prepends the 16-bit Data ID and uses the full (not
+truncated) freshness value, which traffic alone does not always reveal, so a key
+may go unrecovered even when it is weak if the exact MAC input cannot be
+reconstructed. Recovering the key of a correctly configured ECU requires
+extracting it from the firmware, not this analysis.
 
 ### Bypass detection
 

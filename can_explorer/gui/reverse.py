@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import can
 from PyQt6.QtCore import QAbstractListModel, QModelIndex, QObject, Qt, QTimer, pyqtProperty, pyqtSignal, pyqtSlot
 
+from can_explorer.core.bus.frames import format_key
 from can_explorer.core.reverse.bitstats import BitStatistics, IdBitStatistics, IdKey
 from can_explorer.core.reverse.fields import BYTE_ORDERS, BitField
 from can_explorer.core.reverse.timeline import IdTimeline
@@ -33,7 +34,7 @@ HISTOGRAM_BARS = 64  # Values 0-255 per byte, in buckets of 4
 
 def _id_text(key: IdKey) -> str:
     frame_id, extended = key
-    return f'{frame_id:08X}' if extended else f'{frame_id:03X}'
+    return format_key(frame_id, extended)
 
 
 def _parse_id(text: str) -> Optional[IdKey]:

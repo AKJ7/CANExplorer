@@ -10,7 +10,7 @@ recorded and exported as well as replayed, also on a bus:
 | `.asc` | Vector ASCII |
 | `.blf` | Vector binary logging format |
 | `.csv` | Comma separated values |
-| `.log` | can-utils `candump -l` |
+| `.log` | can-utils `candump -l`; the only format that keeps [CAN XL](can-xl.md) frames |
 | `.trc` | PEAK trace |
 | `.db` | SQLite |
 | `.mf4` | ASAM MDF 4 (with the optional `mf4` extra, see [File formats](../reference/file-formats.md#log-files)) |

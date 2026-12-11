@@ -28,7 +28,8 @@ ColumnLayout {
      .concat(connection.can_transmit ? [{ key: "gmlan", title: qsTr("GMLAN"), icon: "◈" }] : [])
      .concat(connection.can_transmit && !connection.is_lin && !connection.is_j1850 ? [{ key: "tp20", title: qsTr("KWP2000 & coding"), icon: "⊡" }] : [])
      .concat(connection.is_j1850 ? [{ key: "j1850", title: qsTr("J1850 / Class 2"), icon: "◇" }] : [])
-     .concat(connection.protocol === "J1939" ? [{ key: "j1939", title: qsTr("J1939"), icon: "⛟" }] : [])
+     .concat(j1939Family ? [{ key: "j1939", title: qsTr("J1939"), icon: "⛟" }] : [])
+     .concat(connection.protocol === "ISOBUS" ? [{ key: "isobus", title: qsTr("ISOBUS"), icon: "⛬" }] : [])
      .concat(connection.protocol === "CANopen" ? [{ key: "canopen", title: qsTr("CANopen"), icon: "⚙" }] : [])
      .concat(connection.is_lin ? [{ key: "lin", title: qsTr("LIN Schedule"), icon: "⏱" }] : [])
      .concat(connection.can_transmit ? [{ key: "simulation", title: qsTr("Simulation"), icon: "▶" }] : [])
@@ -85,8 +86,10 @@ ColumnLayout {
             mark("tests", "error", qsTr("Last run failed"))
         return activity
     }
-    readonly property var pageKeys: ["dashboard", "trace", "overview", "signals", "health", "reverse", "diagnostics", "obd", "flash", "uds-scan", "xcp", "gmlan", "tp20", "j1850", "j1939", "canopen", "lin", "simulation", "restbus", "bench", "tests", "media", "security", "state"]
+    readonly property var pageKeys: ["dashboard", "trace", "overview", "signals", "health", "reverse", "diagnostics", "obd", "flash", "uds-scan", "xcp", "gmlan", "tp20", "j1850", "j1939", "isobus", "canopen", "lin", "simulation", "restbus", "bench", "tests", "media", "security", "state"]
     property string page: "dashboard"
+    // Protocols on SAE J1939: their nodes and trouble codes are shown on the J1939 page
+    readonly property bool j1939Family: ["J1939", "ISOBUS", "RV-C"].indexOf(connection.protocol) >= 0
     readonly property string pageTitle: (pages.find(item => item.key === page) || pages[0]).title
     readonly property bool tablePage: page === "trace" || page === "overview"
     // The views sharing the pause state and the time cursor
@@ -543,8 +546,17 @@ ColumnLayout {
         Card {
             Loader {
                 anchors.fill: parent
-                active: root.connection.protocol === "J1939"
+                active: root.j1939Family
                 sourceComponent: J1939View {
+                    connection: root.connection
+                }
+            }
+        }
+        Card {
+            Loader {
+                anchors.fill: parent
+                active: root.connection.protocol === "ISOBUS"
+                sourceComponent: IsobusView {
                     connection: root.connection
                 }
             }
@@ -730,6 +742,7 @@ ColumnLayout {
     // Context menu of the trace rows
     Menu {
         id: traceMenu
+        objectName: "traceMenu"
         property int row: -1
         MenuItem {
             text: qsTr("Bookmark / remove bookmark\tCtrl+B")
@@ -756,6 +769,35 @@ ColumnLayout {
         MenuItem {
             text: qsTr("Find…\tCtrl+F")
             onTriggered: findBar.focusSearch()
+        }
+        // Plugin entries (ctx.add_trace_action) follow this separator, run on the selected frames
+        MenuSeparator {
+            id: pluginTraceSeparator
+            visible: pluginTraceActions.count > 0
+            height: visible ? implicitHeight : 0
+        }
+        Instantiator {
+            id: pluginTraceActions
+            model: pluginsController.trace_actions
+            delegate: MenuItem {
+                required property var modelData
+                text: modelData.title
+                onTriggered: {
+                    const selection = traceTable.selectionModel.hasSelection ? traceTable.selectionModel : null
+                    const text = root.connection.run_plugin_trace_action(modelData.key, selection)
+                    if (text)
+                        statusLabel.show(text)
+                }
+            }
+            function separatorIndex() {
+                for (let i = 0; i < traceMenu.count; ++i) {
+                    if (traceMenu.itemAt(i) === pluginTraceSeparator)
+                        return i
+                }
+                return traceMenu.count - 1
+            }
+            onObjectAdded: (index, object) => traceMenu.insertItem(separatorIndex() + 1 + index, object)
+            onObjectRemoved: (index, object) => traceMenu.removeItem(object)
         }
     }
 

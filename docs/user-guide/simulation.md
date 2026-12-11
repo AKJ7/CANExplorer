@@ -21,11 +21,14 @@ nodes and panels. Everything runs in the **Simulation** view of a live connectio
    **Close panel** removes the current one.
 
 The **Variables** list shows the shared variables; click one to edit it, or enter a name and value and press
-**Set** (numbers, `0x` hex, `true`/`false` or text). The **Console** shows the messages of the nodes and panels and
+**Set** (numbers, `0x` hex, `true`/`false`, `[lists]` or text). Variables can be **declared** with a type, unit,
+range and namespace, imported from CANoe `.vsysvar` files, plotted, recorded, and **bound** to signals and I/O
+channels: see [HIL I/O and variables](hil-io.md). The **Console** shows the messages of the nodes and panels and
 the errors of scripts, with the line where they occurred. A failing handler does not stop the simulation.
 
 `examples/simulation` contains a complete example: `vehicle.dbc`, the nodes in `engine_simulation.py` and the panel
-`engine_panel.qml` (see the [quick start](../getting-started/quick-start.md)).
+`engine_panel.qml` (see the [quick start](../getting-started/quick-start.md)). `examples/rvc` has an RV-C one: `rvc.dbc`,
+`rv_simulation.py` and the panel `rv_panel.qml` (see [RV-C](protocols.md#rv-c)).
 
 ## Writing nodes
 
@@ -77,9 +80,13 @@ Nodes receive the frames of the other nodes and of the bus, but not their own. S
 self.send(self.status)  # A MessageBuffer from self.message(name)
 self.send('EngineData', EngineSpeed=1000)  # By name; other signals keep their initial value
 self.send(0x123, b'\x01\x02')  # Raw data; extended identifiers above 0x7FF
-self.send(0x18FEF100, [1, 2], extended=True, fd=True)
+self.send(0x18FEF100, [1, 2], extended=True, fd=True)  # CAN FD, with bit rate switch
+self.send(0x123, bytes(16), fd=True, brs=False, esi=True)  # Without BRS, with the error state indicator
 self.send(0x10, remote=True)  # Remote frame (a header on LIN)
 ```
+
+Database messages defined as CAN FD frames are sent with bit rate switching unless the DBC attribute `CANFD_BRS` is
+`0`; `brs=` overrides it.
 
 The complete Python API is in the [scripting API reference](../reference/scripting-api.md).
 

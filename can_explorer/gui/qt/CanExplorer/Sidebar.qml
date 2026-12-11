@@ -48,6 +48,11 @@ Rectangle {
         const io = connectionManager.physical_io
         if (io.is_open)
             mark("physical-io", "ok", qsTr("Open: %1").arg(io.device_name))
+        const hil = connectionManager.hil_io
+        if (hil.forced_count > 0)
+            mark("hil-io", "warning", qsTr("Forced channels: %1").arg(hil.forced_count))
+        else if (hil.is_open)
+            mark("hil-io", "ok", hil.summary)
         const doip = connectionManager.doip
         if (doip.is_open)
             mark("doip", "ok", qsTr("Connected: %1").arg(doip.connection_text))
@@ -320,6 +325,14 @@ Rectangle {
                 }
 
                 NavItem {
+                    text: qsTr("HIL I/O")
+                    glyph: "⏚"
+                    active: root.currentTool === "hil-io"
+                    activity: root.toolActivity["hil-io"] || null
+                    onClicked: root.toolSelected("hil-io")
+                }
+
+                NavItem {
                     text: qsTr("DoIP")
                     glyph: "⇌"
                     active: root.currentTool === "doip"
@@ -357,6 +370,23 @@ Rectangle {
                     active: root.currentTool === "setup"
                     activity: root.toolActivity["setup"] || null
                     onClicked: root.toolSelected("setup")
+                }
+
+                SectionLabel {
+                    visible: !root.collapsed && pluginsController.views.length > 0
+                    text: qsTr("PLUGINS")
+                }
+
+                // Views added by plugins (PluginContext.add_view)
+                Repeater {
+                    model: pluginsController.views
+                    NavItem {
+                        required property var modelData
+                        text: modelData.title
+                        glyph: modelData.icon
+                        active: root.currentTool === "plugin:" + modelData.key
+                        onClicked: root.toolSelected("plugin:" + modelData.key)
+                    }
                 }
             }
         }

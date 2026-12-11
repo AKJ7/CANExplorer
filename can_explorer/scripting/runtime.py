@@ -10,47 +10,16 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import can
 
+from can_explorer.core.databases.fd_attributes import bitrate_switch_of
 from can_explorer.core.bus.session import BusSession, SessionError
+from can_explorer.core.hil.bindings import BindingEngine, Endpoint
+from can_explorer.core.hil.variables import Variables  # noqa: F401 - re-exported: scripts and tests import it here
 from can_explorer.scripting.api import MessageBuffer, Node, ReceivedMessage, ScriptError
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)
 
 LogCallback = Callable[[str, str, str], None]  # (level, source, text)
-
-
-class Variables:
-    """Shared variables of a simulation (like CANoe system variables): set by nodes, panels or the user."""
-
-    def __init__(self, on_change: Callable[[str, Any], None]):
-        self._values: Dict[str, Any] = {}
-        self._on_change = on_change
-
-    def get(self, name: str, default: Any = None) -> Any:
-        """Value of a variable, or `default` when it was never set."""
-        return self._values.get(name, default)
-
-    def __getitem__(self, name: str) -> Any:
-        return self._values[name]
-
-    def __setitem__(self, name: str, value: Any) -> None:
-        self.set(name, value)
-
-    def __contains__(self, name: str) -> bool:
-        return name in self._values
-
-    def set(self, name: str, value: Any) -> None:
-        """Set a variable; `@on_variable` handlers and panels are notified when the value changes."""
-        changed = name not in self._values or self._values[name] != value
-        self._values[name] = value
-        if changed:
-            self._on_change(name, value)
-
-    def items(self):
-        return self._values.items()
-
-    def clear(self) -> None:
-        self._values.clear()
 
 
 @dataclass
@@ -69,7 +38,13 @@ def message_buffer(database, name: str) -> MessageBuffer:
         if definition is not None:
             if definition.is_container:
                 raise ScriptError(f'Container message {name!r} cannot be sent by name')
-            return MessageBuffer(definition, definition.frame_id, definition.is_extended_frame, definition.is_fd)
+            return MessageBuffer(
+                definition,
+                definition.frame_id,
+                definition.is_extended_frame,
+                definition.is_fd,
+                bitrate_switch_of(definition, database),
+            )
     elif hasattr(database, 'frame'):  # LDF
         definition = database.frame(name)
         if definition is not None:
@@ -97,13 +72,21 @@ class ScriptRuntime:
         self._bus_listeners: Dict[str, Tuple[BusSession, Callable[[can.Message], None]]] = {}
         self._log = log or (lambda level, source, text: logger.info(f'[{source}] {text}'))
         self.scripts: List[LoadedScript] = []
-        self.variables = Variables(self._variable_changed)
+        self.variables = Variables(self._variable_changed, warn=lambda text: self.log('variables', text, 'warning'))
         self.running = False
         self._start_time = 0.0
         self._sending: Optional[Node] = None
         self._signal_values: Dict[Tuple[int, str, str], Any] = {}
         self._variable_listeners: List[Callable[[str, Any], None]] = []
         self.errors = 0
+        # Bindings between variables, signals and I/O channels (core/hil/bindings.py), run while the simulation runs
+        self.bindings = BindingEngine(self.variables, log=lambda text: self.log('bindings', text, 'warning'))
+        self.io = None  # The bench's IoManager (core/hil/io_manager.py), set by the application
+        # Sends a bound signal value: signal_writer(generators.Target, value) returns True when it took the value
+        # (e.g. the restbus sends that message); otherwise, or without one, the runtime's own SignalSender sends it
+        self.signal_writer: Optional[Callable[[Any, Any], bool]] = None
+        self._binding_sender = None
+        self._binding_listener: Optional[Callable[[can.Message], None]] = None
 
     # Logging and calling into scripts
 
@@ -201,10 +184,12 @@ class ScriptRuntime:
         self.log('simulation', 'Started')
         for node in self.nodes:
             self._start_node(node)
+        self._start_bindings()
 
     def stop(self) -> None:
         if not self.running:
             return
+        self._stop_bindings()
         for node in self.nodes:
             self._stop_node(node)
         self.session.remove_message_listener(self._on_message)
@@ -336,12 +321,91 @@ class ScriptRuntime:
     def add_variable_listener(self, callback: Callable[[str, Any], None]) -> None:
         self._variable_listeners.append(callback)
 
+    def remove_variable_listener(self, callback: Callable[[str, Any], None]) -> None:
+        if callback in self._variable_listeners:
+            self._variable_listeners.remove(callback)
+
     def _variable_changed(self, name: str, value: Any) -> None:
         for callback in self._variable_listeners:
             callback(name, value)
         if not self.running:
             return
+        self.bindings.on_variable(name, value)
         for node in self.nodes:
             for handler, variable in node._handlers('variable'):
                 if variable == name:
                     self.call(node, handler, value)
+
+    # Bindings
+
+    def _start_bindings(self) -> None:
+        engine = self.bindings
+        if not engine.bindings:
+            return
+        engine.write_signal = self._write_bound_signal
+        engine.write_io = self._write_bound_io
+        names = engine.source_messages()
+        if names:
+            ids = self._message_ids(names)
+            self._binding_listener = self._on_bound_message
+            self.session.add_message_listener(self._binding_listener, ids=ids)
+        if self.io is not None and engine.io_sources():
+            self.io.add_listener(self._on_io)
+        engine.start()
+        if self.io is not None:
+            for device, channel in engine.io_sources():  # Current input values, without waiting for a change
+                try:
+                    engine.on_io(device, channel, self.io.value(device, channel))
+                except Exception:  # noqa: BLE001 - unknown device or channel: reported by check_bindings
+                    pass
+
+    def _stop_bindings(self) -> None:
+        self.bindings.stop()
+        if self._binding_listener is not None:
+            self.session.remove_message_listener(self._binding_listener)
+            self._binding_listener = None
+        if self.io is not None:
+            self.io.remove_listener(self._on_io)
+        if self._binding_sender is not None:
+            self._binding_sender.stop()
+            self._binding_sender = None
+
+    def _message_ids(self, names: List[str]) -> Optional[List[int]]:
+        """Frame identifiers of database messages, for a filtered listener; None (every frame) when unknown."""
+        database = self.database
+        messages = getattr(database, 'messages', None)
+        if not callable(messages):
+            return None
+        by_name = {message.name: message.frame_id for message in messages()}
+        missing = [name for name in names if name not in by_name]
+        for name in missing:
+            self.log('bindings', f'No message {name!r} in the database', 'warning')
+        return [by_name[name] for name in names if name in by_name]
+
+    def _on_bound_message(self, msg: can.Message) -> None:
+        definition = self.definition_for(msg)
+        if definition is None:
+            return
+        signals = self.decode(msg)
+        if signals:
+            self.bindings.on_signals(definition.name, signals)
+
+    def _on_io(self, device: str, channel: str, value: Any, timestamp: float) -> None:
+        self.bindings.on_io(device, channel, value)
+
+    def _write_bound_signal(self, endpoint: Endpoint, value: Any) -> None:
+        from can_explorer.core.bench.generators import SignalSender, Target
+
+        target = Target(message=endpoint.message, signal=endpoint.signal)
+        if self.signal_writer is not None and self.signal_writer(target, value):
+            return
+        if self._binding_sender is None:
+            if self.database is None:
+                raise ScriptError('Load a signal database to send bound signals')
+            self._binding_sender = SignalSender(self.database, self.session.send)
+        self._binding_sender(target, value)
+
+    def _write_bound_io(self, device: str, channel: str, value: Any) -> None:
+        if self.io is None:
+            raise ScriptError('No I/O devices are open')
+        self.io.write(device, channel, value)

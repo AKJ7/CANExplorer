@@ -1,12 +1,15 @@
 import asyncio
+import os
 import uuid
 from pathlib import Path
 
 import can
 import pytest
 from PyQt6.QtCore import QUrl
+from PyQt6.QtQml import QQmlComponent, QQmlEngine
 
 from can_explorer.gui.connection_manager import ConnectionManager
+from can_explorer.util.gui import get_res_path
 from tests.unit.waiting import wait_until as wait_by_deadline
 
 EXAMPLES = Path(__file__).resolve().parents[3] / 'examples' / 'simulation'
@@ -59,7 +62,8 @@ async def test_example_simulation(connection):
     await wait_by_deadline(lambda: (panel._flush(), engine_speed.number > 2500)[1])
     assert engine_speed.number > 2500 and engine_speed.text.endswith(' rpm')
     assert gear.value == 'Second' and gear.text == 'Second'
-    assert {'name': 'ignition', 'value': 'True'} in simulation.variables
+    ignition = next(entry for entry in simulation.variables if entry['name'] == 'ignition')
+    assert ignition['value'] == 'true' and not ignition['declared']  # The text set_variable accepts
     assert any('shifted to Second' in line['text'] for line in simulation.console)
 
     # OBD request from another bus participant, answered by the Gearbox node
@@ -126,3 +130,54 @@ async def test_scripts_and_panels_management(connection, tmp_path):
     assert simulation.runtime.variables.get('mode') == 16
     assert simulation.runtime.variables.get('ratio') == 1.5
     assert simulation.runtime.variables.get('label') == 'eco'
+
+
+RVC_EXAMPLE = EXAMPLES.parent / 'rvc'
+
+
+@pytest.fixture
+def engine(qapp):
+    """A QML engine with the application's controls style, collecting warnings; it outlives the test's items."""
+    os.environ.setdefault('QT_QUICK_CONTROLS_STYLE', 'CanExplorerStyle')
+    engine = QQmlEngine()
+    engine.addImportPath(str(get_res_path('.')))
+    engine.collected_warnings = []
+    engine.warnings.connect(lambda errors: engine.collected_warnings.extend(error.toString() for error in errors))
+    return engine
+
+
+async def test_rvc_example_and_its_panel(connection, engine):
+    """The RV-C example: the panel loads, its controls steer the nodes and its watches keep the instances apart."""
+    connection, _ = connection
+    simulation = connection.simulation
+    connection.open()
+    connection.load_database(QUrl.fromLocalFile(str(RVC_EXAMPLE / 'rvc.dbc')))
+    assert simulation.load_script(QUrl.fromLocalFile(str(RVC_EXAMPLE / 'rv_simulation.py'))) == ''
+    assert simulation.add_panel(QUrl.fromLocalFile(str(RVC_EXAMPLE / 'rv_panel.qml'))) == ''
+
+    component = QQmlComponent(engine, QUrl.fromLocalFile(str(RVC_EXAMPLE / 'rv_panel.qml')))
+    item = component.createWithInitialProperties({'panel': simulation.panel})
+    assert item is not None, component.errorString()
+
+    panel = simulation.panel
+    fresh = panel.signal('TANK_STATUS.relative_level', {'instance': 'fresh water'})
+    grey = panel.signal('TANK_STATUS.relative_level', {'instance': 'gray waste'})
+    light = panel.signal('DC_DIMMER_STATUS_3.operating_status_brightness', {'instance': 2})
+    voltage = item.property('voltage')
+    assert voltage is panel.signal('DC_SOURCE_STATUS_1.dc_voltage', {'instance': 'main house battery bank'})
+
+    simulation.set_variable('lights', '50')
+    simulation.set_variable('pump', 'true')
+    assert simulation.start() == ''
+
+    def settled():
+        panel._flush()
+        return fresh.value is not None and grey.value is not None and light.value is not None and voltage.value
+
+    await wait_by_deadline(settled)
+    assert fresh.number == 80 and grey.number == 30  # 120 of 150 L and 30 of 100 L: not mixed up by instance
+    assert light.number == 50
+    assert 12 < voltage.number < 13.2  # The lights and the pump draw from the battery
+    assert not any(line['level'] == 'error' for line in simulation.console)
+    assert engine.collected_warnings == []
+    simulation.stop()
