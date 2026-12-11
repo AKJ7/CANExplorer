@@ -2,7 +2,7 @@
 
 Run as `canexplorer --check-interfaces`. It loads every interface CANExplorer registers (the `can.interface` entry
 points of the package), the python-can interfaces whose packages the installers ship (`BUNDLED_PYTHON_CAN`, from the
-`usb` extra) and the libusb library they use, and reports each one. It only loads modules and libraries: no adapter
+`usb` extra), the libusb library they use and bleak's Bluetooth LE backend for this platform, and reports each one. It only loads modules and libraries: no adapter
 is needed. The release workflow runs it on every bundle, as import analysis misses modules that are only loaded by
 name, which a build then silently leaves out.
 
@@ -24,6 +24,7 @@ ENTRY_POINT_GROUP = 'can.interface'
 # python-can interfaces whose Python packages are part of the installers (the `usb` extra)
 BUNDLED_PYTHON_CAN = ('gs_usb', 'canalystii')
 LIBUSB = 'libusb'
+BLE = 'Bluetooth LE (bleak)'
 
 
 @dataclass(frozen=True)
@@ -69,6 +70,20 @@ def _libusb() -> InterfaceCheck:
     return InterfaceCheck(LIBUSB, True, str(getattr(backend.lib, '_name', '')))
 
 
+def _ble() -> InterfaceCheck:
+    """bleak and the backend of this platform (WinRT, CoreBluetooth or BlueZ), which bleak imports only when it
+    connects or scans: the release check loads it, so a bundle without it fails here and not at the user."""
+    try:
+        from bleak.backends.client import get_platform_client_backend_type
+        from bleak.backends.scanner import get_platform_scanner_backend_type
+
+        client, backend = get_platform_client_backend_type()
+        get_platform_scanner_backend_type()
+    except Exception as e:  # noqa: BLE001
+        return InterfaceCheck(BLE, False, str(e) or repr(e))
+    return InterfaceCheck(BLE, True, f'{getattr(backend, "name", backend)}: {client.__module__}.{client.__name__}')
+
+
 def _tosun_library() -> InterfaceCheck:
     from can_explorer.core.interfaces import tosun
 
@@ -109,11 +124,12 @@ def check_interfaces(
     load: Callable[[str], InterfaceCheck] = _load,
     libusb: Callable[[], InterfaceCheck] = _libusb,
     libraries: Callable[[], List[InterfaceCheck]] = vendor_libraries,
+    ble: Callable[[], InterfaceCheck] = _ble,
 ) -> List[InterfaceCheck]:
-    """Load each interface (by default CANExplorer's own and `BUNDLED_PYTHON_CAN`), libusb and the optional vendor
-    libraries; one result each."""
+    """Load each interface (by default CANExplorer's own and `BUNDLED_PYTHON_CAN`), libusb, bleak's platform
+    backend and the optional vendor libraries; one result each."""
     names = (own_interfaces() + list(BUNDLED_PYTHON_CAN)) if interfaces is None else interfaces
-    return [load(name) for name in names] + [libusb()] + libraries()
+    return [load(name) for name in names] + [libusb(), ble()] + libraries()
 
 
 def run(out: Optional[TextIO] = None) -> int:

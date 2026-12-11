@@ -121,7 +121,7 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
     @mcp.tool(
         name='decode_protocol',
         title='Decode with a protocol',
-        description='Interpret a payload with a protocol decoder (J1939, J1939-22, "NMEA 2000", CANopen, ISO-TP, '
+        description='Interpret a payload with a protocol decoder (J1939, J1939-22, "NMEA 2000", RV-C, ISOBUS, CANopen, ISO-TP, '
         'UDS, KWP2000, "ISO-TP (extended)", "UDS (extended)", "KWP2000 (extended)" (extended or mixed addressing: '
         'the first data byte is an address byte), "K-Line", "VW TP 2.0", "VW KW1281", "VW BAP", LIN, J1587, NM, '
         'SecOC, XCP, CCP), without a database. "VW KW1281" reads the block frames of a kline_raw KW1281 connection '
@@ -133,6 +133,20 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
     )
     async def decode_protocol(protocol: str, identifier: str, data: str, extended: bool = False) -> Dict[str, Any]:
         return service.decode_protocol(protocol, identifier, data, extended)
+
+    @mcp.tool(
+        name='isobus_object_pools',
+        title='ISOBUS object pools and DDOPs',
+        description='Find the ISOBUS Virtual Terminal object pools (object pool transfers to a VT) and Task '
+        'Controller device descriptor object pools (DDOPs) transferred in the newest `frames` frames, reassembled '
+        'from TP/ETP, and report each one: sender, size, object counts by type. `tree`: also list the objects as '
+        'indented rows (VT objects with their attributes and children; DDOP device elements with their process '
+        'data and properties). `save_dir`: write each pool to that folder (.iop / .ddop). Layouts follow '
+        'AgIsoStack++ (ISO 11783 itself is not public); an object type it does not parse stops the walk, labelled. '
+        'Sends nothing.',
+    )
+    async def isobus_object_pools(frames: int = 500_000, tree: bool = False, save_dir: str = '') -> Dict[str, Any]:
+        return service.isobus_object_pools(frames, tree, save_dir)
 
     @mcp.tool(
         name='bap_summary',

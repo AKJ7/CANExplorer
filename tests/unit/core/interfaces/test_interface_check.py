@@ -26,9 +26,30 @@ def test_check_covers_own_and_bundled_interfaces_and_libusb():
         loaded.append(name)
         return InterfaceCheck(name, True)
 
-    checks = check_interfaces(load=load, libusb=lambda: InterfaceCheck(LIBUSB, True), libraries=lambda: [])
+    checks = check_interfaces(
+        load=load,
+        libusb=lambda: InterfaceCheck(LIBUSB, True),
+        libraries=lambda: [],
+        ble=lambda: InterfaceCheck(interface_check.BLE, True),
+    )
     assert loaded == interface_check.own_interfaces() + list(BUNDLED_PYTHON_CAN)
-    assert [check.name for check in checks] == loaded + [LIBUSB]
+    assert [check.name for check in checks] == loaded + [LIBUSB, interface_check.BLE]
+
+
+def test_the_bluetooth_le_backend_of_this_platform_is_required():
+    check = interface_check._ble()
+    assert check.ok and not check.optional and 'bleak.backends.' in check.detail
+
+
+def test_a_missing_bluetooth_le_backend_fails(monkeypatch):
+    import bleak.backends.client
+
+    def missing():
+        raise ImportError('No module named bleak.backends.winrt')
+
+    monkeypatch.setattr(bleak.backends.client, 'get_platform_client_backend_type', missing)
+    check = interface_check._ble()
+    assert check.failed and 'winrt' in check.detail
 
 
 def test_a_missing_package_is_reported():

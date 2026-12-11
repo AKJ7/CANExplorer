@@ -10,6 +10,34 @@ development stages are listed by date and commit, newest first.
 
 ### Added
 
+- **RV-C** (recreational vehicles): a protocol decoder for the 204 DGNs of the RV-C table, with their fields in
+  units (tanks, lights, thermostats, generator, inverter, chargers, batteries …) and J1939 transport reassembly;
+  `examples/rvc/rvc.dbc`, the same table as a J1939 DBC, and `examples/rvc/rv_simulation.py`, a small RV for the
+  simulation. The table comes from `rvc-spec.yml` of the open-source rvc-monitor-py (Apache-2.0), generated with
+  `tools/generate_rvc.py`; units without a published scaling stay raw.
+- **ISOBUS** (ISO 11783, agricultural machines): a protocol decoder for Virtual Terminal and Task Controller
+  messages (process data with DDI names, units and resolutions from the ISOBUS Data Dictionary), working sets,
+  speeds, guidance, language, time and date, maintain power and heartbeat, and the agricultural device class of
+  address claims. A new **ISOBUS** view collects the VT object pools and DDOPs transferred on the bus (or opens
+  `.iop` and DDOP files), shows them as object trees, draws masks roughly, saves them, and — experimental — uploads
+  an object pool to a VT as a minimal working set. MCP tool `isobus_object_pools`. ISO 11783 is not public: the
+  layouts follow AgIsoStack++ (MIT) and were tested on its sample pools; a Task Controller client is not available.
+- **J1939 databases match any source address**: a DBC message marked as J1939 (`VFrameFormat J1939PG`) now decodes
+  frames of its PGN from every sender and priority, not only the identifier written in the DBC.
+- The **J1939** view also opens for ISOBUS and RV-C connections.
+- **Bluetooth Low Energy OBD dongles** (experimental): the `elm327` interface opens BLE dongles with
+  `ble://<address or name>` on Windows, macOS and Linux, finds the dongle's GATT service by itself (known layouts
+  FFF0, FFE0 and 18F0, else any notify/write pair, or UUIDs given in the channel) and lists the dongles in range in
+  **Detect**. Bluetooth LE support (bleak) is part of CANExplorer and its installers: WinRT on Windows,
+  CoreBluetooth on macOS (the app asks for Bluetooth permission), BlueZ on Linux; the snap has a `bluez` plug.
+  `--check-interfaces` checks that the platform's Bluetooth LE backend loads.
+- **USB-CAN Analyzer modules** (experimental): interface `usbcan_analyzer` for the CH340 "USB-CAN Analyzer"
+  modules, with all their bit rates, silent and loopback modes, standard and extended frames, resynchronisation
+  after garbage, batched receive and detection by USB ID. The protocol was checked against kobolt/usb-can and
+  python-can's `seeedstudio` backend.
+- **Which adapter do I pick**: a user guide page on choosing an adapter, with a decision chart, illustrations of each
+  kind of adapter, indicative prices, and wiring diagrams (OBD-II and D-sub 9 pinouts, an OBD-II cable, bus
+  termination, a bare MCP2515 module on a Raspberry Pi).
 - **CAN FD bit rate switch and error state indicator** (issue #34). The transmit panel has **BRS** (on by
   default) and **ESI** next to **FD**, so CAN FD frames can be sent with the data phase at the nominal bit rate, or
   marked as sent by an error passive node. The Type column of the trace and the overview shows them
@@ -19,6 +47,8 @@ development stages are listed by date and commit, newest first.
 
 ### Fixed
 
+- **macOS camera permission**: the installer's app (PyInstaller build) had no camera usage description, so macOS
+  refused the camera for Video & map recordings. The app now carries the camera and Bluetooth usage descriptions.
 - **ETAS interfaces** (issue #7). CANExplorer has its own `etas` backend in place of python-can's (see *ETAS
   devices* in `docs/reference/interfaces.md`). **Detect** listed a device whose name contains `CAN:`,
   such as `SuperCAN:3c04469d`, instead of its channels. Before opening a channel, the backend now reads what the

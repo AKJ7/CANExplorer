@@ -73,6 +73,7 @@ from can_explorer.gui.dashboard import DashboardController
 from can_explorer.gui.diagnostics import DiagnosticsController
 from can_explorer.gui.flashing import FlashController
 from can_explorer.gui.obd import ObdController
+from can_explorer.gui.isobus import IsobusController
 from can_explorer.gui.j1939 import J1939Controller
 from can_explorer.gui.playback import BusReplay, ReplayPlayback
 from can_explorer.gui.mcp_server import McpServerController
@@ -214,6 +215,7 @@ class CanConnection(QObject):
         self._obd = ObdController(self, parent=self)
         self._j1939 = J1939Controller(self, parent=self)
         self._canopen = CanOpenController(self, parent=self)
+        self._isobus = IsobusController(self, parent=self)
         self._flashing = FlashController(self._diagnostics, parent=self)
         self._uds_scan = UdsScanController(self, parent=self)
         self._xcp = XcpController(self, parent=self)
@@ -1175,6 +1177,11 @@ class CanConnection(QObject):
     def j1850(self) -> J1850Controller:
         """SAE J1850 VPW / GM Class 2 (SAE J1979) diagnostics."""
         return self._j1850
+
+    @pyqtProperty(QObject, constant=True)
+    def isobus(self) -> IsobusController:
+        """VT object pools and Task Controller DDOPs on ISOBUS connections."""
+        return self._isobus
 
     @pyqtProperty(QObject, constant=True)
     def canopen(self) -> CanOpenController:

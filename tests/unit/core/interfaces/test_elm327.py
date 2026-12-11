@@ -37,7 +37,10 @@ class ElmAdapter:
 
     def _send(self, text):
         with self._lock:
-            self.connection.sendall(text.encode('ascii'))
+            try:
+                self.connection.sendall(text.encode('ascii'))
+            except OSError:  # The host closed the link (e.g. a reply to its interrupt at shutdown)
+                pass
 
     def _serve(self):
         try:

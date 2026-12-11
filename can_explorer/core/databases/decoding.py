@@ -14,6 +14,13 @@ from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)
 
+
+def j1939_pgn(can_id: int) -> int:
+    """The PGN of a 29-bit J1939 identifier, without the destination address of a PDU1 PGN."""
+    pgn = (can_id >> 8) & 0x3FFFF
+    return pgn & 0x3FF00 if (pgn >> 8) & 0xFF < 240 else pgn
+
+
 DATABASE_SUFFIXES = READ_SUFFIXES + ('.ldf',)
 
 
@@ -70,6 +77,7 @@ class DbcDecoder:
         self.buses: List[str] = [bus.name for bus in self.database.buses]
         self._bus: Optional[str] = None
         self._index: Dict[Tuple[int, bool], 'cantools.database.Message'] = {}
+        self._pgn_index: Dict[int, 'cantools.database.Message'] = {}  # J1939 messages by PGN, for any source address
         self.set_bus(bus)
 
     @property
@@ -82,6 +90,7 @@ class DbcDecoder:
             raise ValueError(f'Unknown bus {bus!r}; the database defines {", ".join(self.buses) or "no buses"}')
         self._bus = bus
         self._index = {}
+        self._pgn_index = {}
         conflicts = set()
         for message in self.messages():
             key = (message.frame_id, message.is_extended_frame)
@@ -89,6 +98,8 @@ class DbcDecoder:
                 conflicts.add(key)
                 continue
             self._index[key] = message
+            if message.is_extended_frame and getattr(message, 'protocol', None) == 'j1939':
+                self._pgn_index.setdefault(j1939_pgn(message.frame_id), message)
         if conflicts:
             identifiers = ', '.join(f'0x{frame_id:X}' for frame_id, _ in sorted(conflicts))
             logger.warning(
@@ -110,7 +121,12 @@ class DbcDecoder:
         return [message for message in self.database.messages if self._bus is None or message.bus_name == self._bus]
 
     def message_definition(self, msg: can.Message) -> Optional['cantools.database.Message']:
-        return self._index.get((msg.arbitration_id, msg.is_extended_id))
+        """The message with the frame's identifier; for a J1939 message (VFrameFormat J1939PG), the one with its
+        PGN, whatever the priority and the source (and, for PDU1, destination) address."""
+        definition = self._index.get((msg.arbitration_id, msg.is_extended_id))
+        if definition is None and msg.is_extended_id and self._pgn_index:
+            definition = self._pgn_index.get(j1939_pgn(msg.arbitration_id))
+        return definition
 
     def identifiers(self) -> Dict[Tuple[int, bool], 'cantools.database.Message']:
         """The messages of the selected bus by (identifier, extended)."""

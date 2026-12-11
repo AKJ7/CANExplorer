@@ -18,6 +18,7 @@ ObdView 1.0 ObdView.qml
 FlashView 1.0 FlashView.qml
 J1939View 1.0 J1939View.qml
 CanOpenView 1.0 CanOpenView.qml
+IsobusView 1.0 IsobusView.qml
 LinScheduleView 1.0 LinScheduleView.qml
 SimulationView 1.0 SimulationView.qml
 PanelBuilderDialog 1.0 PanelBuilderDialog.qml

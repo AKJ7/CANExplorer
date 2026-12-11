@@ -3,6 +3,7 @@ from typing import Callable, Dict, Optional
 from can_explorer.core.databases.decoding import ProtocolDecoder
 from can_explorer.core.protocols.bap import BapDecoder
 from can_explorer.core.protocols.canopen import CanOpenDecoder
+from can_explorer.core.protocols.isobus import IsobusDecoder
 from can_explorer.core.protocols.isotp import IsoTpDecoder, IsoTpExtendedDecoder
 from can_explorer.core.protocols.j1587 import J1587Decoder
 from can_explorer.core.protocols.j1939 import J1939Decoder, J1939_22Decoder
@@ -11,6 +12,7 @@ from can_explorer.core.protocols.kw1281 import Kw1281Decoder
 from can_explorer.core.protocols.kwp2000 import Kwp2000Decoder, Kwp2000ExtendedDecoder
 from can_explorer.core.protocols.nm import NmDecoder
 from can_explorer.core.protocols.nmea2000 import NmeaDecoder
+from can_explorer.core.protocols.rvc import RvcDecoder
 from can_explorer.core.protocols.tp20 import Tp20Decoder
 from can_explorer.core.protocols.xcp import CcpDecoder, XcpDecoder
 from can_explorer.core.lin.lin import LinDecoder
@@ -32,6 +34,8 @@ PROTOCOL_DECODERS: Dict[str, Optional[Callable[[], ProtocolDecoder]]] = {
     J1939Decoder.name: J1939Decoder,
     J1939_22Decoder.name: J1939_22Decoder,
     NmeaDecoder.name: NmeaDecoder,
+    RvcDecoder.name: RvcDecoder,
+    IsobusDecoder.name: IsobusDecoder,
     CanOpenDecoder.name: CanOpenDecoder,
     LinDecoder.name: LinDecoder,
     J1587Decoder.name: J1587Decoder,

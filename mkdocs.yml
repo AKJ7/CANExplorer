@@ -15,6 +15,8 @@ exclude_docs: |
   roadmaps/tool-parity/
   roadmaps/car-hacking-community/
   roadmaps/oem-diagnostics/
+  roadmaps/plugins/
+  roadmaps/vehicle-spy/
 
 theme:
   name: material
@@ -90,6 +92,8 @@ nav:
       - Security add-ons: user-guide/security-addons.md
       - SecOC reverse engineering: user-guide/secoc-reverse-engineering.md
       - J1939: user-guide/j1939.md
+      - ISOBUS: user-guide/isobus.md
+      - Which adapter do I pick: user-guide/adapters.md
       - CANopen: user-guide/canopen.md
       - EtherCAT (CoE): user-guide/ethercat.md
       - Physical I/O: user-guide/physical-io.md

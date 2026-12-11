@@ -44,7 +44,8 @@ the first column. Install the vendor's driver or library for your adapter first;
 | *J1708Bus* | `j1708` | **SAE J1708** (not CAN): the 9600-baud serial bus of older heavy trucks, carrying J1587; through a USB RS-485/J1708 adapter (see [below](#sae-j1708)) | Windows, Linux, macOS | None: a serial port, with an optional `@<baud>` suffix | – |
 | *SerialBus* | `serial` | Adapters speaking python-can's own serial protocol | Windows, Linux, macOS | None: a serial port | – |
 | *robotellBus* | `robotell` | Robotell USB-CAN adapters | Windows, Linux, macOS | None: a serial port | – |
-| *SeeedBus* | `seeedstudio` | Seeed Studio USB-CAN Analyzer | Windows, Linux, macOS | None: a serial port | – |
+| *SeeedBus* | `seeedstudio` | Seeed Studio USB-CAN Analyzer (python-can's backend; see *UsbCanAnalyzerBus*) | Windows, Linux, macOS | None: a serial port | – |
+| *UsbCanAnalyzerBus* | `usbcan_analyzer` | The CH340 "USB-CAN Analyzer" modules (Seeed Studio and many unbranded ones) (see [below](#usb-can-analyzer-modules)); **experimental** | Windows, Linux, macOS | The CH340 serial driver (built into Linux and macOS; Windows installs it from Windows Update or the chip maker) | – |
 | *SocketCanDaemonBus* | `socketcand` | A SocketCAN bus on another Linux computer, shared by the [socketcand](https://github.com/linux-can/socketcand) daemon (see [below](#socketcand)) | Windows, Linux, macOS | None on this computer; socketcand on the other | ✓ |
 | *RemoteBus* | `canexplorer_remote` | A bus on another computer, shared by CANExplorer's [can-server](../user-guide/remote-buses.md) | Windows, Linux, macOS | None on this computer; can-server on the other | ✓ |
 | *UdpMulticastBus* | `udp_multicast` | A software bus between computers or programs over UDP multicast | Windows, Linux, macOS (some socket options only on Linux) | The Python package `msgpack` ¹ | ✓ |
@@ -297,6 +298,30 @@ data_bitrate=2_000_000, data_btl_cycles=20)`).
     on a device. If a channel does not open, the error message and the system report (**Copy System Report**)
     say why; please include both in a report.
 
+## USB-CAN Analyzer modules
+
+*UsbCanAnalyzerBus* opens the widely sold "USB-CAN Analyzer" modules: a CH340 USB serial chip (USB ID `1A86:7523`)
+in front of a CAN controller, sold by Seeed Studio and many others. The channel is the module's serial port (`COM5`,
+`/dev/ttyUSB0`, `/dev/cu.usbserial-…`); **Detect** lists the ports of CH340 chips — the same chip is in many other
+devices (Arduino clones, programmers), so a port listed is not necessarily a USB-CAN module.
+
+The module takes bit rates of 1 Mbit/s, 800, 500, 400, 250, 200, 125, 100, 50, 20, 10 and 5 kbit/s, standard and
+extended identifiers, and the modes normal, **Listen only** (silent) and, from scripts, `mode='loopback'` or
+`'loopback_silent'`. It does not show sent frames; **Receive own messages** adds them to the trace locally.
+
+The serial protocol (2 000 000 baud, a 20-byte settings frame with a checksum, data frames framed by AA … 55) was
+checked byte by byte against the open-source [kobolt/usb-can](https://github.com/kobolt/usb-can) driver and
+python-can's `seeedstudio` backend, which drive the same modules. Compared with `seeedstudio`, this backend reads the
+stream in blocks, resynchronises on the next frame after garbage or an impossible frame, lists the modules in
+Detect and hands frames over in batches.
+
+Limits: no CAN FD, no identifier filter, no error frames or error counters (the module's status answer is not
+documented), and remote frames are not sent; received remote frames are read as python-can reads them, which is not
+confirmed. Timestamps are taken on arrival at the computer.
+
+!!! note "Experimental"
+    Tested against a simulated module (a serial loopback), not yet on hardware.
+
 ## ZLG interfaces
 
 *ZlgBus* opens one channel of a ZLG CAN or CAN FD interface through ZLG's development library. The channel is
@@ -399,13 +424,14 @@ use a CAN interface.
 | `COM4`, `/dev/ttyUSB0`, `/dev/cu.usbserial-…` | A USB adapter (OBDLink SX, EX) |
 | `COM7`, `/dev/rfcomm0`, `/dev/cu.OBDLinkMXP-STN-SPP` | A Bluetooth adapter (OBDLink MX+, LX), paired with the computer |
 | `bt://00:11:22:33:44:55` | A Bluetooth adapter by its address, with no serial port to bind first (Linux only) |
+| `ble://00:11:22:33:44:55`, `ble://OBDII` | A Bluetooth Low Energy dongle by its address or advertised name (see [below](#bluetooth-low-energy-dongles)); **experimental** |
 | `socket://192.168.0.10:35000` | A WiFi adapter (its address and port) |
 
 **Bluetooth**: pair the adapter in the system's Bluetooth settings first. Windows then creates a serial port
 (*Standard Serial over Bluetooth link*, use the outgoing one), macOS a `/dev/cu.…` device. On Linux, either bind the
 paired adapter to a serial port with `sudo rfcomm bind 0 <adapter address>` and open `/dev/rfcomm0`, or skip that and
 give the address directly as `bt://<address>` (optionally `bt://<address>/<channel>`; CANExplorer opens an RFCOMM
-connection itself). Bluetooth Low Energy adapters, such as the OBDLink CX, are not supported.
+connection itself). Bluetooth Low Energy dongles have a channel of their own, `ble://`, see below.
 
 The adapter is found at 115200, 38400 or 9600 baud; *serial_baudrate* sets one. It is reset when the connection
 opens and runs at the connection's bitrate: 500 kbit/s divided by a whole number (500, 250, 125, 100, 83.3, 50 …
@@ -424,6 +450,28 @@ These adapters are made for diagnostics, not as CAN interfaces:
   show sent frames; **Receive own messages** adds them to the trace locally.
 
 An adapter is used by one program at a time.
+
+### Bluetooth Low Energy dongles
+
+Many cheap OBD dongles (Veepeak BLE, vLinker, unbranded ELM327 clones) use Bluetooth Low Energy: they speak the same
+ELM327 commands, over a GATT service instead of a serial port. They work out of the box on Windows (10 and later),
+macOS and Linux (BlueZ, with the computer's Bluetooth on), through [bleak](https://github.com/hbldh/bleak), which the
+installers include. macOS asks once for permission to use Bluetooth; the snap needs
+`sudo snap connect canexplorer:bluez`. Do not pair the dongle in the system settings.
+
+- **Detect** in the connection dialog scans for 5 seconds and lists the dongles in range that advertise a known OBD
+  service or an OBD-like name (`ble://<address>`).
+- The channel is `ble://<address>` or `ble://<advertised name>`. On macOS the address is the device UUID
+  CoreBluetooth gives (as Detect lists it).
+- The dongle's service is found by itself: the known layouts (service FFF0 with notify FFF1 and write FFF2, FFE0
+  with FFE1 for both, 18F0 with 18F1/18F2, as the open-source
+  [ha-elm327-ble](https://github.com/andrewgould/ha-elm327-ble) uses them), otherwise the first service with a
+  notifying and a writable characteristic. For a dongle that needs others, name them:
+  `ble://OBDII?notify=FFE4&write=FFE9` (16-bit or full UUIDs).
+
+Everything else is as for the other ELM327 adapters above. A BLE link carries fewer frames per second than USB, so
+monitoring a busy bus loses more frames. Tested against a simulated dongle, not yet on real ones: reports are
+welcome.
 
 ## GM Class 2 (SAE J1850 VPW)
 

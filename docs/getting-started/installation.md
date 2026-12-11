@@ -36,6 +36,7 @@ installation from source.
 sudo snap install canexplorer-full
 sudo snap connect canexplorer:can-bus   # SocketCAN adapters: can0, vcan0 …
 sudo snap connect canexplorer:raw-usb   # USB adapters: candleLight/gs_usb, slcan, ELM327, GVRET …
+sudo snap connect canexplorer:bluez     # Bluetooth LE OBD dongles
 ```
 
 snapd updates the snap itself. Pre-releases are in the `candidate` (release candidates) and `beta` channels:

@@ -84,6 +84,9 @@ def _diagnostic(message: Optional[DiagnosticMessage]) -> Dict[str, Any]:
     }
 
 
+J1939_FAMILY = ('J1939', 'ISOBUS', 'RV-C')  # Protocols on J1939: the page shows their nodes and trouble codes
+
+
 class J1939Controller(QObject):
     """The J1939 page of a connection: the nodes on the bus, their trouble codes, and sending parameter groups."""
 
@@ -131,7 +134,7 @@ class J1939Controller(QObject):
 
     @pyqtProperty(bool, constant=True)
     def active(self) -> bool:
-        return self._connection.protocol == 'J1939'
+        return self._connection.protocol in J1939_FAMILY
 
     @pyqtProperty('QVariantList', notify=changed)
     def nodes(self) -> List[Dict[str, Any]]:

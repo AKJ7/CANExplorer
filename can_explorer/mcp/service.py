@@ -950,6 +950,43 @@ class CanService:
             'description': decoder.describe(message),
         }
 
+    def isobus_object_pools(self, frames: int = 500_000, tree: bool = False, save_dir: str = '') -> Dict[str, Any]:
+        """The ISOBUS VT object pools and Task Controller DDOPs transferred in the newest `frames` frames: sender,
+        size, and what they contain (object counts by type; with `tree`, the objects as indented rows). With
+        `save_dir`, each pool is also written there (pool-<n>-<sender>.iop or .ddop). Sends nothing."""
+        from can_explorer.core.networks.isobus_objects import ddop_rows, parse_ddop, parse_object_pool, pool_rows
+        from can_explorer.core.protocols.isobus import collect_pools, ddi_name
+
+        if self.session is None:
+            return {'error': NOT_CONNECTED}
+        trace = self.session.trace
+        start = max(trace.first, trace.total - max(1, int(frames)))
+        found, scanned = collect_pools(frame.message for frame in trace.iter_from(start))
+        directory = Path(save_dir).expanduser() if str(save_dir).strip() else None
+        if directory is not None and not directory.is_dir():
+            return {'error': f'{directory} is not a folder'}
+        pools = []
+        for number, pool in enumerate(found, 1):
+            entry: Dict[str, Any] = {'kind': pool.kind, 'source': f'0x{pool.source:02X}', 'bytes': len(pool.data)}
+            if pool.kind == 'vt':
+                parsed = parse_object_pool(pool.data)
+                entry.update(parsed.summary())
+                rows = pool_rows(parsed) if tree else None
+            else:
+                parsed = parse_ddop(pool.data)
+                entry.update({'objects': len(parsed.objects), 'unparsed_bytes': parsed.unparsed, 'note': parsed.note})
+                rows = ddop_rows(parsed, ddi_name) if tree else None
+            if rows is not None:
+                entry['rows'] = [
+                    '  ' * row['depth'] + f'{row["id"]} {row["type"]} {row["detail"]}'.rstrip() for row in rows
+                ]
+            if directory is not None:
+                path = directory / f'pool-{number}-{pool.source:02X}.{"iop" if pool.kind == "vt" else "ddop"}'
+                path.write_bytes(pool.data)
+                entry['saved'] = str(path)
+            pools.append(entry)
+        return {'frames_scanned': scanned, 'pools': pools}
+
     def bap_summary(self, ids: str = '', labels: str = '', skeleton: bool = False) -> Dict[str, Any]:
         """The VW BAP functions in the recent frames: one row per LSG and function (count, opcodes, identifiers,
         last payload), from the identifiers `ids` (hex, comma-separated; default: the label file's, or every frame).

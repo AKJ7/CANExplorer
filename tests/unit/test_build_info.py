@@ -135,3 +135,32 @@ def test_pyinstaller_gets_the_interfaces_and_libusb(monkeypatch, tmp_path):
     assert _registered_interface_modules() <= hidden
     assert 'libusb_package' in hidden and 'can.interfaces.etas' in hidden
     assert arguments[arguments.index('--collect-binaries') + 1] == 'libusb_package'
+    collected = {arguments[i + 1] for i, argument in enumerate(arguments) if argument == '--collect-submodules'}
+    assert set(build.BLE_PACKAGES) <= collected  # bleak's backend of this platform, imported inside a function
+
+
+def test_every_platform_bundles_its_bluetooth_le_backend():
+    import bleak.backends
+
+    build = _load_build_script()
+    for backend in ('winrt', 'corebluetooth', 'bluezdbus'):
+        assert (Path(bleak.backends.__file__).parent / backend).is_dir()  # The package names are bleak's
+    assert build.BLE_PACKAGES[0].startswith('bleak.backends.')
+
+
+def test_macos_bundles_get_usage_descriptions_and_are_signed_again(monkeypatch, tmp_path):
+    import plistlib
+
+    build = _load_build_script()
+    contents = tmp_path / 'CANExplorer.app' / 'Contents'
+    contents.mkdir(parents=True)
+    with (contents / 'Info.plist').open('wb') as file:
+        plistlib.dump({'CFBundleName': 'CANExplorer'}, file)
+    commands = []
+    monkeypatch.setattr(build.subprocess, 'run', lambda command, check: commands.append(command))
+    build.add_macos_usage(tmp_path / 'CANExplorer.app')
+    with (contents / 'Info.plist').open('rb') as file:
+        info = plistlib.load(file)
+    assert info['CFBundleName'] == 'CANExplorer'
+    assert 'Bluetooth' in info['NSBluetoothAlwaysUsageDescription'] and info['NSCameraUsageDescription']
+    assert commands == [['codesign', '--force', '--deep', '--sign', '-', str(tmp_path / 'CANExplorer.app')]]

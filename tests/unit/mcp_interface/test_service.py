@@ -1143,6 +1143,33 @@ async def test_kw1281_tools(channel):
         ecu.stop()
 
 
+async def test_isobus_object_pools(channel, tmp_path):
+    from pathlib import Path
+
+    from can_explorer.core.bus.session import BusSession
+    from tests.unit.core.protocols.test_isobus_decoder import _etp
+
+    data = Path(__file__).resolve().parents[2] / 'data' / 'isobus'
+    ddop = (data / 'sprayer.ddop').read_bytes()
+    frames = _etp(b'\x61' + ddop, 0xCB00, 0x80, 0xF7)  # A TC client's DDOP transfer
+    ecu = BusSession(LiveSource(BusConfig('virtual', channel)))
+    ecu.start()
+    svc = service(channel)
+    try:
+        for frame in frames:
+            ecu.send(frame)
+        await wait_until(lambda: svc.session.trace.total >= len(frames))
+        result = svc.isobus_object_pools(tree=True, save_dir=str(tmp_path))
+        [pool] = result['pools']
+        assert pool['kind'] == 'ddop' and pool['source'] == '0x80' and pool['objects'] == 97
+        assert any('Actual Work State' in row for row in pool['rows'])
+        assert Path(pool['saved']).read_bytes() == ddop
+        assert 'not a folder' in svc.isobus_object_pools(save_dir=str(tmp_path / 'none'))['error']
+    finally:
+        svc.stop()
+        ecu.stop()
+
+
 async def test_bap_summary(channel, tmp_path):
     import json
 

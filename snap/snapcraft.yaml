@@ -28,6 +28,7 @@ description: |
 
       sudo snap connect canexplorer:can-bus   # SocketCAN adapters: can0, vcan0 …
       sudo snap connect canexplorer:raw-usb   # USB adapters: candleLight/gs_usb, slcan, ELM327, GVRET …
+      sudo snap connect canexplorer:bluez     # Bluetooth LE OBD dongles
 
   Vendor driver libraries installed on the computer (PCAN-Basic, Kvaser CANlib) cannot be used from the snap; on
   Linux these adapters work through SocketCAN.
@@ -56,6 +57,7 @@ apps:
       - can-bus # SocketCAN
       - raw-usb # libusb adapters and USB serial adapters (/dev/ttyUSB*, /dev/ttyACM*)
       - hardware-observe # Listing serial ports and USB devices
+      - bluez # Bluetooth LE OBD dongles, through BlueZ on D-Bus (bleak)
 
 parts:
   canexplorer:

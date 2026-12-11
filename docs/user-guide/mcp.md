@@ -491,7 +491,8 @@ ones; the agent sees the full list.
 | Tool | Main arguments | What it does |
 |---|---|---|
 | `decode_frame` | `identifier`, `data` | Decode a payload with the loaded database |
-| `decode_protocol` | `protocol`, `identifier`, `data` | Decode with a protocol decoder, no database: J1939, J1939-22, NMEA 2000, CANopen, ISO-TP, UDS, KWP2000, their *(extended)* variants, K-Line, VW TP 2.0, VW KW1281, VW BAP, LIN, J1587, NM, SecOC, XCP, CCP |
+| `decode_protocol` | `protocol`, `identifier`, `data` | Decode with a protocol decoder, no database: J1939, J1939-22, NMEA 2000, RV-C, ISOBUS, CANopen, ISO-TP, UDS, KWP2000, their *(extended)* variants, K-Line, VW TP 2.0, VW KW1281, VW BAP, LIN, J1587, NM, SecOC, XCP, CCP |
+| `isobus_object_pools` | `frames`, `tree`, `save_dir` | The [ISOBUS](isobus.md) VT object pools and Task Controller DDOPs transferred in the newest frames: sender, size, object counts; `tree` lists the objects, `save_dir` writes them as `.iop` / `.ddop` |
 | `bap_summary` | `ids`, `labels`, `skeleton` | The [VW BAP](protocols.md#vw-bap) functions in the recent frames: each LSG and function with count, opcodes, identifiers and payloads; `skeleton` adds a label file to fill in |
 | `load_database` / `unload_database` | `path` | Load a DBC, ARXML, KCD, SYM or DBF, or go back to raw bytes |
 | `secoc_status` | — | SecOC secured PDUs of the loaded ARXML and their live checks (MAC, freshness). Never shows a key. `can-mcp` unlocks the key store with `CANEXPLORER_KEYSTORE_PASSWORD` |

@@ -172,6 +172,7 @@ async def test_tools_registered_read_only():
             'get_frames',
             'decode_frame',
             'decode_protocol',
+            'isobus_object_pools',
             'bap_summary',
             'timing',
             'analyze_identifier',
