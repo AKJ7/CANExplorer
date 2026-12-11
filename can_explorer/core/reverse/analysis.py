@@ -27,6 +27,7 @@ from typing import Callable, Dict, Iterable, List, Optional, Sequence, Set, Tupl
 import can
 import numpy as np
 
+from can_explorer.core.bus.canxl import XlMessage
 from can_explorer.core.reverse.checksums import find_checksums
 from can_explorer.core.reverse.crypto import test_randomness
 from can_explorer.core.reverse.fields import BitField, _from_motorola_index, _motorola_index
@@ -84,8 +85,8 @@ def collect(
     """The most recent `max_frames` frames of each identifier (without remote and error frames)."""
     buffers: Dict[IdKey, Tuple[deque, deque]] = {}
     for msg in messages:
-        if msg.is_remote_frame or msg.is_error_frame:
-            continue
+        if msg.is_remote_frame or msg.is_error_frame or isinstance(msg, XlMessage):
+            continue  # CAN XL payloads are not CAN signals
         key = (msg.arbitration_id, msg.is_extended_id)
         if exclude and key in exclude:
             continue
@@ -105,10 +106,10 @@ def collect_batch(
 ) -> Dict[IdKey, IdFrames]:
     """`collect` from a FrameBatch's columns (e.g. `ColumnarTraceStore.batch`), without a message per frame.
     `skip(key)` leaves identifiers out, as `exclude` does."""
-    from can_explorer.core.bus.frame_batch import ERROR, REMOTE
+    from can_explorer.core.bus.frame_batch import ERROR, REMOTE, XL
 
     flags = batch.flags
-    rows = np.flatnonzero((flags & (REMOTE | ERROR)) == 0)
+    rows = np.flatnonzero((flags & (REMOTE | ERROR | XL)) == 0)  # CAN XL payloads are not CAN signals
     if not rows.size:
         return {}
     keys = batch.keys()[rows]

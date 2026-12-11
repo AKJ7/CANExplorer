@@ -89,6 +89,7 @@ HELP_NAV: Tuple[Section, ...] = (
             Page('EtherCAT (CoE)', 'user-guide/ethercat.md'),
             Page('Physical I/O', 'user-guide/physical-io.md'),
             Page('FlexRay', 'user-guide/flexray.md'),
+            Page('CAN XL', 'user-guide/can-xl.md'),
             Page('LIN', 'user-guide/lin.md'),
             Page('Simulation and scripting', 'user-guide/simulation.md'),
             Page('Test automation', 'user-guide/test-automation.md'),

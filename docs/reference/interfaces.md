@@ -623,6 +623,8 @@ opens with *SocketcanBus*. Among the drivers in the kernel:
 | `vcan`, `vxcan` | Virtual buses on one computer, and between network namespaces |
 
 Which drivers a distribution includes varies; `ip -details link show can0` shows the driver of an interface.
+On an interface set up for CAN XL (MTU 2060), *socketcan* also receives and sends its
+[CAN XL](../user-guide/can-xl.md) frames.
 
 ### Busy SocketCAN buses
 

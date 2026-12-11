@@ -12,10 +12,11 @@ Terms are separated by spaces or commas. An empty filter shows everything.
 
 | Term | Meaning |
 |---|---|
-| `100` or `0x100` | Identifier 0x100 (identifiers are hexadecimal) |
+| `100` or `0x100` | Identifier 0x100 (identifiers are hexadecimal); for [CAN XL](can-xl.md) frames, priority 0x100 |
 | `100-1FF` | Identifiers 0x100 to 0x1FF |
 | `!123`, `!700-7FF` | Exclude identifiers or ranges |
-| `std`, `ext` | Only standard or only extended identifiers |
+| `std`, `ext` | Only CAN frames with standard or only with extended identifiers |
+| `xl` | Only [CAN XL](can-xl.md) frames (with `std` or `ext`: those CAN frames too) |
 | `rx`, `tx` | Only received or only transmitted frames |
 | `fd` | Only CAN FD frames |
 | `brs` | Only CAN FD frames with bit rate switch |

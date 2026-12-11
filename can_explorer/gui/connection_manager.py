@@ -35,7 +35,7 @@ from can_explorer.core.security.secoc_check import SecOcError
 from can_explorer.core.security.security_events import SecurityMonitor
 from can_explorer.core.diagnostics.diagnostic_description import DESCRIPTION_SUFFIXES
 from can_explorer.core.trace.filters import MessageFilter
-from can_explorer.core.bus.frames import pad_fd_payload, parse_can_id, parse_hex_bytes
+from can_explorer.core.bus.frames import format_key, pad_fd_payload, parse_can_id, parse_hex_bytes
 from can_explorer.core.lin.ldf import LdfDecoder
 from can_explorer.core.lin.lin import DEFAULT_BAUDRATE, LIN_BAUDRATES, MAX_FRAME_ID
 from can_explorer.core.lin.lin_schedule import LinScheduler
@@ -523,7 +523,7 @@ class CanConnection(QObject):
             definition = database.message_definition(msg) if database is not None else None
             result.append(
                 {
-                    'id': f'{msg.arbitration_id:08X}' if msg.is_extended_id else f'{msg.arbitration_id:03X}',
+                    'id': format_key(msg.arbitration_id, msg.is_extended_id),
                     'name': definition.name if definition is not None else '',
                     'direction': 'Rx' if msg.is_rx else 'Tx',
                     'count': entry.count,

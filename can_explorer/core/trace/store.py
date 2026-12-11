@@ -4,7 +4,8 @@ from typing import Dict, Iterator, List, Optional, Set, Tuple
 
 import numpy as np
 
-from can_explorer.core.bus.frame_batch import EXTENDED, RX, SMALL, FrameBatch, build_message
+from can_explorer.core.bus.canxl import XL_ID
+from can_explorer.core.bus.frame_batch import EXTENDED, RX, SMALL, XL, FrameBatch, build_message
 from can_explorer.core.bus.frames import Frame
 from can_explorer.core.trace.trace_store import TraceStore
 
@@ -21,6 +22,8 @@ PENDING_FRAMES = 1024  # Single frames queued before they are applied with numpy
 FRAME_CACHE = 2048  # `IdEntry.last` frames kept, so rows on screen keep their identity and decoded-signal cache
 _RX_CODE = 1 << 30
 _EXTENDED_CODE = 1 << 29
+# The identifier bits of a code: 29 for CAN, and bit 31 with priority and VCID for CAN XL (core/bus/canxl.py)
+_ID_BITS = 0x1FFFFFFF | XL_ID
 
 
 def _code(can_id: int, extended: bool, rx: bool) -> int:
@@ -29,7 +32,7 @@ def _code(can_id: int, extended: bool, rx: bool) -> int:
 
 
 def _key(code: int) -> IdKey:
-    return code & 0x1FFFFFFF, bool(code & _EXTENDED_CODE), bool(code & _RX_CODE)
+    return code & _ID_BITS, bool(code & _EXTENDED_CODE), bool(code & _RX_CODE)
 
 
 class IdEntry:
@@ -174,7 +177,7 @@ class IdStatistics:
         self._cycle = np.full(size, np.nan)
         self._flags = np.zeros(size, np.uint8)
         self._dlc = np.zeros(size, np.uint8)
-        self._length = np.zeros(size, np.uint8)
+        self._length = np.zeros(size, np.uint16)  # Up to 2048 bytes (CAN XL)
         self._channel = np.zeros(size, np.uint16)  # Index into _channels
         self._data = np.zeros((size, 8), np.uint8)
         self._previous = np.zeros((size, 8), np.uint8)
@@ -191,6 +194,7 @@ class IdStatistics:
         self._bits_nominal = np.zeros(size, np.float64)
         self._bits_data = np.zeros(size, np.float64)
         self._long: Dict[int, bytes] = {}  # Slot -> payload of the last frame, when over 8 bytes
+        self._xl: Dict[int, tuple] = {}  # Slot -> (SDU type, CAN XL flags, acceptance field) of its last CAN XL frame
         self._long_previous: Dict[int, bytes] = {}
         self._channels: List = [None]
         self._channel_codes: Dict = {None: 0}
@@ -308,6 +312,7 @@ class IdStatistics:
             int(self._dlc[slot]),
             data,
             self._channels[int(self._channel[slot])],
+            self._xl.get(slot),
         )
         frame = Frame(msg, self._info[slot])
         self._remember(slot, count, frame)
@@ -330,7 +335,7 @@ class IdStatistics:
         self._flush()
         used = self._used
         return (
-            self._codes[:used] & np.uint32(0x1FFFFFFF),
+            self._codes[:used] & np.uint32(_ID_BITS),
             self._flags[:used],
             self._count[:used],
             self._cycle[:used],
@@ -462,6 +467,11 @@ class IdStatistics:
             self._long.pop(slot, None)
         for slot, row in zip(slots[long_rows].tolist(), last_rows[long_rows].tolist(), strict=True):
             self._long[slot] = data[row, : lengths[row]].tobytes()
+        xl_rows = (flags[last_rows] & XL) != 0
+        if xl_rows.any():  # The CAN XL fields of the last frame (the slot of a CAN XL identifier has only those)
+            xl = batch.xl
+            for slot, row in zip(slots[xl_rows].tolist(), last_rows[xl_rows].tolist(), strict=True):
+                self._xl[slot] = tuple(xl[row].tolist()) if xl is not None else (0, 0, 0)
         info = batch.info
         if info is not None:
             for slot, row in zip(slots.tolist(), last_rows.tolist(), strict=True):

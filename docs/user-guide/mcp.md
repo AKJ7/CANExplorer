@@ -551,6 +551,13 @@ assessments, reports, …) are described with their views in [Reverse engineerin
 | `flexray_decode` | `slot`, `cycle`, `data`, `channel` | Decode one FlexRay payload with the cluster |
 | `xcp_list_variables` | `a2l`, `pattern`, `kind` | Measurements, characteristics and axes of an [A2L file](xcp.md#a2l-files) |
 
+### CAN XL *(read-only)*
+
+| Tool | Main arguments | What it does |
+|---|---|---|
+| `canxl_read_log` | `path`, `vcid`, `sdt`, `limit`, `data_bytes` | The [CAN XL](can-xl.md) frames of a candump log or a SocketCAN pcap: counts, streams by VCID, priority and SDU type, and the frames |
+| `canxl_capture` | `channel`, `seconds`, `vcid`, `sdt`, `limit`, `save` | Listen on a Linux interface set up for CAN XL and summarise the frames as `canxl_read_log` does; `save` writes a `.log` or `.pcap` |
+
 ### Diagnostics *(diagnostics tier)*
 
 OBD-II tools default to `request="7DF"` (functional) and `response="7E8"`; UDS tools to `7E0`/`7E8`. For ISO-TP
@@ -610,6 +617,7 @@ StartDiagnosticSession `session="89"` (`""` skips it).
 | `send_frame` | `identifier`, `data`, `extended`, `fd`, `brs`, `esi` | Send one raw frame; with `fd` a CAN FD frame, `brs` (bit rate switch, default on) and `esi` (error state indicator) are its flags, and the payload is zero-padded to a valid CAN FD length |
 | `send_message` | `name`, `signals` | Send a database message from signal values, e.g. `{"name": "EngineData", "signals": {"EngineSpeed": 1000}}`; CAN FD messages switch bit rate per the DBC `CANFD_BRS` attribute (default on) |
 | `j1939_send` | `pgn`, `data`, `destination`, `priority` | Send a J1939 parameter group (one frame, BAM, RTS/CTS, or ETP above 1785 bytes) |
+| `canxl_send` | `channel`, `priority`, `data`, `sdt`, `vcid`, `acceptance_field`, `sec`, `rrs` | Send one [CAN XL](can-xl.md) frame on a Linux interface set up for CAN XL |
 
 ### Stimulus, faults and network management *(send tier)*
 

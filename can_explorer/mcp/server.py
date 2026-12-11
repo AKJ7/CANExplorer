@@ -32,7 +32,9 @@ what is in a frame; extract_field to decode and test a candidate bit range over 
 related_signals, correlate, and capture_reaction (single action) or mark + reaction_at_markers (a repeated action)
 to pin down meaning; promote_to_dbc to write found or hand-specified fields to a DBC. load_database loads a
 DBC/ARXML/KCD/SYM/DBF. FlexRay is read from files: flexray_load_cluster (FIBEX/ARXML), then flexray_read_log,
-flexray_analyze_log and flexray_decode on pcap, BLF or ASC logs. The resources can://status, can://identifiers, can://frames and can://database mirror this
+flexray_analyze_log and flexray_decode on pcap, BLF or ASC logs. CAN XL frames are read with canxl_read_log
+(candump logs, pcap) or canxl_capture (a SocketCAN interface set up for CAN XL), beside the connected bus.
+The resources can://status, can://identifiers, can://frames and can://database mirror this
 as readable data; the prompts guide the common workflows. Identifiers are hex strings such as "1A0".
 
 Diagnostics (OBD-II obd_*, UDS uds_* and J1939 j1939_request) and transmitting (send_frame, send_message,
@@ -328,6 +330,39 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
         path: str, slot: Optional[int] = None, channel: Optional[str] = None, limit: int = 50, decode: bool = True
     ) -> Dict[str, Any]:
         return service.flexray_read_log(path, slot, channel, limit, decode)
+
+    @mcp.tool(
+        name='canxl_read_log',
+        title='Read CAN XL frames from a log',
+        description='The CAN XL frames of a candump log (.log, as `candump -l` writes CAN XL) or a pcap/pcapng '
+        'capture with the SocketCAN link type (e.g. tcpdump or Wireshark on a CAN XL interface): counts of CAN XL, '
+        'CAN FD and CAN CC frames, the streams by VCID, priority and SDU type, and the first `limit` CAN XL frames '
+        '(optionally of one `vcid` or `sdt`, hex), their payloads cut to `data_bytes`. SDU types are named, payloads '
+        'not decoded; frames with the SEC bit (CANsec or segmentation) are labelled only. Sends nothing.',
+    )
+    async def canxl_read_log(
+        path: str, vcid: Optional[int] = None, sdt: Optional[str] = None, limit: int = 50, data_bytes: int = 64
+    ) -> Dict[str, Any]:
+        return service.canxl_read_log(path, vcid, sdt, limit, data_bytes)
+
+    @mcp.tool(
+        name='canxl_capture',
+        title='Capture CAN XL frames',
+        description='Listen for `seconds` (at most 60) on a Linux SocketCAN interface set up for CAN XL (MTU 2060, '
+        'e.g. "can0" after `ip link set can0 type can ... xl on`, or a vcan with mtu 2060), independently of the '
+        'connected bus, and summarise the frames as canxl_read_log does; `save` writes them to a .log or .pcap. '
+        'Receives every VCID. Sends nothing.',
+    )
+    async def canxl_capture(
+        channel: str,
+        seconds: float = 2.0,
+        vcid: Optional[int] = None,
+        sdt: Optional[str] = None,
+        limit: int = 50,
+        data_bytes: int = 64,
+        save: str = '',
+    ) -> Dict[str, Any]:
+        return await service.canxl_capture(channel, seconds, vcid, sdt, limit, data_bytes, save)
 
     @mcp.tool(
         name='flexray_analyze_log',
@@ -1628,6 +1663,26 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
             identifier: str, data: str, extended: bool = False, fd: bool = False, brs: bool = True, esi: bool = False
         ) -> Dict[str, Any]:
             return service.send_frame(identifier, data, extended, fd, brs, esi)
+
+        @mcp.tool(
+            name='canxl_send',
+            title='Send a CAN XL frame',
+            description='Send one CAN XL frame on a Linux SocketCAN interface set up for CAN XL (MTU 2060): '
+            '`priority` (hex, 000-7FF), payload `data` (hex, 1-2048 bytes), SDU type `sdt` (hex, default 01), '
+            '`vcid` (0-255), `acceptance_field` (hex, 32 bits), and the `sec`/`rrs` flags. The payload is sent as '
+            'given: no CANsec protection is added.' + SEND_TIER,
+        )
+        async def canxl_send(
+            channel: str,
+            priority: str,
+            data: str,
+            sdt: str = '01',
+            vcid: int = 0,
+            acceptance_field: str = '0',
+            sec: bool = False,
+            rrs: bool = False,
+        ) -> Dict[str, Any]:
+            return service.canxl_send(channel, priority, data, sdt, vcid, acceptance_field, sec, rrs)
 
         @mcp.tool(
             name='j1939_send',

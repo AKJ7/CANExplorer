@@ -68,6 +68,7 @@ CONTROL_TOOLS = {
 }
 SEND_TOOLS = {
     'send_frame',
+    'canxl_send',
     'send_message',
     'j1939_send',
     # Active security tests on authorised benches
@@ -193,6 +194,8 @@ async def test_tools_registered_read_only():
             'flexray_read_log',
             'flexray_analyze_log',
             'flexray_decode',
+            'canxl_read_log',
+            'canxl_capture',
             'xcp_list_variables',
         }
         | SECURITY_ANALYSIS

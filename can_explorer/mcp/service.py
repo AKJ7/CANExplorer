@@ -604,6 +604,131 @@ class CanService:
 
     # Database
 
+    # CAN XL: read from logs or from a SocketCAN interface set up for CAN XL, beside the connected bus
+
+    @staticmethod
+    def _canxl_summary(frames: List[Any], vcid: Optional[int], sdt: Optional[str], limit: int, data_bytes: int):
+        from can_explorer.core.bus.canxl import CanXlFrame
+
+        xl = [f for f in frames if isinstance(f, CanXlFrame)]
+        others = [f for f in frames if not isinstance(f, CanXlFrame)]
+        wanted_sdt = None if sdt in (None, '') else int(str(sdt), 16)
+        matching = [f for f in xl if (vcid is None or f.vcid == vcid) and (wanted_sdt is None or f.sdt == wanted_sdt)]
+        groups: Dict[Tuple[int, int, int], Dict[str, Any]] = {}
+        for frame in xl:
+            group = groups.setdefault(
+                (frame.vcid, frame.priority, frame.sdt),
+                {
+                    'vcid': frame.vcid,
+                    'priority': f'{frame.priority:03X}',
+                    'sdt': f'{frame.sdt:02X}',
+                    'sdt_name': frame.sdt_name,
+                    'count': 0,
+                    'lengths': set(),
+                },
+            )
+            group['count'] += 1
+            group['lengths'].add(len(frame.data))
+        for group in groups.values():
+            group['lengths'] = sorted(group['lengths'])
+        return {
+            'canxl_frames': len(xl),
+            'can_fd_frames': sum(1 for m in others if m.is_fd),
+            'can_cc_frames': sum(1 for m in others if not m.is_fd),
+            'sec_frames': sum(1 for f in xl if f.sec),
+            'streams': sorted(groups.values(), key=lambda g: (g['vcid'], g['priority'], g['sdt'])),
+            'matching': len(matching),
+            'frames': [f.to_dict(max(1, data_bytes)) for f in matching[: max(0, limit)]],
+            'note': 'SEC frames carry a CANsec or segmentation header; it is labelled, not expanded (the CiA 613 '
+            'specifications are not public). Payloads are named by SDU type, not decoded.',
+        }
+
+    def canxl_read_log(
+        self, path: str, vcid: Optional[int] = None, sdt: Optional[str] = None, limit: int = 50, data_bytes: int = 64
+    ) -> Dict[str, Any]:
+        """The CAN XL frames of a candump log or a LINKTYPE_CAN_SOCKETCAN pcap/pcapng capture, grouped by VCID,
+        priority and SDU type, the first `limit` (optionally of one VCID or SDU type) in full."""
+        from can_explorer.core.bus.canxl import CanXlError
+        from can_explorer.core.ethernet.ethernet import PcapError
+        from can_explorer.core.logs.canxl_logs import read_log
+
+        try:
+            frames = read_log(path)
+        except (CanXlError, PcapError, OSError) as e:
+            raise ValueError(str(e)) from e
+        return {'path': path, **self._canxl_summary(frames, vcid, sdt, limit, data_bytes)}
+
+    async def canxl_capture(
+        self,
+        channel: str,
+        seconds: float = 2.0,
+        vcid: Optional[int] = None,
+        sdt: Optional[str] = None,
+        limit: int = 50,
+        data_bytes: int = 64,
+        save: str = '',
+    ) -> Dict[str, Any]:
+        """Listen on a SocketCAN interface set up for CAN XL for `seconds` (at most 60) and summarise what was seen;
+        `save` writes the frames to a candump log (.log) or a pcap (.pcap). Sends nothing."""
+        import time
+
+        from can_explorer.core.bus.canxl_socket import CanXlSocket, CanXlSocketError
+        from can_explorer.core.logs.canxl_logs import write_candump, write_pcap
+
+        seconds = min(max(0.0, seconds), 60.0)
+
+        def listen() -> List[Any]:
+            frames: List[Any] = []
+            with CanXlSocket(channel) as sock:
+                end = time.monotonic() + seconds
+                while (left := end - time.monotonic()) > 0 and len(frames) < 1_000_000:
+                    frame = sock.recv(left)
+                    if frame is not None:
+                        frames.append(frame)
+            return frames
+
+        try:
+            frames = await asyncio.to_thread(listen)
+        except CanXlSocketError as e:
+            return {'captured': False, 'error': str(e)}
+        result: Dict[str, Any] = {'captured': True, 'channel': channel, 'seconds': seconds}
+        if save:
+            writer = write_pcap if Path(save).suffix.lower() in ('.pcap', '.cap') else write_candump
+            result['saved'] = {'path': save, 'frames': writer(save, frames)}
+        return {**result, **self._canxl_summary(frames, vcid, sdt, limit, data_bytes)}
+
+    def canxl_send(
+        self,
+        channel: str,
+        priority: str,
+        data: str,
+        sdt: str = '01',
+        vcid: int = 0,
+        acceptance_field: str = '0',
+        sec: bool = False,
+        rrs: bool = False,
+    ) -> Dict[str, Any]:
+        """Send one CAN XL frame on a SocketCAN interface set up for CAN XL (requires --allow-send)."""
+        from can_explorer.core.bus.canxl import CanXlError, CanXlFrame
+        from can_explorer.core.bus.canxl_socket import CanXlSocket, CanXlSocketError
+
+        self._require_send()
+        try:
+            prio, sdu_type, af = int(str(priority), 16), int(str(sdt), 16), int(str(acceptance_field), 16)
+        except ValueError as e:
+            return {'sent': False, 'error': f'Priority, SDU type and acceptance field are hex: {e}'}
+        if not 0 <= prio <= 0x7FF or not 0 <= sdu_type <= 0xFF or not 0 <= vcid <= 0xFF or not 0 <= af <= 0xFFFFFFFF:
+            return {'sent': False, 'error': 'Priority 000-7FF, SDU type 00-FF, VCID 0-255, acceptance field 32 bits'}
+        frame = CanXlFrame(prio, vcid, sdu_type, af, parse_hex_bytes(data), sec=sec, rrs=rrs)
+        try:
+            with CanXlSocket(channel) as sock:
+                sock.send(frame)
+        except (CanXlError, CanXlSocketError) as e:
+            return {'sent': False, 'error': str(e)}
+        sent = frame.to_dict(64)
+        del sent['timestamp'], sent['direction']
+        return {'sent': True, **sent, 'channel': channel}
+
     def load_database(self, path: str) -> Dict[str, Any]:
         """Load a signal database (DBC, ARXML, KCD, SYM, DBF) for decoding."""
         database = open_signal_database(path)

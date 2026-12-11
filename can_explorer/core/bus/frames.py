@@ -3,6 +3,10 @@ from typing import Optional, Tuple
 
 import can
 
+from can_explorer.core.bus.canxl import XlMessage, format_xl_identifier, is_xl_identifier, xl_identifier
+
+SHOWN_BYTES = 64  # Data bytes a table cell shows of a longer (CAN XL) payload; the rest is marked with '…'
+
 
 @dataclass(slots=True)
 class Frame:
@@ -67,9 +71,45 @@ def pad_fd_payload(payload: bytes, padding: int = 0x00) -> bytes:
     return bytes(payload) + bytes([padding]) * (length - len(payload))
 
 
+def format_identifier(msg: can.Message) -> str:
+    """The identifier as the tables show it: 3 hex digits for standard, 8 for extended frames, the priority (and
+    VCID) for CAN XL frames."""
+    if isinstance(msg, XlMessage):
+        return format_xl_identifier(msg.arbitration_id)
+    return f'{msg.arbitration_id:08X}' if msg.is_extended_id else f'{msg.arbitration_id:03X}'
+
+
+def format_key(can_id: int, extended: bool) -> str:
+    """An identifier key (identifier, extended) as text where no type column says what it is: CAN XL identifiers
+    as 'XL 123' or 'XL 123 VCID 7'. `parse_key` reads it back."""
+    if is_xl_identifier(can_id):
+        return f'XL {format_xl_identifier(can_id)}'
+    return f'{can_id:08X}' if extended else f'{can_id:03X}'
+
+
+def parse_key(text: str) -> Tuple[int, bool]:
+    """(identifier, extended) of `format_key` text: hex (more than 3 digits: extended), or a CAN XL identifier."""
+    parts = text.split()
+    if parts and parts[0].upper() == 'XL':
+        if len(parts) not in (2, 4) or (len(parts) == 4 and parts[2].upper() != 'VCID'):
+            raise ValueError(f'Not a CAN XL identifier: {text!r}')
+        priority, vcid = int(parts[1], 16), int(parts[3]) if len(parts) == 4 else 0
+        if not 0 <= priority <= 0x7FF or not 0 <= vcid <= 0xFF:
+            raise ValueError(f'CAN XL priority 000-7FF, VCID 0-255: {text!r}')
+        return xl_identifier(priority, vcid), False
+    return int(text, 16), len(text.strip()) > 3
+
+
+def format_data(msg: can.Message) -> str:
+    """A frame's data for a table cell: all bytes, at most SHOWN_BYTES of a CAN XL payload."""
+    return format_hex(msg.data, SHOWN_BYTES if len(msg.data) > SHOWN_BYTES else None)
+
+
 def frame_type(msg: can.Message) -> str:
     """'Std'/'Ext', then FD, and for CAN FD frames BRS (data phase at the data bit rate) and ESI (sender error
-    passive), RTR and ERR."""
+    passive), RTR and ERR; 'XL' for CAN XL frames, with SEC and RRS."""
+    if isinstance(msg, XlMessage):
+        return ' '.join(['XL'] + (['SEC'] if msg.sec else []) + (['RRS'] if msg.rrs else []))
     parts = ['Ext' if msg.is_extended_id else 'Std']
     if msg.is_fd:
         parts.append('FD')
@@ -85,6 +125,10 @@ def frame_type(msg: can.Message) -> str:
 
 
 def clone_message(msg: can.Message) -> can.Message:
+    if isinstance(msg, XlMessage):
+        clone = msg._copy()
+        clone.timestamp, clone.is_rx = 0.0, True
+        return clone
     return can.Message(
         arbitration_id=msg.arbitration_id,
         is_extended_id=msg.is_extended_id,

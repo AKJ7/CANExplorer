@@ -10,6 +10,7 @@ import can
 
 from can_explorer.core.trace.conditions import Condition, ConditionError, parse_condition
 from can_explorer.core.trace.filters import MessageFilter
+from can_explorer.core.logs.canxl_logs import open_log_writer
 from can_explorer.core.logs.log_formats import log_suffix
 
 SIZE_CHECK_INTERVAL = 512  # Frames between checks of the file size
@@ -64,7 +65,7 @@ class Recorder:
     def _open(self) -> None:
         path = numbered_path(self.path, self._number) if self.splits else self.path
         self._number += 1
-        self._writer = can.Logger(path)
+        self._writer = open_log_writer(path)
         self.files.append(path)
         self._file_start = None
         self._since_size_check = 0

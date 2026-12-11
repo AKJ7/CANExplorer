@@ -16,6 +16,8 @@ from typing import Callable, Dict, Iterable, List, Optional, Tuple
 
 import can
 
+from can_explorer.core.logs.canxl_logs import open_log_reader
+
 Key = Tuple[int, bool]  # Identifier, extended
 ALIGN_START, ALIGN_ID, ALIGN_SEQUENCE = 'start', 'id', 'sequence'
 CYCLE_TOLERANCE = 0.1  # Cycle times differing by more than 10 % are reported
@@ -85,7 +87,7 @@ def read_recording(
     frames = 0
     reader = None
     if messages is None:
-        reader = can.LogReader(str(path))
+        reader = open_log_reader(str(path))
         messages = reader
     try:
         for count, msg in enumerate(messages):

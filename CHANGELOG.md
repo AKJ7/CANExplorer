@@ -10,6 +10,19 @@ development stages are listed by date and commit, newest first.
 
 ### Added
 
+- **CAN XL** on Linux SocketCAN (`core/bus/canxl_socket.py`): frames are received and sent on an interface set up
+  for CAN XL (MTU 2060), with every VCID received by default and VCID options for sending and filtering; CAN CC and
+  CAN FD frames on the same interface come back as before. CAN XL frames are read from and written to candump logs
+  and SocketCAN pcap captures (`core/logs/canxl_logs.py`), SDU types are named, and the MCP tools `canxl_read_log`,
+  `canxl_capture` and `canxl_send` (send tier) use them. See [CAN XL](https://akj7.github.io/CANExplorer/user-guide/can-xl/).
+- **CAN XL in the trace and the overview**: a *socketcan* connection on an interface set up for CAN XL receives its
+  CAN XL frames with the CAN CC and CAN FD frames, and sends them; candump logs replay and record them. A CAN XL
+  frame shows its priority and VCID as identifier, `XL` (`SEC`, `RRS`) as type, its length, the first 64 bytes of
+  its payload (the row expands into the rest; copying gives all of it) and its SDU type and acceptance field; the
+  overview counts them per priority, VCID and direction. The display filter has the keyword `xl`, and identifiers
+  match a CAN XL frame's priority. Signal databases, protocol decoders, reverse engineering and the security
+  checks leave CAN XL frames alone; recordings to formats other than candump logs leave them out, with a warning.
+  Bus load estimates a CAN XL frame's time at the CAN FD data bit rate (an upper bound).
 - **RV-C** (recreational vehicles): a protocol decoder for the 204 DGNs of the RV-C table, with their fields in
   units (tanks, lights, thermostats, generator, inverter, chargers, batteries …) and J1939 transport reassembly;
   `examples/rvc/rvc.dbc`, the same table as a J1939 DBC, and `examples/rvc/rv_simulation.py`, a small RV for the
@@ -47,6 +60,9 @@ development stages are listed by date and commit, newest first.
 
 ### Fixed
 
+- **candump logs with CAN XL lines** could not be replayed, compared or analysed: python-can's reader stopped at the
+  first CAN XL frame. Every log consumer now reads such logs, using their CAN CC and CAN FD frames and skipping the
+  CAN XL ones.
 - **macOS camera permission**: the installer's app (PyInstaller build) had no camera usage description, so macOS
   refused the camera for Video & map recordings. The app now carries the camera and Bluetooth usage descriptions.
 - **ETAS interfaces** (issue #7). CANExplorer has its own `etas` backend in place of python-can's (see *ETAS

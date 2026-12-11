@@ -17,6 +17,7 @@ exclude_docs: |
   roadmaps/oem-diagnostics/
   roadmaps/plugins/
   roadmaps/vehicle-spy/
+  roadmaps/hardware/
 
 theme:
   name: material
@@ -98,6 +99,7 @@ nav:
       - EtherCAT (CoE): user-guide/ethercat.md
       - Physical I/O: user-guide/physical-io.md
       - FlexRay: user-guide/flexray.md
+      - CAN XL: user-guide/can-xl.md
       - LIN: user-guide/lin.md
       - Simulation and scripting: user-guide/simulation.md
       - Test automation: user-guide/test-automation.md

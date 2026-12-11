@@ -17,6 +17,7 @@ from typing import Deque, Dict, List, Optional, Tuple
 import can
 import numpy as np
 
+from can_explorer.core.bus.frames import format_key
 from can_explorer.core.bus.frame_batch import ERROR, EXTENDED, FrameBatch
 
 HISTORY_SECONDS = 3600
@@ -287,7 +288,7 @@ class HealthEvent:
 
 
 def format_identifier(can_id: int, extended: bool) -> str:
-    return f'{can_id:08X}' if extended else f'{can_id:03X}'
+    return format_key(can_id, extended)
 
 
 @dataclass

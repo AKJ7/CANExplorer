@@ -8,6 +8,7 @@ from typing import Callable, Optional, Tuple
 import can
 
 from can_explorer.core.logs.breakpoints import BreakpointSet
+from can_explorer.core.logs.canxl_logs import open_log_reader
 from can_explorer.core.trace.filters import MessageFilter
 from can_explorer.sys.log_handler import get_logger
 
@@ -153,7 +154,7 @@ class PlaybackClock:
 def scan_log(path: str | Path) -> Tuple[int, float]:
     """Number of frames and duration (s) of a log file. Reads the whole file; run it in a worker thread."""
     count, first, last = 0, None, None
-    with can.LogReader(path) as reader:
+    with open_log_reader(path, canxl=True) as reader:
         for msg in reader:
             count += 1
             if first is None:

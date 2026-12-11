@@ -5,9 +5,12 @@ from typing import Dict, List, Optional, Protocol, Tuple
 
 import can
 import cantools
+import numpy as np
 
 from can_explorer.core.databases.database_io import READ_SUFFIXES, load_database
 from can_explorer.core.security.e2e_check import E2eConfig, e2e_config_of
+from can_explorer.core.bus.canxl import XlMessage
+from can_explorer.core.bus.frame_batch import SMALL, XL
 from can_explorer.core.bus.frames import Frame
 from can_explorer.core.security.secoc_check import SecOcCheck, SecOcConfig, SecOcError, SecOcVerifier, secoc_config_of
 from can_explorer.sys.log_handler import get_logger
@@ -303,6 +306,8 @@ class FrameDecoder:
             from can_explorer.core.analysis.bushealth import decode_error_frame
 
             return decode_error_frame(msg).describe()
+        if isinstance(msg, XlMessage):  # Not for the CAN protocol decoders, nor in a CAN database
+            return msg.describe()
         text = ''
         if self.protocol is not None:
             try:
@@ -340,6 +345,14 @@ class FrameDecoder:
         """
         if self.protocol is None and self.secoc is None:
             errors = batch.error_rows()
+            if batch.has_columns or len(batch) > SMALL:
+                flags = batch.flags
+                if (flags & XL).any():  # CAN XL frames are described by their SDU type
+                    errors = sorted(set(errors) | set(np.flatnonzero(flags & XL).tolist()))
+            elif any(isinstance(msg, XlMessage) for msg in batch.messages):
+                errors = [
+                    row for row, msg in enumerate(batch.messages) if msg.is_error_frame or isinstance(msg, XlMessage)
+                ]
             if not errors:
                 return None
             info = [''] * len(batch)

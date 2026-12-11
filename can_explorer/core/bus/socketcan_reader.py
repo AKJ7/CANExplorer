@@ -7,6 +7,9 @@ the raw `can_frame`/`canfd_frame` structures of the whole batch at once with num
 The frames are interpreted exactly as python-can does (see `capture_message` in python-can's socketcan module): the
 same identifier masks, DLC rules, CAN FD flags, kernel timestamps and the same `is_rx` (false for frames created on
 this host, `MSG_DONTROUTE`).
+
+On an interface set up for CAN XL (MTU 2060) the socket also receives CAN XL frames (`xl`): they become XlMessages
+(core/bus/canxl.py) in the batch, between the CAN CC/FD frames decoded with numpy.
 """
 
 import select
@@ -16,6 +19,7 @@ from typing import Callable, Optional
 
 import numpy as np
 
+from can_explorer.core.bus import canxl
 from can_explorer.core.bus.frame_batch import BRS, ERROR, ESI, EXTENDED, FD, REMOTE, RX, FrameBatch
 from can_explorer.sys.log_handler import get_logger
 
@@ -53,9 +57,48 @@ _VALID_LENGTHS = (0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 24, 32, 48, 64)
 ROUNDED_LENGTH = np.array([min(v for v in _VALID_LENGTHS if v >= n) for n in range(65)] + [64] * 191, np.uint8)
 
 
-def decode_frames(frames: list, timestamps: list, message_flags: list, channel) -> FrameBatch:
-    """A FrameBatch of raw frames as `recvmsg` returned them (bytes of 16 or 72), their SO_TIMESTAMPNS data and
-    their message flags."""
+def decode_frames(frames: list, timestamps: list, message_flags: list, channel, xl: bool = False) -> FrameBatch:
+    """A FrameBatch of raw frames as `recvmsg` returned them (bytes of 16 or 72, and CAN XL frames with `xl`), their
+    SO_TIMESTAMPNS data and their message flags."""
+    if xl:
+        is_xl = [frame[4] & canxl.CANXL_XLF != 0 for frame in frames]  # CAN CC/FD have their length there (<= 64)
+        if any(is_xl):
+            return _decode_mixed(frames, timestamps, message_flags, channel, is_xl)
+    return _decode_can_frames(frames, timestamps, message_flags, channel)
+
+
+def _decode_mixed(frames: list, timestamps: list, message_flags: list, channel, is_xl: list) -> FrameBatch:
+    """Frames with CAN XL ones among them: runs of CAN CC/FD frames with numpy, CAN XL frames one by one, in order."""
+    parts = []
+    start = 0
+    for end in range(1, len(frames) + 1):
+        if end < len(frames) and is_xl[end] == is_xl[start]:
+            continue
+        if is_xl[start]:
+            messages = []
+            for frame, stamp, flags in zip(
+                frames[start:end], timestamps[start:end], message_flags[start:end], strict=True
+            ):
+                parsed = canxl.try_parse(frame)
+                if parsed is None:
+                    continue  # Not a valid CAN XL frame: the kernel does not deliver those
+                spec = np.frombuffer(stamp, TIMESPEC)[0]
+                message = parsed.to_message()
+                message.timestamp = float(spec['seconds'] + spec['nanoseconds'] * 1e-9)
+                message.is_rx = not flags & MSG_DONTROUTE
+                message.channel = channel
+                messages.append(message)
+            if messages:
+                parts.append(FrameBatch.from_messages(messages))
+        else:
+            parts.append(
+                _decode_can_frames(frames[start:end], timestamps[start:end], message_flags[start:end], channel)
+            )
+        start = end
+    return FrameBatch.concatenate(parts) if len(parts) > 1 else parts[0]
+
+
+def _decode_can_frames(frames: list, timestamps: list, message_flags: list, channel) -> FrameBatch:
     count = len(frames)
     sizes = np.fromiter(map(len, frames), np.int16, count)
     fd = sizes == CANFD_MTU
@@ -92,10 +135,11 @@ class SocketCanReader:
     """Reads a SocketCAN socket on its own thread and hands each batch of frames to `put` (a FrameBatch), and an
     exception if reading fails. The socket stays the caller's: `stop` before closing it."""
 
-    def __init__(self, sock: socket.socket, channel: str, put: Callable[[object], None]):
+    def __init__(self, sock: socket.socket, channel: str, put: Callable[[object], None], xl: bool = False):
         self._socket = sock
         self._channel = channel
         self._put = put
+        self._xl = xl  # The socket receives CAN XL frames (see core/bus/canxl_socket.py enable_canxl)
         self._stopped = threading.Event()
         self._thread: Optional[threading.Thread] = None
         try:  # python-can asks for kernel timestamps already; make sure
@@ -116,6 +160,8 @@ class SocketCanReader:
     def _run(self) -> None:
         sock, stopped = self._socket, self._stopped
         receive = sock.recvmsg
+        xl = self._xl
+        size = canxl.CANXL_MTU if xl else CANFD_MTU
         try:
             while not stopped.is_set():
                 ready, _, _ = select.select([sock], [], [], WAIT)
@@ -124,14 +170,14 @@ class SocketCanReader:
                 frames, timestamps, message_flags = [], [], []
                 for _ in range(READ_FRAMES):
                     try:
-                        frame, ancillary, flags, _ = receive(CANFD_MTU, ANCILLARY_SIZE, MSG_DONTWAIT)
+                        frame, ancillary, flags, _ = receive(size, ANCILLARY_SIZE, MSG_DONTWAIT)
                     except (BlockingIOError, InterruptedError):
                         break
                     frames.append(frame)
                     timestamps.append(ancillary[0][2][:_TIMESPEC_SIZE] if ancillary else _NO_TIMESTAMP)
                     message_flags.append(flags)
                 if frames:
-                    self._put(decode_frames(frames, timestamps, message_flags, self._channel))
+                    self._put(decode_frames(frames, timestamps, message_flags, self._channel, xl))
                 if len(frames) < PACED_FRAMES:
                     stopped.wait(PACE)
         except (OSError, ValueError) as e:  # ValueError: the socket was closed meanwhile

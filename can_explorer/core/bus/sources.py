@@ -11,9 +11,13 @@ import can
 from can_explorer.core.logs.log_formats import is_log_file, unsupported_message
 from can_explorer.core.bus.batch_reader import BatchReader
 from can_explorer.core.logs.breakpoints import BreakpointSet
+from can_explorer.core.logs.canxl_logs import open_log_reader
 from can_explorer.core.bus.frame_batch import FrameBatch
 from can_explorer.core.logs.playback import PlaybackClock, scan_log
 from can_explorer.core.bus.socket_tuning import RECEIVE_BUFFER, enlarge_receive_buffer, socket_drops
+from can_explorer.core.bus.canxl import XlMessage
+from can_explorer.core.bus.canxl import build as canxl_build
+from can_explorer.core.bus.canxl_socket import enable_canxl, supports_canxl
 from can_explorer.core.bus.socketcan_reader import SocketCanReader
 from can_explorer.core.interfaces.usb_backend import prepare_interface
 from can_explorer.sys.log_handler import get_logger
@@ -419,6 +423,7 @@ class LiveSource:
         self._notifier: Optional[can.Notifier] = None
         self._bridge: Optional[ThreadBridge] = None
         self._socket: Optional[socket.socket] = None  # The SocketCAN socket, for its buffer size and drop count
+        self.canxl = False  # The SocketCAN interface delivers CAN XL frames
         self._reader: Optional['SocketCanReader | BatchReader'] = None
         self.receive_buffer: Optional[int] = None  # Bytes the kernel granted the SocketCAN socket, when known
 
@@ -473,8 +478,11 @@ class LiveSource:
         self._bridge = ThreadBridge(loop)
         channel = getattr(self._bus, 'channel', '')
         if COLUMNAR_RECEIVE and self._socket is not None and self.config.interface == 'socketcan' and channel:
-            # Straight into columns, without a can.Message per frame (core/bus/socketcan_reader.py)
-            self._reader = SocketCanReader(self._socket, channel, self._bridge.put)
+            # Straight into columns, without a can.Message per frame (core/bus/socketcan_reader.py); an interface set
+            # up for CAN XL (MTU 2060) also delivers its CAN XL frames (python-can's own receive is not used here)
+            xl = supports_canxl(channel) and enable_canxl(self._socket)
+            self.canxl = xl
+            self._reader = SocketCanReader(self._socket, channel, self._bridge.put, xl=xl)
             self._reader.start()
         elif (
             COLUMNAR_RECEIVE
@@ -578,6 +586,14 @@ class LiveSource:
     def send(self, msg: can.Message) -> None:
         if self._bus is None:
             raise SourceError('Bus is not open')
+        if isinstance(msg, XlMessage):  # python-can cannot send CAN XL: written to the SocketCAN socket directly
+            if not self.canxl or self._socket is None:
+                raise SourceError(f'{self.description} does not carry CAN XL frames')
+            try:
+                self._socket.send(canxl_build(msg.to_frame()))
+            except (OSError, ValueError) as e:
+                raise SourceError(f'Failed to send the CAN XL frame: {e}') from e
+            return
         try:
             self._bus.send(msg, timeout=SEND_TIMEOUT)
         except can.CanError as e:
@@ -684,7 +700,7 @@ class FileSource:
             return not stop.is_set()
 
         try:
-            with can.LogReader(self.path) as reader:
+            with open_log_reader(self.path, canxl=True) as reader:
                 chunk = []
                 for msg in reader:
                     chunk.append(msg)

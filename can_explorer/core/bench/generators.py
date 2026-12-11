@@ -659,9 +659,9 @@ def recording_stimulus(
 ) -> List[Generator]:
     """Generators replaying recorded signals of a log file (any format python-can reads; see `recorded_waveforms`).
     Reads the file; run it in a worker thread for large logs."""
-    import can
+    from can_explorer.core.logs.canxl_logs import open_log_reader
 
-    with can.LogReader(str(path)) as reader:
+    with open_log_reader(str(path)) as reader:
         waveforms = recorded_waveforms(reader, database, signals, start, end, speed, loop)
     missing = [name for name in signals if Target.parse(name) not in waveforms]
     if missing:

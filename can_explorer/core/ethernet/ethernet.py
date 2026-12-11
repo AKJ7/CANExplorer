@@ -167,21 +167,22 @@ LINKTYPE_ETHERNET = 1
 _PCAPNG_MAGIC = b'\x0a\x0d\x0d\x0a'  # Section Header Block type (also the file's first bytes)
 
 
-def read_pcap(path: str | Path) -> Iterator[RawPacket]:
-    """Yield the packets of a pcap or pcapng file (Ethernet link type). Raises PcapError on an unsupported file."""
+def read_pcap(path: str | Path, link_type: int = LINKTYPE_ETHERNET) -> Iterator[RawPacket]:
+    """Yield the packets of a pcap or pcapng file with the given link type (Ethernet by default). Raises PcapError
+    on an unsupported file."""
     data = Path(path).read_bytes()
     if len(data) < 24:
         raise PcapError('File too short to be a capture')
     if data[:4] == _PCAPNG_MAGIC:
-        yield from _read_pcapng(data)
+        yield from _read_pcapng(data, link_type)
         return
     magic = struct.unpack('>I', data[:4])[0]
     if magic not in _PCAP_MAGICS:
         raise PcapError('Not a pcap file (bad magic number)')
     endian, resolution = _PCAP_MAGICS[magic]
-    link_type = struct.unpack(endian + 'I', data[20:24])[0]
-    if link_type != LINKTYPE_ETHERNET:
-        raise PcapError(f'Unsupported link type {link_type} (only Ethernet is supported)')
+    file_link_type = struct.unpack(endian + 'I', data[20:24])[0] & 0xFFFF  # The upper bits carry FCS information
+    if file_link_type != link_type:
+        raise PcapError(f'Unsupported link type {file_link_type} (only {_link_name(link_type)} is supported)')
     record = struct.Struct(endian + 'IIII')
     offset = 24
     while offset + record.size <= len(data):
@@ -209,9 +210,13 @@ def _pcapng_tsresol(options: bytes, endian: str) -> float:
     return 1e-6
 
 
-def _read_pcapng(data: bytes) -> Iterator[RawPacket]:
-    """Yield the Ethernet packets of a pcapng file. Interfaces that are not Ethernet are skipped; a file with no
-    Ethernet interface raises PcapError."""
+def _link_name(link_type: int) -> str:
+    return {LINKTYPE_ETHERNET: 'Ethernet', 227: 'SocketCAN'}.get(link_type, f'link type {link_type}')
+
+
+def _read_pcapng(data: bytes, wanted: int = LINKTYPE_ETHERNET) -> Iterator[RawPacket]:
+    """Yield the packets of a pcapng file's interfaces of the `wanted` link type (Ethernet by default). Other
+    interfaces are skipped; a file with no such interface raises PcapError."""
     offset = 0
     endian = '<'
     interfaces: List[float] = []  # tsresol per interface id, in the order their IDBs appear
@@ -232,26 +237,28 @@ def _read_pcapng(data: bytes) -> Iterator[RawPacket]:
             link_type = struct.unpack_from(endian + 'H', body, 0)[0]
             linktypes.append(link_type)
             interfaces.append(_pcapng_tsresol(body[8:], endian))
-            saw_ethernet = saw_ethernet or link_type == LINKTYPE_ETHERNET
+            saw_ethernet = saw_ethernet or link_type == wanted
         elif block_type == 0x00000006 and len(body) >= 20:  # Enhanced Packet Block
             iface, ts_high, ts_low, incl_len = struct.unpack_from(endian + 'IIII', body, 0)
-            if iface < len(linktypes) and linktypes[iface] == LINKTYPE_ETHERNET:
+            if iface < len(linktypes) and linktypes[iface] == wanted:
                 resolution = interfaces[iface]
                 timestamp = ((ts_high << 32) | ts_low) * resolution
                 yield RawPacket(timestamp, bytes(body[20 : 20 + incl_len]))
         elif block_type == 0x00000003 and len(body) >= 4:  # Simple Packet Block (uses interface 0, no timestamp)
-            if linktypes and linktypes[0] == LINKTYPE_ETHERNET:
+            if linktypes and linktypes[0] == wanted:
                 orig_len = struct.unpack_from(endian + 'I', body, 0)[0]
                 yield RawPacket(0.0, bytes(body[4 : 4 + orig_len]))
         offset += total_length
     if not saw_ethernet:
-        raise PcapError('No Ethernet interface in the pcapng file (only Ethernet is supported)')
+        name = _link_name(wanted)
+        raise PcapError(f'No {name} interface in the pcapng file (only {name} is supported)')
 
 
-def write_pcap(path: str | Path, packets: Sequence[RawPacket]) -> None:
-    """Write packets to a classic pcap file (little endian, microseconds, Ethernet)."""
+def write_pcap(path: str | Path, packets: Sequence[RawPacket], link_type: int = LINKTYPE_ETHERNET) -> None:
+    """Write packets to a classic pcap file (little endian, microseconds, Ethernet unless `link_type` says
+    otherwise)."""
     with Path(path).open('wb') as file:
-        file.write(struct.pack('<IHHIIII', 0xA1B2C3D4, 2, 4, 0, 0, 262144, LINKTYPE_ETHERNET))
+        file.write(struct.pack('<IHHIIII', 0xA1B2C3D4, 2, 4, 0, 0, 262144, link_type))
         for packet in packets:
             seconds = int(packet.timestamp)
             micros = int(round((packet.timestamp - seconds) * 1_000_000))

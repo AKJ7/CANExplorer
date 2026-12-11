@@ -1203,3 +1203,42 @@ async def test_coding_write_needs_control(channel):
             await diagnostics.coding_write('01', 'kwp:9A', data='00')
     finally:
         diagnostics.stop()
+
+
+def test_canxl_logs_are_summarised(channel, tmp_path):
+    from can_explorer.core.bus.canxl import CanXlFrame
+    from can_explorer.core.logs.canxl_logs import write_candump, write_pcap
+
+    frames = [
+        CanXlFrame(0x123, 0x45, 0x04, 0x1, bytes(100), timestamp=1.0, channel='can0'),
+        CanXlFrame(0x123, 0x45, 0x04, 0x1, bytes(60), timestamp=1.1, channel='can0'),
+        CanXlFrame(0x010, 0x00, 0x0A, 0x2, b'\x01', sec=True, timestamp=1.2, channel='can0'),
+        can.Message(timestamp=1.3, arbitration_id=0x7DF, data=bytes(8), is_extended_id=False, channel='can0'),
+    ]
+    svc = service_unstarted(channel)
+    for name, writer in (('xl.log', write_candump), ('xl.pcap', write_pcap)):
+        writer(tmp_path / name, frames)
+        log = svc.canxl_read_log(str(tmp_path / name), sdt='04', limit=1, data_bytes=4)
+        assert (log['canxl_frames'], log['can_cc_frames'], log['can_fd_frames'], log['sec_frames']) == (3, 1, 0, 1)
+        assert log['streams'][1] == {
+            'vcid': 0x45,
+            'priority': '123',
+            'sdt': '04',
+            'sdt_name': 'IEEE 802.3 (MAC frame)',
+            'count': 2,
+            'lengths': [60, 100],
+        }
+        assert log['matching'] == 2 and log['frames'][0]['data'] == '00 00 00 00 …'
+    with pytest.raises(ValueError, match='candump logs'):
+        svc.canxl_read_log(str(tmp_path / 'trace.blf'))
+
+
+async def test_canxl_capture_and_send_need_a_canxl_interface(channel):
+    svc = service_unstarted(channel, allow_send=True)
+    result = await svc.canxl_capture('no-such-if0', seconds=0.1)
+    assert not result['captured'] and 'no-such-if0' in result['error']
+    assert not svc.canxl_send('no-such-if0', '123', '01')['sent']
+    assert 'hex' in svc.canxl_send('no-such-if0', 'XYZ', '01')['error']
+    assert 'Priority 000-7FF' in svc.canxl_send('no-such-if0', '800', '01')['error']
+    with pytest.raises(SendNotAllowed):
+        service_unstarted(channel).canxl_send('no-such-if0', '123', '01')

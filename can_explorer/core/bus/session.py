@@ -24,6 +24,7 @@ from can_explorer.core.logs.recording import (
     free_path,
 )
 from can_explorer.core.databases.signals import SignalTracker
+from can_explorer.core.logs.canxl_logs import open_log_writer
 from can_explorer.core.logs.log_formats import is_log_file, unsupported_message
 from can_explorer.core.bus.sources import MessageSource, SourceError
 from can_explorer.core.trace.store import SMALL_BATCH, IdStatistics
@@ -849,7 +850,7 @@ class BusSession:
         cls._check_log_format(path)
         count = 0
         try:
-            with can.Logger(path) as writer:
+            with open_log_writer(path) as writer:
                 for frame in frames:
                     try:
                         writer.on_message_received(frame.message)
