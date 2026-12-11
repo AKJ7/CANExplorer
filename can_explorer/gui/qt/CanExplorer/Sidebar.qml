@@ -358,6 +358,23 @@ Rectangle {
                     activity: root.toolActivity["setup"] || null
                     onClicked: root.toolSelected("setup")
                 }
+
+                SectionLabel {
+                    visible: !root.collapsed && pluginsController.views.length > 0
+                    text: qsTr("PLUGINS")
+                }
+
+                // Views added by plugins (PluginContext.add_view)
+                Repeater {
+                    model: pluginsController.views
+                    NavItem {
+                        required property var modelData
+                        text: modelData.title
+                        glyph: modelData.icon
+                        active: root.currentTool === "plugin:" + modelData.key
+                        onClicked: root.toolSelected("plugin:" + modelData.key)
+                    }
+                }
             }
         }
 

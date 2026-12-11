@@ -29,7 +29,8 @@ from can_explorer.core.interfaces.channel_detection import (
     configs_of,
     detect_channels,
 )
-from can_explorer.core.databases.database_io import WRITE_SUFFIXES, convert_database
+from can_explorer.core.app.registry import LiveMapping
+from can_explorer.core.databases.database_io import WRITE_SUFFIXES, convert_database, plugin_format_names
 from can_explorer.core.databases.decoding import DATABASE_SUFFIXES, FrameDecoder, open_signal_database
 from can_explorer.core.security.secoc_check import SecOcError
 from can_explorer.core.security.security_events import SecurityMonitor
@@ -39,7 +40,7 @@ from can_explorer.core.bus.frames import format_key, pad_fd_payload, parse_can_i
 from can_explorer.core.lin.ldf import LdfDecoder
 from can_explorer.core.lin.lin import DEFAULT_BAUDRATE, LIN_BAUDRATES, MAX_FRAME_ID
 from can_explorer.core.lin.lin_schedule import LinScheduler
-from can_explorer.core.protocols import PROTOCOL_DECODERS, create_protocol_decoder
+from can_explorer.core.protocols import DECODERS, PROTOCOL_DECODERS, create_protocol_decoder
 from can_explorer.core.logs.recording import RecordingBlock, RecordingBlockError, Trigger, TriggeredRecorder
 from can_explorer.core.reverse.fields import BitField
 from can_explorer.core.bus.session import BusSession, SessionError, SessionState
@@ -107,7 +108,7 @@ logger = get_logger(__name__)
 STATISTICS_INTERVAL_MS = 1_000
 HISTORY_SECONDS = 60
 TOP_IDENTIFIERS = 8
-DATABASE_FORMAT_NAMES = {
+BUILTIN_DATABASE_FORMAT_NAMES = {
     '.dbc': 'Vector DBC',
     '.dbf': 'BUSMASTER DBF',
     '.arxml': 'AUTOSAR ARXML',
@@ -119,6 +120,8 @@ DATABASE_FORMAT_NAMES = {
     '.odx-d': 'ODX diagnostic description',
     '.pdx': 'Packaged ODX',
 }
+# Built-in names, then the plugin database formats (core/databases/database_io.py)
+DATABASE_FORMAT_NAMES = LiveMapping(lambda: {**BUILTIN_DATABASE_FORMAT_NAMES, **plugin_format_names()})
 FD_DATA_BITRATES = (1_000_000, 2_000_000, 4_000_000, 5_000_000, 8_000_000)
 
 
@@ -1345,9 +1348,11 @@ class ConnectionManager(QObject):
     detected_channels_changed = pyqtSignal()
     system_report_copied = pyqtSignal()
     error_occurred = pyqtSignal(str)
+    protocols_changed = pyqtSignal()  # A plugin added or withdrew a protocol decoder
 
     def __init__(self, app_state: Optional[AppState] = None, parent: Optional[QObject] = None):
         super().__init__(parent)
+        DECODERS.on_change(self._decoders_changed)  # Held weakly
         self._connections: List[CanConnection] = []
         self._app_state = app_state if app_state is not None else AppState(parent=self)
         self._app_state.preferences_changed.connect(self._apply_preferences)
@@ -1548,15 +1553,18 @@ class ConnectionManager(QObject):
     def lin_baudrates(self) -> List[str]:
         return [str(baudrate) for baudrate in LIN_BAUDRATES]
 
-    @pyqtProperty('QStringList', constant=True)
+    def _decoders_changed(self) -> None:
+        self.protocols_changed.emit()
+
+    @pyqtProperty('QStringList', notify=protocols_changed)
     def protocols(self) -> List[str]:
         return list(PROTOCOL_DECODERS)
 
-    @pyqtProperty('QStringList', constant=True)
+    @pyqtProperty('QStringList', notify=protocols_changed)
     def log_file_filters(self) -> List[str]:
         return file_filters()
 
-    @pyqtProperty('QStringList', constant=True)
+    @pyqtProperty('QStringList', notify=protocols_changed)
     def database_file_filters(self) -> List[str]:
         suffixes = DATABASE_SUFFIXES + DESCRIPTION_SUFFIXES
         return [
@@ -1565,7 +1573,7 @@ class ConnectionManager(QObject):
             'All files (*)',
         ]
 
-    @pyqtProperty('QStringList', constant=True)
+    @pyqtProperty('QStringList', notify=protocols_changed)
     def database_output_filters(self) -> List[str]:
         return [f'{DATABASE_FORMAT_NAMES[suffix]} (*{suffix})' for suffix in WRITE_SUFFIXES]
 

@@ -155,6 +155,7 @@ def isolated_settings(tmp_path_factory):
         QSettings.setPath(settings_format, QSettings.Scope.UserScope, path)
     os.environ['CANEXPLORER_KEYSTORE'] = os.path.join(path, 'keystore.json')  # Nor the user's key store
     os.environ.pop('CANEXPLORER_KEYSTORE_PASSWORD', None)
+    os.environ['CANEXPLORER_CONFIG_DIR'] = os.path.join(path, 'config')  # Nor the user's plugins and their settings
     keyring.set_keyring(MemoryKeyring())  # Nor the OS keychain
     return path
 

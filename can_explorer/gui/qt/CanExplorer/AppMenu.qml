@@ -77,6 +77,7 @@ Menu {
     MenuItem { action: Actions.editDatabase }
     MenuItem { action: Actions.convertDatabase }
     MenuItem { action: Actions.securityManager }
+    MenuItem { action: Actions.plugins }
     MenuItem { action: Actions.preferences }
     MenuSeparator {}
     MenuItem { action: Actions.help }

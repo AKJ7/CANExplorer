@@ -91,6 +91,7 @@ nav:
       - Ethernet capture: user-guide/ethernet.md
       - Security manager: user-guide/security-manager.md
       - Security add-ons: user-guide/security-addons.md
+      - Plugins: user-guide/plugins.md
       - SecOC reverse engineering: user-guide/secoc-reverse-engineering.md
       - J1939: user-guide/j1939.md
       - ISOBUS: user-guide/isobus.md
@@ -122,6 +123,7 @@ nav:
       - Building and testing: development/building.md
       - Packaging: development/packaging.md
       - Translations: development/translations.md
+      - Writing a plugin: development/writing-a-plugin.md
       - Contributing: development/contributing.md
   - Roadmaps:
       - Security reverse engineering: roadmaps/security-reverse-engineering.md

@@ -38,6 +38,9 @@ logger = get_logger(__name__)
 # in batches of a millisecond instead of one wakeup of the event loop per frame or two, which costs more than the
 # frames themselves. The first frame after a quiet moment is still handled at once.
 PACE = 0.001
+# Called with every new BusSession, at the end of its construction: the plugin manager (core/app/plugins.py) attaches
+# the plugin receive listeners this way, whichever part of the application creates the session
+SESSION_HOOKS: List[Callable[['BusSession'], None]] = []
 PACED_BATCH = 256  # Frames; larger batches mean the loop is behind, so it continues at once
 
 
@@ -350,6 +353,11 @@ class BusSession:
         self.manipulator = None
         self._manipulator_listeners: List[Callable[['BusSession'], None]] = []
         self.manipulation_events: deque = deque(maxlen=100_000)  # (Unix time, rule, action, identifier)
+        for hook in list(SESSION_HOOKS):
+            try:
+                hook(self)
+            except Exception as e:  # noqa: BLE001 - a plugin hook must not stop the connection
+                logger.error(f'Session hook {hook} failed: {e}')
 
     def set_manipulator(self, manipulator) -> None:
         """Send every frame through `manipulator` (a core.bench.manipulation.Manipulator), or stop with None. Frames

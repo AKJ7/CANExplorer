@@ -17,6 +17,7 @@ from can_explorer.core.databases.database_editor import (
 from can_explorer.core.databases.database_io import (
     DEFAULT_WRITE_SUFFIX,
     READ_SUFFIXES,
+    plugin_format_names,
     WRITE_SUFFIXES,
     DatabaseFormatError,
     output_suffix,
@@ -24,9 +25,11 @@ from can_explorer.core.databases.database_io import (
 from can_explorer.core.lin.ldf_editor import LIN_SPEEDS, LdfEditor
 from can_explorer.sys.log_handler import get_logger
 
+from can_explorer.core.app.registry import LiveMapping
+
 logger = get_logger(__name__)
 
-FORMAT_NAMES = {
+BUILTIN_FORMAT_NAMES = {
     '.dbc': 'Vector DBC',
     '.dbf': 'BUSMASTER DBF',
     '.kcd': 'Kayak KCD',
@@ -34,6 +37,8 @@ FORMAT_NAMES = {
     '.arxml': 'AUTOSAR ARXML',
     '.ldf': 'LIN description file',
 }
+# Built-in names, then the plugin database formats (core/databases/database_io.py)
+FORMAT_NAMES = LiveMapping(lambda: {**plugin_format_names(), **BUILTIN_FORMAT_NAMES})
 EDIT_SUFFIXES = READ_SUFFIXES + ('.ldf',)
 SAVE_SUFFIXES = WRITE_SUFFIXES + ('.ldf',)
 

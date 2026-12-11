@@ -23,13 +23,50 @@ def start_crash_log() -> CrashLog:
     return crash_log
 
 
+# Plugins (core/app/plugins.py): --no-plugins starts without any, --plugins-only=a,b with only those
+NO_PLUGINS_OPTION = '--no-plugins'
+PLUGINS_ONLY_OPTION = '--plugins-only'
+
+
+def take_plugin_options(argv: list) -> dict:
+    """Remove the plugin options from `argv` (in place: the settings parser does not know them) and return them as
+    keyword arguments of plugins.start."""
+    from can_explorer.core.app import plugins
+
+    options = {'none': False, 'only': None}
+    kept = [argv[0]] if argv else []
+    arguments = iter(argv[1:])
+    for argument in arguments:
+        if argument == NO_PLUGINS_OPTION:
+            options['none'] = True
+        elif argument.startswith(PLUGINS_ONLY_OPTION + '='):
+            options['only'] = plugins.parse_only(argument.split('=', 1)[1])
+        elif argument == PLUGINS_ONLY_OPTION:
+            options['only'] = plugins.parse_only(next(arguments, ''))
+        else:
+            kept.append(argument)
+    argv[:] = kept
+    return options
+
+
+def start_plugins(options: dict) -> None:
+    """Load the plugins before the window (and so the protocol list and the security add-ons) is built."""
+    from can_explorer.core.app import plugins
+
+    manager = plugins.start(signers=plugins.default_signers, **options)
+    loaded = sum(1 for record in manager.records.values() if record.state == plugins.LOADED)
+    logger.info(f'Plugins: {len(manager.records)} found, {loaded} loaded')
+
+
 def run_app() -> int:
+    plugin_options = take_plugin_options(sys.argv)
     settings.apply_cli_args()
     setup_logging()
     logger.info('Starting application')
     if restored := sanitize_snap_environment():
         logger.info(f'Removed snap runtime from environment: {", ".join(restored)}')
     crash_log = start_crash_log()  # After the environment is final, so the report shows the one Qt uses
+    start_plugins(plugin_options)
     try:
         return _run()
     finally:

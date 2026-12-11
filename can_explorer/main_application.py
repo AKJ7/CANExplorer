@@ -22,6 +22,7 @@ from can_explorer.gui.translations import TranslationManager
 from can_explorer.gui.application_metadata import ApplicationMetadata
 from can_explorer.gui.connection_manager import ConnectionManager
 from can_explorer.gui.help import HelpController
+from can_explorer.gui.plugins import PluginsController
 from can_explorer.gui.file_picker import FilePicker
 from can_explorer.gui.qml_network import QmlNetworkFactory
 from can_explorer.desktop import desktop_file_name
@@ -69,6 +70,8 @@ def create_qml_engine(
     engine.addImportPath(str(get_res_path('.')))
     # Backs the FileChooser QML type (Qt Quick's FileDialog can crash, see gui/file_picker.py)
     engine.rootContext().setContextProperty('filePicker', FilePicker(parent=engine))
+    # The plugin views, actions and dialog (gui/plugins.py); replaced by the application's own in `context`
+    engine.rootContext().setContextProperty('pluginsController', PluginsController(parent=engine))
     for name, value in context.items():
         engine.rootContext().setContextProperty(name, value)
     engine.load(str(get_res_path('main_window.qml')))
@@ -85,6 +88,7 @@ class MainApplication(QApplication):
         self.metadata = ApplicationMetadata(parent=self)
         self.connection_manager = ConnectionManager(parent=self)
         self.help = HelpController(parent=self)
+        self.plugins = PluginsController(parent=self)  # Plugins were loaded before (can_explorer/__main__.py)
         qInstallMessageHandler(self._message_handler)
         # Installed before the window is loaded, so its texts are translated from the start
         self.translations = TranslationManager(self)
@@ -92,7 +96,12 @@ class MainApplication(QApplication):
         self.translations.set_language(app_state.language)
         app_state.language_changed.connect(self._language_changed)
         self._qml_engine = create_qml_engine(
-            {'metadata': self.metadata, 'connectionManager': self.connection_manager, 'helpController': self.help},
+            {
+                'metadata': self.metadata,
+                'connectionManager': self.connection_manager,
+                'helpController': self.help,
+                'pluginsController': self.plugins,
+            },
             self._on_qml_warnings,
         )
         self._qml_engine.quit.connect(self.quit)

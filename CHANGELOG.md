@@ -10,6 +10,20 @@ development stages are listed by date and commit, newest first.
 
 ### Added
 
+- **Plugins**: installable packages extend CANExplorer through one versioned API (`can_explorer.plugins`, API
+  1.0, entry point group `can_explorer.plugins`), or a `plugin.py` in a folder of the user's plugin directory. A
+  plugin adds protocol decoders, MCP tools, log formats, signal database formats, receive listeners, views in the
+  sidebar, command palette actions and security add-ons through a context, so CANExplorer withdraws everything when
+  it is disabled. **⋮ → Plugins…** lists each plugin with its origin, signature, state and reason, contributions and
+  errors; a newly found plugin is disabled until enabled, *Signed plugins only* refuses unsigned ones (signers shared
+  with security add-ons), *Expose to MCP* offers its tools to agents, and *Install from wheel…* installs pure-Python
+  wheels into packaged builds. Failures are contained: a plugin that fails to import or register is marked broken,
+  a raising decoder or listener is switched off and its error recorded once, a broken view shows an error page.
+  `canexplorer --no-plugins` / `--plugins-only=NAMES` (also for `can-mcp`), plugins in the system report and
+  `--check-interfaces`, the MCP tool `list_plugins`, the conformance kit `can_explorer.testing.plugin`, the template
+  `examples/plugin-template` and `python -m can_explorer.plugins new <name>`. Built-in decoders, log formats and
+  database formats register in the same registries. See [Plugins](https://akj7.github.io/CANExplorer/user-guide/plugins/)
+  and [Writing a plugin](https://akj7.github.io/CANExplorer/development/writing-a-plugin/).
 - **CAN XL** on Linux SocketCAN (`core/bus/canxl_socket.py`): frames are received and sent on an interface set up
   for CAN XL (MTU 2060), with every VCID received by default and VCID options for sending and filtering; CAN CC and
   CAN FD frames on the same interface come back as before. CAN XL frames are read from and written to candump logs
@@ -86,6 +100,10 @@ development stages are listed by date and commit, newest first.
 
 ### Changed
 
+- The protocol list in the description of the MCP `decode_protocol` tool is generated from the decoder registry
+  instead of being written by hand, so it includes plugin decoders. `can-mcp --protocol` accepts them too.
+- Package signatures, origins and the API version rule moved from `core/security/security_addon.py` to
+  `core/security/package_signature.py`, shared by security add-ons and plugins; the add-on names keep working.
 - **SecOC key recovery now tries CMAC-AES-128.** The reverse-engineering key-recovery and shared-key tools
   (`try_secoc_key_recovery`, `detect_shared_secoc_keys`, and their MCP tools) test each candidate weak/derived key
   under both CMAC-AES-128 (the AUTOSAR default) and HMAC-SHA-256, and report which algorithm matched; previously

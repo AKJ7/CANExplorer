@@ -32,92 +32,97 @@
     <context>
         <name>Actions</name>
         <message>
-            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="43" />
+            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="44" />
             <source>&amp;Exit</source>
             <translation>退出(&amp;X)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="50" />
+            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="51" />
             <source>&amp;About</source>
             <translation>关于(&amp;A)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="56" />
+            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="57" />
             <source>&amp;Help</source>
             <translation>帮助(&amp;H)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="64" />
+            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="65" />
             <source>Copy &amp;System Report</source>
             <translation>复制系统报告(&amp;S)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="70" />
+            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="71" />
             <source>&amp;New Connection...</source>
             <translation>新建连接(&amp;N)...</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="77" />
+            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="78" />
             <source>&amp;Replay Log File...</source>
             <translation>回放日志文件(&amp;R)...</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="84" />
+            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="85" />
             <source>&amp;Close Connection</source>
             <translation>关闭连接(&amp;C)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="92" />
+            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="93" />
             <source>&amp;Copy Selected Rows</source>
             <translation>复制所选行(&amp;C)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="100" />
+            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="101" />
             <source>Select &amp;All</source>
             <translation>全选(&amp;A)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="108" />
+            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="109" />
             <source>Con&amp;vert Signal Database...</source>
             <translation>转换信号数据库(&amp;V)...</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="114" />
+            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="115" />
             <source>Open &amp;Workspace...</source>
             <translation>打开工作区(&amp;W)...</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="121" />
+            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="122" />
             <source>&amp;Save Workspace</source>
             <translation>保存工作区(&amp;S)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="129" />
+            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="130" />
             <source>Save Workspace &amp;As...</source>
             <translation>工作区另存为(&amp;A)...</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="137" />
+            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="138" />
             <source>&amp;Edit Signal Database...</source>
             <translation>编辑信号数据库(&amp;E)...</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="143" />
+            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="144" />
             <source>Command &amp;Palette...</source>
             <translation>命令面板(&amp;P)...</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="150" />
+            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="151" />
             <source>Check for &amp;Updates...</source>
             <translation>检查更新(&amp;U)...</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="156" />
+            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="157" />
             <source>Security &amp;Manager...</source>
             <translation>安全管理器(&amp;M)...</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="162" />
+            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="163" />
+            <source>Plu&amp;gins...</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/Actions.qml" line="169" />
             <source>&amp;Preferences...</source>
             <translation>首选项(&amp;P)...</translation>
         </message>
@@ -7162,6 +7167,177 @@ B：%3</translation>
         </message>
     </context>
     <context>
+        <name>PluginViewPage</name>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginViewPage.qml" line="44" />
+            <source>the view could not be created</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginViewPage.qml" line="54" />
+            <source>The view “%1” of plugin %2 could not be loaded</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginViewPage.qml" line="68" />
+            <source>Plugins…</source>
+            <translation type="unfinished" />
+        </message>
+    </context>
+    <context>
+        <name>PluginsDialog</name>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="11" />
+            <source>Plugins</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="29" />
+            <source>Signed by %1</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="30" />
+            <source>Unsigned</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="31" />
+            <source>Invalid signature: %1</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="32" />
+            <source>Untrusted signer</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="33" />
+            <source>Signature not checked</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="39" />
+            <source>Protocol decoder</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="40" />
+            <source>MCP tool</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="41" />
+            <source>Log format</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="42" />
+            <source>Database format</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="43" />
+            <source>Receive listener</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="44" />
+            <source>View</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="45" />
+            <source>Command</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="46" />
+            <source>Security add-on</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="53" />
+            <source>Install a plugin wheel</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="54" />
+            <source>Python wheels (*.whl)</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="63" />
+            <source>Plugins add protocol decoders, file formats, MCP tools, views and more. A plugin runs inside CANExplorer with your permissions: enable only plugins you trust. A newly found plugin stays disabled until you enable it.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="75" />
+            <source>Signed plugins only</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="79" />
+            <source>Refuse plugins not signed by a trusted package signer (Security Manager → Add → Add-on signer). Applies to plugins loaded from now on.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="83" />
+            <source>Install from wheel…</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="87" />
+            <source>Open plugin folder</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="103" />
+            <source>No plugins installed. Install a plugin package (pip or uv) into CANExplorer's environment, install a wheel, or put a plugin.py into a folder of %1.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="149" />
+            <source>Disable: its contributions are withdrawn at once</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="149" />
+            <source>Enable: loads it now</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="152" />
+            <source>%1 did not load: %2</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="167" />
+            <source>%1 · %2 · API %3</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="188" />
+            <source>Adds: %1</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="200" />
+            <source>Receives every frame: this plugin may slow down busy buses.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="222" />
+            <source>Expose to MCP (its tools are offered to AI agents from the next server start)</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="231" />
+            <source>Plugin API %1 · Writing a plugin: see the Help (F1) → Plugins</source>
+            <translation type="unfinished" />
+        </message>
+    </context>
+    <context>
         <name>PreferencesDialog</name>
         <message>
             <location filename="../../gui/qt/CanExplorer/PreferencesDialog.qml" line="9" />
@@ -10746,12 +10922,17 @@ EEFF0011:55667788
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/Sidebar.qml" line="373" />
+            <location filename="../../gui/qt/CanExplorer/Sidebar.qml" line="364" />
+            <source>PLUGINS</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/Sidebar.qml" line="390" />
             <source>Settings</source>
             <translation>设置</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/Sidebar.qml" line="406" />
+            <location filename="../../gui/qt/CanExplorer/Sidebar.qml" line="423" />
             <source>Version %1</source>
             <translation>版本 %1</translation>
         </message>
@@ -13912,232 +14093,237 @@ EEFF0011:55667788
     <context>
         <name>main_window</name>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="81" />
+            <location filename="../../gui/qt/main_window.qml" line="82" />
             <source>Command</source>
             <translation>命令</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="82" />
+            <location filename="../../gui/qt/main_window.qml" line="83" />
             <source>Reveal the sidebar</source>
             <translation>显示侧边栏</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="82" />
+            <location filename="../../gui/qt/main_window.qml" line="83" />
             <source>Collapse the sidebar</source>
             <translation>折叠侧边栏</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="85" />
+            <location filename="../../gui/qt/main_window.qml" line="86" />
             <source>Connection</source>
             <translation>连接</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="85" />
+            <location filename="../../gui/qt/main_window.qml" line="86" />
             <source>Next connection</source>
             <translation>下一个连接</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="86" />
+            <location filename="../../gui/qt/main_window.qml" line="87" />
             <source>Previous connection</source>
             <translation>上一个连接</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="92" />
+            <location filename="../../gui/qt/main_window.qml" line="93" />
             <source>View</source>
             <translation>视图</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="93" />
+            <location filename="../../gui/qt/main_window.qml" line="94" />
             <source>Disconnect %1</source>
             <translation>断开 %1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="94" />
+            <location filename="../../gui/qt/main_window.qml" line="95" />
             <source>Connect %1</source>
             <translation>连接 %1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="96" />
+            <location filename="../../gui/qt/main_window.qml" line="97" />
             <source>Resume the trace</source>
             <translation>继续跟踪</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="96" />
+            <location filename="../../gui/qt/main_window.qml" line="97" />
             <source>Pause the trace</source>
             <translation>暂停跟踪</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="98" />
+            <location filename="../../gui/qt/main_window.qml" line="99" />
             <source>Clear the trace and statistics</source>
             <translation>清除跟踪和统计信息</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="101" />
+            <location filename="../../gui/qt/main_window.qml" line="102" />
             <source>Go to</source>
             <translation>跳转到</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="101" />
+            <location filename="../../gui/qt/main_window.qml" line="102" />
             <source>Connection %1</source>
             <translation>连接 %1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="102" />
+            <location filename="../../gui/qt/main_window.qml" line="103" />
             <source>Database editor</source>
             <translation>数据库编辑器</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="102" />
+            <location filename="../../gui/qt/main_window.qml" line="103" />
             <source>Multi-bus trace</source>
             <translation>多总线跟踪</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="103" />
+            <location filename="../../gui/qt/main_window.qml" line="104" />
             <source>Compare recordings</source>
             <translation>比较录制</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="103" />
+            <location filename="../../gui/qt/main_window.qml" line="104" />
             <source>EtherCAT (CoE)</source>
             <translation>EtherCAT (CoE)</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="104" />
+            <location filename="../../gui/qt/main_window.qml" line="105" />
             <source>Physical I/O</source>
             <translation>物理 I/O</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="104" />
+            <location filename="../../gui/qt/main_window.qml" line="105" />
             <source>DoIP</source>
             <translation>DoIP</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="105" />
+            <location filename="../../gui/qt/main_window.qml" line="106" />
             <source>SOME/IP</source>
             <translation>SOME/IP</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="105" />
+            <location filename="../../gui/qt/main_window.qml" line="106" />
             <source>Ethernet capture</source>
             <translation>以太网捕获</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="106" />
+            <location filename="../../gui/qt/main_window.qml" line="107" />
             <source>FlexRay</source>
             <translation>FlexRay</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="107" />
+            <location filename="../../gui/qt/main_window.qml" line="108" />
             <source>Bus gateway</source>
             <translation>总线网关</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="107" />
+            <location filename="../../gui/qt/main_window.qml" line="108" />
             <source>Measurement setup</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="108" />
+            <location filename="../../gui/qt/main_window.qml" line="109" />
             <source>Tool</source>
             <translation>工具</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="110" />
+            <location filename="../../gui/qt/main_window.qml" line="113" />
+            <source>Plugin</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/main_window.qml" line="115" />
             <source>Theme</source>
             <translation>主题</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="112" />
+            <location filename="../../gui/qt/main_window.qml" line="117" />
             <source>Language</source>
             <translation>语言</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="224" />
+            <location filename="../../gui/qt/main_window.qml" line="244" />
             <source>Open workspace</source>
             <translation>打开工作区</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="232" />
+            <location filename="../../gui/qt/main_window.qml" line="252" />
             <source>Save workspace</source>
             <translation>保存工作区</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="246" />
+            <location filename="../../gui/qt/main_window.qml" line="266" />
             <source>The open connections are closed and replaced by those of the workspace.</source>
             <translation>打开的连接将被关闭，并替换为工作区中的连接。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="510" />
+            <location filename="../../gui/qt/main_window.qml" line="544" />
             <source>%1 frames</source>
             <translation>%1 帧</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="512" />
+            <location filename="../../gui/qt/main_window.qml" line="546" />
             <source>Rx %1/s  Tx %2/s</source>
             <translation>Rx %1/s  Tx %2/s</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="514" />
+            <location filename="../../gui/qt/main_window.qml" line="548" />
             <source>load %1%</source>
             <translation>负载 %1%</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="516" />
+            <location filename="../../gui/qt/main_window.qml" line="550" />
             <source>bus %1</source>
             <translation>总线 %1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="519" />
+            <location filename="../../gui/qt/main_window.qml" line="553" />
             <source>%1 error frames</source>
             <translation>%1 个错误帧</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="521" />
+            <location filename="../../gui/qt/main_window.qml" line="555" />
             <source>%1 frames lost</source>
             <translation>丢失 %1 个帧</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="525" />
+            <location filename="../../gui/qt/main_window.qml" line="559" />
             <source>DB: %1</source>
             <translation>数据库：%1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="527" />
+            <location filename="../../gui/qt/main_window.qml" line="561" />
             <source>● recording to %1</source>
             <translation>● 正在录制到 %1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="580" />
+            <location filename="../../gui/qt/main_window.qml" line="614" />
             <source>Drag to resize, double-click to reset</source>
             <translation>拖动以调整大小，双击以重置</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="693" />
+            <location filename="../../gui/qt/main_window.qml" line="751" />
             <source>Detecting the CAN channels for the system report…</source>
             <translation>正在为系统报告检测 CAN 通道…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="700" />
+            <location filename="../../gui/qt/main_window.qml" line="758" />
             <source>System report copied to the clipboard: paste it into your bug report</source>
             <translation>系统报告已复制到剪贴板：请将其粘贴到您的错误报告中</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="770" />
+            <location filename="../../gui/qt/main_window.qml" line="828" />
             <source>Unsaved database changes</source>
             <translation>未保存的数据库更改</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="778" />
+            <location filename="../../gui/qt/main_window.qml" line="836" />
             <source>Save the changes to %1 before quitting?</source>
             <translation>退出前保存对 %1 的更改吗？</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="782" />
+            <location filename="../../gui/qt/main_window.qml" line="840" />
             <source>Use "Save as" in the database editor first</source>
             <translation>请先在数据库编辑器中使用"另存为"</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="838" />
+            <location filename="../../gui/qt/main_window.qml" line="903" />
             <source>CANExplorer %1 is available: ⋮ → Check for Updates…</source>
             <translation>CANExplorer %1 可用：⋮ → 检查更新…</translation>
         </message>

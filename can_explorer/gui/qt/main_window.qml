@@ -23,7 +23,7 @@ ApplicationWindow {
         currentIndex >= 0 && currentIndex < connectionViews.count ? connectionViews.itemAt(currentIndex) : null
     property var notifications: []
     // A tool shown instead of the connections: "", "database-editor", "multi-bus", "compare", "ethercat", "physical-io",
-    // "doip", "someip", "ethernet", "flexray", "gateway" or "setup"
+    // "doip", "someip", "ethernet", "flexray", "gateway", "setup", or "plugin:<key>" for a view a plugin adds
     property string tool: ""
     property bool closeConfirmed: false
     property int connectionCount: 0  // Tracks additions, to leave the welcome page when a connection is added
@@ -74,7 +74,8 @@ ApplicationWindow {
             [Actions.newConnection, "Ctrl+N"], [Actions.openLogFile, "Ctrl+O"], [Actions.closeConnection, "Ctrl+W"],
             [Actions.openWorkspace, "Ctrl+Shift+O"], [Actions.saveWorkspace, "Ctrl+S"],
             [Actions.saveWorkspaceAs, "Ctrl+Shift+S"], [Actions.editDatabase, ""], [Actions.convertDatabase, ""],
-            [Actions.copy, "Ctrl+C"], [Actions.selectAll, "Ctrl+A"], [Actions.securityManager, ""], [Actions.preferences, ""],
+            [Actions.copy, "Ctrl+C"], [Actions.selectAll, "Ctrl+A"], [Actions.securityManager, ""], [Actions.plugins, ""],
+            [Actions.preferences, ""],
             [Actions.help, "F1"], [Actions.checkForUpdates, ""], [Actions.systemReport, ""], [Actions.about, ""], [Actions.exit, "Ctrl+Q"],
         ]
         for (const [action, shortcut] of actions)
@@ -106,11 +107,30 @@ ApplicationWindow {
                                     ["flexray", qsTr("FlexRay")],
                                     ["gateway", qsTr("Bus gateway")], ["setup", qsTr("Measurement setup")]])
             add(qsTr("Tool"), title, () => mainWindow.tool = key)
+        for (const view of pluginsController.views)
+            add(qsTr("Tool"), view.title, () => mainWindow.tool = "plugin:" + view.key)
+        for (const action of pluginsController.actions)
+            add(qsTr("Plugin"), action.title, () => mainWindow.runPluginAction(action.key), action.shortcut)
         for (const theme of connectionManager.app_state.themes)
             add(qsTr("Theme"), theme, () => connectionManager.app_state.set_theme(theme))
         for (const language of connectionManager.app_state.languages)
             add(qsTr("Language"), language.name, () => connectionManager.app_state.set_language(language.code))
         return commands
+    }
+
+    // A command a plugin adds (PluginContext.add_action); its errors are shown, and recorded on the plugin
+    function runPluginAction(key) {
+        const error = pluginsController.trigger_action(key)
+        if (error)
+            mainWindow.notify(error)
+    }
+
+    // The title of a plugin view's tool page ("plugin:<key>"), or ""
+    function pluginViewTitle(tool) {
+        if (!tool.startsWith("plugin:"))
+            return ""
+        const view = pluginsController.views.find(item => "plugin:" + item.key === tool)
+        return view ? view.title : ""
     }
 
     function notify(text) {
@@ -345,7 +365,8 @@ ApplicationWindow {
                     : mainWindow.tool === "flexray" ? qsTr("FlexRay")
                     : mainWindow.tool === "gateway" ? qsTr("Bus gateway")
                     : mainWindow.tool === "setup" ? qsTr("Measurement setup")
-                    : mainWindow.tool === "multi-bus" ? qsTr("Multi-bus trace") : ""
+                    : mainWindow.tool === "multi-bus" ? qsTr("Multi-bus trace")
+                    : mainWindow.pluginViewTitle(mainWindow.tool)
                 pageTitle: mainWindow.tool === "database-editor" ? connectionManager.database_editor.file_name
                     : mainWindow.tool === "compare" ? compareView.pageTitle
                     : mainWindow.tool === "ethercat" ? etherCatView.pageTitle
@@ -444,6 +465,19 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.margins: 24
+            }
+
+            // Views added by plugins (PluginContext.add_view), as tool pages "plugin:<key>"
+            Repeater {
+                model: pluginsController.views
+                PluginViewPage {
+                    required property var modelData
+                    view: modelData
+                    visible: mainWindow.tool === "plugin:" + modelData.key
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.margins: 24
+                }
             }
 
             MeasurementSetupView {
@@ -660,6 +694,30 @@ ApplicationWindow {
         id: securityManagerDialog
     }
 
+    PluginsDialog {
+        id: pluginsDialog
+    }
+
+    // Keyboard shortcuts of plugin commands
+    Instantiator {
+        model: pluginsController.actions
+        delegate: Shortcut {
+            required property var modelData
+            sequence: modelData.shortcut
+            enabled: modelData.shortcut !== ""
+            onActivated: mainWindow.runPluginAction(modelData.key)
+        }
+    }
+
+    Connections {
+        target: pluginsController
+        // A disabled plugin's view disappears: leave its page
+        function onViews_changed() {
+            if (mainWindow.tool.startsWith("plugin:") && mainWindow.pluginViewTitle(mainWindow.tool) === "")
+                mainWindow.tool = ""
+        }
+    }
+
     ConvertDatabaseDialog {
         id: convertDatabaseDialog
     }
@@ -813,6 +871,13 @@ ApplicationWindow {
         target: Actions.securityManager
         function onTriggered() {
             securityManagerDialog.open()
+        }
+    }
+
+    Connections {
+        target: Actions.plugins
+        function onTriggered() {
+            pluginsDialog.open()
         }
     }
 

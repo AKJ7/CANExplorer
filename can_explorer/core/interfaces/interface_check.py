@@ -132,6 +132,16 @@ def check_interfaces(
     return [load(name) for name in names] + [libusb(), ble()] + libraries()
 
 
+def plugin_lines() -> list:
+    """The plugins as the application would load them (informational: a broken plugin does not fail the check)."""
+    from can_explorer.core.app import plugins
+
+    try:
+        return plugins.start(signers=plugins.default_signers).report_lines()
+    except Exception as e:  # noqa: BLE001
+        return [f'Plugins: cannot be listed: {e}']
+
+
 def run(out: Optional[TextIO] = None) -> int:
     """Print the check and return the exit code: 0 when everything loads, 1 otherwise."""
     out = out if out is not None else sys.stdout
@@ -140,6 +150,7 @@ def run(out: Optional[TextIO] = None) -> int:
     failed = [check for check in required if check.failed]
     lines = [check.line() for check in checks]
     lines.append(f'{len(required) - len(failed)} of {len(required)} loaded' + (', FAILED' if failed else ''))
+    lines += plugin_lines()
     if out is not None:  # None in a windowed bundle started without redirected output: the exit code still tells
         out.write('\n'.join(lines) + '\n')
         out.flush()

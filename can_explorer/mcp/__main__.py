@@ -5,6 +5,9 @@ Example (read-only, bus given up front):
 
 Without --interface/--channel the server starts unconnected and the agent chooses a bus itself (list_interfaces
 then connect). Add --allow-diagnostics / --allow-control / --allow-send to grant more. The `mcp` extra is needed.
+
+Enabled plugins (core/app/plugins.py) are loaded first, so their protocols can be chosen with --protocol and their
+MCP tools are offered when "Expose to MCP" is on; --no-plugins starts without any, --plugins-only=a,b with just those.
 """
 
 import asyncio
@@ -13,7 +16,7 @@ import sys
 
 import click
 
-from can_explorer.core.protocols import PROTOCOL_DECODERS
+from can_explorer.core.protocols import RAW
 from can_explorer.mcp.service import CanService
 
 logger = logging.getLogger(__name__)
@@ -32,10 +35,9 @@ logger = logging.getLogger(__name__)
 @click.option('--database', '-d', type=click.Path(exists=True, dir_okay=False), help='Signal database (DBC, …).')
 @click.option(
     '--protocol',
-    default='Raw',
+    default=RAW,
     show_default=True,
-    type=click.Choice(list(PROTOCOL_DECODERS)),
-    help='Protocol decoder for the frames.',
+    help="Protocol decoder for the frames (a name from the protocol list, including enabled plugins' decoders).",
 )
 @click.option(
     '--allow-diagnostics', is_flag=True, help='Allow safe diagnostic reads (OBD and UDS reads; these send requests).'
@@ -44,14 +46,33 @@ logger = logging.getLogger(__name__)
     '--allow-control', is_flag=True, help='Allow active diagnostics (clear DTCs, ECU reset, routines, raw UDS).'
 )
 @click.option('--allow-send', is_flag=True, help='Allow the agent to transmit arbitrary frames (grants everything).')
+@click.option('--no-plugins', is_flag=True, help='Start without loading any plugin (troubleshooting).')
+@click.option('--plugins-only', default=None, metavar='NAMES', help='Load only these plugins (comma separated).')
 def main(
-    interface, channel, bitrate, fd, data_bitrate, database, protocol, allow_diagnostics, allow_control, allow_send
+    interface,
+    channel,
+    bitrate,
+    fd,
+    data_bitrate,
+    database,
+    protocol,
+    allow_diagnostics,
+    allow_control,
+    allow_send,
+    no_plugins,
+    plugins_only,
 ):
     """Run the CANExplorer MCP server for one bus over stdio."""
     if bool(interface) != bool(channel):
         raise SystemExit('Give both --interface and --channel, or neither (the agent connects with connect()).')
     # Logs must not go to stdout: stdout carries the MCP protocol.
     logging.basicConfig(level=logging.INFO, stream=sys.stderr)
+    from can_explorer.core.app import plugins
+    from can_explorer.core.protocols import PROTOCOL_DECODERS
+
+    plugins.start(none=no_plugins, only=plugins.parse_only(plugins_only), signers=plugins.default_signers)
+    if protocol not in PROTOCOL_DECODERS:
+        raise click.BadParameter(f'{protocol!r}; use one of {", ".join(PROTOCOL_DECODERS)}', param_hint='--protocol')
     from can_explorer.mcp.server import build_mcp  # Imported here so --help stays fast and Qt-free
 
     service = CanService.from_config(

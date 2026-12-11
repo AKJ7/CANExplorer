@@ -83,6 +83,8 @@ RecordDialog 1.0 RecordDialog.qml
 MqttDialog 1.0 MqttDialog.qml
 McpServerDialog 1.0 McpServerDialog.qml
 SecurityManagerDialog 1.0 SecurityManagerDialog.qml
+PluginsDialog 1.0 PluginsDialog.qml
+PluginViewPage 1.0 PluginViewPage.qml
 SeedKeyButton 1.0 SeedKeyButton.qml
 SomeIpE2eDialog 1.0 SomeIpE2eDialog.qml
 SecurityEventsView 1.0 SecurityEventsView.qml

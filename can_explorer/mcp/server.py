@@ -12,11 +12,15 @@ interface: renaming one breaks clients and scripts that call it.
 """
 
 import json
+import logging
+import re
 from typing import Any, Dict, List, Optional
 
 from mcp.server import MCPServer
 
 from can_explorer.mcp.service import CanService
+
+logger = logging.getLogger(__name__)
 
 INSTRUCTIONS = """Inspect, reverse-engineer and (when allowed) diagnose or drive a CAN bus.
 
@@ -57,6 +61,47 @@ KWP_SESSION_89 = (
 )
 KWP_SESSION_NONE = '`session` is a StartDiagnosticSession to send first (hex; none by default).'
 SEND_TIER = ' Send tier (--allow-send): transmits on the bus.'
+
+
+# Quoted in the decode_protocol description because they contain spaces or punctuation
+def _quoted(name: str) -> str:
+    return name if re.fullmatch(r'[A-Za-z0-9-]+', name) else f'"{name}"'
+
+
+def decode_protocol_description() -> str:
+    """The decode_protocol description, with the protocol list read from the decoder registry (built-ins and the
+    loaded plugins' decoders)."""
+    from can_explorer.core.protocols import DECODERS, RAW
+
+    names = ', '.join(_quoted(name) for name in DECODERS.names() if name != RAW)
+    return (
+        f'Interpret a payload with a protocol decoder ({names}), without a database. The "(extended)" variants are '
+        'for extended or mixed addressing: the first data byte is an address byte. "VW KW1281" reads the block '
+        'frames of a kline_raw KW1281 connection (identifier 0x12810000 | address); "VW BAP" decodes any frame as '
+        'BAP (single frames fully; a long message needs its continuations — use bap_summary on a trace). '
+        'A single XCP or CCP frame is only labelled when it is a CONNECT (the decoder learns the identifier pair '
+        'from a session start), and VW TP 2.0 data only after the channel setup response that assigns its '
+        'identifiers. Protocols added by plugins are listed after the built-in ones. Sends nothing.'
+    )
+
+
+def add_plugin_tools(mcp: MCPServer) -> List[str]:
+    """The MCP tools of the loaded plugins whose *Expose to MCP* setting is on (core/app/plugins.py), after the
+    built-in tools; returns their names. A tool the server cannot take is logged and left out."""
+    from can_explorer.core.app import plugins
+
+    added = []
+    for tool in plugins.manager().mcp_tools():
+        try:
+            mcp.tool(name=tool.name, title=tool.title, description=f'{tool.description} (plugin {tool.plugin})')(
+                tool.function
+            )
+        except Exception as e:  # noqa: BLE001 - one bad plugin tool must not stop the server
+            logger.error(f'MCP tool {tool.name} of plugin {tool.plugin} left out: {e}')
+            plugins.manager().records[tool.plugin].record_error(f'MCP tool {tool.name}: {e}')
+            continue
+        added.append(tool.name)
+    return added
 
 
 def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of tool registrations
@@ -119,19 +164,10 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
     async def decode_frame(identifier: str, data: str, extended: bool = False) -> Dict[str, Any]:
         return service.decode_frame(identifier, data, extended)
 
-    # The protocol list is written out by hand: keep it in step with core/protocols/__init__.py PROTOCOL_DECODERS
     @mcp.tool(
         name='decode_protocol',
         title='Decode with a protocol',
-        description='Interpret a payload with a protocol decoder (J1939, J1939-22, "NMEA 2000", RV-C, ISOBUS, CANopen, ISO-TP, '
-        'UDS, KWP2000, "ISO-TP (extended)", "UDS (extended)", "KWP2000 (extended)" (extended or mixed addressing: '
-        'the first data byte is an address byte), "K-Line", "VW TP 2.0", "VW KW1281", "VW BAP", LIN, J1587, NM, '
-        'SecOC, XCP, CCP), without a database. "VW KW1281" reads the block frames of a kline_raw KW1281 connection '
-        '(identifier 0x12810000 | address); "VW BAP" decodes any frame as BAP (single frames fully; a long message '
-        'needs its continuations — use bap_summary on a trace). '
-        'A single XCP or CCP frame is only labelled when it is a CONNECT (the decoder learns the identifier pair '
-        'from a session start), and VW TP 2.0 data only after the channel setup response that assigns its '
-        'identifiers. Sends nothing.',
+        description=decode_protocol_description(),
     )
     async def decode_protocol(protocol: str, identifier: str, data: str, extended: bool = False) -> Dict[str, Any]:
         return service.decode_protocol(protocol, identifier, data, extended)
@@ -588,6 +624,19 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
     )
     async def security_addons_tool() -> Dict[str, Any]:
         return service.security_addons()
+
+    @mcp.tool(
+        name='list_plugins',
+        title='Installed plugins',
+        description='List the CANExplorer plugins (entry point can_explorer.plugins, or local folders): name, '
+        'version, origin, signature, state (loaded, disabled, refused, broken) with the reason, what each adds '
+        '(protocol decoders, MCP tools, formats, listeners, views) and recorded errors. Plugins are enabled in the '
+        'application\'s Plugins dialog; a plugin\'s MCP tools appear only when its "Expose to MCP" is on. Read-only.',
+    )
+    async def list_plugins() -> Dict[str, Any]:
+        from can_explorer.core.app import plugins
+
+        return {'api_version': plugins.API_VERSION, 'plugins': plugins.manager().as_list()}
 
     @mcp.tool(
         name='verify_image',
@@ -1935,4 +1984,5 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
     from can_explorer.mcp.bench_tools import register_bench_tools
 
     register_bench_tools(mcp, service)
+    add_plugin_tools(mcp)
     return mcp
