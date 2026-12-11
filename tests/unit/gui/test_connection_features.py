@@ -95,6 +95,37 @@ async def test_signal_tracking_and_plot(manager, channel, data_dir):
 
     connection.unload_database()
     assert connection.tracked_signals == [] and connection.database_signals == []
+    assert connection.signal_list.count == 0
+
+
+async def test_signal_list_search_and_tracked(manager, channel, data_dir):
+    """The Signals page's list: searched in Python, with whether each signal is plotted."""
+    connection = open_connection(manager, channel)
+    model = connection.signal_list
+    connection.load_database(QUrl.fromLocalFile(str(data_dir / 'example.dbc')))
+    assert [row['key'] for row in model.rows()] == [info['key'] for info in connection.database_signals]
+    connection.set_signal_search('  engINEspeed ')  # Case and spaces ignored
+    assert [row['key'] for row in model.rows()] == ['EngineData.EngineSpeed']
+    assert model.rows()[0]['tracked'] is False
+
+    changed = []
+    model.dataChanged.connect(lambda first, last: changed.append(first.row()))
+    resets = []
+    model.modelReset.connect(lambda: resets.append(1))
+    connection.track_signal('EngineData', 'EngineSpeed', 'rpm')
+    assert model.rows()[0]['tracked'] is True and changed == [0] and resets == []  # In place: delegates stay
+    connection.untrack_key('EngineData.EngineSpeed')
+    assert model.rows()[0]['tracked'] is False
+
+    # The pin dialog's choices: the database's signals, then plotted ones it lacks
+    interval = connection.track_interval(0x100, False)
+    keys = [row['key'] for row in connection.signal_keys.rows()]
+    assert keys == [info['key'] for info in connection.database_signals] + [interval]
+
+    connection.set_signal_search('no such signal')
+    assert model.count == 0
+    connection.set_signal_search('')
+    assert model.count == len(connection.database_signals)
 
 
 async def test_plot_view(manager, channel, data_dir, tmp_path):
@@ -199,6 +230,28 @@ async def test_export_selection(manager, channel, tmp_path):
     message = connection.export_trace(QUrl.fromLocalFile(str(tmp_path / 'out.asc')), None)
     assert message == 'Exported 4 frames to out.asc'
     assert [msg.arbitration_id for msg in can.LogReader(tmp_path / 'out.asc')] == [1, 2, 3, 4]
+
+
+async def test_plugin_trace_action_gets_the_frames(manager, channel):
+    from can_explorer.core.app import plugins
+
+    seen = []
+
+    def action(messages):
+        seen.append([msg.arbitration_id for msg in messages])
+        return f'{len(messages)} frames'
+
+    plugins.TRACE_ACTIONS.add('test:ids', plugins.TraceAction('test:ids', 'IDs', action, 'test'), 'test')
+    try:
+        connection = open_connection(manager, channel)
+        for i in range(3):
+            connection.send(f'{i + 1:X}', '00', False, False, 0, False, False)
+        connection._refresh()
+        assert connection.run_plugin_trace_action('test:ids', None) == '3 frames'  # No selection: every frame
+        assert seen == [[1, 2, 3]]
+    finally:
+        plugins.TRACE_ACTIONS.remove_owner('test')
+    assert 'is gone' in connection.run_plugin_trace_action('test:ids', None)
 
 
 async def test_diagnostics_against_simulated_ecu(manager, channel, tmp_path):
@@ -563,6 +616,8 @@ async def test_diagnostic_description_and_database_buses(manager, channel, data_
         {'did': 'F100', 'name': 'EngineStatus'},
         {'did': 'F190', 'name': 'VIN'},
     ]
+    assert diagnostics.did_list.rows()[1] == {'did': 'F100', 'name': 'EngineStatus', 'text': 'F100  EngineStatus'}
+    assert diagnostics.did_list.count == len(diagnostics.known_dids)
     assert diagnostics.read_did('F100') == ''
     await wait_until(lambda: not diagnostics.busy)
     entry = diagnostics.history[-1]
@@ -575,6 +630,7 @@ async def test_diagnostic_description_and_database_buses(manager, channel, data_
     diagnostics.unload_description()
     assert diagnostics.description_file == ''
     assert {'did': 'F100', 'name': 'EngineStatus'} not in diagnostics.known_dids
+    assert 'F100  EngineStatus' not in [row['text'] for row in diagnostics.did_list.rows()]
     assert 'Could not load' in diagnostics.load_description(QUrl.fromLocalFile(str(data_dir / 'example.dbc')))
     simulator.stop()
     ecu_session.stop()
@@ -883,6 +939,14 @@ async def test_compare_recordings(manager, data_dir, tmp_path):
     speed = compare.signal_differences[0]
     assert speed['key'] == 'EngineData.EngineSpeed' and speed['range_b'] == '800 … 990'
     assert (speed['differing'], speed['max_difference'], speed['first']) == (10, '190', '2.000 s: 1000 → 900')
+    # The views' models: only what differs, unless unchanged ones are shown too
+    assert compare.identifier_list.rows() == [row for row in compare.identifiers if row['status'] != 'same']
+    assert compare.signal_list.rows() == [row for row in compare.signal_differences if row['changed']]
+    assert speed in compare.signal_list.rows()
+    compare.set_show_unchanged(True)
+    assert compare.show_unchanged and compare.signal_list.rows() == compare.signal_differences
+    assert compare.identifier_list.rows() == compare.identifiers
+    compare.set_show_unchanged(False)
 
     assert compare.set_alignment('id', 'XYZ') == "Invalid hex identifier: 'XYZ'"
     assert compare.set_alignment('id', '7E8') == ''

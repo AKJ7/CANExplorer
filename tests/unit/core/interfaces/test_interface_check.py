@@ -61,12 +61,14 @@ def test_a_missing_package_is_reported():
 def test_run_prints_and_fails_on_a_missing_interface(monkeypatch):
     results = [InterfaceCheck('gvret', True, 'GvretBus'), InterfaceCheck('gs_usb', False, "No module named 'usb'")]
     monkeypatch.setattr(interface_check, 'check_interfaces', lambda: results)
+    monkeypatch.setattr(interface_check, 'plugin_lines', lambda: ['Plugins: none installed'])
     out = io.StringIO()
     assert interface_check.run(out) == 1
     assert out.getvalue().splitlines() == [
         'ok   gvret: GvretBus',
         "FAIL gs_usb: No module named 'usb'",
         '1 of 2 loaded, FAILED',
+        'Plugins: none installed',  # Informational: plugins never fail the check
     ]
     monkeypatch.setattr(interface_check, 'check_interfaces', lambda: results[:1])
     assert interface_check.run(io.StringIO()) == 0
@@ -75,6 +77,7 @@ def test_run_prints_and_fails_on_a_missing_interface(monkeypatch):
 def test_run_without_an_output_stream(monkeypatch):
     # A windowed bundle has no sys.stdout unless its output is redirected: the exit code still tells
     monkeypatch.setattr(interface_check, 'check_interfaces', lambda: [InterfaceCheck('gvret', True)])
+    monkeypatch.setattr(interface_check, 'plugin_lines', lambda: [])
     monkeypatch.setattr(sys, 'stdout', None)
     assert interface_check.run() == 0
 
@@ -100,6 +103,7 @@ def test_the_command_line_option(monkeypatch):
 def test_optional_vendor_libraries_never_fail(monkeypatch):
     results = [InterfaceCheck('gvret', True), InterfaceCheck('TOSUN libTSCAN (optional)', False, 'not found', True)]
     monkeypatch.setattr(interface_check, 'check_interfaces', lambda: results)
+    monkeypatch.setattr(interface_check, 'plugin_lines', lambda: [])
     out = io.StringIO()
     assert interface_check.run(out) == 0
     assert out.getvalue().splitlines() == ['ok   gvret', '--   TOSUN libTSCAN (optional): not found', '1 of 1 loaded']

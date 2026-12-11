@@ -4,6 +4,9 @@ The texts of the QML files (`qsTr`) are collected in Qt Linguist files, `resourc
 (`tools/update_translations.py` creates and updates them; translate them with Qt Linguist or a text editor).
 `TsTranslator` reads these files directly, so no compiled `.qm` files are needed. Texts without a translation stay
 in English.
+
+Plugins add their own translation files (`PluginContext.add_translations`): they are installed after the app's
+translation for the same language, `.ts` files read the same way and `.qm` files loaded by Qt.
 """
 
 import xml.etree.ElementTree as ET
@@ -12,6 +15,7 @@ from typing import Dict, List, Optional, Tuple
 
 from PyQt6.QtCore import QCoreApplication, QLocale, QTranslator
 
+from can_explorer.core.app import plugins
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)
@@ -78,12 +82,28 @@ def resolve_language(code: str) -> str:
     return code if code in available else 'en'
 
 
+def plugin_translator(path: Path, parent=None) -> Optional[QTranslator]:
+    """A translator for a plugin's .ts or .qm file, or None when it cannot be read (logged)."""
+    if path.suffix == '.ts':
+        try:
+            return TsTranslator(path, parent=parent)
+        except (OSError, ET.ParseError) as e:
+            logger.error(f'Could not read the plugin translation {path}: {e}')
+            return None
+    translator = QTranslator(parent)
+    if not translator.load(str(path)):
+        logger.error(f'Could not load the plugin translation {path}')
+        return None
+    return translator
+
+
 class TranslationManager:
-    """Installs the translation of the chosen language in the application."""
+    """Installs the translation of the chosen language in the application, with the plugins' translations."""
 
     def __init__(self, application: QCoreApplication):
         self._application = application
         self._translator: Optional[TsTranslator] = None
+        self._plugin_translators: List[QTranslator] = []
         self.language = 'en'
 
     def set_language(self, code: str) -> str:
@@ -92,6 +112,7 @@ class TranslationManager:
         if self._translator is not None:
             self._application.removeTranslator(self._translator)
             self._translator = None
+        self._remove_plugin_translators()
         if language != 'en':
             path = translation_file(language)
             try:
@@ -102,4 +123,25 @@ class TranslationManager:
             else:
                 self._application.installTranslator(self._translator)
         self.language = language
+        self._install_plugin_translators()
         return language
+
+    def reload_plugins(self) -> None:
+        """Install the plugins' translations again (a plugin was enabled or disabled)."""
+        self._remove_plugin_translators()
+        self._install_plugin_translators()
+
+    def _remove_plugin_translators(self) -> None:
+        for translator in self._plugin_translators:
+            self._application.removeTranslator(translator)
+            translator.deleteLater()
+        self._plugin_translators = []
+
+    def _install_plugin_translators(self) -> None:
+        # Qt asks the most recently installed translator first; the app's texts and the plugins' use different
+        # contexts (QML file names), so the order only matters between two plugins translating the same context.
+        for path in plugins.translation_files(self.language):
+            translator = plugin_translator(path, parent=self._application)
+            if translator is not None:
+                self._application.installTranslator(translator)
+                self._plugin_translators.append(translator)

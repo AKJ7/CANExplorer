@@ -1047,6 +1047,73 @@ async def test_physical_io_tool_renders_without_warnings(window, qapp):
     assert warnings == []
 
 
+async def test_hil_io_tool_renders_without_warnings(window, qapp):
+    import asyncio
+
+    from PyQt6 import sip
+    from PyQt6.QtQuick import QQuickWindow
+
+    engine, manager, warnings = window
+    hil = manager.hil_io
+    window_item = sip.cast(engine.rootObjects()[0], QQuickWindow)
+    window_item.setProperty('tool', 'hil-io')
+
+    async def settle():
+        for _ in range(10):
+            await asyncio.sleep(0.01)
+            qapp.processEvents()
+
+    await settle()  # Nothing open
+    assert hil.open_device('sim', 'simulated', '', '') == ''
+    assert await wait_until(lambda: hil.is_open and not hil.busy)
+    assert hil.write_level('sim', 'do0', True) == '' and hil.write('sim', 'ao0', '2.5') == ''
+    assert hil.set_frequency('sim', 'pwm0', 250.0) == '' and hil.write('sim', 'pwm0', '40') == ''
+    assert hil.force('sim', 'ai1', '1.5') == ''
+    await settle()
+    assert hil.forced_count == 1
+    assert await wait_until(lambda: hil.manager.value('sim', 'di0') is True)
+    assert hil.safe_state() == '' and hil.forced_count == 0
+    await settle()
+    hil.close_device('sim')
+    await settle()
+    window_item.setProperty('tool', '')
+    await settle()
+    hil.shutdown()
+    assert warnings == []
+
+
+def test_variables_and_bindings_render_without_warnings(window, qtbot, data_dir):
+    from PyQt6 import sip
+    from PyQt6.QtCore import QObject, QUrl
+    from PyQt6.QtQuick import QQuickWindow
+
+    engine, manager, warnings = window
+    manager.add_connection({'name': 'Sim', 'interface': 'VirtualBus', 'channel': f'qml-{uuid.uuid4().hex}'})
+    connection = manager.connections[-1]
+    connection.load_database(QUrl.fromLocalFile(str(data_dir / 'example.dbc')))
+    simulation = connection.simulation
+    assert simulation.declare_variable({'name': 'Bench::KL30', 'type': 'float', 'unit': 'V', 'maximum': '16'}) == ''
+    assert simulation.declare_variable({'name': 'Bench::Mode', 'type': 'enum', 'values': '0=Off, 1=Run'}) == ''
+    assert simulation.set_variable('free', '3') == ''
+    simulation.plot_variable('Bench::KL30', True)
+    assert simulation.add_binding('EngineData.EngineSpeed', 'var:Bench::KL30', '0.001', '', '', '') == ''
+    stack = [sip.cast(engine.rootObjects()[0], QQuickWindow).contentItem()]
+    while not stack[-1].metaObject().className().startswith('ConnectionView'):
+        item = stack.pop()
+        stack.extend(item.childItems())
+    view = stack[-1]
+    view.setProperty('page', 'simulation')
+    qtbot.wait(100)
+    for name in ('declarationDialog', 'bindingsDialog'):
+        dialog = view.findChild(QObject, name)
+        assert dialog is not None, name
+        dialog.setProperty('visible', True)
+        qtbot.wait(100)
+        dialog.setProperty('visible', False)
+    qtbot.wait(50)
+    assert warnings == []
+
+
 def test_bus_health_page_renders_without_warnings(window, qtbot):
     import time
 

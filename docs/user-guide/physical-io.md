@@ -1,5 +1,9 @@
 # Physical I/O
 
+!!! tip "Building a HIL bench?"
+    The [HIL I/O](hil-io.md) tool opens the same adapters (and NI-DAQmx, LabJack and Modbus TCP devices) under an
+    alias, so simulation bindings and tests can drive and read their channels.
+
 The **Physical I/O** tool in the sidebar switches the digital outputs of a USB I/O adapter and shows its digital
 inputs and analogue values, e.g. to switch an ECU's ignition or wake-up line with a relay while you watch its bus,
 or to check a sensor voltage. Test scripts can use the same device (see [below](#in-scripts)).

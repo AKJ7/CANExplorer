@@ -4,8 +4,8 @@
 
 # CANExplorer
 
-CANExplorer is a cross-platform tool to monitor, analyse, diagnose and simulate **CAN**, **CAN FD** and **LIN**
-buses. It runs on Linux, Windows and macOS with any interface supported by
+CANExplorer is a cross-platform tool to monitor, analyse, diagnose and simulate **CAN**, **CAN FD**,
+**CAN XL** and **LIN** buses. It runs on Linux, Windows and macOS with any interface supported by
 [python-can](https://python-can.readthedocs.io/), and without hardware on a virtual bus.
 
 ![CANExplorer showing a trace with decoded signals](assets/screenshots/trace.png)
@@ -70,8 +70,8 @@ the Snap, the archives and building with `uv`. Installed copies [update themselv
 
     ---
 
-    Decoding of ISO-TP, UDS, J1939, CANopen and LIN; J1939 network and trouble code tools, a CANopen master and
-    LIN master schedule tables.
+    Decoding of ISO-TP, UDS, J1939, ISOBUS, RV-C, CANopen and LIN; J1939 network and trouble code tools, ISOBUS
+    object pools, a CANopen master, LIN master schedule tables and CAN XL on Linux.
 
     [:octicons-arrow-right-24: Protocol decoding](user-guide/protocols.md)
 
@@ -118,6 +118,24 @@ the Snap, the archives and building with `uv`. Installed copies [update themselv
     `can-test`, with HTML, JUnit and Markdown reports for CI.
 
     [:octicons-arrow-right-24: Test automation](user-guide/test-automation.md)
+
+-   :material-electric-switch: **HIL benches**
+
+    ---
+
+    Declared variables with types, units and ranges, I/O devices (DAQ cards, LabJack, Modbus, USB I/O) with safe
+    values, and bindings between variables, bus signals and I/O channels.
+
+    [:octicons-arrow-right-24: HIL I/O and variables](user-guide/hil-io.md)
+
+-   :material-puzzle: **Plugins**
+
+    ---
+
+    Installable packages that add decoders, MCP tools, file formats, views, actions and translations through one
+    versioned API, enabled and checked from the application.
+
+    [:octicons-arrow-right-24: Plugins](user-guide/plugins.md)
 
 </div>
 

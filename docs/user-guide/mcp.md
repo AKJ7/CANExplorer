@@ -465,6 +465,7 @@ Each tier includes the ones above it, so `send` allows everything.
 | `--allow-diagnostics` | `diagnostics` | Diagnostic **reads**. These put requests on the bus but change nothing. | `obd_dtcs`, `uds_read_did`, `xcp_measure` |
 | `--allow-control` | `control` | **Active** diagnostics that change ECU state. | `obd_clear`, `uds_reset`, `xcp_write` |
 | `--allow-send` | `send` | Arbitrary transmit. | `send_frame`, `send_message`, `j1939_send` |
+| `--allow-io` | — | Writing and forcing **physical outputs** of [HIL I/O](hil-io.md) devices. Separate: `send` does not include it, and the in-app server does not offer it. | `write_io`, `force_io` |
 
 The agent is only offered the tools its tier allows. Calling another tool fails with `Unknown tool: <name>`. Each
 tool's tier is listed in the [tool reference](#tool-reference) below.
@@ -647,6 +648,25 @@ These work on files only, or report the state of the tools above.
 | `cdfx_update` | `template`, `dataset`, `target` | Write a dataset's values into a copy of an existing CDFX file |
 | `xcp_record` | `start`, `path` | Record the XCP session's measurements and calibration changes into one MF4 file |
 | `bench_status` | — | Running generators, FMU, fault injection rules and NM nodes |
+
+### HIL variables and I/O
+
+[Declared variables and I/O devices](hil-io.md). The in-app server uses the connection's simulation variables and
+the HIL I/O tool's devices; `can-mcp` has its own.
+
+| Tool | Tier | Main arguments | What it does |
+|---|---|---|---|
+| `list_variables` | every | `pattern` | Variables with values; declared ones with type, unit, range |
+| `get_variable` | every | `name` | Value and declaration of one variable |
+| `declare_variables` | every | `path` | Declare the variables of a `.json` or `.vsysvar` file |
+| `set_variable` | control | `name`, `value` | Set a variable; read-only ones and values outside the range are refused |
+| `list_io_devices` | every | — | Drivers, the devices they find, and the open devices with their channels |
+| `open_io_device` | every | `alias`, `driver`, `device_id`, `options` | Open a device (drives no output) |
+| `read_io` | every | `alias`, `channels` | Read inputs now, with units |
+| `close_io_device` | every | `alias` | Write the safe output values and close |
+| `io_safe_state` | every | — | Release forces, write every output's safe value |
+| `write_io` | `--allow-io` | `alias`, `channel`, `value` | Write an output (inside its range) |
+| `force_io` | `--allow-io` | `alias`, `channel`, `value`, `release` | Override a channel, or release it |
 
 ## Resources and prompts
 

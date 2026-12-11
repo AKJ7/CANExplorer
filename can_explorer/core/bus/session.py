@@ -797,6 +797,14 @@ class BusSession:
         """The recording blocks running, by their identifier."""
         return dict(self._blocks)
 
+    def record_value(self, name: str, timestamp: float, value, unit: str = '', comment: str = '') -> None:
+        """A variable or I/O value for the running MF4 recordings (main recording and blocks; triggered recordings
+        keep frames only)."""
+        recorders = [self._recorder] + [running.recorder for running in self._blocks.values()]
+        for recorder in recorders:
+            if recorder is not None and hasattr(recorder, 'record_value'):
+                recorder.record_value(name, timestamp, value, unit, comment)
+
     def start_block(self, block: RecordingBlock, on_event: Optional[Callable[[str], None]] = None) -> int:
         """Start recording a block (next to the main recording and other blocks); returns its identifier. An
         existing file is not overwritten: the next free numbered name is used."""

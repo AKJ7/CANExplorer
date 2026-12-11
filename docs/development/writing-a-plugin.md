@@ -13,8 +13,8 @@ uv run pytest
 ```
 
 The project (the same as `examples/plugin-template` in the repository) contains one of each common contribution:
-a protocol decoder, a filtered receive listener, an MCP tool, a command palette action and a view with a
-controller, plus tests that run the conformance kit and a tool to sign the wheel. Its example protocol (identifier
+a protocol decoder, a filtered receive listener, an MCP tool, a command palette action, a trace action, a view with a
+controller and its German translation, plus tests that run the conformance kit and a tool to sign the wheel. Its example protocol (identifier
 0x7F0: node, counter) is made up for the template; replace it with yours.
 
 ## The plugin object
@@ -66,6 +66,8 @@ note (it may use something this CANExplorer lacks).
 | `ctx.add_listener(callback, ids=None, error_frames=False)` | A receive listener on every connection |
 | `ctx.add_view(key, title, qml, controller=None, icon='')` | A page in the PLUGINS section of the sidebar |
 | `ctx.add_action(id, title, callback, shortcut='')` | A command in the command palette (Ctrl+K), with an optional shortcut |
+| `ctx.add_trace_action(id, title, callback)` | An entry in the trace's context menu, run on the selected frames |
+| `ctx.add_translations(directory)` | Translations of your QML texts (`.ts` or `.qm` files), following the app's language |
 | `ctx.add_security_addon(addon)` | A [security add-on](../user-guide/security-addons.md) carried by the plugin |
 | `ctx.settings` | The plugin's settings: a dict of JSON values, persisted at once |
 | `ctx.data_dir` | A folder of the plugin's own for caches and downloads |
@@ -126,6 +128,37 @@ Item {
 
 A QML error shows an error page in place of the view and is recorded on the plugin; the other views keep working.
 
+### Trace actions
+
+`callback(messages)` gets the selected trace frames as a list of `can.Message` (every displayed frame when nothing
+is selected), on the event loop. Return a string to show it in the status line under the trace, or `None`. An
+exception is shown there and recorded once on your plugin. The entry is listed after the built-in entries of the
+trace's right-click menu.
+
+```python
+def count_heartbeats(messages) -> str:
+    count = sum(1 for msg in messages if msg.arbitration_id == 0x7F0)
+    return f'{count} heartbeats in {len(messages)} frames'
+
+
+ctx.add_trace_action('count', 'Count heartbeats', count_heartbeats)
+```
+
+The callback gets the whole selection at once, which can be millions of frames on a long trace: keep the work
+proportional, or say in the returned text how many frames you looked at.
+
+### Translations
+
+`ctx.add_translations(directory)` takes a folder of Qt Linguist files named `<anything>_<language>.ts`, for example
+`i18n/acme_de.ts`, or compiled `.qm` files. `.ts` files are read directly, as CANExplorer reads its own, so no
+compilation step is needed. They are installed with CANExplorer's translation and follow its language setting.
+
+Translations are looked up by **context**, the QML file name for `qsTr` texts: give your QML files names of your own
+(`AcmeBusView.qml`, not `TraceView.qml`), so your translations and CANExplorer's never meet. Create and update the
+`.ts` files with Qt's `lupdate` (`pyside6-lupdate HeartbeatView.qml -ts i18n/heartbeats_de.ts`) or write them by
+hand, as the template does. The titles given to `add_view`, `add_action` and `add_trace_action` are plain strings
+and are not translated.
+
 ## Testing: the conformance kit
 
 ```python
@@ -141,8 +174,9 @@ Or as a pytest plug-in (`pytest_plugins = ['can_explorer.testing.plugin']` in `c
 `plugin_conformance`. The kit checks the metadata and API version; runs `register()` against a recording context
 and fails if anything was added behind its back; feeds every decoder a fuzzed frame set (classic, FD, extended,
 remote, error frames, empty and full payloads, random data) twice with `reset()` in between; runs listeners on the
-frames they asked for; checks that the MCP server can build each tool's schema; and checks formats, views and
-actions.
+frames they asked for; checks that the MCP server can build each tool's schema; and checks formats, views,
+actions, trace actions (their signature only: they are not run, as they may write files or send frames) and
+translation files (names and well-formed `.ts`).
 
 ## Quick experiments: local folders
 

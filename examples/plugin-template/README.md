@@ -8,7 +8,9 @@ A CANExplorer plugin, created from the plugin template. It shows one of each com
 | Receive listener (identifier 0x7F0 only) | Counts heartbeats on every connection |
 | MCP tool `heartbeat_count` | As `plugin_example_heartbeat_count`, once *Expose to MCP* is on |
 | Command palette action | Ctrl+K → "Plugin: Reset the heartbeat count" |
-| View "Heartbeats" | The TOOLS section of the sidebar |
+| Trace action | Right click in the trace → "Count example heartbeats" (on the selected frames) |
+| View "Heartbeats" | The PLUGINS section of the sidebar |
+| Translations (`i18n/heartbeats_de.ts`) | The view in German, when CANExplorer's language is Deutsch |
 
 The example protocol (identifier 0x7F0: byte 0 the node, byte 1 a counter) is made up for the template. Replace it
 with your own; do not guess the byte layout of a real protocol whose specification you do not have.

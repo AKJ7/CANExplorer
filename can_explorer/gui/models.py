@@ -7,6 +7,7 @@ from typing import Any, Callable, Dict, Iterable, Iterator, List, Optional, Set,
 
 import numpy as np
 from PyQt6.QtCore import (
+    QAbstractListModel,
     QAbstractTableModel,
     QItemSelection,
     QItemSelectionModel,
@@ -133,6 +134,89 @@ class _Cache(OrderedDict):
         self.move_to_end(key)
         if len(self) > self._size:
             self.popitem(last=False)
+
+
+class RowsModel(QAbstractListModel):
+    """A list of dict rows for a QML ListView or ComboBox, filtered in Python.
+
+    A Python list property used as a model (or filtered with JavaScript) is re-read from Python on every element
+    access in Qt 6, so a list of n rows cost O(n²) conversions: seconds for a few thousand signals. Here QML only asks
+    for the rows it shows. Each row is the role `modelData` (so delegates with `required property var modelData`
+    need no change) and each of `fields` is a role of its own (e.g. a ComboBox's `textRole`).
+
+    `key` identifies a row: when the shown rows keep their keys, changed rows update in place (dataChanged) and
+    delegates stay; otherwise the model is reset. Without `key`, rows are their own keys.
+    """
+
+    count_changed = pyqtSignal()
+
+    def __init__(
+        self,
+        fields: Iterable[str] = (),
+        key: Optional[Callable[[Dict[str, Any]], Any]] = None,
+        parent: Optional[QObject] = None,
+    ):
+        super().__init__(parent)
+        self._roles = {Qt.ItemDataRole.UserRole: b'modelData'}
+        for index, field in enumerate(fields, start=1):
+            self._roles[Qt.ItemDataRole.UserRole + index] = field.encode()
+        self._fields = {role: name.decode() for role, name in self._roles.items()}
+        self._key = key
+        self._all: List[Dict[str, Any]] = []
+        self._rows: List[Dict[str, Any]] = []
+        self._filter: Optional[Callable[[Dict[str, Any]], bool]] = None
+
+    def roleNames(self):
+        return dict(self._roles)
+
+    def rowCount(self, parent=QModelIndex()) -> int:
+        return 0 if parent.isValid() else len(self._rows)
+
+    def data(self, index: QModelIndex, role: int = Qt.ItemDataRole.DisplayRole):
+        if not index.isValid() or not 0 <= index.row() < len(self._rows):
+            return None
+        row = self._rows[index.row()]
+        if role == Qt.ItemDataRole.UserRole:
+            return row
+        field = self._fields.get(role)
+        return row.get(field) if field is not None else None
+
+    @pyqtProperty(int, notify=count_changed)
+    def count(self) -> int:
+        return len(self._rows)
+
+    def rows(self) -> List[Dict[str, Any]]:
+        """The rows shown, after the filter."""
+        return list(self._rows)
+
+    def set_rows(self, rows: Iterable[Dict[str, Any]]) -> None:
+        self._all = list(rows)
+        self._apply()
+
+    def set_filter(self, predicate: Optional[Callable[[Dict[str, Any]], bool]]) -> None:
+        """Show only the rows `predicate` accepts (None: all)."""
+        self._filter = predicate
+        self._apply()
+
+    def _apply(self) -> None:
+        rows = self._all if self._filter is None else [row for row in self._all if self._filter(row)]
+        if rows == self._rows:
+            return
+        key = self._key
+        if (
+            key is not None
+            and len(rows) == len(self._rows)
+            and all(key(new) == key(old) for new, old in zip(rows, self._rows, strict=True))
+        ):
+            changed = [position for position, (new, old) in enumerate(zip(rows, self._rows, strict=True)) if new != old]
+            self._rows = rows
+            for position in changed:
+                self.dataChanged.emit(self.index(position), self.index(position))
+            return
+        self.beginResetModel()
+        self._rows = rows
+        self.endResetModel()
+        self.count_changed.emit()
 
 
 class FrameTableModel(QAbstractTableModel):

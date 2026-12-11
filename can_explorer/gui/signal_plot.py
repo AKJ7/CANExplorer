@@ -43,6 +43,24 @@ def _min_max_columns(
     return columns[segments], np.minimum.reduceat(values, segments), np.maximum.reduceat(values, segments)
 
 
+def hover_rows(series, time: float, labels) -> List[Tuple[str, float, str]]:
+    """(key, value, text) of each signal at `time`, for the hover readout: the value of the last point at or before
+    it, named from the signal's value table (`labels(key)`) or with its unit. Signals without a value then are left
+    out. `series` holds (key, SignalSeries) pairs."""
+    rows = []
+    for key, data in series:
+        value = data.value_at(time)
+        if value is None or not math.isfinite(value):
+            continue
+        name = labels(key).get(value)
+        if name is not None:
+            text = f'{name} ({_format(value)})'
+        else:
+            text = f'{_format(value)} {data.unit}'.rstrip()
+        rows.append((key, value, text))
+    return rows
+
+
 def nice_step(span: float, ticks: int) -> float:
     """A round step (1, 2 or 5 times a power of ten) giving about `ticks` ticks over `span`."""
     raw = span / max(1, ticks)
@@ -63,6 +81,9 @@ class SignalPlot(QQuickPaintedItem):
     Signals with a value table are drawn as steps with the names of their values; limit lines are dashed, with the
     spans outside them shaded; the overlay of a recorded log is drawn dashed in the signal's colour. With `xy` the
     chart shows its other signals against its first one instead of over time.
+
+    While the mouse is over the plot (`hover_x`, the item's x position, negative when it is not), a vertical line
+    marks that time, a dot each signal's value there and a box lists the values.
     """
 
     view_changed = pyqtSignal()
@@ -80,6 +101,8 @@ class SignalPlot(QQuickPaintedItem):
         self._cursor_color = QColor('#f39c12')
         self._alarm_color = QColor('#e74c3c')
         self._xy = False
+        self._hover_x = -1.0
+        self._box_color = QColor('#2b2b2b')
         self.setAntialiasing(True)
 
     def _set(self, attribute: str, value, signal) -> None:
@@ -167,6 +190,23 @@ class SignalPlot(QQuickPaintedItem):
     @xy.setter
     def xy(self, xy: bool):
         self._set('_xy', bool(xy), self.style_changed)
+
+    @pyqtProperty(QColor, notify=style_changed)
+    def box_color(self) -> QColor:
+        """Background of the hover readout box."""
+        return self._box_color
+
+    @box_color.setter
+    def box_color(self, color: QColor):
+        self._set('_box_color', QColor(color), self.style_changed)
+
+    @pyqtProperty(float, notify=style_changed)
+    def hover_x(self) -> float:
+        return self._hover_x
+
+    @hover_x.setter
+    def hover_x(self, x: float):
+        self._set('_hover_x', float(x), self.style_changed)
 
     # Geometry for mouse interaction in QML
 
@@ -309,6 +349,7 @@ class SignalPlot(QQuickPaintedItem):
                 painter.drawPath(self._path(plot, times, values, start, end, *scales[key]))
         painter.restore()
         self._draw_cursors(painter, plot, start, end)
+        self._draw_hover(painter, plot, series, scales, start, end)
 
     def _limits(self, key: str):
         return self._view.limits_of(key) if hasattr(self._view, 'limits_of') else (None, None)
@@ -509,6 +550,55 @@ class SignalPlot(QQuickPaintedItem):
                 f'{tick:.{max(0, -math.floor(math.log10(step)))}f} s',
             )
             tick += step
+
+    def _draw_hover(self, painter: QPainter, plot: QRectF, series, scales, start: float, end: float) -> None:
+        """The time under the mouse: a line, a dot on each signal and a box with the values there."""
+        x = self._hover_x
+        if x < plot.left() or x > plot.right():
+            return
+        time = start + (x - plot.left()) / plot.width() * (end - start)
+        rows = hover_rows([(key, data) for key, data in series if key in scales], time, self._value_labels)
+        line = QColor(self._text_color)
+        line.setAlphaF(0.6)
+        painter.setPen(QPen(line, 1))
+        painter.drawLine(QPointF(x, plot.top()), QPointF(x, plot.bottom()))
+        painter.save()
+        painter.setClipRect(plot)
+        for key, value, _ in rows:
+            low, high = scales[key]
+            y = plot.bottom() - (value - low) / (high - low) * plot.height()
+            painter.setPen(QPen(self._grid_color, 1))
+            painter.setBrush(self._color(key))
+            painter.drawEllipse(QPointF(x, y), 3.5, 3.5)
+        painter.restore()
+
+        offset = self._view.time_offset if self._view is not None else 0.0
+        lines = [(None, f'{time - offset:.6g} s')] + [(key, f'{key}: {text}') for key, _, text in rows]
+        metrics = painter.fontMetrics()
+        row_height = metrics.height() + 2
+        swatch = 12
+        width = max(metrics.horizontalAdvance(text) + (swatch if key else 0) for key, text in lines) + 12
+        height = row_height * len(lines) + 6
+        left = x + 10 if x + 10 + width <= plot.right() else x - 10 - width
+        box = QRectF(max(plot.left(), left), plot.top() + 4, width, height)
+        background = QColor(self._box_color)
+        background.setAlphaF(0.92)
+        painter.setPen(QPen(self._grid_color, 1))
+        painter.setBrush(background)
+        painter.drawRoundedRect(box, 4, 4)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        for index, (key, text) in enumerate(lines):
+            top = box.top() + 3 + index * row_height
+            text_left = box.left() + 6
+            if key is not None:
+                painter.fillRect(QRectF(text_left, top + (row_height - 8) / 2, 8, 8), self._color(key))
+                text_left += swatch
+            painter.setPen(self._text_color)
+            painter.drawText(
+                QRectF(text_left, top, box.right() - text_left - 4, row_height),
+                Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                text,
+            )
 
     def _draw_cursors(self, painter: QPainter, plot: QRectF, start: float, end: float) -> None:
         for index, label in ((0, 'C1'), (1, 'C2')):

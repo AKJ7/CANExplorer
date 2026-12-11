@@ -4,7 +4,8 @@ Example (read-only, bus given up front):
     can-mcp --interface socketcan --channel can0 --bitrate 500000 --database vehicle.dbc
 
 Without --interface/--channel the server starts unconnected and the agent chooses a bus itself (list_interfaces
-then connect). Add --allow-diagnostics / --allow-control / --allow-send to grant more. The `mcp` extra is needed.
+then connect). Add --allow-diagnostics / --allow-control / --allow-send to grant more, and --allow-io to drive I/O
+outputs. The `mcp` extra is needed.
 
 Enabled plugins (core/app/plugins.py) are loaded first, so their protocols can be chosen with --protocol and their
 MCP tools are offered when "Expose to MCP" is on; --no-plugins starts without any, --plugins-only=a,b with just those.
@@ -46,6 +47,11 @@ logger = logging.getLogger(__name__)
     '--allow-control', is_flag=True, help='Allow active diagnostics (clear DTCs, ECU reset, routines, raw UDS).'
 )
 @click.option('--allow-send', is_flag=True, help='Allow the agent to transmit arbitrary frames (grants everything).')
+@click.option(
+    '--allow-io',
+    is_flag=True,
+    help='Allow the agent to drive physical outputs of I/O devices (write and force). Not granted by --allow-send.',
+)
 @click.option('--no-plugins', is_flag=True, help='Start without loading any plugin (troubleshooting).')
 @click.option('--plugins-only', default=None, metavar='NAMES', help='Load only these plugins (comma separated).')
 def main(
@@ -59,6 +65,7 @@ def main(
     allow_diagnostics,
     allow_control,
     allow_send,
+    allow_io,
     no_plugins,
     plugins_only,
 ):
@@ -86,6 +93,7 @@ def main(
         allow_send=allow_send,
         allow_diagnostics=allow_diagnostics,
         allow_control=allow_control,
+        allow_io=allow_io,
     )
     server = build_mcp(service)
     try:
@@ -105,6 +113,7 @@ async def _serve(service: CanService, server) -> None:
         if service.allow_diagnostics
         else 'read-only'
     )
+    tier += ', I/O outputs allowed' if service.allow_io else ''
     where = 'connected' if service.connected else 'not connected (the agent will connect)'
     logger.info('CANExplorer MCP server ready (%s, %s)', tier, where)
     try:

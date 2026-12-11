@@ -145,6 +145,18 @@ pkcs11 = [
 fmi = [
     "fmpy>=0.3.20",
 ]
+# HIL I/O devices (core/hil/): NI-DAQmx multifunction DAQ (the NI-DAQmx driver is installed separately from NI)
+daq = [
+    "nidaqmx>=1.0",
+]
+# HIL I/O devices: LabJack T4/T7/T8 (the LJM library comes from LabJack's installer)
+labjack = [
+    "labjack-ljm>=1.21",
+]
+# HIL I/O devices: Modbus TCP I/O modules (device_id keyword: pymodbus 3.10 or newer)
+modbus = [
+    "pymodbus>=3.10",
+]
 # Kept so that canexplorer-full[ble] still installs: bleak is a dependency of its own now
 ble = []
 

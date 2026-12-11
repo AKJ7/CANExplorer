@@ -18,6 +18,7 @@ from typing import Callable, Dict, List
 import signal
 import sys
 from can_explorer.util.gui import get_res_path
+from can_explorer.core.app import plugins
 from can_explorer.gui.translations import TranslationManager
 from can_explorer.gui.application_metadata import ApplicationMetadata
 from can_explorer.gui.connection_manager import ConnectionManager
@@ -95,6 +96,7 @@ class MainApplication(QApplication):
         app_state = self.connection_manager.app_state
         self.translations.set_language(app_state.language)
         app_state.language_changed.connect(self._language_changed)
+        plugins.TRANSLATION_SETS.on_change(self._plugin_translations_changed)  # Held weakly
         self._qml_engine = create_qml_engine(
             {
                 'metadata': self.metadata,
@@ -112,6 +114,10 @@ class MainApplication(QApplication):
         language = self.translations.set_language(self.connection_manager.app_state.language)
         self._qml_engine.retranslate()  # Re-evaluates every qsTr binding: the window changes language at once
         logger.info(f'Interface language: {language}')
+
+    def _plugin_translations_changed(self) -> None:
+        self.translations.reload_plugins()
+        self._qml_engine.retranslate()
 
     @staticmethod
     def _on_qml_warnings(warnings: List[QQmlError]) -> None:

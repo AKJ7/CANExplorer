@@ -16,7 +16,7 @@ class ExamplePlugin(Plugin):
     name = 'example'
     version = '0.1.0'
     api_version = '1.0'
-    description = 'Template plugin: an example decoder, listener, MCP tool, action and view'
+    description = 'Template plugin: an example decoder, listener, MCP tool, actions, view and translation'
 
     def __init__(self) -> None:
         self.heartbeats = 0
@@ -32,7 +32,10 @@ class ExamplePlugin(Plugin):
             description='How many example heartbeat frames (identifier 0x7F0) were received, and the last node.',
         )
         ctx.add_action('reset', 'Reset the heartbeat count', self.reset)
+        ctx.add_trace_action('count', 'Count example heartbeats', self.count_in_selection)
         ctx.add_view('heartbeats', 'Heartbeats', HERE / 'HeartbeatView.qml', controller=self.create_controller)
+        # Qt Linguist files <anything>_<language>.ts (or compiled .qm) for the qsTr texts of the view
+        ctx.add_translations(HERE / 'i18n')
 
     def on_heartbeat(self, msg) -> None:
         self.heartbeats += 1
@@ -45,6 +48,11 @@ class ExamplePlugin(Plugin):
     def reset(self) -> None:
         self.heartbeats = 0
         self.last_node = None
+
+    def count_in_selection(self, messages) -> str:
+        # The selected trace frames as can.Message; the returned text is shown under the trace
+        count = sum(1 for msg in messages if msg.arbitration_id == HEARTBEAT_ID and not msg.is_extended_id)
+        return f'{count} example heartbeats in {len(messages)} frames'
 
     def create_controller(self):
         # Qt is imported only here: the MCP server loads plugins without it

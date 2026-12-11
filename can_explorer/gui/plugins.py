@@ -2,7 +2,7 @@
 
 The controller lists every plugin found (state, reason, origin, signature, contributions, errors), enables and
 disables them (loaded or withdrawn at once), and builds what the core only describes: the views' controller QObjects
-and the command palette actions.
+the command palette actions and the trace context-menu actions (run by the connection, which has the frames).
 """
 
 from pathlib import Path
@@ -26,6 +26,7 @@ class PluginsController(QObject):
     changed = pyqtSignal()
     views_changed = pyqtSignal()
     actions_changed = pyqtSignal()
+    trace_actions_changed = pyqtSignal()
 
     def __init__(self, manager: Optional[plugins.PluginManager] = None, parent: Optional[QObject] = None):
         super().__init__(parent)
@@ -34,6 +35,7 @@ class PluginsController(QObject):
         self._observed: Optional[plugins.PluginManager] = None
         plugins.VIEWS.on_change(self._views_changed)  # Held weakly
         plugins.ACTIONS.on_change(self._actions_changed)
+        plugins.TRACE_ACTIONS.on_change(self._trace_actions_changed)
         self._observe()
 
     @property
@@ -59,6 +61,9 @@ class PluginsController(QObject):
 
     def _actions_changed(self) -> None:
         self.actions_changed.emit()
+
+    def _trace_actions_changed(self) -> None:
+        self.trace_actions_changed.emit()
 
     # The dialog
 
@@ -180,6 +185,14 @@ class PluginsController(QObject):
             self._record_error(action.plugin, f'action {error}')
             return error
         return ''
+
+    @pyqtProperty('QVariantList', notify=trace_actions_changed)
+    def trace_actions(self) -> List[Dict[str, str]]:
+        """The plugins' entries of the trace context menu (run with CanConnection.run_plugin_trace_action)."""
+        return [
+            {'key': action.key, 'title': action.title, 'plugin': action.plugin}
+            for _key, action in plugins.TRACE_ACTIONS.items()
+        ]
 
     def _record_error(self, plugin: str, error: str) -> None:
         record = self.manager.records.get(plugin)

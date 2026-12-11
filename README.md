@@ -22,8 +22,8 @@
 </p>
 
 <p align="center">
-  Monitor, analyse, diagnose, simulate and test <b>CAN</b>, <b>CAN FD</b> and <b>LIN</b> buses — on Linux,
-  Windows and macOS, with any adapter python-can supports, or without hardware on a virtual bus.
+  Monitor, analyse, diagnose, simulate and test <b>CAN</b>, <b>CAN FD</b>, <b>CAN XL</b> and <b>LIN</b> buses —
+  on Linux, Windows and macOS, with any adapter python-can supports, or without hardware on a virtual bus.
 </p>
 
 <p align="center">
@@ -39,7 +39,11 @@
 
 **Monitoring and analysis**
 - Live view of any [python-can](https://python-can.readthedocs.io/) interface: SocketCAN, PCAN, Vector, Kvaser,
-  gs_usb, slcan and other serial adapters, virtual buses; CAN FD with a separate data bitrate; channel detection
+  gs_usb, slcan and other serial adapters, virtual buses; CAN FD with a separate data bitrate, bit rate switch and
+  error state indicator; channel detection. Not sure which adapter to buy? See
+  [which adapter do I pick](https://akj7.github.io/CANExplorer/user-guide/adapters/)
+- CAN XL on Linux SocketCAN: CAN XL frames received and sent next to CAN CC and CAN FD ones, shown in the trace and
+  the overview with their priority, VCID and SDU type, and read from and written to candump logs and pcap captures
 - Dashboard with frame rates, bus load, error frames, bus activity, traffic breakdown, the busiest identifiers and
   pinned signal or identifier tiles (gauges, numbers, sparklines)
 - Trace and per-identifier overview (cycle times, changed bytes highlighted, sortable columns), display filters
@@ -55,7 +59,7 @@
 - Agent skill: a Claude Code plugin teaches an agent the reverse-engineering workflow over `can-mcp`
   (`/plugin marketplace add AKJ7/CANExplorer`, then `/plugin install canexplorer@canexplorer`)
 - Signal plots with zoom and pan over the whole buffer, two cursors with values and statistics, several signals per
-  chart and CSV export; a state tracker below them shows value-table and bit signals, variables, conditions, error
+  chart, the values under the mouse when hovering and CSV export; a state tracker below them shows value-table and bit signals, variables, conditions, error
   frames and diagnostic requests as a timing diagram
 - Reverse engineering: bit and byte statistics per identifier and a notch; automatic detection of checksums,
   counters, multiplexers and values; matching fields to database signals, CSV/GPS logs or polled OBD-II values;
@@ -145,8 +149,13 @@
   PDO assignment and emergencies; real adapters need the `ethercat` extra, a simulated network works without
 - Physical I/O: switch the digital outputs of a USB I/O adapter (aio_usb) and watch its inputs and analogue values,
   from the tool or test scripts; needs the `io` extra, a simulated device works without
+- ISOBUS (ISO 11783, agricultural machines): Virtual Terminal and Task Controller messages decoded with Data
+  Dictionary names and units, and an ISOBUS view that collects the VT object pools and DDOPs on the bus (or opens
+  `.iop` files), shows them as trees and draws their masks
+- RV-C (recreational vehicles): the 204 DGNs of the RV-C table decoded into tanks, lights, thermostats, generator,
+  inverter, chargers and batteries, with an example DBC, simulation and control panel
 - Decoding of ISO-TP, UDS, KWP2000, K-Line (ISO 9141-2 / ISO 14230), VW TP 2.0, J1939, J1939-22 (J1939 on
-  CAN FD), NMEA 2000 (marine, with Fast Packet), CANopen, LIN, J1587, AUTOSAR Network Management, SecOC, XCP and
+  CAN FD), ISOBUS, RV-C, NMEA 2000 (marine, with Fast Packet), CANopen, LIN, J1587, AUTOSAR Network Management, SecOC, XCP and
   CCP frames in the trace; VW BAP (infotainment and comfort units) with names from your label file
 - LIN master schedule tables
 
@@ -158,11 +167,22 @@
 - Stimulus and faults: signal generators (steps, ramps, sine, square, random, tables …), FMI 2.0/3.0 co-simulation
   FMUs as simulation nodes (the `fmi` extra), AUTOSAR NM nodes, and fault injection — dropped, delayed, duplicated or
   reordered frames, forced signals, broken E2E counters and CRCs or SecOC MACs
+- HIL benches: declared variables (namespaced, typed, with unit and range; CANoe `.vsysvar` import) recorded into
+  MF4 files, I/O devices opened in the HIL I/O tool (NI-DAQmx, LabJack, Modbus TCP, aio_usb, or simulated) with
+  ranges, safe values and forcing, and bindings between variables, bus signals and I/O channels with scaling and
+  checks; the vendor drivers are experimental
 - Measurement setup: one graph of the buses, everything that sends onto them, the filters, the recordings (several
   at once) and the views, to start, stop and edit them
 - ECU test scripts with checks, timing measurements and UDS requests; pass/fail verdicts in the Tests view or
   headless with `can-test`, with HTML, JUnit and Markdown reports for CI; parametrised test cases and requirement
   traceability
+
+**Plugins**
+- Installable packages add protocol decoders, MCP tools, log and database formats, receive listeners, sidebar views,
+  command palette and trace actions, translations and security add-ons through one versioned API; **⋮ → Plugins…**
+  enables, disables and checks them (optionally signed plugins only), and a failing plugin is contained.
+  `python -m can_explorer.plugins new NAME` creates a project from the template; see
+  [writing a plugin](https://akj7.github.io/CANExplorer/development/writing-a-plugin/)
 
 **Workspace**
 - Connections, databases, filters, plots and scripts saved in one workspace file
@@ -195,6 +215,7 @@ uv sync                  # Add --extra mf4 for ASAM MF4 log files (installs asam
                          # --extra io for USB I/O adapters (installs pyusb and libusb),
                          # --extra pkcs11 for PKCS#11 tokens in the security manager,
                          # --extra fmi for FMI co-simulation (installs FMPy),
+                         # --extra daq, labjack or modbus for HIL I/O devices (NI-DAQmx, LabJack, Modbus TCP),
                          # --extra drivers for the python-can interfaces marked ¹ below
 uv run canexplorer
 ```
@@ -210,7 +231,7 @@ support and the Linux kernel drivers.
 
 | Interface | Hardware | Platforms |
 |---|---|---|
-| SocketCAN (`socketcan`) | Any adapter with a Linux kernel driver: PEAK, Kvaser, candleLight/gs_usb (CANable), ETAS ES58x, 8devices, EMS, esd, MCP2515/MCP251xFD (Raspberry Pi hats), virtual `vcan`; LIN through sllin | Linux |
+| SocketCAN (`socketcan`) | Any adapter with a Linux kernel driver: PEAK, Kvaser, candleLight/gs_usb (CANable), ETAS ES58x, 8devices, EMS, esd, MCP2515/MCP251xFD (Raspberry Pi hats), virtual `vcan`; CAN XL on interfaces set up for it; LIN through sllin | Linux |
 | PEAK PCAN (`pcan`) | PCAN-USB, PCAN-USB FD, PCAN-PCI(e), PCAN-LAN | Windows, Linux, macOS |
 | Vector (`vector`) | VN16xx, VN56xx and other XL Driver Library devices, Vector virtual channels | Windows |
 | Kvaser (`kvaser`) | Leaf, U100, Memorator, USBcan | Windows, Linux |
@@ -238,7 +259,7 @@ support and the Linux kernel drivers.
 | ZLG (`zlg`) | ZLG USBCAN-II, USBCAN-E-U and USBCANFD series (experimental) | Windows |
 | TOSUN (`tosun`, `tosun_lin`) | TOSUN TC1011, TC1013, TC1016, TC1034, TC1026 …: CAN, CAN FD and LIN through libTSCAN (experimental) | Windows, Linux |
 | Toomoss (`toomoss`) | Toomoss USB2CAN and USB2CANFD adapters (experimental) | Windows, Linux, macOS |
-| ELM327 / OBDLink (`elm327`) | OBDLink MX+, LX, SX, EX and ELM327 compatible OBD adapters over USB, Bluetooth or WiFi, for diagnostics | Windows, Linux, macOS |
+| ELM327 / OBDLink (`elm327`) | OBDLink MX+, LX, SX, EX and ELM327 compatible OBD adapters over USB, Bluetooth, Bluetooth Low Energy (`ble://`, experimental) or WiFi, for diagnostics | Windows, Linux, macOS |
 | J1850 VPW / GM Class 2 (`elm327_vpw`) | GM "Class 2" 10.4 kbit/s single-wire bus of 1996–2007 GM vehicles, through an ELM327/OBDLink adapter (not CAN) | Windows, Linux, macOS |
 | K-Line (`elm327_kline`) | ISO 9141-2 / ISO 14230 (KWP2000) K-Line diagnostic bus of non-CAN OBD-II vehicles (~1996–2008), through an ELM327/OBDLink adapter (not CAN); `@3`/`@4`/`@5` chooses the protocol | Windows, Linux, macOS |
 | K-Line, plain KKL cable (`kline_raw`) | ISO 14230 KWP2000 or VW KW1281 on K-Line through a plain USB KKL cable (FTDI recommended): CANExplorer does the initialisation, timing and framing; `@kwp-fast`/`@kwp-slow`/`@kw1281[:baud]` channel suffix; experimental | Windows, Linux, macOS |
@@ -246,6 +267,7 @@ support and the Linux kernel drivers.
 | python-can serial (`serial`) | Adapters with python-can's serial protocol | Windows, Linux, macOS |
 | Robotell (`robotell`) | Robotell USB-CAN | Windows, Linux, macOS |
 | Seeed Studio (`seeedstudio`) | USB-CAN Analyzer | Windows, Linux, macOS |
+| USB-CAN Analyzer (`usbcan_analyzer`) | CH340 "USB-CAN Analyzer" modules (Seeed Studio and unbranded), all bit rates, silent and loopback modes (experimental) | Windows, Linux, macOS |
 | socketcand (`socketcand`) | SocketCAN buses of another Linux computer, over the network, CAN FD included | Windows, Linux, macOS |
 | CANExplorer remote (`canexplorer_remote`) | Buses shared by `can-server` on another computer, e.g. a Raspberry Pi | Windows, Linux, macOS |
 | UDP multicast (`udp_multicast`) ¹ | A software bus between computers over UDP multicast | Windows, Linux, macOS |
@@ -277,7 +299,11 @@ In the application, connect to a *VirtualBus*, load `examples/simulation/vehicle
 | `uv run can-test SCRIPT …` | Run ECU test scripts on a bus; exit code and HTML/JUnit reports for CI |
 | `uv run can-db-convert IN OUT` | Convert signal databases, e.g. `vehicle.dbc vehicle.dbf`, or one bus with `system.arxml powertrain.dbc --bus Powertrain` |
 | `uv run can-server` | Share the local CAN interfaces over the network, for the `canexplorer_remote` interface |
-| `uv run can-mcp` | Expose a bus to an AI agent over the Model Context Protocol |
+| `uv run can-mcp` | Expose a bus to an AI agent over the Model Context Protocol; `--allow-send` to transmit, `--allow-io` to drive HIL I/O outputs |
+| `uv run python -m can_explorer.plugins new NAME` | Create a plugin project from the template |
+
+`canexplorer` and `can-mcp` take `--no-plugins` or `--plugins-only=NAMES`; `can-test --variables FILE` declares
+variables for headless runs.
 
 ## Development
 

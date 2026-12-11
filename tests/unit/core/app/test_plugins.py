@@ -209,7 +209,7 @@ def test_an_installed_plugin_is_found_disabled_then_loads_when_enabled(site, mak
     manager.set_enabled('example', True)
     assert record.state == plugins.LOADED, record.reason
     kinds = sorted(contribution.kind for contribution in record.contributions)
-    assert kinds == ['action', 'decoder', 'listener', 'mcp_tool', 'view']
+    assert kinds == ['action', 'decoder', 'listener', 'mcp_tool', 'trace_action', 'translations', 'view']
     assert 'Example heartbeat' in PROTOCOL_DECODERS
     decoder = create_protocol_decoder('Example heartbeat')
     assert (
@@ -703,3 +703,106 @@ def test_conformance_kit_reports_problems():
     assert 'raised IndexError' in failed['decoder Fragile'] or 'not str' in failed['decoder Fragile']
     assert 'neither a type hint nor a default' in failed['MCP tool untyped']
     assert check_plugin(object()).failed[0].name == 'metadata'
+
+
+# --- Trace actions and translations ---
+
+
+def test_trace_actions_run_contain_errors_and_go_away(make_manager):
+    seen = []
+
+    def count(messages):
+        seen.append(messages)
+        return f'{len(messages)} frames'
+
+    def fail(messages):
+        raise ValueError('no')
+
+    def register(ctx):
+        ctx.add_trace_action('count', 'Count', count)
+        ctx.add_trace_action('fail', 'Fail', fail)
+        ctx.add_trace_action('silent', 'Silent', lambda messages: None)
+        ctx.add_trace_action('bad', '', count)  # No title
+
+    manager, record = _manager_with(make_manager, register)
+    assert plugins.TRACE_ACTIONS.names(owner='tester') == ['tester:count', 'tester:fail', 'tester:silent']
+    assert "trace action 'bad' needs a title" in record.notes[0]
+    frames = (can.Message(arbitration_id=i) for i in range(3))  # Any iterable: it becomes a list
+    assert plugins.run_trace_action('tester:count', frames, manager) == '3 frames'
+    assert isinstance(seen[0], list) and len(seen[0]) == 3
+    assert plugins.run_trace_action('tester:silent', [], manager) == ''
+    assert plugins.run_trace_action('tester:fail', [], manager) == 'Fail: ValueError: no'
+    assert plugins.run_trace_action('tester:fail', [], manager) == 'Fail: ValueError: no'
+    assert record.errors == ['trace action Fail: ValueError: no']  # Recorded once
+    assert [c.kind for c in record.contributions].count(plugins.TRACE_ACTION) == 3
+    manager.set_enabled('tester', False)
+    assert plugins.TRACE_ACTIONS.names(owner='tester') == []
+    assert 'is gone' in plugins.run_trace_action('tester:count', [], manager)
+
+
+def test_translations_follow_the_plugin(make_manager, tmp_path):
+    folder = tmp_path / 'i18n'
+    folder.mkdir()
+    for name in ('acme_de.ts', 'acme_de.qm', 'acme_fr.ts', 'notes.txt', 'acme_de.ts.bak'):
+        (folder / name).write_text('<TS/>')
+
+    def register(ctx):
+        ctx.add_translations(folder)
+        ctx.add_translations(tmp_path / 'missing')
+
+    manager, record = _manager_with(make_manager, register)
+    assert record.contributions[-1].kind == plugins.TRANSLATIONS and record.contributions[-1].detail == 'de, fr'
+    assert 'is not a folder' in record.notes[0]
+    assert [path.name for path in plugins.translation_files('de')] == ['acme_de.ts', 'acme_de.qm']
+    assert plugins.translation_files('en') == [] and plugins.translation_files('ja') == []
+    manager.set_enabled('tester', False)
+    assert plugins.translation_files('de') == []
+
+
+def test_local_plugin_translations_are_relative_to_its_folder(make_manager, tmp_path):
+    folder = tmp_path / 'config' / 'plugins' / 'local'
+    (folder / 'i18n').mkdir(parents=True)
+    (folder / 'i18n' / 'local_de.ts').write_text('<TS/>')
+    (folder / 'plugin.py').write_text(
+        'from can_explorer.plugins import Plugin\n\n'
+        'class P(Plugin):\n'
+        "    name = 'local'\n"
+        "    version = '1'\n"
+        '    def register(self, ctx):\n'
+        "        ctx.add_translations('i18n')\n\n"
+        'plugin = P()\n'
+    )
+    manager = make_manager([], only=['local'])
+    manager.discover()
+    manager.load_enabled()
+    assert manager.records['local'].state == plugins.LOADED, manager.records['local'].reason
+    assert [path.name for path in plugins.translation_files('de')] == ['local_de.ts']
+
+
+def test_conformance_kit_checks_trace_actions_and_translations(tmp_path):
+    good = tmp_path / 'good'
+    good.mkdir()
+    (good / 'acme_de.ts').write_text('<TS version="2.1" language="de"></TS>')
+    badly_named = tmp_path / 'named'
+    badly_named.mkdir()
+    (badly_named / 'german.ts').write_text('<TS/>')
+    broken = tmp_path / 'broken'
+    broken.mkdir()
+    (broken / 'acme_fr.ts').write_text('<TS>')
+    empty = tmp_path / 'empty'
+    empty.mkdir()
+
+    def register(ctx):
+        ctx.add_trace_action('ok', 'OK', lambda messages: 'fine')
+        ctx.add_trace_action('no_argument', 'No argument', lambda: 'x')
+        for folder in (good, badly_named, broken, empty):
+            ctx.add_translations(folder)
+
+    report = check_plugin(SamplePlugin(register))
+    checks = {check.name: (check.outcome, check.detail) for check in report.checks}
+    assert checks['trace action ok'][0] == 'passed'
+    assert 'cannot be called with one list' in checks['trace action no_argument'][1]
+    assert checks['translations good'][0] == 'passed'
+    assert '<anything>_<language>' in checks['translations named'][1]
+    assert checks['translations broken'][0] == 'failed'
+    assert checks['translations empty'][0] == 'skipped'

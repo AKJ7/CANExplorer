@@ -59,6 +59,9 @@ DatabaseEditorView 1.0 DatabaseEditorView.qml
 CompareView 1.0 CompareView.qml
 EtherCatView 1.0 EtherCatView.qml
 PhysicalIoView 1.0 PhysicalIoView.qml
+HilIoView 1.0 HilIoView.qml
+VariablesPanel 1.0 VariablesPanel.qml
+BindingsDialog 1.0 BindingsDialog.qml
 DoipView 1.0 DoipView.qml
 SomeIpView 1.0 SomeIpView.qml
 EthernetView 1.0 EthernetView.qml

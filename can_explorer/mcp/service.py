@@ -173,6 +173,7 @@ class CanService:
         allow_send: bool = False,
         allow_diagnostics: bool = False,
         allow_control: bool = False,
+        allow_io: bool = False,
         buffer_size: int = 200_000,
     ):
         if protocol not in PROTOCOL_DECODERS:
@@ -188,6 +189,11 @@ class CanService:
         self.allow_send = allow_send
         self.allow_diagnostics = allow_diagnostics
         self.allow_control = allow_control
+        # Driving physical outputs (I/O channels) is a separate permission: no other tier grants it
+        self.allow_io = allow_io
+        # Simulation variables and I/O devices of the hil_* tools (mcp/hil_tools.py); the GUI hands in its own
+        self.variables = None
+        self.io = None
         self._manage = True  # False when attached to a session owned by someone else (the GUI)
         self._markers: List[Marker] = []  # Moments the agent marked, for reaction_at_markers
         self._flexray = None  # The FlexRay cluster description (a FlexRayDatabase), for the flexray_* tools
@@ -204,10 +210,13 @@ class CanService:
         allow_send: bool = False,
         allow_diagnostics: bool = False,
         allow_control: bool = False,
+        allow_io: bool = False,
     ) -> 'CanService':
         """A service exposing an existing, externally-managed bus session (e.g. a GUI connection). The connect and
         disconnect tools are not offered, and stopping the service does not close the session — its owner does."""
-        service = cls(allow_send=allow_send, allow_diagnostics=allow_diagnostics, allow_control=allow_control)
+        service = cls(
+            allow_send=allow_send, allow_diagnostics=allow_diagnostics, allow_control=allow_control, allow_io=allow_io
+        )
         service.session = session
         service._decoder = session.decoder
         service.protocol = getattr(session.decoder.protocol, 'name', None) or 'Raw'
@@ -228,6 +237,7 @@ class CanService:
         allow_send: bool = False,
         allow_diagnostics: bool = False,
         allow_control: bool = False,
+        allow_io: bool = False,
     ) -> 'CanService':
         """Build a service. With `interface` and `channel`, it opens that bus on start(); without them, it starts
         unconnected and the agent opens a bus with connect()."""
@@ -242,6 +252,7 @@ class CanService:
             allow_send=allow_send,
             allow_diagnostics=allow_diagnostics,
             allow_control=allow_control,
+            allow_io=allow_io,
         )
 
     # Permission tiers (a higher tier grants the ones below it)
@@ -267,6 +278,10 @@ class CanService:
     def _require_control(self) -> None:
         if not self.can_control:
             raise SendNotAllowed('Active control is disabled; start with --allow-control (or --allow-send)')
+
+    def _require_io(self) -> None:
+        if not self.allow_io:
+            raise SendNotAllowed('Driving I/O outputs is disabled; start the server with --allow-io to enable it')
 
     # Lifecycle
 
@@ -332,7 +347,12 @@ class CanService:
             'protocol': self.protocol,
             'database': str(database.path) if database is not None else None,
             'sending_allowed': self.allow_send,
-            'capabilities': {'diagnostics': self.can_diagnose, 'control': self.can_control, 'send': self.allow_send},
+            'capabilities': {
+                'diagnostics': self.can_diagnose,
+                'control': self.can_control,
+                'send': self.allow_send,
+                'io': self.allow_io,
+            },
         }
         if self.session is None:
             return {

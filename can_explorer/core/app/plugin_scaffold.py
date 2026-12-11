@@ -70,7 +70,9 @@ A CANExplorer plugin, created from the plugin template. It shows one of each com
 | Receive listener (identifier 0x7F0 only) | Counts heartbeats on every connection |
 | MCP tool `heartbeat_count` | As `plugin___PACKAGE_SHORT___heartbeat_count`, once *Expose to MCP* is on |
 | Command palette action | Ctrl+K → "Plugin: Reset the heartbeat count" |
-| View "Heartbeats" | The TOOLS section of the sidebar |
+| Trace action | Right click in the trace → "Count example heartbeats" (on the selected frames) |
+| View "Heartbeats" | The PLUGINS section of the sidebar |
+| Translations (`i18n/heartbeats_de.ts`) | The view in German, when CANExplorer's language is Deutsch |
 
 The example protocol (identifier 0x7F0: byte 0 the node, byte 1 a counter) is made up for the template. Replace it
 with your own; do not guess the byte layout of a real protocol whose specification you do not have.
@@ -113,7 +115,7 @@ class __CLASS__(Plugin):
     name = '__NAME__'
     version = '0.1.0'
     api_version = '__API__'
-    description = 'Template plugin: an example decoder, listener, MCP tool, action and view'
+    description = 'Template plugin: an example decoder, listener, MCP tool, actions, view and translation'
 
     def __init__(self) -> None:
         self.heartbeats = 0
@@ -129,7 +131,10 @@ class __CLASS__(Plugin):
             description='How many example heartbeat frames (identifier 0x7F0) were received, and the last node.',
         )
         ctx.add_action('reset', 'Reset the heartbeat count', self.reset)
+        ctx.add_trace_action('count', 'Count example heartbeats', self.count_in_selection)
         ctx.add_view('heartbeats', 'Heartbeats', HERE / 'HeartbeatView.qml', controller=self.create_controller)
+        # Qt Linguist files <anything>_<language>.ts (or compiled .qm) for the qsTr texts of the view
+        ctx.add_translations(HERE / 'i18n')
 
     def on_heartbeat(self, msg) -> None:
         self.heartbeats += 1
@@ -142,6 +147,11 @@ class __CLASS__(Plugin):
     def reset(self) -> None:
         self.heartbeats = 0
         self.last_node = None
+
+    def count_in_selection(self, messages) -> str:
+        # The selected trace frames as can.Message; the returned text is shown under the trace
+        count = sum(1 for msg in messages if msg.arbitration_id == HEARTBEAT_ID and not msg.is_extended_id)
+        return f'{count} example heartbeats in {len(messages)} frames'
 
     def create_controller(self):
         # Qt is imported only here: the MCP server loads plugins without it
@@ -278,7 +288,39 @@ def test_listener_and_tool():
     assert plugin.heartbeat_count() == {'heartbeats': 1, 'last_node': 5}
     plugin.reset()
     assert plugin.heartbeat_count()['heartbeats'] == 0
+
+
+def test_trace_action():
+    plugin = __CLASS__()
+    heartbeat = can.Message(arbitration_id=0x7F0, data=[5, 1], is_extended_id=False)
+    other = can.Message(arbitration_id=0x100, data=[], is_extended_id=False)
+    assert plugin.count_in_selection([heartbeat, other, heartbeat]) == '2 example heartbeats in 3 frames'
 '''
+
+TRANSLATION_DE = """<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="de">
+<context>
+    <name>HeartbeatView</name>
+    <message>
+        <source>Example heartbeats received: %1</source>
+        <translation>Empfangene Beispiel-Heartbeats: %1</translation>
+    </message>
+    <message>
+        <source>Last node: %1</source>
+        <translation>Letzter Knoten: %1</translation>
+    </message>
+    <message>
+        <source>No heartbeat yet (identifier 0x7F0)</source>
+        <translation>Noch kein Heartbeat (Kennung 0x7F0)</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Zurücksetzen</translation>
+    </message>
+</context>
+</TS>
+"""
 
 SIGN_WHEEL = '''"""Sign a built wheel for CANExplorer's provenance check: adds RECORD.jws to its .dist-info.
 
@@ -323,6 +365,7 @@ FILES = {
     'src/__PACKAGE__/decoder.py': DECODER,
     'src/__PACKAGE__/controller.py': CONTROLLER,
     'src/__PACKAGE__/HeartbeatView.qml': VIEW,
+    'src/__PACKAGE__/i18n/heartbeats_de.ts': TRANSLATION_DE,
     'tests/test_plugin.py': TESTS,
     'tools/sign_wheel.py': SIGN_WHEEL,
 }

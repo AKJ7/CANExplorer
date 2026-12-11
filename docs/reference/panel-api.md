@@ -17,6 +17,7 @@ Item {
 | Member | Returns | Description |
 |---|---|---|
 | `signal("Message.Signal")` | Watch | Live value of a signal of the loaded database |
+| `signal("Message.Signal", {other: value})` | Watch | The same, updated only by frames whose other signals have these values (see below) |
 | `variable(name)` | Watch | Live value of a shared variable |
 | `set_variable(name, value)` | – | Set a shared variable; `@on_variable` handlers of the nodes are called when it changes |
 | `send(message, {signal: value})` | error text or `""` | Encode and send a database message; signals not given keep their initial value |
@@ -39,6 +40,20 @@ Errors of `send` and `send_raw` are also written to the console.
 
 Watches are updated at most every 50 ms. The same watch object is returned for the same key, so it is fine to call
 `panel.signal(...)` in bindings; storing it in a `readonly property var` keeps the panel readable.
+
+### Instances: watching one device of a shared message
+
+Some protocols send the same message for several devices and tell them apart by a signal: RV-C's `TANK_STATUS`
+carries every tank, with its `instance`. A plain watch would show whichever tank sent last; pass the values the
+other signals must have instead:
+
+```qml
+readonly property var fresh: panel.signal("TANK_STATUS.relative_level", {instance: "fresh water"})
+readonly property var light2: panel.signal("DC_DIMMER_STATUS_3.operating_status_brightness", {instance: 2})
+```
+
+A value is the name of a value-table entry (`"fresh water"`) or a number (`2`, also matching the entry with that raw
+value). Several conditions must all hold. Each combination is its own watch.
 
 ## Example
 
@@ -67,4 +82,5 @@ ColumnLayout {
 }
 ```
 
-`examples/simulation/engine_panel.qml` is a complete panel.
+`examples/simulation/engine_panel.qml` is a complete panel; `examples/rvc/rv_panel.qml` watches RV-C devices by
+instance.

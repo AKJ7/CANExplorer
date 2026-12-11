@@ -18,6 +18,7 @@ exclude_docs: |
   roadmaps/plugins/
   roadmaps/vehicle-spy/
   roadmaps/hardware/
+  roadmaps/hil/
 
 theme:
   name: material
@@ -99,6 +100,7 @@ nav:
       - CANopen: user-guide/canopen.md
       - EtherCAT (CoE): user-guide/ethercat.md
       - Physical I/O: user-guide/physical-io.md
+      - HIL I/O and variables: user-guide/hil-io.md
       - FlexRay: user-guide/flexray.md
       - CAN XL: user-guide/can-xl.md
       - LIN: user-guide/lin.md
@@ -112,6 +114,7 @@ nav:
       - Scripting API: reference/scripting-api.md
       - Test API: reference/test-api.md
       - QML panel API: reference/panel-api.md
+      - Variables and bindings: reference/variables.md
       - Supported interfaces: reference/interfaces.md
       - Command line: reference/command-line.md
       - File formats: reference/file-formats.md

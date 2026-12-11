@@ -4,7 +4,8 @@ A plugin is an object registered by a package in the entry point group `can_expl
 class or factory returning it), or a `plugin.py` in a folder of the user's plugin directory (`<config>/plugins/
 <name>/plugin.py`, defining `plugin` or `create_plugin()`). It has `name`, `version`, `api_version` ('MAJOR.MINOR')
 and `description`, and a `register(ctx)` method that adds its contributions through the context — decoders, MCP
-tools, log and database formats, receive listeners, views, actions, security add-ons — never by patching module
+tools, log and database formats, receive listeners, views, actions, trace actions, translations, security add-ons —
+never by patching module
 globals. CANExplorer so knows who added what, withdraws it when the plugin is disabled, and shows it in the Plugins
 dialog. Plugin authors import from the façade `can_explorer.plugins`, never from here.
 
@@ -67,6 +68,8 @@ DATABASE_FORMAT = 'database_format'
 LISTENER = 'listener'
 VIEW = 'view'
 ACTION = 'action'
+TRACE_ACTION = 'trace_action'
+TRANSLATIONS = 'translations'
 SECURITY_ADDON = 'security_addon'
 
 
@@ -132,10 +135,37 @@ class Action:
     plugin: str
 
 
+@dataclass(frozen=True)
+class TraceAction:
+    key: str  # '<plugin>:<id>'
+    title: str
+    callback: Callable[[List[Any]], Any]  # callback(messages: list of can.Message) -> optional text for the user
+    plugin: str
+
+
+@dataclass(frozen=True)
+class Translations:
+    directory: Path  # Holds <anything>_<language>.ts (Qt Linguist source) or .qm (compiled) files
+    plugin: str
+
+    def files(self, language: str) -> List[Path]:
+        """The translation files for a language code ('de'), .ts before .qm, sorted by name."""
+        if not self.directory.is_dir():
+            return []
+        found = [
+            path
+            for path in self.directory.iterdir()
+            if path.is_file() and path.suffix in ('.ts', '.qm') and path.stem.rsplit('_', 1)[-1] == language
+        ]
+        return sorted(found, key=lambda path: (path.suffix != '.ts', path.name))
+
+
 MCP_TOOLS: Registry[McpTool] = Registry('MCP tool')
 LISTENERS: Registry[Listener] = Registry('listener')
 VIEWS: Registry[View] = Registry('view')
 ACTIONS: Registry[Action] = Registry('action')
+TRACE_ACTIONS: Registry[TraceAction] = Registry('trace action')
+TRANSLATION_SETS: Registry[Translations] = Registry('translations')  # plugin name -> its translation folder
 SECURITY_ADDONS: Registry[Any] = Registry('security add-on')  # name -> add-on object (core/security/security_addon.py)
 
 
@@ -144,7 +174,18 @@ def _registries() -> List[Registry]:
     from can_explorer.core.logs.log_formats import LOG_FORMATS
     from can_explorer.core.protocols import DECODERS
 
-    return [DECODERS, MCP_TOOLS, LOG_FORMATS, DATABASE_FORMATS, LISTENERS, VIEWS, ACTIONS, SECURITY_ADDONS]
+    return [
+        DECODERS,
+        MCP_TOOLS,
+        LOG_FORMATS,
+        DATABASE_FORMATS,
+        LISTENERS,
+        VIEWS,
+        ACTIONS,
+        TRACE_ACTIONS,
+        TRANSLATION_SETS,
+        SECURITY_ADDONS,
+    ]
 
 
 # --- Configuration ---
@@ -523,7 +564,7 @@ class PluginContext:
     def add_view(
         self, key: str, title: str, qml: str | Path, controller: Optional[Callable[[], Any]] = None, icon: str = ''
     ) -> bool:
-        """A page in the TOOLS section of the sidebar. `qml` is a QML file inside the plugin package; `controller`
+        """A page in the PLUGINS section of the sidebar. `qml` is a QML file inside the plugin package; `controller`
         a factory of a QObject, built by the GUI and set as the view's `controller` property. The core only keeps
         the path and the factory, so the MCP server loads the same plugin without Qt."""
         path = Path(qml)
@@ -541,6 +582,36 @@ class PluginContext:
         full = f'{self._record.name}:{id}'
         action = Action(full, str(title), callback, str(shortcut or ''), self._record.name)
         return self._add(ACTIONS, ACTION, full, action, str(title))
+
+    def add_trace_action(self, id: str, title: str, callback: Callable[[List[Any]], Any]) -> bool:
+        """An entry in the trace's context menu: `callback(messages)` gets the selected frames as a list of
+        can.Message (every displayed frame without a selection), on the event loop. A returned string is shown to
+        the user in the trace's status line."""
+        if not callable(callback) or not str(title or '').strip():
+            self._record.notes.append(f'not added: trace action {id!r} needs a title and a callable')
+            return False
+        full = f'{self._record.name}:{id}'
+        action = TraceAction(full, str(title), callback, self._record.name)
+        return self._add(TRACE_ACTIONS, TRACE_ACTION, full, action, str(title))
+
+    def add_translations(self, directory: str | Path) -> bool:
+        """A folder of translations of the plugin's QML texts: `<anything>_<language>.ts` (Qt Linguist files, read
+        directly) or `.qm` (compiled), e.g. `i18n/acme_de.ts`. They are installed with CANExplorer's own and follow
+        its language setting. Use your own `qsTr` contexts (QML file names) so they do not clash with the app's."""
+        path = Path(directory)
+        if not path.is_absolute() and self._record.local_path is not None:
+            path = self._record.local_path.parent / path
+        if not path.is_dir():
+            self._record.notes.append(f'not added: translations: {path} is not a folder')
+            return False
+        languages = sorted(
+            {file.stem.rsplit('_', 1)[-1] for file in path.glob('*_*.ts')}
+            | {file.stem.rsplit('_', 1)[-1] for file in path.glob('*_*.qm')}
+        )
+        detail = ', '.join(languages) or 'no translation files yet'
+        return self._add(
+            TRANSLATION_SETS, TRANSLATIONS, self._record.name, Translations(path, self._record.name), detail
+        )
 
     def add_security_addon(self, addon: Any) -> bool:
         """A security add-on (core/security/security_addon.py) carried by this plugin, e.g. the SecOC freshness
@@ -907,6 +978,30 @@ def manager() -> PluginManager:
 def set_manager(new: Optional[PluginManager]) -> None:
     global _manager
     _manager = new
+
+
+def run_trace_action(key: str, messages: Iterable[Any], plugin_manager: Optional[PluginManager] = None) -> str:
+    """Run a plugin trace action on frames (can.Message). Returns the text for the user: what the action returned,
+    or why it failed (also recorded once on its plugin). Never raises."""
+    action = TRACE_ACTIONS.get(key)
+    if action is None:
+        return f'The trace action {key} is gone (its plugin was disabled)'
+    try:
+        result = action.callback(list(messages))
+    except Exception as e:  # noqa: BLE001 - a plugin must not break the trace
+        error = f'{action.title}: {type(e).__name__}: {e}'
+        record = (plugin_manager or manager()).records.get(action.plugin)
+        if record is not None:
+            record.record_error(f'trace action {error}')
+        return error
+    return result if isinstance(result, str) else ''
+
+
+def translation_files(language: str) -> List[Path]:
+    """Every plugin translation file for a language code, in plugin order."""
+    if not language or language == 'en':
+        return []
+    return [path for _name, translations in TRANSLATION_SETS.items() for path in translations.files(language)]
 
 
 def parse_only(text: Optional[str]) -> Optional[List[str]]:

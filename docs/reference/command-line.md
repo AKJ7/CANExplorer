@@ -45,7 +45,7 @@ Runs [test scripts](../user-guide/test-automation.md) on a bus without the user 
 
 ```text
 can-test [-h] [--interface INTERFACE] [--channel CHANNEL] [--bitrate BITRATE] [--fd] [--data-bitrate DATA_BITRATE]
-         [--database DATABASE] [--simulation SIMULATION] [-k FILTER] [-r REQUIREMENT] [--report REPORT]
+         [--database DATABASE] [--simulation SIMULATION] [--variables FILE] [-k FILTER] [-r REQUIREMENT] [--report REPORT]
          [--junit JUNIT] [--markdown MARKDOWN] [--list] [--title TITLE] scripts [scripts ...]
 ```
 
@@ -57,6 +57,7 @@ can-test [-h] [--interface INTERFACE] [--channel CHANNEL] [--bitrate BITRATE] [-
 | `--bitrate`, `--fd`, `--data-bitrate` | Bus timing; default 500000 bit/s, classic CAN |
 | `--database` | Signal database for messages and signals by name |
 | `--simulation` | Simulation script to run on the same bus (repeatable), e.g. to test without hardware |
+| `--variables` | [Declare the variables](../user-guide/hil-io.md#declared-variables) of a file (`.json` or CANoe `.vsysvar`; repeatable) |
 | `-k` | Run only the test cases whose `Module.case` contains this text |
 | `-r`, `--requirement` | Run only the test cases verifying this requirement (repeatable) |
 | `--report` | Write an HTML report |
@@ -95,7 +96,7 @@ without them it starts unconnected and the agent opens a bus with the `connect` 
 ```text
 can-mcp [--interface INTERFACE --channel CHANNEL] [--bitrate BITRATE] [--fd] [--data-bitrate DATA_BITRATE]
         [--database FILE] [--protocol PROTOCOL] [--allow-diagnostics] [--allow-control] [--allow-send]
-        [--no-plugins | --plugins-only NAMES]
+        [--allow-io] [--no-plugins | --plugins-only NAMES]
 ```
 
 | Argument | Description |
@@ -108,7 +109,8 @@ can-mcp [--interface INTERFACE --channel CHANNEL] [--bitrate BITRATE] [--fd] [--
 | `--protocol` | Protocol decoder for the frames, including those of enabled plugins; default `Raw` |
 | `--allow-diagnostics` | Allow safe diagnostic reads (OBD-II and UDS reads; these send requests) |
 | `--allow-control` | Allow active diagnostics (clear DTCs, ECU reset, routines, raw UDS) |
-| `--allow-send` | Allow the agent to transmit arbitrary frames (grants everything) |
+| `--allow-send` | Allow the agent to transmit arbitrary frames (grants every bus tier) |
+| `--allow-io` | Allow the agent to write and force [HIL I/O](../user-guide/hil-io.md) outputs; no other flag grants it |
 | `--no-plugins` | Load no [plugin](../user-guide/plugins.md) |
 | `--plugins-only` | Load only these plugins (comma separated), enabled or not |
 

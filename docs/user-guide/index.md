@@ -27,9 +27,12 @@ The window is laid out as a dashboard:
   be resized from its edges.
 - *Tools* in the sidebar opens the [database editor](database-editor.md), the [multi-bus trace](multi-bus.md),
   [compares recordings](compare-recordings.md), the [EtherCAT master](ethercat.md) (CANopen over EtherCAT),
-  [Physical I/O](physical-io.md) (digital lines and analogue inputs of a USB I/O adapter), [DoIP](doip.md)
+  [Physical I/O](physical-io.md) (digital lines and analogue inputs of a USB I/O adapter),
+  [HIL I/O](hil-io.md) (the I/O devices of a hardware-in-the-loop bench), [DoIP](doip.md)
   (UDS diagnostics and flashing over Ethernet), [SOME/IP](someip.md) (service discovery and messages on automotive
   Ethernet) and the [bus gateway](bus-gateway.md) (forwarding frames between connections).
+- Views added by [plugins](plugins.md) appear in the **PLUGINS** section of the sidebar; **⋮ → Plugins…** enables,
+  disables and checks the plugins.
 - The application menu's **Security Manager…** keeps the keys and certificates for SecOC, DoIP over TLS, UDS
   security access and Authentication, and IPsec/MACsec decryption in a password-protected key store, and loads
   security profiles and key servers that supply them from elsewhere ([security manager](security-manager.md)).
@@ -54,6 +57,7 @@ database or reopen a recent connection.
 | **Reverse engineering** | Bit and byte statistics, automatic analysis, reference signals and markers to find signals, and bit fields to plot or add to a database ([Reverse engineering](reverse-engineering.md)) |
 | **Diagnostics** | UDS requests to an ECU (not for log replays) |
 | **J1939** | Nodes with their address claims and trouble codes, requests and sending parameter groups ([J1939 connections](j1939.md)) |
+| **ISOBUS** | VT object pools and DDOPs on an ISOBUS network, as object trees and drawn masks ([ISOBUS](isobus.md)) |
 | **CANopen** | NMT, SDO access to object dictionaries (EDS/DCF), PDOs and emergencies ([CANopen connections](canopen.md)) |
 | **Flashing** | Programming ECUs over UDS from Intel HEX, S-record or binary files ([Flashing](flashing.md), not for log replays) |
 | **XCP/CCP** | Measurement and calibration over XCP or CCP, by address or by name from an A2L file ([XCP/CCP](xcp.md)) |

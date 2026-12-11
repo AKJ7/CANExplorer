@@ -154,7 +154,9 @@ plot and chart RV-C values; as a J1939 database its messages match any source ad
 
 **Simulation**: `examples/rvc/rv_simulation.py` simulates a small RV with that DBC — fresh, grey and black water
 tanks, three dimmable lights, a thermostat and the house battery — steered by the shared variables `lights`,
-`setpoint` and `pump` (see [Simulation and scripting](simulation.md)).
+`setpoint` and `pump` (see [Simulation and scripting](simulation.md)). Its panel, `examples/rvc/rv_panel.qml`, sets
+them with a switch and sliders and shows the tank levels, each light's brightness, the cabin temperature and the
+battery, decoded from the bus by instance.
 
 The [J1939 view](j1939.md) also opens for RV-C connections, with the nodes and their trouble codes.
 

@@ -21,11 +21,14 @@ nodes and panels. Everything runs in the **Simulation** view of a live connectio
    **Close panel** removes the current one.
 
 The **Variables** list shows the shared variables; click one to edit it, or enter a name and value and press
-**Set** (numbers, `0x` hex, `true`/`false` or text). The **Console** shows the messages of the nodes and panels and
+**Set** (numbers, `0x` hex, `true`/`false`, `[lists]` or text). Variables can be **declared** with a type, unit,
+range and namespace, imported from CANoe `.vsysvar` files, plotted, recorded, and **bound** to signals and I/O
+channels: see [HIL I/O and variables](hil-io.md). The **Console** shows the messages of the nodes and panels and
 the errors of scripts, with the line where they occurred. A failing handler does not stop the simulation.
 
 `examples/simulation` contains a complete example: `vehicle.dbc`, the nodes in `engine_simulation.py` and the panel
-`engine_panel.qml` (see the [quick start](../getting-started/quick-start.md)).
+`engine_panel.qml` (see the [quick start](../getting-started/quick-start.md)). `examples/rvc` has an RV-C one: `rvc.dbc`,
+`rv_simulation.py` and the panel `rv_panel.qml` (see [RV-C](protocols.md#rv-c)).
 
 ## Writing nodes
 

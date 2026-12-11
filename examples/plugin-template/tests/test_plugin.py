@@ -25,3 +25,10 @@ def test_listener_and_tool():
     assert plugin.heartbeat_count() == {'heartbeats': 1, 'last_node': 5}
     plugin.reset()
     assert plugin.heartbeat_count()['heartbeats'] == 0
+
+
+def test_trace_action():
+    plugin = ExamplePlugin()
+    heartbeat = can.Message(arbitration_id=0x7F0, data=[5, 1], is_extended_id=False)
+    other = can.Message(arbitration_id=0x100, data=[], is_extended_id=False)
+    assert plugin.count_in_selection([heartbeat, other, heartbeat]) == '2 example heartbeats in 3 frames'

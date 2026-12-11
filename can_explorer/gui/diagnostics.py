@@ -29,6 +29,7 @@ from can_explorer.core.diagnostics.uds_shared import SharedIsoTp
 from can_explorer.core.diagnostics.uds_auth import UdsAuthenticationError
 from can_explorer.core.security.uds_security_test import SecurityTestError
 from can_explorer.sys.log_handler import get_logger
+from can_explorer.gui.models import RowsModel
 
 logger = get_logger(__name__)
 
@@ -86,6 +87,9 @@ class DiagnosticsController(QObject):
         self._key_file = ''
         self._authenticated = False
         self._description: Optional[DiagnosticDescription] = None
+        # The DID choices as a model: a QML map over known_dids re-read the whole list per element, on every change
+        self._did_list = RowsModel(('did', 'name', 'text'), parent=self)
+        self._update_did_list()
         self._keep_alive: Optional[SessionKeepAlive] = None
         self._keep_alive_transport = None
         # Listening between requests: one ISO-TP receiver shared by all users of the addressing (see uds_shared)
@@ -170,6 +174,14 @@ class DiagnosticsController(QObject):
             dids.setdefault(did, name)
         return [{'did': f'{did:04X}', 'name': name} for did, name in dids.items()]
 
+    @pyqtProperty(QObject, constant=True)
+    def did_list(self) -> RowsModel:
+        """`known_dids` as a model for the DID box; `text` is 'F190  VIN'."""
+        return self._did_list
+
+    def _update_did_list(self) -> None:
+        self._did_list.set_rows({**entry, 'text': f'{entry["did"]}  {entry["name"]}'} for entry in self.known_dids)
+
     @pyqtProperty(str, notify=changed)
     def description_file(self) -> str:
         return str(self._description.path) if self._description is not None else ''
@@ -201,6 +213,7 @@ class DiagnosticsController(QObject):
     def _set_description(self, description: Optional[DiagnosticDescription]):
         self._description = description
         self._share_description(description)
+        self._update_did_list()
         self.changed.emit()
 
     def _share_description(self, description: Optional[DiagnosticDescription]):

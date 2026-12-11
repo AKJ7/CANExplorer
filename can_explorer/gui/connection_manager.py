@@ -29,6 +29,7 @@ from can_explorer.core.interfaces.channel_detection import (
     configs_of,
     detect_channels,
 )
+from can_explorer.core.app import plugins
 from can_explorer.core.app.registry import LiveMapping
 from can_explorer.core.databases.database_io import WRITE_SUFFIXES, convert_database, plugin_format_names
 from can_explorer.core.databases.decoding import DATABASE_SUFFIXES, FrameDecoder, open_signal_database
@@ -67,6 +68,7 @@ from can_explorer.gui.restbus import RestbusController
 from can_explorer.gui.bench import BenchController
 from can_explorer.gui.ethercat import EtherCatController
 from can_explorer.gui.flexray import FlexRayController
+from can_explorer.gui.hil_io import HilIoController
 from can_explorer.gui.physical_io import PhysicalIoController
 from can_explorer.gui.canopen import CanOpenController
 from can_explorer.gui.bushealth import BusHealthController
@@ -96,7 +98,7 @@ from can_explorer.gui.trace_tools import TraceTools
 from can_explorer.gui.workspace import SUFFIX as WORKSPACE_SUFFIX
 from can_explorer.gui.workspace import WorkspaceError, open_workspace, save_workspace
 from can_explorer.gui.media import MediaController
-from can_explorer.gui.models import OverviewModel, TraceModel
+from can_explorer.gui.models import OverviewModel, RowsModel, TraceModel
 from can_explorer.sys.log_handler import get_logger
 from can_explorer.sys.system_report import application_header, system_report
 from can_explorer.util import canutils
@@ -145,6 +147,7 @@ class CanConnection(QObject):
     periodic_changed = pyqtSignal()
     tracked_signals_changed = pyqtSignal()
     signals_updated = pyqtSignal()
+    clock_ticked = pyqtSignal()  # Each refresh of an open bus while the views are not paused: live views move on
     schedule_changed = pyqtSignal()
     error_occurred = pyqtSignal(str)
     recording_event = pyqtSignal(str)  # Trigger events of a triggered recording
@@ -198,6 +201,14 @@ class CanConnection(QObject):
             signal_values=values,
         )
         self._plot_view = PlotView(self, parent=self)
+        # The Signals page's list: filtered in Python, as a QML filter over database_signals took O(n²) per key
+        self._signal_rows: List[Dict[str, Any]] = []
+        self._signal_search = ''
+        self._signal_list = RowsModel(('key', 'tracked'), key=lambda row: row['key'], parent=self)
+        self._signal_keys = RowsModel(('key',), parent=self)  # Choices of the dashboard's pin dialog
+        self.database_changed.connect(self._database_signals_changed)
+        self.tracked_signals_changed.connect(self._update_signal_list)
+        self._database_signals_changed()
         self._trace_tools = TraceTools(self._trace, lambda: session.decoder.database, describe, parent=self)
         self._filter = MessageFilter()
         self._filter_error = ''
@@ -611,6 +622,8 @@ class CanConnection(QObject):
         if self._frame_count != self.session.trace.total:
             self._frame_count = self.session.trace.total
             self.statistics_changed.emit()
+        if not self._paused:
+            self.clock_ticked.emit()
         self._replay.refresh()
         self._bus_replay.refresh()
         self._media.refresh()
@@ -967,6 +980,37 @@ class CanConnection(QObject):
             for info in database.signals()
         ]
 
+    @pyqtProperty(QObject, constant=True)
+    def signal_list(self) -> RowsModel:
+        """The database signals matching the search (`set_signal_search`), each with whether it is plotted."""
+        return self._signal_list
+
+    @pyqtSlot(str)
+    def set_signal_search(self, text: str):
+        """Show the signals whose key contains `text` (case ignored)."""
+        self._signal_search = text.strip().lower()
+        search = self._signal_search
+        self._signal_list.set_filter((lambda row: search in row['search']) if search else None)
+
+    def _database_signals_changed(self) -> None:
+        self._signal_rows = self.database_signals
+        for row in self._signal_rows:
+            row['search'] = row['key'].lower()
+        self._update_signal_list()
+
+    @pyqtProperty(QObject, constant=True)
+    def signal_keys(self) -> RowsModel:
+        """Every signal that can be pinned: those of the database, then plotted ones it lacks (bit fields, math)."""
+        return self._signal_keys
+
+    def _update_signal_list(self) -> None:
+        tracked = self.session.signals.tracked
+        tracked_set = set(tracked)
+        self._signal_list.set_rows({**row, 'tracked': row['key'] in tracked_set} for row in self._signal_rows)
+        known = {row['key'] for row in self._signal_rows}
+        keys = [row['key'] for row in self._signal_rows] + [key for key in tracked if key not in known]
+        self._signal_keys.set_rows({'key': key} for key in keys)
+
     @pyqtProperty('QStringList', notify=tracked_signals_changed)
     def tracked_signals(self) -> List[str]:
         return self.session.signals.tracked
@@ -1244,6 +1288,13 @@ class CanConnection(QObject):
         if frame is not None and self.is_replay:
             self._replay.seek(self._trace.time(frame))
 
+    @pyqtSlot(str, QObject, result=str)
+    def run_plugin_trace_action(self, key: str, selection_model: Optional[QObject]) -> str:
+        """Run a plugin's trace context-menu action on the selected frames (all displayed frames without a
+        selection). Returns the text to show: the action's answer, or why it failed."""
+        messages = (frame.message for frame in self._trace.selected_frames(selection_model))
+        return plugins.run_trace_action(key, messages)
+
     @pyqtProperty(QObject, constant=True)
     def tests(self) -> TestController:
         """Test scripts, running them and their results."""
@@ -1371,6 +1422,7 @@ class ConnectionManager(QObject):
         self._ethercat = EtherCatController(parent=self)
         self._flexray = FlexRayController(parent=self)
         self._physical_io = PhysicalIoController(parent=self)
+        self._hil_io = HilIoController(parent=self)
         self._doip = DoipController(security=self._security, parent=self)
         self._someip = SomeIpController(self._app_state.settings, parent=self)
         self._ethernet = EthernetController(security=self._security, someip=self._someip, parent=self)
@@ -1482,6 +1534,11 @@ class ConnectionManager(QObject):
     def physical_io(self) -> PhysicalIoController:
         """Digital lines and analogue inputs of an I/O adapter."""
         return self._physical_io
+
+    @pyqtProperty(QObject, constant=True)
+    def hil_io(self) -> HilIoController:
+        """The I/O devices of a HIL bench, read and written by bindings and tests."""
+        return self._hil_io
 
     @pyqtProperty(QObject, constant=True)
     def measurement_setup(self) -> MeasurementSetupController:
@@ -1818,6 +1875,7 @@ class ConnectionManager(QObject):
         self._ethercat.shutdown()
         self._flexray.shutdown()
         self._physical_io.shutdown()
+        self._hil_io.shutdown()  # Outputs to their safe values
         self._doip.shutdown()
         self._someip.shutdown()
         self._ethernet.shutdown()

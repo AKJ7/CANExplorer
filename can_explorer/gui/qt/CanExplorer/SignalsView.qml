@@ -35,6 +35,8 @@ SplitView {
             placeholderText: qsTr("Search signals")
             enabled: root.connection.database_file !== ""
             Layout.fillWidth: true
+            onTextChanged: root.connection.set_signal_search(text)
+            Component.onCompleted: root.connection.set_signal_search(text)
         }
         ListView {
             id: signalList
@@ -42,16 +44,21 @@ SplitView {
             Layout.fillWidth: true
             Layout.fillHeight: true
             ScrollBar.vertical: ScrollBar {}
-            model: root.connection.database_signals.filter(
-                info => info.key.toLowerCase().includes(signalFilter.text.toLowerCase()))
+            // Filtered in Python: see signal_list
+            model: root.connection.signal_list
             delegate: CheckDelegate {
                 required property var modelData
                 width: signalList.width
                 text: modelData.key + (modelData.unit ? ` [${modelData.unit}]` : "")
-                checked: root.connection.tracked_signals.includes(modelData.key)
-                onToggled: checked
-                    ? root.connection.track_signal(modelData.message, modelData.signal, modelData.unit)
-                    : root.connection.untrack_signal(modelData.message, modelData.signal)
+                checked: modelData.tracked
+                onToggled: {
+                    if (checked)
+                        root.connection.track_signal(modelData.message, modelData.signal, modelData.unit)
+                    else
+                        root.connection.untrack_signal(modelData.message, modelData.signal)
+                    // A click replaces the binding: keep following the model (e.g. "Stop plotting" on a chart)
+                    checked = Qt.binding(() => modelData.tracked)
+                }
             }
         }
 
@@ -303,6 +310,9 @@ SplitView {
                                 grid_color: Theme.border
                                 cursor_color: Theme.warning
                                 alarm_color: Theme.danger
+                                box_color: Theme.card
+                                // The values under the mouse, not while panning
+                                hover_x: plotHover.hovered && !panHandler.active ? plotHover.point.position.x : -1
 
                                 // Wheel: zoom around the mouse; drag: pan; click: cursor 1, Shift+click or right
                                 // click: cursor 2; double click: back to live
@@ -334,6 +344,7 @@ SplitView {
                                     onDoubleTapped: root.view.follow_live()
                                 }
                                 HoverHandler {
+                                    id: plotHover
                                     cursorShape: panHandler.active ? Qt.ClosedHandCursor : Qt.CrossCursor
                                 }
                             }

@@ -22,7 +22,7 @@ ApplicationWindow {
     readonly property var currentConnectionView:
         currentIndex >= 0 && currentIndex < connectionViews.count ? connectionViews.itemAt(currentIndex) : null
     property var notifications: []
-    // A tool shown instead of the connections: "", "database-editor", "multi-bus", "compare", "ethercat", "physical-io",
+    // A tool shown instead of the connections: "", "database-editor", "multi-bus", "compare", "ethercat", "physical-io", "hil-io",
     // "doip", "someip", "ethernet", "flexray", "gateway", "setup", or "plugin:<key>" for a view a plugin adds
     property string tool: ""
     property bool closeConfirmed: false
@@ -102,7 +102,8 @@ ApplicationWindow {
             add(qsTr("Go to"), qsTr("Connection %1").arg(item.name), () => { mainWindow.selectedIndex = index; mainWindow.tool = "" }))
         for (const [key, title] of [["database-editor", qsTr("Database editor")], ["multi-bus", qsTr("Multi-bus trace")],
                                     ["compare", qsTr("Compare recordings")], ["ethercat", qsTr("EtherCAT (CoE)")],
-                                    ["physical-io", qsTr("Physical I/O")], ["doip", qsTr("DoIP")],
+                                    ["physical-io", qsTr("Physical I/O")], ["hil-io", qsTr("HIL I/O")],
+                                    ["doip", qsTr("DoIP")],
                                     ["someip", qsTr("SOME/IP")], ["ethernet", qsTr("Ethernet capture")],
                                     ["flexray", qsTr("FlexRay")],
                                     ["gateway", qsTr("Bus gateway")], ["setup", qsTr("Measurement setup")]])
@@ -359,6 +360,7 @@ ApplicationWindow {
                     : mainWindow.tool === "compare" ? qsTr("Compare recordings")
                     : mainWindow.tool === "ethercat" ? qsTr("EtherCAT (CoE)")
                     : mainWindow.tool === "physical-io" ? qsTr("Physical I/O")
+                    : mainWindow.tool === "hil-io" ? qsTr("HIL I/O")
                     : mainWindow.tool === "doip" ? qsTr("DoIP")
                     : mainWindow.tool === "someip" ? qsTr("SOME/IP")
                     : mainWindow.tool === "ethernet" ? qsTr("Ethernet capture")
@@ -371,6 +373,7 @@ ApplicationWindow {
                     : mainWindow.tool === "compare" ? compareView.pageTitle
                     : mainWindow.tool === "ethercat" ? etherCatView.pageTitle
                     : mainWindow.tool === "physical-io" ? physicalIoView.pageTitle
+                    : mainWindow.tool === "hil-io" ? hilIoView.pageTitle
                     : mainWindow.tool === "doip" ? doipView.pageTitle
                     : mainWindow.tool === "someip" ? someIpView.pageTitle
                     : mainWindow.tool === "ethernet" ? ethernetView.pageTitle
@@ -422,6 +425,14 @@ ApplicationWindow {
             PhysicalIoView {
                 id: physicalIoView
                 visible: mainWindow.tool === "physical-io"
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.margins: 24
+            }
+
+            HilIoView {
+                id: hilIoView
+                visible: mainWindow.tool === "hil-io"
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.margins: 24

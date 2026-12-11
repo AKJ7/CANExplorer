@@ -19,6 +19,7 @@ from can_explorer.core.logs.compare import (
 from can_explorer.core.databases.decoding import open_signal_database
 from can_explorer.core.bus.frames import format_hex
 from can_explorer.core.logs.log_formats import file_filters, is_log_file, unsupported_message
+from can_explorer.gui.models import RowsModel
 from can_explorer.sys.log_handler import get_logger
 
 logger = get_logger(__name__)
@@ -63,6 +64,12 @@ class CompareController(QObject):
         self._comparison: Optional[Comparison] = None
         self._comparing = False
         self._generation = 0
+        # The result lists as models, filtered in Python (a QML filter re-read the whole list per element)
+        self._show_unchanged = False
+        self._identifier_list = RowsModel(key=lambda row: row['id'], parent=self)
+        self._signal_list = RowsModel(key=lambda row: row['key'], parent=self)
+        self._apply_show_unchanged()
+        self.result_changed.connect(self._update_lists)
 
     # Recordings
 
@@ -226,6 +233,36 @@ class CompareController(QObject):
             return ''
         definition = self._database.message_definition(can.Message(arbitration_id=key[0], is_extended_id=key[1]))
         return definition.name if definition is not None else ''
+
+    @pyqtProperty(QObject, constant=True)
+    def identifier_list(self) -> RowsModel:
+        """`identifiers` as a model; without `show_unchanged`, only those that differ."""
+        return self._identifier_list
+
+    @pyqtProperty(QObject, constant=True)
+    def signal_list(self) -> RowsModel:
+        """`signal_differences` as a model; without `show_unchanged`, only the changed signals."""
+        return self._signal_list
+
+    @pyqtProperty(bool, notify=changed)
+    def show_unchanged(self) -> bool:
+        return self._show_unchanged
+
+    @pyqtSlot(bool)
+    def set_show_unchanged(self, show: bool):
+        if show != self._show_unchanged:
+            self._show_unchanged = show
+            self._apply_show_unchanged()
+            self.changed.emit()
+
+    def _apply_show_unchanged(self) -> None:
+        show = self._show_unchanged
+        self._identifier_list.set_filter(None if show else lambda row: row['status'] != 'same')
+        self._signal_list.set_filter(None if show else lambda row: row['changed'])
+
+    def _update_lists(self) -> None:
+        self._identifier_list.set_rows(self.identifiers)
+        self._signal_list.set_rows(self.signal_differences)
 
     @pyqtProperty('QVariantList', notify=result_changed)
     def identifiers(self) -> List[Dict[str, Any]]:

@@ -356,3 +356,36 @@ def test_markdown_summary(tmp_path, capsys):
     assert '| REQ-LIM-002 | ✅ passed | Limits.positional[1,2], Limits.positional[3,4] |' in text
     assert '| Limits.below_five[7] | ❌ failed |' in text and '7 < 5' in text
     assert '| Limits.plain | ⏭️ skipped |' in text and 'not today' in text
+
+
+DECLARED = """
+from can_explorer.testing import TestModule, testcase
+
+
+class Variables(TestModule):
+    @testcase
+    async def declared_variables_check_their_values(self, t):
+        t.check(t.variables['Bench::KL30'] == 12.0, 'initial value')
+        t.check(t.variables.declaration('Bench::KL30').unit == 'V', 'unit')
+        try:
+            t.variables['Bench::KL30'] = 40
+        except ValueError as e:
+            t.check('above the maximum' in str(e), 'out of range refused')
+        else:
+            t.fail('40 V accepted')
+"""
+
+
+def test_cli_declares_variables(tmp_path, capsys):
+    from can_explorer.core.hil.variables import VariableDeclaration, save_declarations
+
+    path = tmp_path / 'variables_test.py'
+    path.write_text(DECLARED)
+    declarations = save_declarations(
+        [VariableDeclaration('Bench::KL30', 'float', 'V', 0, 16, 12.0)], tmp_path / 'bench.json'
+    )
+    channel = ['--channel', f'cli-{uuid.uuid4().hex}']
+    assert can_test([str(path), *channel, '--variables', str(declarations)]) == 0
+    assert 'PASS  Variables.declared_variables_check_their_values' in capsys.readouterr().out
+    assert can_test([str(path), *channel, '--variables', str(tmp_path / 'missing.json')]) == 2
+    assert 'Cannot read' in capsys.readouterr().err

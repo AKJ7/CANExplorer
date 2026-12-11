@@ -47,6 +47,14 @@ class ViewPlugin(plugins.Plugin):
         ctx.add_action('go', 'Go', self.go, shortcut='Ctrl+Alt+G')
         ctx.add_action('fail', 'Fail', self.fail)
         ctx.add_mcp_tool('tool', lambda: {}, description='A tool.')
+        ctx.add_trace_action('count', 'Count frames', lambda messages: f'{len(messages)} frames')
+        i18n = self.tmp_path / 'i18n'
+        i18n.mkdir(exist_ok=True)
+        (i18n / 'viewer_de.ts').write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n<TS version="2.1" language="de"><context><name>Good</name>'
+            '<message><source>Count</source><translation>Anzahl</translation></message></context></TS>\n'
+        )
+        ctx.add_translations(i18n)
 
     def go(self):
         self.triggered += 1
@@ -79,11 +87,12 @@ def test_controller_lists_enables_and_disables(manager, qapp):
     controller = PluginsController(parent=qapp)
     (entry,) = controller.plugins
     assert entry['name'] == 'viewer' and entry['state'] == 'disabled' and not entry['enabled']
-    assert controller.views == [] and controller.actions == []
+    assert controller.views == [] and controller.actions == [] and controller.trace_actions == []
     assert controller.set_enabled('viewer', True) == ''
     assert [view['key'] for view in controller.views] == ['viewer:good', 'viewer:broken']
     assert controller.views[0]['url'].startswith('file://')
     assert [action['key'] for action in controller.actions] == ['viewer:go', 'viewer:fail']
+    assert controller.trace_actions == [{'key': 'viewer:count', 'title': 'Count frames', 'plugin': 'viewer'}]
     assert controller.trigger_action('viewer:go') == ''
     assert manager.records['viewer'].plugin.triggered == 1
     assert controller.trigger_action('viewer:fail') == 'Fail: ValueError: no'
@@ -97,8 +106,36 @@ def test_controller_lists_enables_and_disables(manager, qapp):
     assert controller.require_signature
     assert controller.set_enabled('viewer', False) == ''
     assert controller.views == [] and controller.trigger_action('viewer:go').startswith('The action')
+    assert controller.trace_actions == []
     assert controller.set_enabled('nothing', True) == "No plugin 'nothing'"
     controller.deleteLater()
+
+
+def test_plugin_translations_follow_the_language_and_the_plugin(manager, qapp):
+    from can_explorer.gui.translations import TranslationManager
+
+    translations = TranslationManager(qapp)
+    try:
+        manager.set_enabled('viewer', True)
+        translations.set_language('de')
+        assert QCoreApplication.translate('Good', 'Count') == 'Anzahl'
+        translations.set_language('en')
+        assert QCoreApplication.translate('Good', 'Count') == 'Count'
+        translations.set_language('de')
+        manager.set_enabled('viewer', False)
+        translations.reload_plugins()  # The application does this when the translations registry changes
+        assert QCoreApplication.translate('Good', 'Count') == 'Count'
+    finally:
+        translations.set_language('en')
+
+
+def test_a_qm_file_that_does_not_load_is_skipped(tmp_path, qapp):
+    from can_explorer.gui.translations import plugin_translator
+
+    (tmp_path / 'x_de.qm').write_bytes(b'not a qm file')
+    (tmp_path / 'x_de.ts').write_text('<TS>')
+    assert plugin_translator(tmp_path / 'x_de.qm') is None
+    assert plugin_translator(tmp_path / 'x_de.ts') is None
 
 
 def test_install_wheel_reports_errors(manager, qapp, tmp_path):
@@ -118,6 +155,20 @@ def find_item(engine, name):
     while stack:
         item = stack.pop()
         if item.objectName() == name:
+            return item
+        stack.extend(item.childItems())
+    return None
+
+
+def find_class(engine, prefix):
+    """The first item of a QML type in the window's visual tree."""
+    from PyQt6 import sip
+    from PyQt6.QtQuick import QQuickWindow
+
+    stack = [sip.cast(engine.rootObjects()[0], QQuickWindow).contentItem()]
+    while stack:
+        item = stack.pop()
+        if item.metaObject().className().startswith(prefix):
             return item
         stack.extend(item.childItems())
     return None
@@ -178,3 +229,34 @@ def test_plugins_dialog_opens(window, qtbot):
     qtbot.wait(50)
     dialog.close()
     assert warnings == []
+
+
+def test_trace_menu_lists_plugin_trace_actions(window, manager, qtbot):
+    engine, controller, warnings = window
+    connections = engine.rootContext().contextProperty('connectionManager')
+    connections.add_connection({'name': 'Bus', 'interface': 'VirtualBus', 'channel': 'plugin-trace-menu'})
+
+    def trace_menu():
+        view = find_class(engine, 'ConnectionView')
+        return view.findChild(QObject, 'traceMenu') if view is not None else None
+
+    def titles(menu):
+        from PyQt6.QtCore import Q_ARG, Q_RETURN_ARG, QMetaObject, Qt
+
+        return [
+            QMetaObject.invokeMethod(
+                menu, 'itemAt', Qt.ConnectionType.DirectConnection, Q_RETURN_ARG('QQuickItem*'), Q_ARG(int, i)
+            ).property('text')
+            for i in range(menu.property('count'))
+        ]
+
+    qtbot.waitUntil(lambda: trace_menu() is not None, timeout=5000)
+    menu = trace_menu()
+    assert 'Count frames' not in titles(menu)
+    controller.set_enabled('viewer', True)
+    qtbot.waitUntil(lambda: 'Count frames' in titles(menu), timeout=5000)
+    assert titles(menu)[-1] == 'Count frames'  # After the built-in entries and the separator
+    controller.set_enabled('viewer', False)
+    qtbot.waitUntil(lambda: 'Count frames' not in titles(menu), timeout=5000)
+    connections.close_all()
+    assert [w for w in warnings if 'Broken.qml' not in w] == []

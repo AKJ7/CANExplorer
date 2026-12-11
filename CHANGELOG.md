@@ -10,11 +10,41 @@ development stages are listed by date and commit, newest first.
 
 ### Added
 
+- **Declared variables** (HIL roadmap phase 1, `core/hil/variables.py`): simulation variables can be declared with a
+  namespaced name (`Bench::KL30`), a type (`bool`, `int`, `float`, `string`, `enum` with value names, `array`), a
+  unit, a range, an initial value, a description and a read-only flag. A declared variable refuses values of the
+  wrong type or outside its range (`VariableError`, never clamped), in scripts, tests, panels, the GUI and MCP;
+  read-only variables are written by bindings, nodes and tests only. Undeclared names keep working, and are
+  reported once each as soon as a simulation declares any. The Variables list of the Simulation view groups them by
+  namespace, edits declarations, imports CANoe `.vsysvar` files (what is not taken over is listed), exports and
+  imports `.json` declaration files, and plots variables as `var:NAME`. Variable changes are written into running
+  MF4 recordings as channels with their units, on the frames' time axis (`core/logs/mf4_channels.py`). Declarations
+  are saved in workspaces; `can-test --variables FILE` declares them for headless runs.
+- **Bindings** (`core/hil/bindings.py`): one place that says what feeds what between variables (`var:NAME`),
+  database signals (`Message.Signal`, received or sent through the restbus or cyclically) and I/O channels
+  (`io:ALIAS/CHANNEL`), with scale and offset or a lookup table, run while the simulation runs. Changes spread along
+  chains without looping. The **Bindings…** dialog shows each binding's writes and errors and checks the set:
+  undeclared variables, unknown signals and channels, channels used against their direction, two writers on one
+  target (FMU outputs and signal generators included), units without a conversion and ranges that do not fit.
+- **HIL I/O** (HIL roadmap phase 2, `core/hil/io.py`, `core/hil/io_manager.py`): a tool that opens a bench's I/O
+  devices under an alias, with channel kinds for digital and analogue in/out, PWM out/in, frequency, resistance and
+  current, each with its range, unit, safe value and whether its timing runs in the device. Writes outside a
+  channel's range are refused before anything is sent; channels can be forced (with a banner) and released;
+  **All outputs safe** writes every safe value, as closing a device and quitting do. Inputs are polled on a worker
+  thread per device and, with written outputs, recorded into MF4 recordings. Drivers: `simulated` (every kind,
+  outputs wired back to inputs), `aio_usb`, and as new extras `nidaqmx` (`daq`), `labjack` (`labjack`) and Modbus
+  TCP (`modbus`); the vendor drivers are experimental (written from the vendors' Python packages, tested against
+  fakes). Devices are saved in workspaces.
+- **MCP tools for variables and I/O**: `list_variables`, `get_variable`, `declare_variables`, `list_io_devices`,
+  `open_io_device`, `read_io`, `close_io_device` and `io_safe_state` in every tier, `set_variable` in the control
+  tier, and `write_io` / `force_io` behind the new `can-mcp --allow-io`, which `--allow-send` does not grant. The
+  in-app server uses the connection's variables and the HIL I/O tool's devices.
 - **Plugins**: installable packages extend CANExplorer through one versioned API (`can_explorer.plugins`, API
   1.0, entry point group `can_explorer.plugins`), or a `plugin.py` in a folder of the user's plugin directory. A
   plugin adds protocol decoders, MCP tools, log formats, signal database formats, receive listeners, views in the
-  sidebar, command palette actions and security add-ons through a context, so CANExplorer withdraws everything when
-  it is disabled. **⋮ → Plugins…** lists each plugin with its origin, signature, state and reason, contributions and
+  sidebar, command palette actions, entries of the trace's context menu (run on the selected frames, their answer
+  shown under the trace), translations of their QML texts (`.ts` or `.qm`, following the interface language) and
+  security add-ons through a context, so CANExplorer withdraws everything when it is disabled. **⋮ → Plugins…** lists each plugin with its origin, signature, state and reason, contributions and
   errors; a newly found plugin is disabled until enabled, *Signed plugins only* refuses unsigned ones (signers shared
   with security add-ons), *Expose to MCP* offers its tools to agents, and *Install from wheel…* installs pure-Python
   wheels into packaged builds. Failures are contained: a plugin that fails to import or register is marked broken,
@@ -72,7 +102,23 @@ development stages are listed by date and commit, newest first.
   `brs=` and `esi=`, the MCP tool `send_frame` with `brs` and `esi`. A CAN FD payload whose length no DLC gives is
   zero-padded to the next valid length (13 bytes are sent as 16).
 
+- **Signals**: hovering a chart shows the values under the mouse: a line at that time, a dot on each signal and a
+  box with the time and each signal's value (with its unit, or its name from the value table).
+
+- **RV-C simulation panel**: `examples/rvc/rv_panel.qml` controls the RV-C example simulation (water pump, light
+  brightness, cooling setpoint) and shows the tanks, lights, thermostat and house battery decoded from the bus.
+- **Panels watch one instance of a shared message**: `panel.signal("TANK_STATUS.relative_level", {instance: "fresh
+  water"})` is updated only by frames whose other signals have these values (value-table names or numbers), for
+  protocols like RV-C that send one message for several devices.
+
 ### Fixed
+
+- **Large signal databases made the UI hang**: a few lists filtered or mapped a Python list in QML, and Qt 6 reads
+  such a list from Python again for every element, so each pass cost O(n²): with 2,000 signals a search keystroke
+  took about 7 s, and with 10,000 loading the database froze the app for minutes. The Signals page's list, the
+  dashboard's pin dialog, the Compare view's identifier and signal lists and the Diagnostics DID box are now Python
+  models, filtered in Python (a search over 10,000 signals takes a few milliseconds). A signal's checkbox also
+  follows **Stop plotting** from a chart after it was clicked.
 
 - **candump logs with CAN XL lines** could not be replayed, compared or analysed: python-can's reader stopped at the
   first CAN XL frame. Every log consumer now reads such logs, using their CAN CC and CAN FD frames and skipping the
@@ -99,6 +145,13 @@ development stages are listed by date and commit, newest first.
   names are now matched first, and a channel is treated as a library path only when no device has that name.
 
 ### Changed
+
+- The Variables list of the Simulation view shows Booleans as `true`/`false` (the text **Set** accepts) and the
+  values of declared variables with their units and value names; panels writing a read-only or out-of-range variable
+  get an error in the console instead of the value.
+- **Signals**: following the newest values on a live bus, the time axis moves on with the bus clock at every
+  refresh, so charts scroll smoothly instead of jumping with each value of a plotted signal, and keep scrolling
+  while the bus is quiet. A paused view keeps its time range.
 
 - The protocol list in the description of the MCP `decode_protocol` tool is generated from the decoder registry
   instead of being written by hand, so it includes plugin decoders. `can-mcp --protocol` accepts them too.

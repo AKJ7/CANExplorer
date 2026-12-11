@@ -1,8 +1,8 @@
 # Plugins
 
 A **plugin** is an installable Python package that extends CANExplorer: protocol decoders, log and signal
-database formats, MCP tools for AI agents, receive listeners, views in the sidebar, commands in the command palette,
-and [security add-ons](security-addons.md). Plugins use one documented, versioned API, so a supplier, a team or the
+database formats, MCP tools for AI agents, receive listeners, views in the sidebar, commands in the command palette
+and the trace's context menu, translations of their texts, and [security add-ons](security-addons.md). Plugins use one documented, versioned API, so a supplier, a team or the
 community can add what they need without changing CANExplorer itself.
 
 ## Plugins or simulation scripts?
@@ -45,14 +45,29 @@ See [Writing a plugin](../development/writing-a-plugin.md).
   for other files) or *untrusted signer*;
 - its state: *loaded*, *disabled*, *refused* (for example built for a newer plugin API, or unsigned while *Signed
   plugins only* is on) or *broken* (it failed to import or to register), with the reason;
-- what it adds (decoders, formats, tools, listeners, views, commands) and the errors it has raised since.
+- what it adds (decoders, formats, tools, listeners, views, commands, trace actions, translations) and the errors
+  it has raised since.
 
 **A newly found plugin is disabled.** Turn on its switch to load it at once: its decoders join the protocol list,
-its formats the file dialogs, its views the **PLUGINS** section of the sidebar. Turning it off withdraws all of that
+its formats the file dialogs, its views the **PLUGINS** section of the sidebar, its trace actions the end of the
+trace's right-click menu. Turning it off withdraws all of that
 at once; its code stays in memory until the next start. The choice is remembered, and the `can-mcp` server follows
 it too.
 
 A plugin that receives **every frame** (an unfiltered listener) is marked: it may slow down busy buses.
+
+## Trace actions
+
+A plugin can add entries to the trace's right-click menu, below a separator after the built-in entries. Such an
+entry works on the **selected rows** (on every displayed frame when nothing is selected), like *Export* does; what
+it reports appears in the status line under the trace. An entry that fails shows the error there and on its plugin
+in the dialog.
+
+## Languages
+
+A plugin can bring translations of its own texts. They follow the interface language you choose in the settings,
+like CANExplorer's own texts; a plugin without a translation for your language shows its texts in English. Enabling
+or disabling a plugin updates its texts at once.
 
 ## Trust
 

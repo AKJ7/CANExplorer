@@ -1982,7 +1982,9 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
         )
 
     from can_explorer.mcp.bench_tools import register_bench_tools
+    from can_explorer.mcp.hil_tools import register_hil_tools
 
     register_bench_tools(mcp, service)
+    register_hil_tools(mcp, service)
     add_plugin_tools(mcp)
     return mcp

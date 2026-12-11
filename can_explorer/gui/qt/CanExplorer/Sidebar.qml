@@ -48,6 +48,11 @@ Rectangle {
         const io = connectionManager.physical_io
         if (io.is_open)
             mark("physical-io", "ok", qsTr("Open: %1").arg(io.device_name))
+        const hil = connectionManager.hil_io
+        if (hil.forced_count > 0)
+            mark("hil-io", "warning", qsTr("Forced channels: %1").arg(hil.forced_count))
+        else if (hil.is_open)
+            mark("hil-io", "ok", hil.summary)
         const doip = connectionManager.doip
         if (doip.is_open)
             mark("doip", "ok", qsTr("Connected: %1").arg(doip.connection_text))
@@ -317,6 +322,14 @@ Rectangle {
                     active: root.currentTool === "physical-io"
                     activity: root.toolActivity["physical-io"] || null
                     onClicked: root.toolSelected("physical-io")
+                }
+
+                NavItem {
+                    text: qsTr("HIL I/O")
+                    glyph: "⏚"
+                    active: root.currentTool === "hil-io"
+                    activity: root.toolActivity["hil-io"] || null
+                    onClicked: root.toolSelected("hil-io")
                 }
 
                 NavItem {

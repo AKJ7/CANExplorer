@@ -27,6 +27,23 @@ def j1939_pgn(can_id: int) -> int:
 DATABASE_SUFFIXES = READ_SUFFIXES + ('.ldf',)
 
 
+def signal_value_matches(value: object, expected: object) -> bool:
+    """Whether a decoded signal value (a number, or a value-table entry decoded with its name) equals `expected`: the
+    name of a value-table entry, or a number compared with the raw value of an entry and the value of other signals.
+    E.g. an RV-C TANK_STATUS `instance` matches 'fresh water' and 0."""
+    if value is None or expected is None:
+        return False
+    if isinstance(expected, str):
+        return str(value) == expected
+    if isinstance(expected, bool):
+        expected = int(expected)
+    number = getattr(value, 'value', value)  # cantools NamedSignalValue: its raw value
+    try:
+        return float(number) == float(expected)
+    except (TypeError, ValueError):
+        return False
+
+
 class ProtocolDecoder(Protocol):
     name: str
 

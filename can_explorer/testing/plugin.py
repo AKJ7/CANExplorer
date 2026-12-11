@@ -12,13 +12,14 @@ As a pytest plug-in (`pytest_plugins = ['can_explorer.testing.plugin']` in conft
 
 - metadata: name, version, a supported api_version and a register(ctx) method;
 - register() runs against a recording context without raising, and adds nothing behind the context's back (the
-  protocol, format, tool, listener, view and action registries are unchanged afterwards);
+  protocol, format, tool, listener, view, action and translation registries are unchanged afterwards);
 - every decoder has a name and answers a fuzzed frame set (classic, FD, extended, remote, error frames, empty and
   full payloads, random data) with a text or None, never raising; reset() works and the decoder answers again;
 - every listener survives the frames it asked for;
 - every MCP tool has a description and a signature the MCP server can turn into an input schema;
 - log formats have a suffix and python-can reader/writer classes when given; database formats a callable loader;
-  views an existing QML file; actions a callable.
+  views an existing QML file; actions a callable; trace actions a callable taking the list of messages (not run);
+  translation folders .ts/.qm files named <anything>_<language>, .ts files well-formed.
 """
 
 import inspect
@@ -78,6 +79,8 @@ class RecordingContext:
         self.listeners: List[tuple] = []  # (callback, ids, error_frames)
         self.views: List[tuple] = []  # (key, title, qml, controller, icon)
         self.actions: List[tuple] = []  # (id, title, callback, shortcut)
+        self.trace_actions: List[tuple] = []  # (id, title, callback)
+        self.translations: List[Any] = []  # Folders
         self.security_addons: List[Any] = []
         self.errors: List[str] = []
         self.settings: Dict[str, Any] = {}
@@ -118,6 +121,14 @@ class RecordingContext:
 
     def add_action(self, id, title, callback, shortcut=''):
         self.actions.append((id, title, callback, shortcut))
+        return True
+
+    def add_trace_action(self, id, title, callback):
+        self.trace_actions.append((id, title, callback))
+        return True
+
+    def add_translations(self, directory):
+        self.translations.append(directory)
         return True
 
     def add_security_addon(self, addon):
@@ -245,6 +256,46 @@ def _check_mcp_tool(report: Report, name, function, description, title) -> None:
     report.add(label, PASSED)
 
 
+def _check_trace_action(report: Report, action_id, title, callback) -> None:
+    """Not run: a trace action may write files or send frames. Its callback must take the list of messages."""
+    label = f'trace action {action_id}'
+    if not callable(callback) or not str(title).strip():
+        report.add(label, FAILED, 'needs a title and a callable')
+        return
+    try:
+        inspect.signature(callback).bind([])
+    except TypeError as e:
+        report.add(label, FAILED, f'callback(messages) cannot be called with one list: {e}')
+        return
+    except ValueError:  # No signature (a builtin): accept it
+        pass
+    report.add(label, PASSED)
+
+
+def _check_translations(report: Report, directory: Path) -> None:
+    label = f'translations {directory.name}'
+    if not directory.is_dir():
+        report.add(label, FAILED, f'{directory} is not a folder')
+        return
+    files = [path for path in directory.iterdir() if path.suffix in ('.ts', '.qm')]
+    if not files:
+        report.add(label, SKIPPED, 'no .ts or .qm files')
+        return
+    for path in files:
+        if '_' not in path.stem:
+            report.add(label, FAILED, f'{path.name}: name it <anything>_<language>{path.suffix}, e.g. acme_de.ts')
+            return
+        if path.suffix == '.ts':
+            from xml.etree import ElementTree
+
+            try:
+                ElementTree.parse(path)
+            except ElementTree.ParseError as e:
+                report.add(label, FAILED, f'{path.name}: {e}')
+                return
+    report.add(label, PASSED, f'{len(files)} files')
+
+
 def check_plugin(plugin: Any, seed: int = 1) -> Report:
     """Run the conformance checks against a plugin object (not registered with CANExplorer)."""
     report = Report(str(getattr(plugin, 'name', '') or repr(plugin)))
@@ -276,6 +327,8 @@ def check_plugin(plugin: Any, seed: int = 1) -> Report:
                 ctx.listeners,
                 ctx.views,
                 ctx.actions,
+                ctx.trace_actions,
+                ctx.translations,
                 ctx.security_addons,
             )
         )
@@ -311,6 +364,10 @@ def check_plugin(plugin: Any, seed: int = 1) -> Report:
     for action_id, title, callback, _shortcut in ctx.actions:
         ok = callable(callback) and str(title).strip()
         report.add(f'action {action_id}', PASSED if ok else FAILED, '' if ok else 'needs a title and a callable')
+    for action_id, title, callback in ctx.trace_actions:
+        _check_trace_action(report, action_id, title, callback)
+    for directory in ctx.translations:
+        _check_translations(report, Path(directory))
     for addon in ctx.security_addons:
         from can_explorer.core.security import security_addon
 

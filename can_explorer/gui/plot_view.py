@@ -77,7 +77,11 @@ class PlotView(QObject):
         self._readout_timer.setSingleShot(True)
         self._readout_timer.setInterval(READOUT_INTERVAL_MS)
         self._readout_timer.timeout.connect(self.readout_changed)
+        self._live_end: Optional[float] = None  # End of the live window when last computed, kept while paused
+        self._changed_this_tick = False
         connection.signals_updated.connect(self._signals_updated)
+        if hasattr(connection, 'clock_ticked'):
+            connection.clock_ticked.connect(self._clock_ticked)
         connection.tracked_signals_changed.connect(self._tracked_changed)
         # A connection's view; the FlexRay page's plot source has no database, cursor or math channels
         if hasattr(connection, 'database_changed'):
@@ -114,10 +118,24 @@ class PlotView(QObject):
     def time_range(self) -> Tuple[float, float]:
         """(start, end) of the displayed time, absolute."""
         if self._follow:
-            data = self._data_range()
-            end = data[1] if data else 0.0
+            end = self._following_end()
             return end - self._window, end
         return self._start, self._end
+
+    def _following_end(self) -> float:
+        """End of the live window: the frames' clock of the connection (the newest frame, moved on by the time since
+        it arrived), so the axis scrolls smoothly instead of jumping with each sample of a plotted signal; at least
+        the newest plotted sample. While the views are paused it stays where it was."""
+        if getattr(self.connection, 'paused', False) and self._live_end is not None:
+            return self._live_end
+        data = self._data_range()
+        end = data[1] if data else 0.0
+        session_now = getattr(self.connection, 'session_now', None)
+        now = session_now() if session_now is not None else None
+        if now is not None and data is not None:
+            end = max(end, now)
+        self._live_end = end
+        return end
 
     @pyqtProperty(float, notify=changed)
     def time_offset(self) -> float:
@@ -656,8 +674,16 @@ class PlotView(QObject):
         self.changed.emit()
         self.readout_changed.emit()
 
+    def _clock_ticked(self) -> None:
+        """A refresh of the live views: following the newest values, the time axis moves on even without new
+        samples (once per tick, also when new samples moved it already)."""
+        if self._follow and not self._changed_this_tick:
+            self.changed.emit()
+        self._changed_this_tick = False
+
     def _signals_updated(self) -> None:
         if self._follow:
+            self._changed_this_tick = True
             self.changed.emit()
         if not self._readout_timer.isActive():
             self._readout_timer.start()

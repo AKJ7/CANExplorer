@@ -7,6 +7,9 @@ read the traffic as RV-C. The shared variables steer it:
 - 'setpoint' (°C): the thermostat's cooling setpoint; the cabin temperature moves towards it while the mode is cool;
 - 'pump' (True/False): the water pump draws from the fresh water tank into the grey water tank.
 
+rv_panel.qml (Add panel… in the Simulation tab) sets these variables and shows the tanks, lights, thermostat and
+battery as decoded from the bus.
+
 rvc.dbc and the RV-C table come from rvc-spec.yml of rvc-monitor-py (Apache-2.0); see the RV-C section of the
 protocols guide.
 """

@@ -742,6 +742,7 @@ ColumnLayout {
     // Context menu of the trace rows
     Menu {
         id: traceMenu
+        objectName: "traceMenu"
         property int row: -1
         MenuItem {
             text: qsTr("Bookmark / remove bookmark\tCtrl+B")
@@ -768,6 +769,35 @@ ColumnLayout {
         MenuItem {
             text: qsTr("Find…\tCtrl+F")
             onTriggered: findBar.focusSearch()
+        }
+        // Plugin entries (ctx.add_trace_action) follow this separator, run on the selected frames
+        MenuSeparator {
+            id: pluginTraceSeparator
+            visible: pluginTraceActions.count > 0
+            height: visible ? implicitHeight : 0
+        }
+        Instantiator {
+            id: pluginTraceActions
+            model: pluginsController.trace_actions
+            delegate: MenuItem {
+                required property var modelData
+                text: modelData.title
+                onTriggered: {
+                    const selection = traceTable.selectionModel.hasSelection ? traceTable.selectionModel : null
+                    const text = root.connection.run_plugin_trace_action(modelData.key, selection)
+                    if (text)
+                        statusLabel.show(text)
+                }
+            }
+            function separatorIndex() {
+                for (let i = 0; i < traceMenu.count; ++i) {
+                    if (traceMenu.itemAt(i) === pluginTraceSeparator)
+                        return i
+                }
+                return traceMenu.count - 1
+            }
+            onObjectAdded: (index, object) => traceMenu.insertItem(separatorIndex() + 1 + index, object)
+            onObjectRemoved: (index, object) => traceMenu.removeItem(object)
         }
     }
 
