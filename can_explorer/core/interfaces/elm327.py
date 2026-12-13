@@ -147,6 +147,31 @@ class _Request:
     error: Optional[Exception] = None
 
 
+def _open_ble(port: str):
+    """A ``ble://`` dongle. A dual-mode one (classic SPP and BLE under one address) that BlueZ connects over classic
+    Bluetooth is opened over RFCOMM instead, on Linux, at the same address (SPP channel 1)."""
+    from can_explorer.core.interfaces import elm327_ble, elm327_bluetooth
+
+    try:
+        return elm327_ble.BleSerial(port, timeout=0.02)
+    except Exception as e:  # noqa: BLE001 - bleak raises its own types
+        address = elm327_ble.parse_channel(port).address
+        if (
+            not elm327_ble.is_classic_bearer_error(e)
+            or not address
+            or not elm327_bluetooth.is_bluetooth_channel(address)
+        ):
+            raise OSError(str(e)) from e
+        logger.info('%s: BlueZ connected over classic Bluetooth (%s); trying RFCOMM at bt://%s', port, e, address)
+        try:
+            return elm327_bluetooth.RfcommSerial(f'bt://{address}', timeout=0.02)
+        except OSError as classic:
+            raise OSError(
+                f'{e}. The dongle also speaks classic Bluetooth, but RFCOMM failed too ({classic}): pair it first '
+                f'(bluetoothctl: pair {address}, PIN usually 1234 or 0000), then use bt://{address}'
+            ) from classic
+
+
 class Elm327Bus(can.BusABC):
     """The CAN bus at the OBD port, through an ELM327 compatible adapter."""
 
@@ -185,7 +210,7 @@ class Elm327Bus(can.BusABC):
 
         try:
             if elm327_ble.is_ble_channel(self.port):
-                self._serial = elm327_ble.BleSerial(self.port, timeout=0.02)
+                self._serial = _open_ble(self.port)
             elif elm327_bluetooth.is_bluetooth_channel(self.port):
                 self._serial = elm327_bluetooth.RfcommSerial(self.port, timeout=0.02)
             else:

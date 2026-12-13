@@ -258,3 +258,55 @@ def test_elm327_detection_lists_ble_dongles(monkeypatch):
     )
     configs = Elm327Bus._detect_available_configs()
     assert configs[0] == {'interface': 'elm327', 'channel': 'ble://AA'}
+
+
+BREDR_ERROR = '[org.bluez.Error.BREDR.ProfileUnavailable] No more profile to connect to'
+
+
+class DualModeDongle(Dongle):
+    """A dongle with classic SPP and BLE under one address, which BlueZ connects over classic Bluetooth."""
+
+    async def connect(self):
+        raise Exception(BREDR_ERROR)  # bleak's BleakDBusError is no OSError
+
+
+def test_classic_bearer_errors():
+    assert elm327_ble.is_classic_bearer_error(Exception(BREDR_ERROR))
+    assert elm327_ble.is_classic_bearer_error(Exception('br-connection-profile-unavailable'))
+    assert not elm327_ble.is_classic_bearer_error(Exception('[org.bluez.Error.Failed] le-connection-abort-by-local'))
+
+
+def test_a_dual_mode_dongle_falls_back_to_rfcomm(adapter, monkeypatch):
+    import serial
+
+    from can_explorer.core.interfaces import elm327_bluetooth
+
+    opened = []
+
+    def rfcomm(channel, timeout):
+        opened.append(channel)
+        return serial.serial_for_url(adapter.url, timeout=timeout)
+
+    monkeypatch.setattr(elm327_ble, 'default_backend', DualModeDongle(adapter, veepeak_services()))
+    monkeypatch.setattr(elm327_bluetooth, 'RfcommSerial', rfcomm)
+    bus = can.Bus(interface='elm327', channel='ble://AA:BB:CC:DD:EE:FF')
+    try:
+        assert opened == ['bt://AA:BB:CC:DD:EE:FF']
+        assert 'ATPBE001' in adapter.commands
+    finally:
+        bus.shutdown()
+
+
+def test_a_dual_mode_dongle_without_rfcomm_says_to_pair(adapter, monkeypatch):
+    from can_explorer.core.interfaces import elm327_bluetooth
+
+    def rfcomm(channel, timeout):
+        raise OSError('Host is down')
+
+    monkeypatch.setattr(elm327_ble, 'default_backend', DualModeDongle(adapter, veepeak_services()))
+    monkeypatch.setattr(elm327_bluetooth, 'RfcommSerial', rfcomm)
+    with pytest.raises(can.CanInitializationError, match=r'Host is down.*pair it first.*bt://AA:BB:CC:DD:EE:FF'):
+        can.Bus(interface='elm327', channel='ble://AA:BB:CC:DD:EE:FF')
+    # By name there is no address for RFCOMM: the BLE error stays as it is
+    with pytest.raises(can.CanInitializationError, match='ProfileUnavailable'):
+        can.Bus(interface='elm327', channel='ble://OBDII')

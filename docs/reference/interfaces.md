@@ -469,6 +469,12 @@ installers include. macOS asks once for permission to use Bluetooth; the snap ne
   notifying and a writable characteristic. For a dongle that needs others, name them:
   `ble://OBDII?notify=FFE4&write=FFE9` (16-bit or full UUIDs).
 
+Some cheap dongles are dual-mode: classic Bluetooth (SPP, for Android) and BLE (for iPhones) under one address.
+BlueZ may connect such a dongle over classic Bluetooth, which fails with
+`org.bluez.Error.BREDR.ProfileUnavailable`. CANExplorer then opens it over RFCOMM at the same address, as with
+`bt://<address>`. If that fails too, pair the dongle first (`bluetoothctl`, `pair <address>`; the PIN is usually
+1234 or 0000) and connect with `bt://<address>`.
+
 Everything else is as for the other ELM327 adapters above. A BLE link carries fewer frames per second than USB, so
 monitoring a busy bus loses more frames. Tested against a simulated dongle, not yet on real ones: reports are
 welcome.

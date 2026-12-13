@@ -8,6 +8,12 @@ development stages are listed by date and commit, newest first.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Dual-mode Bluetooth OBD dongles failed on Linux with `ble://`**: cheap ELM327 clones that offer classic SPP
+  and a BLE service under one address were connected by BlueZ over classic Bluetooth, which failed with
+  `org.bluez.Error.BREDR.ProfileUnavailable`. CANExplorer now opens such a dongle over RFCOMM at the same address
+  instead, and says to pair it first when that fails too.
 
 ## [1.14.0] – 2026-12-11
 
@@ -116,6 +122,10 @@ development stages are listed by date and commit, newest first.
 
 ### Fixed
 
+- **SQLite recordings (.db) could lose their last frames**: python-can's SQLite writer stops without writing the
+  frames that arrive while it commits its last batch, so a recording stopped right after its frames kept only part
+  of them (likely on Windows, where commits are slow). Recordings now write what the writer left queued
+  (`core/logs/sqlite_log.py`).
 - **Large signal databases made the UI hang**: a few lists filtered or mapped a Python list in QML, and Qt 6 reads
   such a list from Python again for every element, so each pass cost O(n²): with 2,000 signals a search keystroke
   took about 7 s, and with 10,000 loading the database froze the app for minutes. The Signals page's list, the

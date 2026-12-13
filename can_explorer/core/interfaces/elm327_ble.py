@@ -47,6 +47,14 @@ def is_ble_channel(channel: str) -> bool:
     return channel.strip().lower().startswith('ble://')
 
 
+def is_classic_bearer_error(error: BaseException) -> bool:
+    """Whether a connection failed because BlueZ connected over classic Bluetooth (BR/EDR) instead of LE: a dual-mode
+    dongle (classic SPP for Android, a GATT service for iPhones) under one address, which BlueZ connects over BR/EDR
+    and then finds no profile it handles (``org.bluez.Error.BREDR.ProfileUnavailable``, ``br-connection-…``)."""
+    text = str(error)
+    return 'org.bluez.Error.BREDR' in text or 'br-connection' in text.lower()
+
+
 def full_uuid(text: str) -> str:
     """A 16-bit short UUID ('FFF1') or a full one, as a full lower-case UUID."""
     text = text.strip().lower()
