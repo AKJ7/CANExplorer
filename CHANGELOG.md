@@ -10,6 +10,9 @@ development stages are listed by date and commit, newest first.
 
 ### Fixed
 
+- **The window stuttered once a second while frames arrived**: the dashboard's top identifiers list re-created all
+  its rows at every bus statistics update, a 20–60 ms stall of the whole window on every page (the dashboard stays
+  loaded behind the others). Its rows now update in place, and that update takes a few milliseconds.
 - **Dual-mode Bluetooth OBD dongles failed on Linux with `ble://`**: cheap ELM327 clones that offer classic SPP
   and a BLE service under one address were connected by BlueZ over classic Bluetooth, which failed with
   `org.bluez.Error.BREDR.ProfileUnavailable`. CANExplorer now opens such a dongle over RFCOMM at the same address

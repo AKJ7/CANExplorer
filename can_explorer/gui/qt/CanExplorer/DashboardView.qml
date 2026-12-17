@@ -278,7 +278,7 @@ ScrollView {
                     id: topList
                     interactive: false
                     spacing: 6
-                    model: root.connection.top_identifiers
+                    model: root.connection.top_identifier_rows  // A Python model: rows update in place
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     delegate: Rectangle {

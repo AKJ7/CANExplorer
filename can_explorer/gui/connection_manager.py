@@ -206,6 +206,10 @@ class CanConnection(QObject):
         self._signal_search = ''
         self._signal_list = RowsModel(('key', 'tracked'), key=lambda row: row['key'], parent=self)
         self._signal_keys = RowsModel(('key',), parent=self)  # Choices of the dashboard's pin dialog
+        # The dashboard's top identifiers, keyed by rank: rows update in place once a second. As a list property
+        # the ListView re-created every row each second, a ~40 ms stall of the window at any frame rate.
+        self._top_rows = RowsModel(key=lambda row: row['rank'], parent=self)
+        self.bus_statistics_changed.connect(self._update_top_rows)
         self.database_changed.connect(self._database_signals_changed)
         self.tracked_signals_changed.connect(self._update_signal_list)
         self._database_signals_changed()
@@ -547,6 +551,14 @@ class CanConnection(QObject):
                 }
             )
         return result
+
+    @pyqtProperty(QObject, constant=True)
+    def top_identifier_rows(self) -> RowsModel:
+        """`top_identifiers` as a model for the dashboard, each row with its 'rank' (0 for the most frequent)."""
+        return self._top_rows
+
+    def _update_top_rows(self) -> None:
+        self._top_rows.set_rows({**row, 'rank': rank} for rank, row in enumerate(self.top_identifiers))
 
     # Session control
 
