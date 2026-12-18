@@ -38,7 +38,7 @@ def install_template(site: Path, signer_key=None, api_version: str = '') -> Path
     shutil.copytree(TEMPLATE / 'src' / PACKAGE, package, ignore=shutil.ignore_patterns('__pycache__'))
     if api_version:
         init = package / '__init__.py'
-        init.write_text(init.read_text().replace("api_version = '1.0'", f"api_version = '{api_version}'"))
+        init.write_text(init.read_text().replace("api_version = '1.1'", f"api_version = '{api_version}'"))
     info = site / 'canexplorer_example-0.1.0.dist-info'
     info.mkdir()
     (info / 'METADATA').write_text('Metadata-Version: 2.1\nName: canexplorer-example\nVersion: 0.1.0\nSummary: Test\n')

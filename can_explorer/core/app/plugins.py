@@ -5,8 +5,8 @@ class or factory returning it), or a `plugin.py` in a folder of the user's plugi
 <name>/plugin.py`, defining `plugin` or `create_plugin()`). It has `name`, `version`, `api_version` ('MAJOR.MINOR')
 and `description`, and a `register(ctx)` method that adds its contributions through the context — decoders, MCP
 tools, log and database formats, receive listeners, views, actions, trace actions, translations, security add-ons —
-never by patching module
-globals. CANExplorer so knows who added what, withdraws it when the plugin is disabled, and shows it in the Plugins
+never by patching module globals. Since API 1.1 it can also send diagnostic requests on the user's active connection
+through `ctx.diagnostics` (core/app/plugin_diagnostics.py), after the user allowed it once. CANExplorer so knows who added what, withdraws it when the plugin is disabled, and shows it in the Plugins
 dialog. Plugin authors import from the façade `can_explorer.plugins`, never from here.
 
 Rules: a newly found plugin is disabled until the user enables it. A newer major API version is refused with the
@@ -20,7 +20,7 @@ through IPC, measured too slow in docs/roadmaps/performance/). Trust comes from 
 distribution and installer, and a `RECORD.jws` signature by a trusted package signer (core/security/
 package_signature.py); with *Signed plugins only*, unsigned plugins are refused.
 
-The enabled list, *Expose to MCP*, the signature policy and each plugin's settings are kept in `plugins.json` in the
+The enabled list, *Expose to MCP*, *Allow diagnostics*, the signature policy and each plugin's settings are kept in `plugins.json` in the
 configuration directory, shared by the application and the `can-mcp` server.
 """
 
@@ -39,13 +39,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, Iterator, List, Mapping, Optional, Sequence
 
+from can_explorer.core.app import plugin_diagnostics
+from can_explorer.core.app.plugin_diagnostics import MCP_TIERS, DiagnosticsAccess, DiagnosticsHost  # noqa: F401
 from can_explorer.core.app.registry import Registry
 from can_explorer.core.security import package_signature
 from can_explorer.core.security.package_signature import PackageOrigin
 
 logger = logging.getLogger(__name__)
 
-API_VERSION = '1.0'
+API_VERSION = '1.1'  # 1.1: ctx.diagnostics, MCP tool tiers
 ENTRY_POINT_GROUP = 'can_explorer.plugins'
 CONFIG_FILE = 'plugins.json'
 LOCAL_PLUGIN_FILE = 'plugin.py'
@@ -78,7 +80,7 @@ class PluginError(Exception):
 
 
 class Plugin:
-    """The plugin API, version 1.0. Subclass it, or provide the same attributes and `register` on any object."""
+    """The plugin API, version 1.1. Subclass it, or provide the same attributes and `register` on any object."""
 
     name: str = ''
     version: str = ''
@@ -102,6 +104,7 @@ class McpTool:
     description: str
     title: str
     plugin: str
+    tier: str = ''  # The MCP permission tier it needs: '' (read-only), 'diagnostics', 'control' or 'send'
 
 
 @dataclass(frozen=True)
@@ -208,13 +211,15 @@ def config_dir(
 
 
 class PluginConfig:
-    """plugins.json: {"enabled": [...], "expose_mcp": [...], "require_signature": false, "settings": {name: {...}}}.
+    """plugins.json: {"enabled": [...], "expose_mcp": [...], "allow_diagnostics": [...], "require_signature": false,
+    "settings": {name: {...}}}.
     Saved on every change; a missing or unreadable file means the defaults (nothing enabled)."""
 
     def __init__(self, path: Optional[Path] = None):
         self.path = Path(path) if path is not None else None
         self.enabled: set = set()
         self.expose_mcp: set = set()
+        self.allow_diagnostics: set = set()  # Plugins the user allowed to send diagnostic requests
         self.require_signature = False
         self.settings: Dict[str, Dict[str, Any]] = {}
         self._load()
@@ -229,6 +234,7 @@ class PluginConfig:
             return
         self.enabled = set(map(str, data.get('enabled', [])))
         self.expose_mcp = set(map(str, data.get('expose_mcp', [])))
+        self.allow_diagnostics = set(map(str, data.get('allow_diagnostics', [])))
         self.require_signature = bool(data.get('require_signature', False))
         self.settings = {str(k): dict(v) for k, v in dict(data.get('settings', {})).items() if isinstance(v, dict)}
 
@@ -238,6 +244,7 @@ class PluginConfig:
         data = {
             'enabled': sorted(self.enabled),
             'expose_mcp': sorted(self.expose_mcp),
+            'allow_diagnostics': sorted(self.allow_diagnostics),
             'require_signature': self.require_signature,
             'settings': self.settings,
         }
@@ -310,6 +317,7 @@ class PluginRecord:
     contributions: List[Contribution] = field(default_factory=list)
     enabled: bool = False
     expose_mcp: bool = False
+    allow_diagnostics: bool = False
 
     @property
     def version(self) -> str:
@@ -367,6 +375,8 @@ class PluginRecord:
             ),
             'enabled': self.enabled,
             'expose_mcp': self.expose_mcp,
+            'allow_diagnostics': self.allow_diagnostics,
+            'diagnostics_tools': [c.name for c in self.contributions if c.kind == MCP_TOOL and c.detail],
         }
 
     def summary(self) -> str:
@@ -478,6 +488,13 @@ class PluginContext:
         path.mkdir(parents=True, exist_ok=True)
         return path
 
+    @property
+    def diagnostics(self) -> DiagnosticsAccess:
+        """Diagnostic requests on the user's active connection (API 1.1): `ctx.diagnostics.uds(request, response)` and
+        `ctx.diagnostics.kwp(link)` give clients; `available` says whether a request can be sent now. See
+        core/app/plugin_diagnostics.py."""
+        return self._manager.diagnostics_for(self._record.name)
+
     def report_error(self, error: str) -> None:
         """Record an error on this plugin, shown in the Plugins dialog (each distinct text once)."""
         self._record.record_error(str(error))
@@ -501,15 +518,26 @@ class PluginContext:
             return False
         return self._add(DECODERS, DECODER, name, _DecoderFactory(factory, name, self._record.name, self.report_error))
 
-    def add_mcp_tool(self, name: str, function: Callable, description: str, title: Optional[str] = None) -> bool:
+    def add_mcp_tool(
+        self, name: str, function: Callable, description: str, title: Optional[str] = None, tier: str = ''
+    ) -> bool:
         """An MCP tool, offered as `plugin_<plugin>_<name>` when the user turns on *Expose to MCP* for this plugin.
-        Its parameters (with type hints) become the tool's input schema; it returns JSON-like data."""
+        Its parameters (with type hints) become the tool's input schema; it returns JSON-like data. A tool that puts
+        requests on the bus declares its permission `tier` (API 1.1), like the built-in tools: 'diagnostics' (reads),
+        'control' (changes the ECU) or 'send'; it is then only offered by a server started with that tier or higher.
+        '' (the default) is a read-only tool, which must not send anything."""
         if not callable(function) or not str(description or '').strip():
             self._record.notes.append(f'not added: MCP tool {name!r} needs a function and a description')
             return False
+        tier = str(tier or '').strip().lower()
+        if tier not in MCP_TIERS:
+            self._record.notes.append(
+                f'not added: MCP tool {name!r}: unknown tier {tier!r}; use diagnostics, control or send'
+            )
+            return False
         full = f'plugin_{_identifier(self._record.name)}_{_identifier(name)}'
-        tool = McpTool(full, function, str(description), str(title or name), self._record.name)
-        return self._add(MCP_TOOLS, MCP_TOOL, full, tool)
+        tool = McpTool(full, function, str(description), str(title or name), self._record.name, tier)
+        return self._add(MCP_TOOLS, MCP_TOOL, full, tool, f'{tier} tier' if tier else '')
 
     def add_log_format(
         self, suffix: str, name: str, compressible: bool = False, reader: Any = None, writer: Any = None
@@ -698,6 +726,8 @@ class PluginManager:
         self.records: Dict[str, PluginRecord] = {}
         self._observers: List[Callable[[], None]] = []
         self._sessions: 'weakref.WeakKeyDictionary[Any, Dict[str, Callable]]' = weakref.WeakKeyDictionary()
+        self.diagnostics_host: DiagnosticsHost = plugin_diagnostics.NO_HOST
+        self._diagnostics: Dict[str, DiagnosticsAccess] = {}
         LISTENERS.on_change(self._sync_sessions)
 
     def close(self) -> None:
@@ -744,6 +774,7 @@ class PluginManager:
         for record in self.records.values():
             record.enabled = record.name in self.config.enabled
             record.expose_mcp = record.name in self.config.expose_mcp
+            record.allow_diagnostics = record.name in self.config.allow_diagnostics
         self._changed()
         return list(self.records.values())
 
@@ -816,6 +847,9 @@ class PluginManager:
             log_formats.remove_python_can_classes(suffix, log_formats.LOG_FORMATS[suffix])
         for registry in _registries():
             registry.remove_owner(record.name)
+        access = self._diagnostics.get(record.name)
+        if access is not None:
+            access.close()  # TP 2.0 channels disconnected, keep-alives stopped, addresses released
         record.contributions.clear()
 
     def unload(self, record: PluginRecord, reason: str) -> None:
@@ -859,6 +893,36 @@ class PluginManager:
         self._changed()
         return record
 
+    def set_allow_diagnostics(self, name: str, allow: bool) -> PluginRecord:
+        """*Allow diagnostics*: whether the plugin may send diagnostic requests (`ctx.diagnostics`) without asking.
+        Turning it off closes the plugin's open channels."""
+        record = self._record(name)
+        record.allow_diagnostics = allow
+        (self.config.allow_diagnostics.add if allow else self.config.allow_diagnostics.discard)(name)
+        self.config.save()
+        if not allow and name in self._diagnostics:
+            self._diagnostics[name].close()
+        self._changed()
+        return record
+
+    # Diagnostics for plugins
+
+    def set_diagnostics_host(self, host: Optional[DiagnosticsHost]) -> None:
+        """Where plugin diagnostics go (the active session) and how the user is asked: set by the GUI and can-mcp."""
+        self.diagnostics_host = host or plugin_diagnostics.NO_HOST
+
+    def diagnostics_for(self, name: str) -> DiagnosticsAccess:
+        """The plugin's `ctx.diagnostics`, one per plugin for the manager's lifetime."""
+        access = self._diagnostics.get(name)
+        if access is None:
+            access = DiagnosticsAccess(
+                name,
+                lambda: self.diagnostics_host,
+                lambda: name in self.config.allow_diagnostics,
+            )
+            self._diagnostics[name] = access
+        return access
+
     def set_require_signature(self, required: bool) -> None:
         """*Signed plugins only*: takes effect for plugins loaded from now on (and at the next start)."""
         self.config.require_signature = bool(required)
@@ -867,10 +931,16 @@ class PluginManager:
 
     # What other parts read
 
-    def mcp_tools(self) -> List[McpTool]:
-        """The MCP tools of the loaded plugins whose *Expose to MCP* is on."""
+    def mcp_tools(self, can_diagnose: bool = True, can_control: bool = True, can_send: bool = True) -> List[McpTool]:
+        """The MCP tools of the loaded plugins whose *Expose to MCP* is on, and whose tier the server's permissions
+        grant (by default every tier)."""
         exposed = {name for name, record in self.records.items() if record.expose_mcp and record.state == LOADED}
-        return [tool for _name, tool in MCP_TOOLS.items() if tool.plugin in exposed]
+        return [
+            tool
+            for _name, tool in MCP_TOOLS.items()
+            if tool.plugin in exposed
+            and plugin_diagnostics.tier_allowed(tool.tier, can_diagnose, can_control, can_send)
+        ]
 
     def report_lines(self) -> List[str]:
         if not self.records:

@@ -15,7 +15,7 @@ HERE = Path(__file__).parent
 class ExamplePlugin(Plugin):
     name = 'example'
     version = '0.1.0'
-    api_version = '1.0'
+    api_version = '1.1'
     description = 'Template plugin: an example decoder, listener, MCP tool, actions, view and translation'
 
     def __init__(self) -> None:

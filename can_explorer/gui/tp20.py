@@ -14,6 +14,7 @@ from typing import Any, Awaitable, Callable, Dict, List, Optional
 
 from PyQt6.QtCore import QObject, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 
+from can_explorer.core.app.plugin_diagnostics import TRANSPORT_LOCKS, TransportInUse, kwp_key
 from can_explorer.core.bus.frames import format_hex, parse_hex_bytes
 from can_explorer.core.diagnostics.coding import CodingError, CodingRecord, field_changes, write_record
 from can_explorer.core.diagnostics.diagnostic_labels import LabelError, LabelFile
@@ -40,7 +41,17 @@ logger = get_logger(__name__)
 MAX_HISTORY = 200
 LIVE_INTERVAL = 0.5  # Seconds between live measuring-block reads
 SESSION_KEEP_ALIVE = KEEP_ALIVE_INTERVAL  # Idle seconds before TesterPresent keeps the session open
-ERRORS = (KwpError, Tp20Error, CodingError, MeasuringBlockError, LabelError, UdsError, ValueError, OSError)
+ERRORS = (
+    KwpError,
+    Tp20Error,
+    CodingError,
+    MeasuringBlockError,
+    LabelError,
+    UdsError,
+    TransportInUse,
+    ValueError,
+    OSError,
+)
 KLINE_INTERFACES = ('elm327_kline', 'kline_raw')
 SPIN_BOX_MAXIMUM = 0xFFFF  # Wider coding fields are edited as text
 
@@ -69,6 +80,7 @@ class Tp20Controller(QObject):
         self._connection = connection
         self._labels: Optional[LabelFile] = None
         self._channel: Optional[KwpChannel] = None
+        self._release_claim: Callable[[], None] = lambda: None  # The page's claim on the module's address
         self._kwp: Optional[KwpClient] = None
         self._keep_alive: Optional[KwpKeepAlive] = None
         self._transport: Optional[str] = None  # None: chosen from the connection (K-Line or CAN)
@@ -301,11 +313,14 @@ class Tp20Controller(QObject):
         async def operation():
             self._module = link.address
             self._clear_module_state()
+            self._release_claim()  # A channel the module closed by itself
+            self._release_claim = TRANSPORT_LOCKS.claim(self.session, kwp_key(link), 'the TP 2.0 page', link.describe())
             channel = KwpChannel(self.session, link)
             try:
                 await channel.open()
             except BaseException:
                 channel.close()
+                self._release_claim()
                 raise
             self._channel = channel
             self._kwp = channel.client
@@ -340,6 +355,7 @@ class Tp20Controller(QObject):
         channel, self._channel, self._kwp = self._channel, None, None
         if channel is not None:
             channel.close()  # TP 2.0: sends the disconnect synchronously; no background task to outlive the page
+        self._release_claim()
         self._notify()
 
     # Scan
@@ -763,3 +779,4 @@ class Tp20Controller(QObject):
         if self._channel is not None:
             self._channel.close()  # TP 2.0: sends the disconnect without waiting
             self._channel = None
+        self._release_claim()

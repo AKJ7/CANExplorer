@@ -8,6 +8,20 @@ development stages are listed by date and commit, newest first.
 
 ## [Unreleased]
 
+### Added
+
+- **Diagnostic requests for plugins** (plugin API 1.1, `core/app/plugin_diagnostics.py`): `ctx.diagnostics.uds(request,
+  response)` and `ctx.diagnostics.kwp(link)` give a plugin a UDS or KWP2000 client (ISO-TP, VW TP 2.0, K-Line,
+  KW1281) over the user's active connection, never a bus of its own. The first request asks the user once; the
+  answer is the plugin's new *Allow diagnostic requests* switch in the Plugins dialog (in `can-mcp`, the server's
+  diagnostics tier is the consent). `available` is false without a connection and on a replayed log. One client per
+  ISO-TP pair or TP 2.0 module at a time, the TP 2.0 page included ("in use by the TP 2.0 page"); disabling a plugin
+  closes its channels. Plugins of API 1.0 keep working.
+- **Permission tiers for plugin MCP tools**: `ctx.add_mcp_tool(..., tier='diagnostics')` (or `'control'`, `'send'`)
+  offers a tool only on a server started with that tier or a higher one, like the built-in tools.
+- **Simulated modules for plugin tests** (`can_explorer.testing.diagnostics`): a UDS server and VW TP 2.0 modules on a
+  virtual bus, with a ready `DiagnosticsAccess`, so plugins test their requests without hardware.
+
 ### Fixed
 
 - **The window stuttered once a second while frames arrived**: the dashboard's top identifiers list re-created all

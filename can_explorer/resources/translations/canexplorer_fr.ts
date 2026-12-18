@@ -7533,7 +7533,12 @@ B : %3</translation>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="231" />
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="229" />
+            <source>Allow diagnostic requests (on the selected connection, without asking)</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="238" />
             <source>Plugin API %1 · Writing a plugin: see the Help (F1) → Plugins</source>
             <translation type="unfinished" />
         </message>
@@ -14642,92 +14647,102 @@ EEFF0011:55667788
             <translation>Langue</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="245" />
+            <location filename="../../gui/qt/main_window.qml" line="246" />
             <source>Open workspace</source>
             <translation>Ouvrir l'espace de travail</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="253" />
+            <location filename="../../gui/qt/main_window.qml" line="254" />
             <source>Save workspace</source>
             <translation>Enregistrer l'espace de travail</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="267" />
+            <location filename="../../gui/qt/main_window.qml" line="268" />
             <source>The open connections are closed and replaced by those of the workspace.</source>
             <translation>Les connexions ouvertes sont fermées et remplacées par celles de l'espace de travail.</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="555" />
+            <location filename="../../gui/qt/main_window.qml" line="556" />
             <source>%1 frames</source>
             <translation>%1 trames</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="557" />
+            <location filename="../../gui/qt/main_window.qml" line="558" />
             <source>Rx %1/s  Tx %2/s</source>
             <translation>Rx %1/s  Tx %2/s</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="559" />
+            <location filename="../../gui/qt/main_window.qml" line="560" />
             <source>load %1%</source>
             <translation>charge %1 %</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="561" />
+            <location filename="../../gui/qt/main_window.qml" line="562" />
             <source>bus %1</source>
             <translation>bus %1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="564" />
+            <location filename="../../gui/qt/main_window.qml" line="565" />
             <source>%1 error frames</source>
             <translation>%1 trames d'erreur</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="566" />
+            <location filename="../../gui/qt/main_window.qml" line="567" />
             <source>%1 frames lost</source>
             <translation>%1 trames perdues</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="570" />
+            <location filename="../../gui/qt/main_window.qml" line="571" />
             <source>DB: %1</source>
             <translation>BD : %1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="572" />
+            <location filename="../../gui/qt/main_window.qml" line="573" />
             <source>● recording to %1</source>
             <translation>● enregistrement vers %1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="625" />
+            <location filename="../../gui/qt/main_window.qml" line="626" />
             <source>Drag to resize, double-click to reset</source>
             <translation>Glisser pour redimensionner, double-cliquer pour réinitialiser</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="762" />
+            <location filename="../../gui/qt/main_window.qml" line="746" />
+            <source>Diagnostic requests</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/main_window.qml" line="755" />
+            <source>The plugin %1 wants to send diagnostic requests on %2. Allow it? The answer is remembered; change it in Plugins.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/main_window.qml" line="793" />
             <source>Detecting the CAN channels for the system report…</source>
             <translation>Détection des canaux CAN pour le rapport système…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="769" />
+            <location filename="../../gui/qt/main_window.qml" line="800" />
             <source>System report copied to the clipboard: paste it into your bug report</source>
             <translation>Rapport système copié dans le presse-papiers : collez-le dans votre rapport de bogue</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="839" />
+            <location filename="../../gui/qt/main_window.qml" line="870" />
             <source>Unsaved database changes</source>
             <translation>Modifications de base de données non enregistrées</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="847" />
+            <location filename="../../gui/qt/main_window.qml" line="878" />
             <source>Save the changes to %1 before quitting?</source>
             <translation>Enregistrer les modifications de %1 avant de quitter ?</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="851" />
+            <location filename="../../gui/qt/main_window.qml" line="882" />
             <source>Use "Save as" in the database editor first</source>
             <translation>Utilisez d'abord « Enregistrer sous » dans l'éditeur de base de données</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="914" />
+            <location filename="../../gui/qt/main_window.qml" line="945" />
             <source>CANExplorer %1 is available: ⋮ → Check for Updates…</source>
             <translation>CANExplorer %1 est disponible : ⋮ → Rechercher des mises à jour…</translation>
         </message>

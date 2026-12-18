@@ -16,10 +16,14 @@ As a pytest plug-in (`pytest_plugins = ['can_explorer.testing.plugin']` in conft
 - every decoder has a name and answers a fuzzed frame set (classic, FD, extended, remote, error frames, empty and
   full payloads, random data) with a text or None, never raising; reset() works and the decoder answers again;
 - every listener survives the frames it asked for;
-- every MCP tool has a description and a signature the MCP server can turn into an input schema;
+- every MCP tool has a description, a known permission tier and a signature the MCP server can turn into an input
+  schema;
 - log formats have a suffix and python-can reader/writer classes when given; database formats a callable loader;
   views an existing QML file; actions a callable; trace actions a callable taking the list of messages (not run);
   translation folders .ts/.qm files named <anything>_<language>, .ts files well-formed.
+
+register() gets no connection: `ctx.diagnostics.available` is False there, and a plugin must not send anything while
+registering. To test what a plugin sends, use the simulated modules of `can_explorer.testing.diagnostics`.
 """
 
 import inspect
@@ -31,7 +35,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 import can
 
-from can_explorer.core.app import plugins
+from can_explorer.core.app import plugin_diagnostics, plugins
 
 PASSED, FAILED, SKIPPED = 'passed', 'failed', 'skipped'
 
@@ -73,7 +77,7 @@ class RecordingContext:
     def __init__(self, name: str):
         self.plugin_name = name
         self.decoders: List[tuple] = []  # (name, factory)
-        self.mcp_tools: List[tuple] = []  # (name, function, description, title)
+        self.mcp_tools: List[tuple] = []  # (name, function, description, title, tier)
         self.log_formats: List[tuple] = []  # (suffix, name, compressible, reader, writer)
         self.database_formats: List[tuple] = []  # (suffix, name, load, dump)
         self.listeners: List[tuple] = []  # (callback, ids, error_frames)
@@ -85,6 +89,8 @@ class RecordingContext:
         self.errors: List[str] = []
         self.settings: Dict[str, Any] = {}
         self._data_dir: Optional[Path] = None
+        # No connection while registering: requests fail with DiagnosticsUnavailable
+        self.diagnostics = plugin_diagnostics.DiagnosticsAccess(name, lambda: plugin_diagnostics.NO_HOST)
 
     @property
     def data_dir(self) -> Path:
@@ -99,8 +105,8 @@ class RecordingContext:
         self.decoders.append((str(name or getattr(factory, 'name', '') or ''), factory))
         return True
 
-    def add_mcp_tool(self, name, function, description, title=None):
-        self.mcp_tools.append((name, function, description, title))
+    def add_mcp_tool(self, name, function, description, title=None, tier=''):
+        self.mcp_tools.append((name, function, description, title, tier))
         return True
 
     def add_log_format(self, suffix, name, compressible=False, reader=None, writer=None):
@@ -229,10 +235,13 @@ def _check_listener(report: Report, index: int, callback, ids, error_frames, fra
     report.add(label, PASSED, 'unfiltered: receives every frame (pass ids= when possible)' if unfiltered else '')
 
 
-def _check_mcp_tool(report: Report, name, function, description, title) -> None:
+def _check_mcp_tool(report: Report, name, function, description, title, tier='') -> None:
     label = f'MCP tool {name}'
     if not callable(function):
         report.add(label, FAILED, 'not callable')
+        return
+    if str(tier or '').strip().lower() not in plugin_diagnostics.MCP_TIERS:
+        report.add(label, FAILED, f'unknown tier {tier!r}: use diagnostics, control or send (or none: read-only)')
         return
     if not str(description or '').strip():
         report.add(label, FAILED, 'no description: the agent reads it to decide when to call the tool')
@@ -253,7 +262,7 @@ def _check_mcp_tool(report: Report, name, function, description, title) -> None:
     except Exception as e:  # noqa: BLE001
         report.add(label, FAILED, f'the MCP server cannot register it: {type(e).__name__}: {e}')
         return
-    report.add(label, PASSED)
+    report.add(label, PASSED, f'{tier} tier' if tier else '')
 
 
 def _check_trace_action(report: Report, action_id, title, callback) -> None:
@@ -338,8 +347,8 @@ def check_plugin(plugin: Any, seed: int = 1) -> Report:
         _check_decoder(report, name, factory, frames)
     for index, (callback, ids, error_frames) in enumerate(ctx.listeners):
         _check_listener(report, index, callback, ids, error_frames, frames)
-    for name, function, description, title in ctx.mcp_tools:
-        _check_mcp_tool(report, name, function, description, title)
+    for name, function, description, title, tier in ctx.mcp_tools:
+        _check_mcp_tool(report, name, function, description, title, tier)
     for suffix, name, _compressible, reader, writer in ctx.log_formats:
         label = f'log format {suffix}'
         if not str(suffix).strip('.') or not str(name).strip():

@@ -7533,7 +7533,12 @@ B：%3</translation>
             <translation type="unfinished" />
         </message>
         <message>
-            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="231" />
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="229" />
+            <source>Allow diagnostic requests (on the selected connection, without asking)</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/CanExplorer/PluginsDialog.qml" line="238" />
             <source>Plugin API %1 · Writing a plugin: see the Help (F1) → Plugins</source>
             <translation type="unfinished" />
         </message>
@@ -14642,92 +14647,102 @@ EEFF0011:55667788
             <translation>语言</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="245" />
+            <location filename="../../gui/qt/main_window.qml" line="246" />
             <source>Open workspace</source>
             <translation>打开工作区</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="253" />
+            <location filename="../../gui/qt/main_window.qml" line="254" />
             <source>Save workspace</source>
             <translation>保存工作区</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="267" />
+            <location filename="../../gui/qt/main_window.qml" line="268" />
             <source>The open connections are closed and replaced by those of the workspace.</source>
             <translation>打开的连接将被关闭，并替换为工作区中的连接。</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="555" />
+            <location filename="../../gui/qt/main_window.qml" line="556" />
             <source>%1 frames</source>
             <translation>%1 帧</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="557" />
+            <location filename="../../gui/qt/main_window.qml" line="558" />
             <source>Rx %1/s  Tx %2/s</source>
             <translation>Rx %1/s  Tx %2/s</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="559" />
+            <location filename="../../gui/qt/main_window.qml" line="560" />
             <source>load %1%</source>
             <translation>负载 %1%</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="561" />
+            <location filename="../../gui/qt/main_window.qml" line="562" />
             <source>bus %1</source>
             <translation>总线 %1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="564" />
+            <location filename="../../gui/qt/main_window.qml" line="565" />
             <source>%1 error frames</source>
             <translation>%1 个错误帧</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="566" />
+            <location filename="../../gui/qt/main_window.qml" line="567" />
             <source>%1 frames lost</source>
             <translation>丢失 %1 个帧</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="570" />
+            <location filename="../../gui/qt/main_window.qml" line="571" />
             <source>DB: %1</source>
             <translation>数据库：%1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="572" />
+            <location filename="../../gui/qt/main_window.qml" line="573" />
             <source>● recording to %1</source>
             <translation>● 正在录制到 %1</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="625" />
+            <location filename="../../gui/qt/main_window.qml" line="626" />
             <source>Drag to resize, double-click to reset</source>
             <translation>拖动以调整大小，双击以重置</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="762" />
+            <location filename="../../gui/qt/main_window.qml" line="746" />
+            <source>Diagnostic requests</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/main_window.qml" line="755" />
+            <source>The plugin %1 wants to send diagnostic requests on %2. Allow it? The answer is remembered; change it in Plugins.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../gui/qt/main_window.qml" line="793" />
             <source>Detecting the CAN channels for the system report…</source>
             <translation>正在为系统报告检测 CAN 通道…</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="769" />
+            <location filename="../../gui/qt/main_window.qml" line="800" />
             <source>System report copied to the clipboard: paste it into your bug report</source>
             <translation>系统报告已复制到剪贴板：请将其粘贴到您的错误报告中</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="839" />
+            <location filename="../../gui/qt/main_window.qml" line="870" />
             <source>Unsaved database changes</source>
             <translation>未保存的数据库更改</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="847" />
+            <location filename="../../gui/qt/main_window.qml" line="878" />
             <source>Save the changes to %1 before quitting?</source>
             <translation>退出前保存对 %1 的更改吗？</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="851" />
+            <location filename="../../gui/qt/main_window.qml" line="882" />
             <source>Use "Save as" in the database editor first</source>
             <translation>请先在数据库编辑器中使用"另存为"</translation>
         </message>
         <message>
-            <location filename="../../gui/qt/main_window.qml" line="914" />
+            <location filename="../../gui/qt/main_window.qml" line="945" />
             <source>CANExplorer %1 is available: ⋮ → Check for Updates…</source>
             <translation>CANExplorer %1 可用：⋮ → 检查更新…</translation>
         </message>

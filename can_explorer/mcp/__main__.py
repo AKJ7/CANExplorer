@@ -95,11 +95,23 @@ def main(
         allow_control=allow_control,
         allow_io=allow_io,
     )
+    plugins.manager().set_diagnostics_host(diagnostics_host(service))
     server = build_mcp(service)
     try:
         asyncio.run(_serve(service, server))
     except KeyboardInterrupt:
         pass
+
+
+def diagnostics_host(service: CanService):
+    """Plugin diagnostics (`ctx.diagnostics`) in the server: requests go to the server's bus; there is no user to
+    ask, so the tier the server was started with is the consent (a diagnostics tier or higher)."""
+    from can_explorer.core.app.plugin_diagnostics import DiagnosticsHost
+
+    return DiagnosticsHost(
+        session=lambda: service.session,
+        ask=lambda plugin, where: service.can_diagnose,
+    )
 
 
 async def _serve(service: CanService, server) -> None:

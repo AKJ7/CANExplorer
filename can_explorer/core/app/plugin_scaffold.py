@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 from typing import Dict
 
-API = '1.0'
+API = '1.1'
 
 
 class ScaffoldError(Exception):

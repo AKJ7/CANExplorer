@@ -223,6 +223,13 @@ Dialog {
                         checked: card.modelData.expose_mcp
                         onToggled: dialog.controller.set_expose_mcp(card.modelData.name, checked)
                     }
+
+                    CheckBox {
+                        visible: card.modelData.allow_diagnostics || card.modelData.state === "loaded"
+                        text: qsTr("Allow diagnostic requests (on the selected connection, without asking)")
+                        checked: card.modelData.allow_diagnostics
+                        onToggled: dialog.controller.set_allow_diagnostics(card.modelData.name, checked)
+                    }
                 }
             }
         }

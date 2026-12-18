@@ -85,17 +85,23 @@ def decode_protocol_description() -> str:
     )
 
 
-def add_plugin_tools(mcp: MCPServer) -> List[str]:
+PLUGIN_TIERS = {'diagnostics': DIAGNOSTICS_TIER, 'control': CONTROL_TIER, 'send': SEND_TIER}
+
+
+def add_plugin_tools(mcp: MCPServer, service: Optional[CanService] = None) -> List[str]:
     """The MCP tools of the loaded plugins whose *Expose to MCP* setting is on (core/app/plugins.py), after the
-    built-in tools; returns their names. A tool the server cannot take is logged and left out."""
+    built-in tools; returns their names. A tool that declares a permission tier is only added when `service` has
+    it (without a service: only the read-only tools). A tool the server cannot take is logged and left out."""
     from can_explorer.core.app import plugins
 
+    permissions = (
+        (service.can_diagnose, service.can_control, service.allow_send) if service is not None else (False,) * 3
+    )
     added = []
-    for tool in plugins.manager().mcp_tools():
+    for tool in plugins.manager().mcp_tools(*permissions):
+        description = f'{tool.description} (plugin {tool.plugin})' + PLUGIN_TIERS.get(tool.tier, '')
         try:
-            mcp.tool(name=tool.name, title=tool.title, description=f'{tool.description} (plugin {tool.plugin})')(
-                tool.function
-            )
+            mcp.tool(name=tool.name, title=tool.title, description=description)(tool.function)
         except Exception as e:  # noqa: BLE001 - one bad plugin tool must not stop the server
             logger.error(f'MCP tool {tool.name} of plugin {tool.plugin} left out: {e}')
             plugins.manager().records[tool.plugin].record_error(f'MCP tool {tool.name}: {e}')
@@ -1986,5 +1992,5 @@ def build_mcp(service: CanService) -> MCPServer:  # noqa: C901 - a flat list of 
 
     register_bench_tools(mcp, service)
     register_hil_tools(mcp, service)
-    add_plugin_tools(mcp)
+    add_plugin_tools(mcp, service)
     return mcp

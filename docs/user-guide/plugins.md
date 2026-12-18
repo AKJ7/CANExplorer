@@ -100,8 +100,20 @@ origin and state, for bug reports.
 
 A plugin's protocol decoders are available to the [MCP](mcp.md) `decode_protocol` tool as soon as the plugin is
 loaded. A plugin's own MCP tools are offered to agents only when you turn on **Expose to MCP** for that plugin, as
-`plugin_<plugin>_<tool>`, from the next start of the server. The MCP tool `list_plugins` returns what the dialog
-shows.
+`plugin_<plugin>_<tool>`, from the next start of the server. A tool that sends requests on the bus has a
+permission tier like the built-in tools, and is offered only by a server started with that tier (`--allow-diagnostics`
+for reads, `--allow-control` for changes). The MCP tool `list_plugins` returns what the dialog shows.
+
+## Plugins that send diagnostic requests
+
+Some plugins (a VW-group diagnostics plugin, for example) send diagnostic requests to the modules of a car. They
+always use the connection selected in the window, and their requests show in the trace like those of the built-in
+pages. The first time a plugin wants to send, CANExplorer asks: "*plugin* wants to send diagnostic requests on
+*can0*". Your answer is kept as the plugin's **Allow diagnostic requests** switch in the Plugins dialog; turn it off
+there to be asked again (and to close the plugin's open channels). Nothing is sent while you replay a log.
+
+One module address is used by one page or plugin at a time: while the TP 2.0 page has a channel to a module open, a
+plugin gets "in use by the TP 2.0 page" for that module.
 
 ## Settings and data
 
