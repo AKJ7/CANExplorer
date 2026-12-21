@@ -42,7 +42,9 @@ def test_live_window_ends_at_the_frames_clock(connection):
 
     connection.now = None  # No frame clock (e.g. a replay page source): the newest sample
     assert view.time_range()[1] == pytest.approx(10.0)
-    connection.now = 9.0  # A clock behind the newest sample never cuts it off
+    connection.now = 9.97  # A clock a little behind the newest sample: the axis follows the clock, not each sample
+    assert view.time_range()[1] == pytest.approx(9.97)
+    connection.now = 8.0  # Samples far ahead are on another clock (e.g. simulation variables): those are followed
     assert view.time_range()[1] == pytest.approx(10.0)
 
 

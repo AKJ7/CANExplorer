@@ -15,6 +15,7 @@ from can_explorer.core.ethernet import ethernet, gptp, pcap_live
 from can_explorer.core.logs import log_formats
 from can_explorer.core.security.security_events import EthernetSecurityMonitor
 from can_explorer.core.security.tls_decrypt import KeyLog, KeyLogError, TlsDecryptor
+from can_explorer.gui.models import SecurityEventRows
 from can_explorer.sys.log_handler import get_logger
 
 if TYPE_CHECKING:
@@ -105,6 +106,8 @@ class EthernetController(QObject):
         self._raw: List[ethernet.RawPacket] = []
         self._decoded: List[ethernet.EthernetPacket] = []
         self._monitor = EthernetSecurityMonitor()  # Security events of the decoded packets
+        self._security_rows = SecurityEventRows(self._monitor, parent=self)
+        self.data_changed.connect(self._security_rows.refresh)
         self._filter = ''
         self._error = ''
         self._status = ''
@@ -489,14 +492,14 @@ class EthernetController(QObject):
     def security_events(self) -> List[Dict[str, Any]]:
         return self._monitor.rows()
 
+    @pyqtProperty(QObject, constant=True)
+    def security_event_rows(self) -> SecurityEventRows:
+        """security_events as a list model, for the view."""
+        return self._security_rows
+
     @pyqtProperty('QVariantMap', notify=data_changed)
     def security_event_counts(self) -> Dict[str, int]:
-        rows = self._monitor.rows()
-        return {
-            'events': len(rows),
-            'high': sum(1 for row in rows if row['severity'] == 'high'),
-            'frames': sum(int(row['count']) for row in rows),
-        }
+        return self._monitor.counts()
 
     @pyqtSlot()
     def clear_security_events(self) -> None:

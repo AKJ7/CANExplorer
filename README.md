@@ -13,6 +13,7 @@
   <a href="https://pypi.org/project/canexplorer-full/"><img src="https://img.shields.io/pypi/v/canexplorer-full" alt="PyPI"></a>
   <a href="https://github.com/AKJ7/CANExplorer/releases"><img src="https://img.shields.io/github/downloads/AKJ7/CANExplorer/total" alt="Downloads"></a>
   <a href="https://snapcraft.io/canexplorer"><img src="https://snapcraft.io/canexplorer/badge.svg" alt="Snap"></a>
+  <a href="https://apps.microsoft.com/detail/9P33J42GFBJR"><img src="https://img.shields.io/badge/Microsoft%20Store-Get%20it-0078D4?logo=microsoft&logoColor=white" alt="Microsoft Store"></a>
   <br>
   <img src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue" alt="Python 3.10–3.14">
   <img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey" alt="Platforms">

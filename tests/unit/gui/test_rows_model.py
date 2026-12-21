@@ -1,6 +1,6 @@
 from PyQt6.QtCore import Qt
 
-from can_explorer.gui.models import RowsModel
+from can_explorer.gui.models import RowsModel, SecurityEventRows
 
 
 def _model():
@@ -61,3 +61,50 @@ def test_large_list_filters_fast(qapp):
         model.set_filter(lambda row, text=text: text in row['search'])
     assert model.count == 20  # Message123's signals
     assert time.perf_counter() - start < 1.0
+
+
+def test_security_event_rows_follow_the_collector_in_place(qapp):
+    from can_explorer.core.security.security_events import EventCollector
+
+    collector = EventCollector()
+    rows = SecurityEventRows(collector)
+    resets, changed = [], []
+    rows.modelReset.connect(lambda: resets.append(1))
+    rows.dataChanged.connect(lambda first, last: changed.append(first.row()))
+    collector.add('unknown', '123', 'not in the database', 1.0)
+    collector.add('unknown', '456', 'not in the database', 2.0)
+    rows.refresh()
+    assert [row['identifier'] for row in rows.rows()] == ['456', '123']  # Most recent first
+    assert len(resets) == 1
+    version = collector.version
+    rows.refresh()  # Nothing new: the rows are not even rebuilt
+    assert collector.version == version and len(resets) == 1 and changed == []
+    collector.add('unknown', '123', 'not in the database', 3.0)
+    rows.refresh()  # The order changed, the number of rows did not: updated in place, delegates kept
+    assert [row['identifier'] for row in rows.rows()] == ['123', '456']
+    assert len(resets) == 1 and changed == [0, 1]
+    collector.clear()
+    rows.refresh()
+    assert rows.count == 0
+
+
+def test_log_lines_arrive_in_batches_and_keep_the_newest(qapp):
+    from can_explorer.gui.models import LogLinesModel
+
+    model = LogLinesModel(max_lines=3, interval_ms=1000)
+    inserts, removes = [], []
+    model.rowsInserted.connect(lambda parent, first, last: inserts.append((first, last)))
+    model.rowsRemoved.connect(lambda parent, first, last: removes.append((first, last)))
+    for text in 'ab':
+        model.append({'text': text})
+    assert model.count == 0  # Not yet: one insertion when the interval is over (or on flush)
+    model.flush()
+    assert inserts == [(0, 1)] and model.count == 2
+    for text in 'cde':
+        model.append({'text': text})
+    model.flush()
+    assert removes == [(0, 1)] and inserts[-1] == (0, 2)  # Both old lines dropped, the three new ones in
+    role = next(iter(model.roleNames()))
+    assert [model.data(model.index(row), role)['text'] for row in range(model.count)] == ['c', 'd', 'e']
+    model.clear()
+    assert model.count == 0

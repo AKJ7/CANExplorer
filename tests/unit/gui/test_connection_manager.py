@@ -115,9 +115,38 @@ async def test_dashboard_figures(manager, data_dir):
     assert first['id'] == '100' and first['name'] == 'EngineData' and first['direction'] == 'Rx'
     assert first['count'] == 3 and first['share'] == 1.0
     assert second['id'] == '18FEF100' and second['share'] == pytest.approx(1 / 3)
+    # The dashboard's model of the same rows, which updates its rows in place while the ranks stay
+    rows = connection.top_identifier_rows
+    assert [row['id'] for row in rows.rows()] == ['100', '18FEF100'] and [row['rank'] for row in rows.rows()] == [0, 1]
+    resets, changes = [], []
+    rows.modelReset.connect(lambda: resets.append(True))
+    rows.dataChanged.connect(lambda first, last, roles: changes.append(first.row()))
+    peer = can.Bus(interface='virtual', channel=channel)
+    peer.send(can.Message(arbitration_id=0x100, is_extended_id=False, data=bytes(8)))
+    await wait_until(lambda: connection.session.trace.total == 5)
+    peer.shutdown()
+    connection._sample_bus_statistics()
+    assert not resets and 0 in changes and rows.rows()[0]['count'] == 4
 
     connection.clear()
-    assert connection.rx_history == [] and connection.top_identifiers == []
+    assert connection.rx_history == [] and connection.top_identifiers == [] and rows.count == 0
+
+
+async def test_live_frames_do_not_refresh_the_replay_bar(manager):
+    channel = f'gui-{uuid.uuid4().hex}'
+    manager.add_connection({'name': 'Bus', 'interface': 'VirtualBus', 'channel': channel})
+    connection = manager.connections[0]
+    connection.open()
+    replay = connection.replay
+    replay.refresh()
+    changes = []
+    replay.changed.connect(lambda: changes.append(1))
+    peer = can.Bus(interface='virtual', channel=channel)
+    peer.send(can.Message(arbitration_id=0x100, is_extended_id=False, data=bytes(8)))
+    await wait_until(lambda: connection.session.trace.total == 1)
+    peer.shutdown()
+    replay.refresh()
+    assert replay.frames == 0 and changes == []
 
 
 async def test_replay_playback_controls(manager, tmp_path):

@@ -16,6 +16,7 @@ from can_explorer.core.bus.frame_batch import EXTENDED, FD, REMOTE
 from can_explorer.core.trace.trace_columns import UNLIMITED, split_budget
 from can_explorer.core.analysis.bushealth import BusHealth
 from can_explorer.core.trace.color_rules import ColorRules
+from can_explorer.core.trace.live_clock import LiveClock
 from can_explorer.core.analysis.cycle_check import expectations
 from can_explorer.core.analysis.math_channels import PREFIX as MATH_PREFIX
 from can_explorer.core.analysis.math_channels import MathChannels
@@ -98,7 +99,7 @@ from can_explorer.gui.trace_tools import TraceTools
 from can_explorer.gui.workspace import SUFFIX as WORKSPACE_SUFFIX
 from can_explorer.gui.workspace import WorkspaceError, open_workspace, save_workspace
 from can_explorer.gui.media import MediaController
-from can_explorer.gui.models import OverviewModel, RowsModel, TraceModel
+from can_explorer.gui.models import OverviewModel, RowsModel, SecurityEventRows, TraceModel
 from can_explorer.sys.log_handler import get_logger
 from can_explorer.sys.system_report import application_header, system_report
 from can_explorer.util import canutils
@@ -108,6 +109,7 @@ logger = get_logger(__name__)
 # Seconds each interface may take to list its channels; driver libraries such as ETAS BOA can take several
 
 STATISTICS_INTERVAL_MS = 1_000
+OVERVIEW_REFRESH_S = 0.1  # The overview's rows change at most this often (see OverviewModel.refresh)
 HISTORY_SECONDS = 60
 TOP_IDENTIFIERS = 8
 BUILTIN_DATABASE_FORMAT_NAMES = {
@@ -168,7 +170,8 @@ class CanConnection(QObject):
         self._name = name
         self._protocol = protocol
         self.session = session
-        self._clock_anchor: Optional[tuple] = None  # (newest frame timestamp, time.perf_counter() when it was seen)
+        self._newest_time: Optional[float] = None  # The newest frame's timestamp, as of the last refresh
+        self._live_clock = LiveClock()  # The frames' clock, moving on smoothly while a live bus is open
         self._cursor_time = math.nan
         self.math = MathChannels()  # Derived signals of the Signals view
         describe = session.decoder.full_description
@@ -199,6 +202,7 @@ class CanConnection(QObject):
             bitrates=lambda: getattr(session.source, 'bitrates', None),
             signal_names=names,
             signal_values=values,
+            min_refresh_interval=OVERVIEW_REFRESH_S,
         )
         self._plot_view = PlotView(self, parent=self)
         # The Signals page's list: filtered in Python, as a QML filter over database_signals took O(n²) per key
@@ -206,6 +210,10 @@ class CanConnection(QObject):
         self._signal_search = ''
         self._signal_list = RowsModel(('key', 'tracked'), key=lambda row: row['key'], parent=self)
         self._signal_keys = RowsModel(('key',), parent=self)  # Choices of the dashboard's pin dialog
+        # The dashboard's top identifiers, keyed by rank: rows update in place once a second. As a list property
+        # the ListView re-created every row each second, a ~40 ms stall of the window at any frame rate.
+        self._top_rows = RowsModel(key=lambda row: row['rank'], parent=self)
+        self.bus_statistics_changed.connect(self._update_top_rows)
         self.database_changed.connect(self._database_signals_changed)
         self.tracked_signals_changed.connect(self._update_signal_list)
         self._database_signals_changed()
@@ -225,6 +233,8 @@ class CanConnection(QObject):
         session.add_batch_listener(self.health.on_batch)  # Error frames and the identifier before each
         self.security_monitor = SecurityMonitor(session.decoder)  # SecOC/E2E failures, unknown ids, refusals …
         session.add_batch_listener(self.security_monitor.on_batch)
+        self._security_rows = SecurityEventRows(self.security_monitor, parent=self)
+        self.statistics_changed.connect(self._security_rows.refresh)
         self._diagnostics = DiagnosticsController(self, parent=self)
         self._obd = ObdController(self, parent=self)
         self._j1939 = J1939Controller(self, parent=self)
@@ -418,16 +428,14 @@ class CanConnection(QObject):
     # The frames' clock, the shared time cursor and click-through
 
     def session_now(self) -> Optional[float]:
-        """The current time on the frames' clock: the newest frame's timestamp, moved on by the time since it arrived
-        while a live bus is open (so the age of silent identifiers grows when the bus goes quiet). None before the
-        first frame."""
-        anchor = self._clock_anchor
-        if anchor is None:
+        """The current time on the frames' clock: while a live bus is open, a clock running on smoothly from the
+        frames' timestamps (core/trace/live_clock.py; so the age of silent identifiers grows when the bus goes quiet
+        and the live plot scrolls evenly), otherwise the newest frame's timestamp. None before the first frame."""
+        if self._newest_time is None:
             return None
-        newest, seen = anchor
         if self.session.is_open and not self.is_replay:
-            return newest + (time.perf_counter() - seen)
-        return newest
+            return self._live_clock.now()
+        return self._newest_time
 
     @pyqtProperty(float, notify=cursor_changed)
     def cursor_time(self) -> float:
@@ -548,6 +556,14 @@ class CanConnection(QObject):
             )
         return result
 
+    @pyqtProperty(QObject, constant=True)
+    def top_identifier_rows(self) -> RowsModel:
+        """`top_identifiers` as a model for the dashboard, each row with its 'rank' (0 for the most frequent)."""
+        return self._top_rows
+
+    def _update_top_rows(self) -> None:
+        self._top_rows.set_rows({**row, 'rank': rank} for rank, row in enumerate(self.top_identifiers))
+
     # Session control
 
     @pyqtSlot()
@@ -611,8 +627,9 @@ class CanConnection(QObject):
         added, changed = self.session.statistics.drain_changes()
         if changed:
             newest = self.session.statistics.newest_time
-            if newest is not None and (self._clock_anchor is None or newest != self._clock_anchor[0]):
-                self._clock_anchor = (newest, time.perf_counter())
+            if newest is not None:
+                self._newest_time = newest
+                self._live_clock.observe(newest)
         if not self._paused:
             self._trace.refresh()
             self._overview.refresh(added, changed)
@@ -637,7 +654,8 @@ class CanConnection(QObject):
         self._history.clear()
         self.session.clear()
         self.math.reset()
-        self._clock_anchor = None
+        self._newest_time = None
+        self._live_clock.reset()
         self.clear_cursor()
         self._reverse.clear()
         self._state_tracker.clear()
@@ -1128,14 +1146,14 @@ class CanConnection(QObject):
         """The security events seen on the bus (core/security/security_events.py), most recent first."""
         return self.security_monitor.rows()
 
+    @pyqtProperty(QObject, constant=True)
+    def security_event_rows(self) -> SecurityEventRows:
+        """security_events as a list model, for the view."""
+        return self._security_rows
+
     @pyqtProperty('QVariantMap', notify=statistics_changed)
     def security_event_counts(self) -> Dict[str, int]:
-        rows = self.security_monitor.rows()
-        return {
-            'events': len(rows),
-            'high': sum(1 for row in rows if row['severity'] == 'high'),
-            'frames': sum(int(row['count']) for row in rows),
-        }
+        return self.security_monitor.counts()
 
     @pyqtSlot()
     def clear_security_events(self):

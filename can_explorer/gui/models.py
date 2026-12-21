@@ -219,6 +219,85 @@ class RowsModel(QAbstractListModel):
         self.count_changed.emit()
 
 
+class LogLinesModel(QAbstractListModel):
+    """Lines of a log for a QML ListView (role `modelData`, a dict per line), kept to the newest `max_lines`.
+
+    Lines added with `append` reach the view together, at most every `interval_ms`: one insertion for many lines.
+    As a list property the ListView re-created every shown line for each new one, which stalled the window while a
+    script logged often.
+    """
+
+    count_changed = pyqtSignal()
+
+    def __init__(self, max_lines: int, interval_ms: int = 100, parent: Optional[QObject] = None):
+        super().__init__(parent)
+        self._max_lines = max_lines
+        self._lines: List[Dict[str, Any]] = []
+        self._pending: List[Dict[str, Any]] = []
+        self._timer = QTimer(self)
+        self._timer.setSingleShot(True)
+        self._timer.setInterval(interval_ms)
+        self._timer.timeout.connect(self.flush)
+
+    def roleNames(self):
+        return {Qt.ItemDataRole.UserRole: b'modelData'}
+
+    def rowCount(self, parent=QModelIndex()) -> int:
+        return 0 if parent.isValid() else len(self._lines)
+
+    def data(self, index: QModelIndex, role: int = Qt.ItemDataRole.DisplayRole):
+        if role == Qt.ItemDataRole.UserRole and 0 <= index.row() < len(self._lines):
+            return self._lines[index.row()]
+        return None
+
+    @pyqtProperty(int, notify=count_changed)
+    def count(self) -> int:
+        return len(self._lines)
+
+    def append(self, line: Dict[str, Any]) -> None:
+        self._pending.append(line)
+        if not self._timer.isActive():
+            self._timer.start()
+
+    def flush(self) -> None:
+        self._timer.stop()
+        lines, self._pending = self._pending[-self._max_lines :], []
+        if not lines:
+            return
+        drop = max(0, len(self._lines) + len(lines) - self._max_lines)
+        if drop:
+            self.beginRemoveRows(QModelIndex(), 0, drop - 1)
+            del self._lines[:drop]
+            self.endRemoveRows()
+        self.beginInsertRows(QModelIndex(), len(self._lines), len(self._lines) + len(lines) - 1)
+        self._lines.extend(lines)
+        self.endInsertRows()
+        self.count_changed.emit()
+
+    def clear(self) -> None:
+        self._timer.stop()
+        self._pending.clear()
+        self.beginResetModel()
+        self._lines.clear()
+        self.endResetModel()
+        self.count_changed.emit()
+
+
+class SecurityEventRows(RowsModel):
+    """The rows of a security event collector (core/security/security_events.py), most recent first, for the
+    SecurityEventsView. Keyed by rank, so the shown rows update in place; rebuilt only when the collector changed."""
+
+    def __init__(self, collector, parent: Optional[QObject] = None):
+        super().__init__(key=lambda row: row['rank'], parent=parent)
+        self._collector = collector
+        self._version = None
+
+    def refresh(self) -> None:
+        if self._collector.version != self._version:
+            self._version = self._collector.version
+            self.set_rows({**row, 'rank': rank} for rank, row in enumerate(self._collector.rows()))
+
+
 class FrameTableModel(QAbstractTableModel):
     """Base for read-only tables exposing 'display', 'textAlignment' and 'richText' roles to QML, and the row roles
     (colour, muted, badge, expansion, cell colour) the frame table delegate draws."""
@@ -915,6 +994,10 @@ class OverviewModel(FrameTableModel):
     # Columns whose values change with new frames of a row; sorting by them reorders the rows on updates
     VOLATILE_COLUMNS = frozenset((COUNT, CYCLE, MIN, MAX, JITTER, STATUS, AGE, SHARE, DLC, DATA_COLUMN, INFO_COLUMN))
     TICK_MS = 500  # The age, status and silence of the rows are updated this often
+    # New frames change the text of a shown row; whether it is muted and its status colour change rarely, and are
+    # sent only when they did (see refresh). A dataChanged without roles made every cell ask for all its roles
+    # again: each is a call into Python, the most part of refreshing the view.
+    FRAME_ROLES = [Qt.ItemDataRole.DisplayRole]
     STATUS_TEXT = {OK: 'OK', LATE: 'LATE', MISSING: 'MISSING'}
     STATUS_COLOR = {OK: 'success', LATE: 'warning', MISSING: 'danger'}
 
@@ -930,10 +1013,19 @@ class OverviewModel(FrameTableModel):
         bitrates: Callable[[], Optional[Tuple[int, Optional[int]]]] = lambda: None,
         signal_names: SignalNames = _no_signals,
         signal_values: SignalValues = _no_values,
+        min_refresh_interval: float = 0.0,
     ):
         super().__init__(parent)
         self._statistics = statistics
         self._describe = describe
+        # Changed rows are sent to the view at most this often (seconds; new rows at once). Each shown cell of a
+        # changed row costs a call into Python; a table changing 30 times a second cannot be read anyway.
+        self._min_refresh_interval = min_refresh_interval
+        self._pending_changes: Set[IdKey] = set()
+        self._last_flush = -math.inf
+        self._flush_timer = QTimer(self)
+        self._flush_timer.setSingleShot(True)
+        self._flush_timer.timeout.connect(self._flush_pending)  # A method, not a lambda: dropped with the model
         self._clock = clock  # The current time on the frames' clock (None while unknown)
         self._bitrates = bitrates
         self._signal_names = signal_names
@@ -948,6 +1040,10 @@ class OverviewModel(FrameTableModel):
         self._sort_descending = False
         self._expected: Dict[Tuple[int, bool], Expectation] = {}
         self._ghosts: Set[IdKey] = set()  # Cyclic database messages never seen
+        # Whether rows are muted, and their status, as the view last read them (data()): refresh() sends these roles
+        # only when they changed
+        self._shown_muted: Dict[IdKey, bool] = {}
+        self._shown_status: Dict[IdKey, str] = {}
         self._show_missing = True
         self._baseline: Optional[float] = None
         self._bus_total: Optional[float] = None  # Bus time of all identifiers, per refresh
@@ -1038,7 +1134,7 @@ class OverviewModel(FrameTableModel):
         rows = self._map.rows
         if rows:
             column = self.DATA_COLUMN
-            self.dataChanged.emit(self.index(0, column), self.index(rows - 1, column))
+            self.dataChanged.emit(self.index(0, column), self.index(rows - 1, column), [Qt.ItemDataRole.DisplayRole])
 
     def _stamp_glow(self, key: IdKey, changed: Tuple[bool, ...], now: float) -> None:
         glow = self._glow.get(key)
@@ -1314,6 +1410,10 @@ class OverviewModel(FrameTableModel):
         key = self.key_of(row)
         if key is None:
             return False
+        muted = self._shown_muted[key] = self._key_muted(key)
+        return muted
+
+    def _key_muted(self, key: IdKey) -> bool:
         if key in self._ghosts:
             return True
         entry = self._statistics.entries.get(key)
@@ -1331,7 +1431,9 @@ class OverviewModel(FrameTableModel):
         position, child = self._map.locate(row)
         if position < 0 or child != PARENT:
             return ''
-        return self.STATUS_COLOR.get(self.status(self._keys[position]), '')
+        key = self._keys[position]
+        status = self._shown_status[key] = self.status(key)
+        return self.STATUS_COLOR.get(status, '')
 
     def expand_state(self, row: int) -> int:
         position, child = self._map.locate(row)
@@ -1499,7 +1601,11 @@ class OverviewModel(FrameTableModel):
         return {(can_id, extended, True) for (can_id, extended), keep in zip(keys, mask.tolist(), strict=True) if keep}
 
     def rebuild(self) -> None:
+        self._pending_changes.clear()  # The reset shows them
+        self._flush_timer.stop()
         self.beginResetModel()
+        self._shown_muted.clear()
+        self._shown_status.clear()
         self._bus_total = None
         self._ghosts = self._missing_keys()
         self._set_keys(self._ordered([*self._statistics.matching_keys(self._filter), *self._ghosts]))
@@ -1530,15 +1636,15 @@ class OverviewModel(FrameTableModel):
         if self._sort_column in (self.AGE, self.STATUS):
             self._reorder()
         rows = self._map.rows
-        self.dataChanged.emit(self.index(0, self.STATUS), self.index(rows - 1, self.AGE))
+        self.dataChanged.emit(
+            self.index(0, self.STATUS), self.index(rows - 1, self.AGE), [Qt.ItemDataRole.DisplayRole, CELL_COLOR_ROLE]
+        )
         self.dataChanged.emit(self.index(0, 0), self.index(rows - 1, len(self.COLUMNS) - 1), [MUTED_ROLE])
 
     def refresh(self, added: bool, changed: Set[IdKey]) -> None:
-        self._bus_total = None
-        if added or (OTHER_KEY in changed and self.rowCount() == self._map.rows):  # New rows, or the first "other"
-            self.rebuild()
-            return
-        if self._fade and changed:
+        """New frames: `added` new identifiers, `changed` the keys of those that got frames. The view gets them at
+        most every `min_refresh_interval` (the last ones after it), new rows at once."""
+        if self._fade and changed and not added:  # Each change lights up, even between refreshes of the view
             now = self._fade_clock()
             for key in changed:
                 if key == OTHER_KEY:
@@ -1548,27 +1654,57 @@ class OverviewModel(FrameTableModel):
                     self._stamp_glow(key, entry.changed, now)
             if not self._fade_timer.isActive():
                 self._fade_timer.start()
+        self._pending_changes |= changed
+        if not added and self._min_refresh_interval > 0:
+            wait = self._last_flush + self._min_refresh_interval - time.monotonic()
+            if wait > 0:
+                if not self._flush_timer.isActive():
+                    self._flush_timer.start(math.ceil(wait * 1000))
+                return
+        self._flush(added)
+
+    @pyqtSlot()
+    def _flush_pending(self) -> None:
+        self._flush(False)
+
+    def _flush(self, added: bool) -> None:
+        """Send the pending changes to the view."""
+        self._flush_timer.stop()
+        changed, self._pending_changes = self._pending_changes, set()
+        self._last_flush = time.monotonic()
+        self._bus_total = None
+        if added or (OTHER_KEY in changed and self.rowCount() == self._map.rows):  # New rows, or the first "other"
+            self.rebuild()
+            return
         if changed and self._sort_column in self.VOLATILE_COLUMNS:
             self._reorder()
         spans = []
+        last_column = len(self.COLUMNS) - 1
         for key in changed:
             position = self._positions.get(key)
             if position is not None:
                 row = self._map.row_of(position)
                 spans.append((row, row + self._expanded.get(key, 0)))
+                shown = self._shown_muted.get(key)
+                if shown is not None and shown != self._key_muted(key):
+                    self._shown_muted[key] = not shown
+                    self.dataChanged.emit(self.index(row, 0), self.index(spans[-1][1], last_column), [MUTED_ROLE])
+                shown = self._shown_status.get(key)
+                if shown is not None and shown != self.status(key):
+                    del self._shown_status[key]
+                    self.dataChanged.emit(self.index(row, self.STATUS), self.index(row, self.STATUS), [CELL_COLOR_ROLE])
             elif key == OTHER_KEY and self._other_row:
                 spans.append((self._map.rows, self._map.rows))
         if not spans:
             return
         spans.sort()
-        last_column = len(self.COLUMNS) - 1
         # Emit one dataChanged per run of consecutive rows
         start, end = spans[0]
         for first, last in spans[1:] + [(None, None)]:
             if first is not None and first == end + 1:
                 end = last
                 continue
-            self.dataChanged.emit(self.index(start, 0), self.index(end, last_column))
+            self.dataChanged.emit(self.index(start, 0), self.index(end, last_column), self.FRAME_ROLES)
             if first is not None:
                 start, end = first, last
 

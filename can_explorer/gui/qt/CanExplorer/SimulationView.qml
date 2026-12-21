@@ -187,7 +187,7 @@ SplitView {
             Layout.fillWidth: true
             Layout.fillHeight: true
             ScrollBar.vertical: ScrollBar {}
-            model: root.simulation.console
+            model: root.simulation.console_rows  // A list model, lines added in batches
             onCountChanged: positionViewAtEnd()
             delegate: Label {
                 required property var modelData

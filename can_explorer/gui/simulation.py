@@ -25,6 +25,7 @@ from can_explorer.core.hil.variables import (
     parse_value_text,
     save_declarations,
 )
+from can_explorer.gui.models import LogLinesModel, RowsModel
 from can_explorer.scripting import ScriptError, ScriptRuntime
 from can_explorer.sys.log_handler import get_logger
 
@@ -32,6 +33,7 @@ logger = get_logger(__name__)
 
 MAX_CONSOLE_LINES = 1_000
 PANEL_REFRESH_INTERVAL_MS = 50
+VARIABLES_REFRESH_INTERVAL_MS = 100  # Variables set by scripts are shown at most this often
 
 
 def _local_path(url: QUrl | str) -> Path:
@@ -166,6 +168,9 @@ class PanelBridge(QObject):
             watch = Watch(key, unit, parent=self)
             self._signals[cache_key] = watch
             if signal:
+                if not self._watched_messages:
+                    # Only now: a listener for all frames needs a can.Message for each, on every connection
+                    self._controller.connection.session.add_message_listener(self.on_message)
                 self._watched_messages.setdefault(message, []).append((signal, where, watch))
         return self._signals[cache_key]
 
@@ -235,6 +240,15 @@ class SimulationController(QObject):
         super().__init__(parent)
         self.connection = connection
         self._console: List[Dict[str, str]] = []
+        self._console_rows = LogLinesModel(MAX_CONSOLE_LINES, parent=self)  # The console for the view
+        # Variables changed by scripts reach the view at most this often: a script setting them every few
+        # milliseconds rebuilt the view's list each time and saturated the window
+        self._variables_timer = QTimer(self)
+        self._variables_timer.setSingleShot(True)
+        self._variables_timer.setInterval(VARIABLES_REFRESH_INTERVAL_MS)
+        self._variables_timer.timeout.connect(self.variables_changed.emit)
+        self._variable_rows = RowsModel(('namespace',), key=lambda row: row['name'], parent=self)
+        self.variables_changed.connect(self._update_variable_rows)
         self._panels: List[str] = []
         self.runtime = ScriptRuntime(
             connection.session,
@@ -249,14 +263,16 @@ class SimulationController(QObject):
         self._binding_timer = QTimer(self)  # Binding counters change with every value: refresh the view slowly
         self._binding_timer.setInterval(500)
         self._binding_timer.timeout.connect(self.bindings_changed.emit)
-        connection.session.add_message_listener(self._panel.on_message)
         connection.session.add_state_listener(self._on_session_state)
+        self._variable_rows.set_rows(self.variables)
 
     # Console
 
     def log_line(self, level: str, source: str, text: str) -> None:
-        self._console.append({'time': time.strftime('%H:%M:%S'), 'level': level, 'source': source, 'text': text})
+        line = {'time': time.strftime('%H:%M:%S'), 'level': level, 'source': source, 'text': text}
+        self._console.append(line)
         del self._console[:-MAX_CONSOLE_LINES]
+        self._console_rows.append(line)
         self.console_changed.emit()
 
     def _other_buses(self):
@@ -272,9 +288,15 @@ class SimulationController(QObject):
     def console(self) -> List[Dict[str, str]]:
         return list(self._console)
 
+    @pyqtProperty(QObject, constant=True)
+    def console_rows(self) -> LogLinesModel:
+        """The console as a list model, for the view."""
+        return self._console_rows
+
     @pyqtSlot()
     def clear_console(self):
         self._console.clear()
+        self._console_rows.clear()
         self.console_changed.emit()
 
     # Scripts
@@ -360,7 +382,8 @@ class SimulationController(QObject):
 
     def _on_variable(self, name: str, value: Any) -> None:
         self._panel.on_variable(name, value)
-        self.variables_changed.emit()
+        if not self._variables_timer.isActive():
+            self._variables_timer.start()
         key = f'var:{name}'
         declaration = self.runtime.variables.declaration(name)
         unit = declaration.unit if declaration is not None else ''
@@ -372,6 +395,15 @@ class SimulationController(QObject):
     @pyqtProperty('QStringList', constant=True)
     def variable_types(self) -> List[str]:
         return list(TYPES)
+
+    @pyqtSlot()
+    def _update_variable_rows(self) -> None:
+        self._variable_rows.set_rows(self.variables)
+
+    @pyqtProperty(QObject, constant=True)
+    def variable_rows(self) -> RowsModel:
+        """`variables` as a list model, for the view: rows update in place."""
+        return self._variable_rows
 
     @pyqtProperty('QVariantList', notify=variables_changed)
     def variables(self) -> List[Dict[str, Any]]:

@@ -19,7 +19,7 @@ not an intrusion detection system in the AUTOSAR IdsM sense: it reports what it 
 import csv
 import json
 from collections import deque
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Deque, Dict, List, Optional, Tuple
 
@@ -76,11 +76,18 @@ class SecurityEvent:
     _recent: Deque[float] = field(default_factory=deque, repr=False)
 
     def as_dict(self, start: float = 0.0) -> Dict[str, object]:
-        data = {key: value for key, value in asdict(self).items() if not key.startswith('_')}
-        data['title'] = KINDS.get(self.kind, self.kind)
-        data['first'] = round(self.first - start, 6)
-        data['last'] = round(self.last - start, 6)
-        return data
+        # Not dataclasses.asdict: it deep-copies `_recent`, which these rows leave out (and it was most of the cost
+        # of the security views, refreshed with every update of the window)
+        return {
+            'kind': self.kind,
+            'identifier': self.identifier,
+            'detail': self.detail,
+            'severity': self.severity,
+            'first': round(self.first - start, 6),
+            'last': round(self.last - start, 6),
+            'count': self.count,
+            'title': KINDS.get(self.kind, self.kind),
+        }
 
 
 def _identifier(msg: can.Message) -> str:
@@ -93,12 +100,14 @@ class EventCollector:
     def __init__(self, window: float = 1.0, burst: int = 3):
         self.window, self.burst = window, burst
         self.events: Dict[Tuple[str, str, str], SecurityEvent] = {}
+        self.version = 0  # Changes with every event added or counted, and when cleared: the views refresh on it
         self.start: Optional[float] = None
         self.enabled = {kind: True for kind in KINDS}
 
     def clear(self) -> None:
         self.events.clear()
         self.start = None
+        self.version += 1
 
     def add(
         self, kind: str, identifier: str, detail: str, now: float, severity: str = '', key_detail: str = ''
@@ -107,6 +116,7 @@ class EventCollector:
             return
         if self.start is None:
             self.start = now
+        self.version += 1
         key = (kind, identifier, key_detail)
         event = self.events.get(key)
         if event is None:
@@ -126,6 +136,15 @@ class EventCollector:
         start = self.start or 0.0
         events = sorted(self.events.values(), key=lambda event: event.last, reverse=True)
         return [event.as_dict(start) for event in events]
+
+    def counts(self) -> Dict[str, int]:
+        """How many events, how many of them of high severity, and the frames they counted."""
+        events = self.events.values()
+        return {
+            'events': len(events),
+            'high': sum(1 for event in events if event.severity == 'high'),
+            'frames': sum(event.count for event in events),
+        }
 
     def export(self, path: Path) -> int:
         """Write the events to a CSV or JSON file (by its suffix). Returns how many."""

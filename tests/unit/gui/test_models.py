@@ -1,4 +1,5 @@
 import os
+import time
 
 import can
 from PyQt6.QtCore import QItemSelectionModel, Qt
@@ -167,6 +168,12 @@ def test_overview_refreshes_only_changed_rows(qapp):
         statistics.update(frame(can_id, b'\x01'))
     model.refresh(*statistics.drain_changes())
     assert changes == [(2, 4), (7, 7)]
+    # Only the roles new frames change: without roles, every cell asked for all of them again
+    roles = []
+    model.dataChanged.connect(lambda top, bottom, changed_roles: roles.append(list(changed_roles)))
+    statistics.update(frame(5, b'\x02'))
+    model.refresh(*statistics.drain_changes())
+    assert roles == [OverviewModel.FRAME_ROLES]
     selection = QItemSelectionModel(model)
     model.select_all(selection)
     model.copy_selection(selection)
@@ -403,6 +410,61 @@ def test_trace_colour_rules_and_time_lookup(qapp):
     model.set_color_rules(ColorRules.from_list([{'condition': 'data[1] == 0x7F', 'color': '#ff0000'}]))
     assert cell(model, 0, 3, ROW_COLOR_ROLE) == '#ff0000' and cell(model, 1, 3, ROW_COLOR_ROLE) == ''
     assert model.row_at_time(1.5) == 0 and model.row_at_time(9.0) == 1 and model.timestamp_of_row(1) == 2.0
+
+
+def test_overview_sends_changed_rows_at_most_every_interval(qapp):
+    statistics = IdStatistics()
+    model = OverviewModel(statistics, min_refresh_interval=0.2)
+    for can_id in range(5):
+        statistics.update(frame(can_id, b'\x00'))
+    model.refresh(*statistics.drain_changes())
+    changes, resets = [], []
+    model.dataChanged.connect(lambda top, bottom: changes.append((top.row(), bottom.row())))
+    model.modelReset.connect(lambda: resets.append(1))
+
+    statistics.update(frame(1, b'\x01'))
+    model.refresh(*statistics.drain_changes())  # Within the interval of the reset: kept for later
+    statistics.update(frame(3, b'\x01'))
+    model.refresh(*statistics.drain_changes())
+    assert changes == []
+    deadline = time.monotonic() + 5
+    while not changes and time.monotonic() < deadline:  # Sent together when the interval is over
+        qapp.processEvents()
+        time.sleep(0.01)
+    assert sorted(changes) == [(1, 1), (3, 3)]
+
+    statistics.update(frame(9, b'\x00'))  # A new identifier: its row comes at once
+    model.refresh(*statistics.drain_changes())
+    assert resets == [1] and model.rowCount() == 6
+
+
+def test_overview_sends_muted_and_status_only_when_they_change(qapp):
+    from can_explorer.core.analysis.cycle_check import Expectation
+    from can_explorer.gui.models import CELL_COLOR_ROLE, MUTED_ROLE
+
+    statistics = IdStatistics()
+    now = {'time': 0.02}
+    model = OverviewModel(statistics, clock=lambda: now['time'])
+    for timestamp in (0.0, 0.010, 0.020):
+        statistics.update(frame(0x100, b'\x01', timestamp=timestamp))
+    model.set_expectations({(0x100, False): Expectation(0x100, False, 'Engine', 0.010, ('ECU',))})
+    model.refresh(*statistics.drain_changes())
+    O = OverviewModel  # noqa: N806
+    assert cell(model, 0, 0, MUTED_ROLE) is False and cell(model, 0, O.STATUS, CELL_COLOR_ROLE) == 'success'
+    roles = []
+    model.dataChanged.connect(lambda top, bottom, changed: roles.append((top.column(), list(changed))))
+
+    now['time'] = 0.03
+    statistics.update(frame(0x100, b'\x02', timestamp=0.03))
+    model.refresh(*statistics.drain_changes())
+    assert roles == [(0, OverviewModel.FRAME_ROLES)]  # Only the text: still on time, not muted
+
+    now['time'] = 5.0  # Silent and missing, as the view has seen it at the clock's tick
+    assert cell(model, 0, 0, MUTED_ROLE) is True and cell(model, 0, O.STATUS, CELL_COLOR_ROLE) == 'danger'
+    roles.clear()
+    statistics.update(frame(0x100, b'\x03', timestamp=5.0))  # Back: the view learns it with the frame
+    model.refresh(*statistics.drain_changes())
+    assert sorted(roles) == sorted([(0, [MUTED_ROLE]), (0, OverviewModel.FRAME_ROLES), (O.STATUS, [CELL_COLOR_ROLE])])
 
 
 def test_overview_cycle_quality_and_database_expectations(qapp):

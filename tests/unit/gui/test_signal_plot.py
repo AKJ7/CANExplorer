@@ -2,11 +2,11 @@ import math
 import random
 
 import numpy as np
-from PyQt6.QtCore import QObject, pyqtSignal
+from PyQt6.QtCore import QObject, QRectF, pyqtSignal
 from PyQt6.QtGui import QColor, QImage, QPainter
 
 from can_explorer.core.databases.signals import SignalSeries
-from can_explorer.gui.signal_plot import SignalPlot, _min_max_columns, hover_rows
+from can_explorer.gui.signal_plot import SignalPlot, _min_max_columns, _polygon, hover_rows
 
 
 def _reference(times, values, start, x_scale):
@@ -46,6 +46,46 @@ def test_min_max_columns_matches_reference():
         assert [int(c) for c in columns] == [c for c, _, _ in expected]
         assert mins.tolist() == [lo for _, lo, _ in expected]
         assert maxs.tolist() == [hi for _, _, hi in expected]
+
+
+def test_min_max_columns_of_dense_data_match_reference():
+    # Many points per pixel column: the columns are found by a binary search instead of per point
+    rng = np.random.default_rng(7)
+    for _ in range(50):
+        count = int(rng.integers(50, 5000))
+        times = np.sort(rng.uniform(-0.5, 10, count))
+        times[rng.integers(0, count, count // 10)] = times[0]  # Repeated timestamps
+        times.sort()
+        values = rng.uniform(-100, 100, count)
+        if rng.random() < 0.3:
+            values[rng.integers(0, count, 5)] = math.nan
+        start = float(rng.uniform(-0.2, 0.2))
+        x_scale = float(rng.choice([1.0, 7.3, 40.0]))
+
+        columns, mins, maxs = _min_max_columns(times, values, start, x_scale)
+        expected = _reference(times.tolist(), values.tolist(), start, x_scale)
+        assert columns.tolist() == [c for c, _, _ in expected]
+        assert mins.tolist() == [lo for _, lo, _ in expected]
+        assert maxs.tolist() == [hi for _, _, hi in expected]
+
+
+def test_polygon_is_filled_from_arrays(qapp):
+    polygon = _polygon(np.array([1.0, 2.5, 4.0]), np.array([10.0, -3.0, 0.5]))
+    assert [(point.x(), point.y()) for point in polygon] == [(1.0, 10.0), (2.5, -3.0), (4.0, 0.5)]
+    assert len(_polygon(np.empty(0), np.empty(0))) == 0
+
+
+def test_step_lines_hold_each_value_and_break_at_non_finite_values(qapp):
+    plot = QRectF(0, 0, 100, 10)
+    times = np.array([0.0, 2.0, 4.0, 6.0, 8.0])
+    values = np.array([1.0, 2.0, math.nan, 3.0, 4.0])
+    lines = SignalPlot._step_path(plot, times, values, 0.0, 10.0, 0.0, 10.0)
+    points = [[(point.x(), point.y()) for point in line] for line in lines]
+    # Up to the NaN: 1 until t=2, then 2 (not held over the gap); after it: 3 until t=8, then 4 to the right edge
+    assert points == [
+        [(0.0, 9.0), (20.0, 9.0), (20.0, 8.0)],
+        [(60.0, 7.0), (80.0, 7.0), (80.0, 6.0), (100.0, 6.0)],
+    ]
 
 
 def test_min_max_columns_empty_and_all_nan():

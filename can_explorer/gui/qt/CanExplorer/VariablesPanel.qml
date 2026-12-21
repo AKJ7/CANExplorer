@@ -69,7 +69,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         ScrollBar.vertical: ScrollBar {}
-        model: root.simulation.variables
+        model: root.simulation.variable_rows  // A list model (gui/simulation.py)
         section.property: "namespace"
         section.delegate: Label {
             required property string section

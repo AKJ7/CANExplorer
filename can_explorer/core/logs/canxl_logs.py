@@ -183,6 +183,10 @@ def open_log_writer(path: Union[str, Path]) -> can.Listener:
         return CandumpLogWriter(str(path))
     if suffix == '.log' + GZIP:
         return CandumpLogWriter(gzip.open(path, mode='wt'))
+    if suffix == '.db':
+        from can_explorer.core.logs.sqlite_log import SqliteLogWriter
+
+        return SkippingCanXl(SqliteLogWriter(str(path)), path)
     return SkippingCanXl(can.Logger(str(path)), path)
 
 

@@ -29,7 +29,9 @@ Pane {
         implicitHeight: 200
 
         onValueChanged: canvas.requestPaint()
-        Behavior on value { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        // SmoothedAnimation keeps the needle's speed when the next value arrives (about every 100 ms); an eased
+        // NumberAnimation restarted from rest each time, so the needle pulsed
+        Behavior on value { SmoothedAnimation { velocity: -1; duration: 150 } }
 
         Canvas {
             id: canvas

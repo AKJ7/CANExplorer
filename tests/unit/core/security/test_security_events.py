@@ -5,7 +5,7 @@ import can
 from can_explorer.core.databases.decoding import DbcDecoder, FrameDecoder
 from can_explorer.core.security.e2e import Profile5
 from can_explorer.core.security.secoc_check import SecOcConfig, SecOcVerifier, StaticSecOcKeys
-from can_explorer.core.security.security_events import SecurityMonitor
+from can_explorer.core.security.security_events import EventCollector, SecurityMonitor
 
 KEYS = StaticSecOcKeys({'*': (bytes(range(16)), '')})
 SECURED = SecOcConfig('SecuredStatus', 18, 2, 28, 32, 4, 'CMAC_AES128')
@@ -85,3 +85,31 @@ def test_refused_security_access_and_authentication(tmp_path):
     monitor.clear()
     feed(monitor.decoder, monitor, frame(0x7E8, bytes([0x03, 0x7F, 0x27, 0x35, 0, 0, 0, 0]), 4.0))
     assert monitor.rows() == []
+
+
+def test_rows_counts_and_version():
+    collector = EventCollector(window=1.0, burst=3)
+    assert collector.counts() == {'events': 0, 'high': 0, 'frames': 0}
+    start = collector.version
+    for time in (10.0, 10.1, 10.2):
+        collector.add('unknown', '123', 'not in the database', time)
+    collector.add('too-fast', '456', 'after 1 ms', 12.0)
+    assert collector.version == start + 4
+    assert collector.counts() == {'events': 2, 'high': 1, 'frames': 4}  # Three within a second: high
+    row = collector.rows()[1]
+    assert row == {
+        'kind': 'unknown',
+        'identifier': '123',
+        'detail': 'not in the database',
+        'severity': 'high',
+        'first': 0.0,
+        'last': 0.2,
+        'count': 3,
+        'title': row['title'],
+    }
+    assert row['title']
+    collector.enabled['unknown'] = False
+    collector.add('unknown', '789', 'not in the database', 13.0)  # Switched off: nothing changes
+    assert collector.version == start + 4
+    collector.clear()
+    assert collector.version == start + 5 and collector.rows() == []

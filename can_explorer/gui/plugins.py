@@ -3,8 +3,13 @@
 The controller lists every plugin found (state, reason, origin, signature, contributions, errors), enables and
 disables them (loaded or withdrawn at once), and builds what the core only describes: the views' controller QObjects
 the command palette actions and the trace context-menu actions (run by the connection, which has the frames).
+
+It is also the plugins' diagnostics host (core/app/plugin_diagnostics.py): a plugin's requests go to the connection
+selected in the window, and its first request asks the user, through `diagnostics_consent_requested` and the window's
+answer in `answer_diagnostics_consent`.
 """
 
+import asyncio
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -27,6 +32,8 @@ class PluginsController(QObject):
     views_changed = pyqtSignal()
     actions_changed = pyqtSignal()
     trace_actions_changed = pyqtSignal()
+    # A plugin wants to send diagnostic requests: (plugin, connection); the window asks the user
+    diagnostics_consent_requested = pyqtSignal(str, str)
 
     def __init__(self, manager: Optional[plugins.PluginManager] = None, parent: Optional[QObject] = None):
         super().__init__(parent)
@@ -36,6 +43,9 @@ class PluginsController(QObject):
         plugins.VIEWS.on_change(self._views_changed)  # Held weakly
         plugins.ACTIONS.on_change(self._actions_changed)
         plugins.TRACE_ACTIONS.on_change(self._trace_actions_changed)
+        self._connection: Optional[QObject] = None  # The connection selected in the window
+        self._consent: Optional[asyncio.Future] = None  # The question shown to the user
+        self._consent_plugin = ''
         self._observe()
 
     @property
@@ -46,6 +56,52 @@ class PluginsController(QObject):
         if self._observed is not self.manager:
             self._observed = self.manager
             self.manager.on_change(self._manager_changed)
+            self.manager.set_diagnostics_host(
+                plugins.DiagnosticsHost(session=self._active_session, name=self._active_name, ask=self._ask)
+            )
+
+    # Diagnostics host
+
+    @pyqtSlot(QObject)
+    def set_active_connection(self, connection: Optional[QObject]) -> None:
+        """The connection selected in the window: where plugin diagnostic requests go."""
+        self._connection = connection
+
+    def _active_session(self) -> Any:
+        try:
+            return getattr(self._connection, 'session', None) if self._connection is not None else None
+        except RuntimeError:  # The connection was deleted
+            return None
+
+    def _active_name(self) -> str:
+        try:
+            return str(getattr(self._connection, 'name', '') or '') if self._connection is not None else ''
+        except RuntimeError:
+            return ''
+
+    async def _ask(self, plugin: str, where: str) -> bool:
+        """Ask the user once whether `plugin` may send diagnostic requests; a yes is remembered (plugins.json)."""
+        if self._consent is not None and not self._consent.done():
+            if self._consent_plugin != plugin:
+                return False  # Another plugin's question is open: refuse rather than stack dialogs
+            return await asyncio.shield(self._consent)
+        self._consent = asyncio.get_running_loop().create_future()
+        self._consent_plugin = plugin
+        self.diagnostics_consent_requested.emit(plugin, where or 'the connection')
+        return await asyncio.shield(self._consent)
+
+    @pyqtSlot(bool)
+    def answer_diagnostics_consent(self, allow: bool) -> None:
+        """The user's answer to `diagnostics_consent_requested`."""
+        future, plugin = self._consent, self._consent_plugin
+        if future is None or future.done():
+            return
+        if allow:
+            try:
+                self.manager.set_allow_diagnostics(plugin, True)
+            except plugins.PluginError as e:
+                logger.error(str(e))
+        future.set_result(bool(allow))
 
     def _manager_changed(self) -> None:
         try:
@@ -97,6 +153,13 @@ class PluginsController(QObject):
     def set_expose_mcp(self, name: str, expose: bool) -> None:
         try:
             self.manager.set_expose_mcp(name, expose)
+        except plugins.PluginError as e:
+            logger.error(str(e))
+
+    @pyqtSlot(str, bool)
+    def set_allow_diagnostics(self, name: str, allow: bool) -> None:
+        try:
+            self.manager.set_allow_diagnostics(name, allow)
         except plugins.PluginError as e:
             logger.error(str(e))
 

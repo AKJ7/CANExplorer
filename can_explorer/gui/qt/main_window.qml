@@ -177,6 +177,7 @@ ApplicationWindow {
     palette.link: Theme.accent
 
     Component.onCompleted: {
+        pluginsController.set_active_connection(currentConnection)
         sidebarWidth = connectionManager.app_state.sidebar_width()
         sidebarCollapsed = connectionManager.app_state.sidebar_collapsed()
         const geometry = connectionManager.app_state.window_geometry()
@@ -727,6 +728,36 @@ ApplicationWindow {
             if (mainWindow.tool.startsWith("plugin:") && mainWindow.pluginViewTitle(mainWindow.tool) === "")
                 mainWindow.tool = ""
         }
+        function onDiagnostics_consent_requested(plugin, where) {
+            diagnosticsConsentDialog.plugin = plugin
+            diagnosticsConsentDialog.where = where
+            diagnosticsConsentDialog.open()
+        }
+    }
+
+    // Plugin diagnostic requests go to the selected connection
+    onCurrentConnectionChanged: pluginsController.set_active_connection(currentConnection)
+
+    Dialog {
+        id: diagnosticsConsentDialog
+        property string plugin: ""
+        property string where: ""
+        property bool answered: false
+        title: qsTr("Diagnostic requests")
+        modal: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(480, Overlay.overlay.width - 48)
+        standardButtons: Dialog.Yes | Dialog.No
+        onAboutToShow: answered = false
+        Label {
+            width: diagnosticsConsentDialog.availableWidth
+            wrapMode: Text.Wrap
+            text: qsTr("The plugin %1 wants to send diagnostic requests on %2. Allow it? The answer is remembered; "
+                       + "change it in Plugins.").arg(diagnosticsConsentDialog.plugin).arg(diagnosticsConsentDialog.where)
+        }
+        onAccepted: { answered = true; pluginsController.answer_diagnostics_consent(true) }
+        onRejected: { answered = true; pluginsController.answer_diagnostics_consent(false) }
+        onClosed: if (!answered) pluginsController.answer_diagnostics_consent(false)
     }
 
     ConvertDatabaseDialog {
