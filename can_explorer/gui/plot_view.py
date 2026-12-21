@@ -25,6 +25,7 @@ from can_explorer.core.analysis.signal_analysis import (
 
 MIN_SPAN = 0.001  # Seconds; zooming in stops here
 WINDOWS = (5, 10, 30, 60, 300)  # Seconds of the live window
+FOLLOW_SAMPLES_AHEAD = 1.0  # s: the live axis follows plotted samples this far ahead of the frames' clock
 READOUT_INTERVAL_MS = 250  # The cursor readout is recomputed at most this often while values arrive
 TRIGGER_SEARCH_FRAMES = 200_000  # The live trigger of an overlay is searched in the newest frames of the trace
 
@@ -133,7 +134,9 @@ class PlotView(QObject):
         session_now = getattr(self.connection, 'session_now', None)
         now = session_now() if session_now is not None else None
         if now is not None and data is not None:
-            end = max(end, now)
+            # The smooth clock, not the newest sample: following samples by a few milliseconds more or less made
+            # the axis judder. Samples far ahead are on another clock (e.g. simulation variables): follow those.
+            end = now if end < now + FOLLOW_SAMPLES_AHEAD else end
         self._live_end = end
         return end
 

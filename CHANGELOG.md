@@ -8,6 +8,8 @@ development stages are listed by date and commit, newest first.
 
 ## [Unreleased]
 
+## [1.15.0] – 2026-12-21
+
 ### Added
 
 - **Diagnostic requests for plugins** (plugin API 1.1, `core/app/plugin_diagnostics.py`): `ctx.diagnostics.uds(request,
@@ -24,6 +26,37 @@ development stages are listed by date and commit, newest first.
 
 ### Fixed
 
+- **Signal plots made the window stutter and lag**: their lines were 1.6 px wide, which Qt's raster engine strokes
+  through a slow outline path (90 ms for one dense line at 1200 px, 280 ms at 2400 px). Lines are now drawn with
+  a 1 px cosmetic pen twice, 0.6 px apart, which looks the same, and built from numpy arrays instead of point
+  by point. Each pixel column's minimum and maximum are found with a binary search rather than per sample and
+  serve for the value range too. X–Y charts draw their points in one call. Four signals of 100 000 points
+  now take 9 ms to draw instead of 235 ms (1 M points: 16 ms instead of 407 ms; with a recorded-log overlay:
+  15 ms instead of 690 ms).
+- **The window lagged while frames arrived, on every page**: each refresh (30 times a second) rebuilt the
+  security events from scratch, several times, deep-copying every event's recent timestamps, even with the
+  security page closed (15–20 ms per refresh); the security page also re-created all its rows each time. Events
+  are now counted without building rows, the rows are rebuilt only when an event changed, and the page updates
+  them in place. The replay bar no longer refreshes on live frames. A refresh now costs 3–6 ms on every page,
+  where it used to cost 25–55 ms.
+- **The overview page lagged while frames arrived**: each refresh made every shown cell of the changed rows ask
+  for all its values again, each a call into Python, 30 times a second. The table now gets only the text of
+  those cells, and whether a row is greyed out or its status colour only when they changed. Changed rows are
+  shown 10 times a second (new identifiers at once; the change highlight of the bytes is unaffected). With 42
+  identifiers at about 9 000 frames/s, the page now takes 190 ms of the GUI thread per second instead of 260
+  (refreshes: 3 ms median instead of 7.5; the dashboard takes about 105).
+- **Live signal plots juddered**: the right edge of a following plot was the newest frame's timestamp plus the
+  time since a refresh noticed it, so it jumped forward and back with the delay of each refresh (up to 30 ms
+  per redraw at 10 frames/s, 86 ms and sometimes backwards at 900 frames/s). A smooth clock (`core/trace/
+  live_clock.py`) now follows the frames' timestamps at an even pace and never goes back (now 0.1 ms per redraw,
+  95th percentile). The ages of the overview and the bus health use it too.
+- **The Simulation page stalled the window while scripts ran**: each change of a variable rebuilt the variables
+  list and each log line the console, so a script setting a few variables every 10 ms kept the window busy
+  (every 5 ms check of the event loop came back late, 39 ms on median). Variables changed by scripts now reach
+  the view at most every 100 ms and update in place; console lines arrive in batches. The panels' signals are
+  decoded only once a panel watches one: before, every connection made a message object of every received frame
+  for them. The example panel's gauge now keeps its needle's speed between values instead of restarting an eased
+  animation each time.
 - **The window stuttered once a second while frames arrived**: the dashboard's top identifiers list re-created all
   its rows at every bus statistics update, a 20–60 ms stall of the whole window on every page (the dashboard stays
   loaded behind the others). Its rows now update in place, and that update takes a few milliseconds.
@@ -31,6 +64,10 @@ development stages are listed by date and commit, newest first.
   and a BLE service under one address were connected by BlueZ over classic Bluetooth, which failed with
   `org.bluez.Error.BREDR.ProfileUnavailable`. CANExplorer now opens such a dongle over RFCOMM at the same address
   instead, and says to pair it first when that fails too.
+- **SQLite recordings (.db) could lose their last frames**: python-can's SQLite writer stops without writing the
+  frames that arrive while it commits its last batch, so a recording stopped right after its frames kept only part
+  of them (likely on Windows, where commits are slow). Recordings now write what the writer left queued
+  (`core/logs/sqlite_log.py`).
 
 ## [1.14.0] – 2026-12-11
 
@@ -139,10 +176,6 @@ development stages are listed by date and commit, newest first.
 
 ### Fixed
 
-- **SQLite recordings (.db) could lose their last frames**: python-can's SQLite writer stops without writing the
-  frames that arrive while it commits its last batch, so a recording stopped right after its frames kept only part
-  of them (likely on Windows, where commits are slow). Recordings now write what the writer left queued
-  (`core/logs/sqlite_log.py`).
 - **Large signal databases made the UI hang**: a few lists filtered or mapped a Python list in QML, and Qt 6 reads
   such a list from Python again for every element, so each pass cost O(n²): with 2,000 signals a search keystroke
   took about 7 s, and with 10,000 loading the database froze the app for minutes. The Signals page's list, the
@@ -2280,7 +2313,8 @@ Called "Milestone 0.1.0" in the commit message and the README roadmap.
 - Qt Widgets user interface: main window, new connection dialog, about dialog and a raw CAN frame table.
 - Pipenv based project setup, VS Code development container, Dockerfile and a CI workflow skeleton.
 
-[Unreleased]: https://github.com/AKJ7/CANExplorer/compare/v1.14.0...HEAD
+[Unreleased]: https://github.com/AKJ7/CANExplorer/compare/v1.15.0...HEAD
+[1.15.0]: https://github.com/AKJ7/CANExplorer/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/AKJ7/CANExplorer/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/AKJ7/CANExplorer/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/AKJ7/CANExplorer/compare/v1.11.1...v1.12.0

@@ -254,7 +254,8 @@ class ReplayPlayback(PlaybackController):
         return self.source.path if self.source else None
 
     def _frames(self) -> int:
-        return self.connection.session.trace.total
+        # Only while replaying: live, the count changes on every refresh, and `changed` re-evaluated the replay bar
+        return self.connection.session.trace.total if self.source is not None else 0
 
     def _seek(self, position: float) -> None:
         source = self.source

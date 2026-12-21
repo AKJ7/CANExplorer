@@ -8,7 +8,7 @@ import CanExplorer 1.0
 Card {
     id: root
     required property var connection
-    readonly property var events: connection.security_events
+    readonly property var events: connection.security_event_rows  // A list model (gui/models.py SecurityEventRows)
     readonly property var counts: connection.security_event_counts
     title: qsTr("Security events")
 
@@ -41,18 +41,18 @@ Card {
             Label { id: statusLabel; color: Theme.muted }
             Button {
                 text: qsTr("Export…")
-                enabled: root.events.length > 0
+                enabled: root.events.count > 0
                 onClicked: exportDialog.open()
             }
             Button {
                 text: qsTr("Clear")
-                enabled: root.events.length > 0
+                enabled: root.events.count > 0
                 onClicked: root.connection.clear_security_events()
             }
         }
 
         Label {
-            visible: root.events.length === 0
+            visible: root.events.count === 0
             text: qsTr("No security events. Watched as frames arrive: SecOC and E2E failures of the database's secured and protected PDUs, identifiers the database does not define, frames arriving much sooner than their cycle time (injected frames competing with the sender), and refused security access or authentication. An event repeating 3 times within a second becomes high severity.")
             color: Theme.muted
             wrapMode: Text.Wrap
@@ -64,7 +64,7 @@ Card {
 
         ListView {
             id: list
-            visible: root.events.length > 0
+            visible: root.events.count > 0
             model: root.events
             clip: true
             spacing: 2

@@ -3,7 +3,7 @@ from typing import List, Optional, Tuple
 
 import numpy as np
 from PyQt6.QtCore import QObject, QPointF, QRectF, Qt, pyqtProperty, pyqtSignal, pyqtSlot
-from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
+from PyQt6.QtGui import QColor, QFont, QPainter, QPen, QPolygonF
 from PyQt6.QtQml import qmlRegisterType
 from PyQt6.QtQuick import QQuickPaintedItem
 
@@ -18,6 +18,10 @@ TIME_TICKS = 6
 MAX_STEPS = 4  # Value-table signals are drawn as exact steps up to this many points per pixel column
 MAX_LABEL_TICKS = 12  # Value-table names on the value axis, at most
 MAX_XY_POINTS = 20_000  # Points drawn of an X–Y chart; more are thinned out evenly
+# Signal lines are drawn with a 1 px cosmetic pen, which the raster engine strokes 30–90 times faster than a wider
+# one (wider pens build and fill an outline polygon, very slow for the min/max zigzag of dense data). A second
+# line this many pixels lower gives them about the weight of a 1.6 px line.
+LINE_WEIGHT_OFFSET = 0.6
 
 
 def _format(value: float) -> str:
@@ -31,16 +35,67 @@ def _min_max_columns(
     the columns ascending. `times` must be sorted; non-finite values are dropped. Columns are
     `int((time - start) * x_scale)`, so a point just left of the window keeps its negative column."""
     finite = np.isfinite(values)
-    times, values = times[finite], values[finite]
+    if not finite.all():
+        times, values = times[finite], values[finite]
     if times.size == 0:
         empty = np.empty(0)
         return empty.astype(np.int64), empty, empty
-    columns = ((times - start) * x_scale).astype(np.int64)  # Non-decreasing, since times are sorted
-    change = np.empty(columns.size, dtype=bool)
-    change[0] = True
-    np.not_equal(columns[1:], columns[:-1], out=change[1:])
-    segments = np.nonzero(change)[0]
-    return columns[segments], np.minimum.reduceat(values, segments), np.maximum.reduceat(values, segments)
+
+    def column(index):
+        return ((times[index] - start) * x_scale).astype(np.int64)  # Non-decreasing, since times are sorted
+
+    first, last = int(column(0)), int(column(times.size - 1))
+    if last - first < times.size // 8:
+        # Many points per column (a live plot): find where each column starts by a binary search over the points,
+        # with the same formula, instead of computing the column of every point
+        targets = np.arange(first + 1, last + 1, dtype=np.int64)
+        low = np.zeros(targets.size, dtype=np.int64)
+        high = np.full(targets.size, times.size, dtype=np.int64)
+        while True:
+            active = low < high
+            if not active.any():
+                break
+            middle = (low + high) // 2
+            below = active & (column(np.minimum(middle, times.size - 1)) < targets)
+            low = np.where(below, middle + 1, low)
+            high = np.where(active & ~below, middle, high)
+        segments = np.unique(np.concatenate(([0], low[low < times.size])))
+        columns = column(segments)
+    else:
+        columns = column(slice(None))
+        change = np.empty(columns.size, dtype=bool)
+        change[0] = True
+        np.not_equal(columns[1:], columns[:-1], out=change[1:])
+        segments = np.nonzero(change)[0]
+        columns = columns[segments]
+    return columns, np.minimum.reduceat(values, segments), np.maximum.reduceat(values, segments)
+
+
+def _polygon(xs: np.ndarray, ys: np.ndarray) -> QPolygonF:
+    """A QPolygonF of the points (xs[i], ys[i]), written straight into its buffer (no QPointF per point)."""
+    polygon = QPolygonF()
+    polygon.resize(len(xs))
+    if len(xs):
+        buffer = polygon.data()
+        buffer.setsize(len(xs) * 16)  # QPointF: two doubles
+        points = np.frombuffer(buffer, np.float64).reshape(-1, 2)
+        points[:, 0] = xs
+        points[:, 1] = ys
+    return polygon
+
+
+def _line_pen(color: QColor, style: Qt.PenStyle = Qt.PenStyle.SolidLine) -> QPen:
+    pen = QPen(color, 1, style)
+    pen.setCosmetic(True)
+    return pen
+
+
+def _draw_lines(painter: QPainter, polygons: List[QPolygonF], weighted: bool = True) -> None:
+    """Polylines with the current (1 px cosmetic) pen, doubled for weight (see LINE_WEIGHT_OFFSET)."""
+    for polygon in polygons:
+        painter.drawPolyline(polygon)
+        if weighted:
+            painter.drawPolyline(polygon.translated(0, LINE_WEIGHT_OFFSET))
 
 
 def hover_rows(series, time: float, labels) -> List[Tuple[str, float, str]]:
@@ -284,16 +339,20 @@ class SignalPlot(QQuickPaintedItem):
                 first = max(0, int(np.searchsorted(overlay[0], start, 'left')) - 1)
                 last = int(np.searchsorted(overlay[0], end, 'right')) + 1
                 overlays[key] = (overlay[0][first:last], overlay[1][first:last])
+        # Min/max per pixel column of each line, once: for the value range (their extremes are those of the finite
+        # values) and for drawing
+        x_scale = plot.width() / (end - start)
+        reduced = {key: _min_max_columns(times, values, start, x_scale) for key, _, times, values in windows}
+        reduced_overlays = {key: _min_max_columns(*overlay, start, x_scale) for key, overlay in overlays.items()}
         ranges = {}
-        for key, _, _, values in windows:
-            candidates = [values, overlays[key][1]] if key in overlays else [values]
-            joined = np.concatenate(candidates)
-            finite = joined[np.isfinite(joined)]
-            limits = [limit for limit in self._limits(key) if limit is not None]
-            if finite.size or limits:
-                low = min([*limits, *([float(finite.min())] if finite.size else [])])
-                high = max([*limits, *([float(finite.max())] if finite.size else [])])
-                ranges[key] = (low, high)
+        for key, _, _, _ in windows:
+            extremes = [limit for limit in self._limits(key) if limit is not None]
+            lines = [reduced[key]] + ([reduced_overlays[key]] if key in reduced_overlays else [])
+            for _, column_min, column_max in lines:
+                if column_min.size:
+                    extremes += [float(column_min.min()), float(column_max.max())]
+            if extremes:
+                ranges[key] = (min(extremes), max(extremes))
         if not ranges:
             painter.setPen(self._text_color)
             painter.drawText(plot, Qt.AlignmentFlag.AlignCenter, 'No data in this time range')
@@ -337,16 +396,16 @@ class SignalPlot(QQuickPaintedItem):
             if key in overlays:
                 faded = QColor(color)
                 faded.setAlphaF(0.7)
-                pen = QPen(faded, 1.4, Qt.PenStyle.DashLine)
-                painter.setPen(pen)
-                painter.drawPath(self._path(plot, *overlays[key], start, end, *scales[key]))
+                painter.setPen(_line_pen(faded, Qt.PenStyle.DashLine))
+                _draw_lines(painter, [self._path(plot, reduced_overlays[key], *scales[key])], weighted=False)
             names = self._value_labels(key)
-            painter.setPen(QPen(color, 1.6))
+            painter.setPen(_line_pen(color))
             if names and times.size <= MAX_STEPS * max(1.0, plot.width()):
-                painter.drawPath(self._step_path(plot, times, values, start, end, *scales[key]))
+                _draw_lines(painter, self._step_path(plot, times, values, start, end, *scales[key]))
+                painter.setPen(QPen(color, 1))
                 self._draw_state_names(painter, plot, times, values, names, start, end, *scales[key])
             else:
-                painter.drawPath(self._path(plot, times, values, start, end, *scales[key]))
+                _draw_lines(painter, [self._path(plot, reduced[key], *scales[key])])
         painter.restore()
         self._draw_cursors(painter, plot, start, end)
         self._draw_hover(painter, plot, series, scales, start, end)
@@ -414,27 +473,26 @@ class SignalPlot(QQuickPaintedItem):
                 painter.drawLine(QPointF(plot.left(), y), QPointF(plot.right(), y))
 
     @staticmethod
-    def _step_path(plot, times, values, start, end, low, high) -> QPainterPath:
-        """A step function: each value holds until the next point (and the last one until the end)."""
+    def _step_path(plot, times, values, start, end, low, high) -> List[QPolygonF]:
+        """A step function: each value holds until the next point (and the last one until the end). A non-finite
+        value breaks the line, so there is one polyline per run of finite values."""
         x_scale = plot.width() / (end - start)
         y_scale = plot.height() / (high - low)
-        path = QPainterPath()
-        previous_y = None
-        for time, value in zip(times.tolist(), values.tolist(), strict=True):
-            x = plot.left() + (time - start) * x_scale
-            if not math.isfinite(value):
-                previous_y = None
-                continue
-            y = plot.bottom() - (value - low) * y_scale
-            if previous_y is None:
-                path.moveTo(QPointF(x, y))
-            else:
-                path.lineTo(QPointF(x, previous_y))
-                path.lineTo(QPointF(x, y))
-            previous_y = y
-        if previous_y is not None:
-            path.lineTo(QPointF(plot.right(), previous_y))
-        return path
+        xs = plot.left() + (times - start) * x_scale
+        ys = plot.bottom() - (values - low) * y_scale
+        finite = np.concatenate(([0], np.isfinite(values).view(np.int8), [0]))
+        edges = np.flatnonzero(np.diff(finite))
+        polylines = []
+        for first, stop in zip(edges[0::2].tolist(), edges[1::2].tolist(), strict=True):
+            run_x, run_y = xs[first:stop], ys[first:stop]
+            # (x0, y0), (x1, y0), (x1, y1), (x2, y1), (x2, y2), ...
+            step_x = np.repeat(run_x, 2)[1:]
+            step_y = np.repeat(run_y, 2)[:-1]
+            if stop == values.size:  # The last value holds until the right edge
+                step_x = np.append(step_x, plot.right())
+                step_y = np.append(step_y, run_y[-1])
+            polylines.append(_polygon(step_x, step_y))
+        return polylines
 
     def _draw_state_names(self, painter, plot, times, values, names, start, end, low, high) -> None:
         """The value's name above each state where it fits."""
@@ -498,13 +556,11 @@ class SignalPlot(QQuickPaintedItem):
         painter.setClipRect(plot)
         x_scale = plot.width() / (x_high - x_low)
         y_scale = plot.height() / (y_high - y_low)
-        painter.setPen(Qt.PenStyle.NoPen)
         for key, xs, ys in pairs:
-            painter.setBrush(self._color(key))
-            px = plot.left() + (xs - x_low) * x_scale
-            py = plot.bottom() - (ys - y_low) * y_scale
-            for x, y in zip(px.tolist(), py.tolist(), strict=True):
-                painter.drawRect(QRectF(x - 1.5, y - 1.5, 3, 3))
+            pen = QPen(self._color(key), 3)  # 3 px squares, drawn in one call
+            pen.setCapStyle(Qt.PenCapStyle.SquareCap)
+            painter.setPen(pen)
+            painter.drawPoints(_polygon(plot.left() + (xs - x_low) * x_scale, plot.bottom() - (ys - y_low) * y_scale))
         painter.restore()
         painter.setPen(self._text_color)
         painter.drawText(
@@ -512,28 +568,18 @@ class SignalPlot(QQuickPaintedItem):
         )
 
     @staticmethod
-    def _path(plot: QRectF, times: np.ndarray, values: np.ndarray, start: float, end: float, low: float, high: float):
-        """Min/max per pixel column, drawn min then max."""
-        x_scale = plot.width() / (end - start)
+    def _path(plot: QRectF, reduced, low: float, high: float) -> QPolygonF:
+        """The (column, minimum, maximum) reduction of _min_max_columns as a line: min then max of each pixel column
+        (only once where they are equal)."""
         y_scale = plot.height() / (high - low)
-        columns, column_min, column_max = _min_max_columns(times, values, start, x_scale)
-        path = QPainterPath()
-        left, bottom = plot.left(), plot.bottom()
-        xs = left + columns
-        y_min = bottom - (column_min - low) * y_scale
-        y_max = bottom - (column_max - low) * y_scale
-        first = True
-        for index in range(columns.size):
-            x = xs[index]
-            points = (y_min[index],) if column_min[index] == column_max[index] else (y_min[index], y_max[index])
-            for y in points:
-                point = QPointF(x, y)
-                if first:
-                    path.moveTo(point)
-                    first = False
-                else:
-                    path.lineTo(point)
-        return path
+        columns, column_min, column_max = reduced
+        xs = np.repeat(plot.left() + columns, 2)
+        ys = np.empty(xs.size)
+        ys[0::2] = plot.bottom() - (column_min - low) * y_scale
+        ys[1::2] = plot.bottom() - (column_max - low) * y_scale
+        keep = np.ones(xs.size, dtype=bool)
+        keep[1::2] = column_min != column_max
+        return _polygon(xs[keep], ys[keep])
 
     def _draw_time_axis(self, painter: QPainter, plot: QRectF, start: float, end: float) -> None:
         offset = self._view.time_offset if self._view is not None else 0.0

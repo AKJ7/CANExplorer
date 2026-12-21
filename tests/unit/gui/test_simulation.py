@@ -181,3 +181,34 @@ async def test_rvc_example_and_its_panel(connection, engine):
     assert not any(line['level'] == 'error' for line in simulation.console)
     assert engine.collected_warnings == []
     simulation.stop()
+
+
+def test_frequent_variables_and_log_lines_reach_the_view_in_batches(connection):
+    connection, _ = connection
+    simulation = connection.simulation
+    changes = []
+    simulation.variables_changed.connect(lambda: changes.append(1))
+    for step in range(50):  # A script setting a variable at every step
+        simulation.runtime.variables['speed'] = step
+        simulation.log_line('info', 'Plant', f'step {step}')
+    assert changes == []  # Not one refresh of the view per value
+    rows, console = simulation.variable_rows, simulation.console_rows
+    assert simulation._variables_timer.isActive() and console.count == 0
+    simulation._variables_timer.timeout.emit()  # The interval is over (this loop runs no Qt timers)
+    console.flush()
+    assert len(changes) == 1 and console.count == 50
+    speed = next(row for row in rows.rows() if row['name'] == 'speed')
+    assert speed['value'] == '49'
+    assert [line['text'] for line in simulation.console][-1] == 'step 49'
+    simulation.clear_console()
+    assert console.count == 0 and simulation.console == []
+
+
+def test_frames_are_decoded_for_panels_only_once_a_panel_watches_a_signal(connection):
+    connection, _ = connection
+    simulation = connection.simulation
+    listeners = connection.session._listeners
+    assert not any(listener.callback == simulation.panel.on_message for listener in listeners)
+    simulation.panel.signal('EngineData.EngineSpeed')
+    simulation.panel.signal('EngineData.CoolantTemp')
+    assert sum(listener.callback == simulation.panel.on_message for listener in listeners) == 1
