@@ -8,6 +8,11 @@ development stages are listed by date and commit, newest first.
 
 ## [Unreleased]
 
+### Added
+
+- **Kvaser USB CAN and CAN FD on macOS** (`KvaserMacBus`, `kvaser_mac`) through the optional MacCAN driver,
+  with channel discovery, classic and FD frames and a documented driver patch for the Leaf v3.
+
 ## [1.15.0] – 2026-12-21
 
 ### Added
