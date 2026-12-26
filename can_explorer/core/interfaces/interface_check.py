@@ -7,7 +7,7 @@ is needed. The release workflow runs it on every bundle, as import analysis miss
 name, which a build then silently leaves out.
 
 Vendor libraries that CANExplorer cannot ship (TOSUN's libTSCAN, ETAS BOA) are reported as optional: found or not, they never
-fail the check.
+fail the check. The MacCAN Kvaser driver is optional too, except where the bundle ships it (macOS): then it must load.
 """
 
 import sys
@@ -114,9 +114,25 @@ def _etas_library() -> InterfaceCheck:
     return InterfaceCheck(name, True, f'{len(channels)} channel(s) found', optional=True)
 
 
+def _maccan_library() -> InterfaceCheck:
+    """The MacCAN Kvaser driver of the kvaser_mac interface. The macOS bundle ships it (packaging/maccan.py): when it is
+    there, it must load (a wrong architecture or a broken signature fails here); otherwise it is an optional install."""
+    from can_explorer.core.interfaces import kvaser_mac
+
+    bundled = kvaser_mac.BUNDLED_LIBRARY.is_file()
+    name = 'MacCAN Kvaser driver' + (' (bundled)' if bundled else ' (optional)')
+    if sys.platform != 'darwin':
+        return InterfaceCheck(name, False, 'not found (macOS only)', optional=True)
+    try:
+        library = kvaser_mac.open_library(kvaser_mac.BUNDLED_LIBRARY) if bundled else kvaser_mac.load_driver()
+    except Exception as e:  # noqa: BLE001
+        return InterfaceCheck(name, False, f'not loaded ({e})', optional=not bundled)
+    return InterfaceCheck(name, True, str(getattr(library, '_name', '')), optional=not bundled)
+
+
 def vendor_libraries() -> List[InterfaceCheck]:
-    """The optional vendor libraries: found or not, with the devices they see."""
-    return [_tosun_library(), _etas_library()]
+    """The vendor libraries: found or not, with the devices they see (optional unless the bundle ships them)."""
+    return [_tosun_library(), _etas_library(), _maccan_library()]
 
 
 def check_interfaces(

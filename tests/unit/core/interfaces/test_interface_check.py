@@ -110,9 +110,24 @@ def test_optional_vendor_libraries_never_fail(monkeypatch):
 
 
 def test_the_vendor_libraries_are_reported_as_optional():
-    tosun, etas = interface_check.vendor_libraries()
+    tosun, etas, maccan = interface_check.vendor_libraries()
     assert tosun.optional and tosun.name.startswith('TOSUN')
     assert etas.optional and etas.name.startswith('ETAS BOA')
+    assert maccan.optional and maccan.name == 'MacCAN Kvaser driver (optional)'  # Not bundled in a source checkout
+
+
+def test_a_bundled_maccan_driver_must_load(monkeypatch, tmp_path):
+    from can_explorer.core.interfaces import kvaser_mac
+
+    bundled = tmp_path / 'libUVCANKVL.dylib'
+    bundled.write_bytes(b'not a library')
+    monkeypatch.setattr(kvaser_mac, 'BUNDLED_LIBRARY', bundled)
+    monkeypatch.setattr(interface_check.sys, 'platform', 'darwin')
+    check = interface_check._maccan_library()
+    assert check.name == 'MacCAN Kvaser driver (bundled)' and check.failed
+    monkeypatch.setattr(kvaser_mac, 'open_library', lambda path: type('Library', (), {'_name': str(path)})())
+    check = interface_check._maccan_library()
+    assert check.ok and not check.optional and check.detail == str(bundled)
 
 
 def test_etas_boa_is_reported_with_its_channels(monkeypatch):

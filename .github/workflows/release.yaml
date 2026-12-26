@@ -30,6 +30,7 @@ on:
       - develop
     paths:
       - "packaging/**"
+      - "tools/maccan-leaf-v3.patch"
       - "snap/**"
       - ".github/workflows/release.yaml"
       - "pyproject.toml"
@@ -128,6 +129,8 @@ jobs:
           uv venv build/j2534-bridge-python --python cpython-3.12-windows-x86-none
           uv pip install --python build/j2534-bridge-python pyinstaller==6.22.3
 
+      # On macOS this also builds the MacCAN Kvaser driver with tools/maccan-leaf-v3.patch (packaging/maccan.py, git
+      # and the Xcode command line tools of the runner) and bundles it for the kvaser_mac interface
       - name: Build the bundle
         run: >
           uv run python packaging/build.py --backend ${{ env.BACKEND }} --archive

@@ -1,0 +1,74 @@
+diff --git a/Sources/Driver/KvaserCAN_Devices.c b/Sources/Driver/KvaserCAN_Devices.c
+index b9e045e..93616ce 100644
+--- a/Sources/Driver/KvaserCAN_Devices.c
++++ b/Sources/Driver/KvaserCAN_Devices.c
+@@ -182,2 +182,5 @@ const CANDEV_Device_t CANDEV_Devices[] = {
+ #endif
++#if (OPTION_USB_LEAF_V3_DEVICE != 0)
++    {KVASER_VENDOR_ID, USB_LEAF_V3_PRODUCT_ID, USB_LEAF_V3_NUM_CHANNELS},
++#endif
+ #if (OPTION_USB_LEAF_LITE_V2_DEVICE != 0)
+@@ -349,2 +352,5 @@ static const struct kavser_can_device_t_ {
+ #endif
++#if (OPTION_USB_LEAF_V3_DEVICE != 0)
++    {USB_LEAF_V3_PRODUCT_ID, USB_LEAF_V3_DRV_FAMILY, USB_LEAF_V3_NUM_CHANNELS, USB_LEAF_V3_CAN_CLOCK, USB_LEAF_V3_TIMER_FREQ, USB_LEAF_V3_CAP_CANFD, USB_LEAF_V3_CAP_NONISO, USB_LEAF_V3_CAP_SILENT_MODE, USB_LEAF_V3_CAP_ERROR_FRAME},
++#endif
+ #if (OPTION_USB_LEAF_LITE_V2_DEVICE != 0)
+diff --git a/Sources/Driver/KvaserCAN_Devices.h b/Sources/Driver/KvaserCAN_Devices.h
+index cbd0a41..f99ec81 100644
+--- a/Sources/Driver/KvaserCAN_Devices.h
++++ b/Sources/Driver/KvaserCAN_Devices.h
+@@ -112,2 +112,3 @@
+ #define OPTION_USB_HYBRID_PRO_1HS_CANLIN_DEVICE  0 ///< Kvaser Hybrid Pro CAN/LIN (01288-2)
++#define OPTION_USB_LEAF_V3_DEVICE               1 ///< Kvaser Leaf v3 (01424-4)
+ /** @} */
+@@ -572,2 +573,18 @@ typedef enum kavser_device_family_t_ {
+
++/** @name  Kvaser Leaf v3 (01424-4)
++ *  @brief Single-channel Hydra CAN/CAN FD device, clocks reported by firmware.
++ *  @{ */
++#if (OPTION_USB_LEAF_V3_DEVICE != 0)
++    #define USB_LEAF_V3_PRODUCT_ID  279U
++    #define USB_LEAF_V3_DRV_FAMILY  KVASER_USB_MHYDRA_DEVICE_FAMILY
++    #define USB_LEAF_V3_NUM_CHANNELS  1U
++    #define USB_LEAF_V3_CAN_CLOCK   0U
++    #define USB_LEAF_V3_TIMER_FREQ  0U
++    #define USB_LEAF_V3_CAP_CANFD   true
++    #define USB_LEAF_V3_CAP_NONISO  false
++    #define USB_LEAF_V3_CAP_SILENT_MODE  true
++    #define USB_LEAF_V3_CAP_ERROR_FRAME  true
++#endif
++/** @} */
++
+ /** @name  Kvaser Leaf Light v2
+diff --git a/Sources/Driver/KvaserUSB_MhydraDevice.c b/Sources/Driver/KvaserUSB_MhydraDevice.c
+index 526c3ba..773e379 100644
+--- a/Sources/Driver/KvaserUSB_MhydraDevice.c
++++ b/Sources/Driver/KvaserUSB_MhydraDevice.c
+@@ -254,2 +254,7 @@ CANUSB_Return_t Mhydra_InitializeChannel(KvaserUSB_Device_t *device, const Kvase
+     }
++    /* Leaf v3 requires clocks reported by firmware; refuse unknown clock values. */
++    if (device->recvData.canClock == 0U || device->recvData.timerFreq == 0U) {
++        retVal = CANUSB_ERROR_NOTSUPP;
++        goto err_init;
++    }
+     /* get reference time (amount of time in seconds and nanoseconds since the Epoch) */
+@@ -1485,3 +1490,3 @@ static void ReceptionCallback(void *refCon, UInt8 *buffer, UInt32 size) {
+         /* the "command/message pump" */
+-        while (index < hydra->length) {
++        while (hydra->length - index >= HYDRA_CMD_SIZE) {
+             /* get the command length */
+@@ -1490,3 +1495,7 @@ static void ReceptionCallback(void *refCon, UInt8 *buffer, UInt32 size) {
+             else
+-                nbyte = (UInt32)BUF2UINT16(hydra->buffer[4]);
++                nbyte = (UInt32)BUF2UINT16(hydra->buffer[index + 4]);
++            if (nbyte < HYDRA_CMD_SIZE || nbyte > HYDRA_CMD_EXT_SIZE) {
++                hydra->length = 0U;
++                return;
++            }
+             if ((index + nbyte) > hydra->length) {
+@@ -1532,3 +1541,3 @@ static void ReceptionCallback(void *refCon, UInt8 *buffer, UInt32 size) {
+                 case CMD_EXTENDED:
+-                    switch (hydra->buffer[6]) {
++                    switch (hydra->buffer[index + 6]) {
+                         case CMD_EXT_RX_MSG_FD:
