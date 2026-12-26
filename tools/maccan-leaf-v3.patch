@@ -42,7 +42,7 @@ index cbd0a41..f99ec81 100644
 +
  /** @name  Kvaser Leaf Light v2
 diff --git a/Sources/Driver/KvaserUSB_MhydraDevice.c b/Sources/Driver/KvaserUSB_MhydraDevice.c
-index 526c3ba..0e361df 100644
+index 526c3ba..773e379 100644
 --- a/Sources/Driver/KvaserUSB_MhydraDevice.c
 +++ b/Sources/Driver/KvaserUSB_MhydraDevice.c
 @@ -254,2 +254,7 @@ CANUSB_Return_t Mhydra_InitializeChannel(KvaserUSB_Device_t *device, const Kvase
@@ -53,3 +53,22 @@ index 526c3ba..0e361df 100644
 +        goto err_init;
 +    }
      /* get reference time (amount of time in seconds and nanoseconds since the Epoch) */
+@@ -1485,3 +1490,3 @@ static void ReceptionCallback(void *refCon, UInt8 *buffer, UInt32 size) {
+         /* the "command/message pump" */
+-        while (index < hydra->length) {
++        while (hydra->length - index >= HYDRA_CMD_SIZE) {
+             /* get the command length */
+@@ -1490,3 +1495,7 @@ static void ReceptionCallback(void *refCon, UInt8 *buffer, UInt32 size) {
+             else
+-                nbyte = (UInt32)BUF2UINT16(hydra->buffer[4]);
++                nbyte = (UInt32)BUF2UINT16(hydra->buffer[index + 4]);
++            if (nbyte < HYDRA_CMD_SIZE || nbyte > HYDRA_CMD_EXT_SIZE) {
++                hydra->length = 0U;
++                return;
++            }
+             if ((index + nbyte) > hydra->length) {
+@@ -1532,3 +1541,3 @@ static void ReceptionCallback(void *refCon, UInt8 *buffer, UInt32 size) {
+                 case CMD_EXTENDED:
+-                    switch (hydra->buffer[6]) {
++                    switch (hydra->buffer[index + 6]) {
+                         case CMD_EXT_RX_MSG_FD:
