@@ -1,12 +1,14 @@
 """Kvaser USB CAN and CAN FD on macOS through the MacCAN CAN API V3 driver.
 
-The optional libUVCANKVL.dylib (MacCAN 0.3.4) is loaded only when opening or detecting a bus.
+The optional libUVCANKVL.dylib (MacCAN 0.3.4) is loaded only when opening or detecting a bus. The macOS application
+bundle ships one built with tools/maccan-leaf-v3.patch (packaging/maccan.py), in the folder BUNDLED_LIBRARY names.
 The ctypes layouts and constants follow CANAPI_Types.h and can_api.h in MacCAN-KvaserCAN
 (UV Software, BSD-2-Clause, https://github.com/mac-can/KvaserCAN-Library).
 Tested with a Leaf v3 (USB detection, initialization and listen-only bus start/stop in CAN and CAN FD).
 """
 
 import ctypes as C
+import logging
 import math
 import os
 import sys
@@ -18,11 +20,26 @@ from typing import Any, Optional
 
 import can
 
+logger = logging.getLogger(__name__)
+
 INTERFACE = 'kvaser_mac'
 CHANNELS = range(8)  # MacCAN 0.3.4 exposes channel indices 0–7.
 MODE_MONITOR, MODE_ERROR_FRAMES, MODE_FD, MODE_BRS = 0x01, 0x02, 0x80, 0x40
 FLAG_EXTENDED, FLAG_REMOTE, FLAG_FD, FLAG_BRS, FLAG_ESI, FLAG_ERROR = 1, 2, 4, 8, 16, 128
 PROPERTY_CAN_CLOCK = 23
+# can_test results (CANBRD_*): present and free, present but opened by someone (this application included)
+BOARD_PRESENT, BOARD_OCCUPIED = 0, 1
+# CAN API V3 return codes the backend handles itself
+RX_EMPTY, TIMEOUT, TX_BUSY, QUEUE_OVERRUN, MESSAGE_LOST = -30, -50, -20, -40, -10
+# The driver itself cannot be used: detection stops instead of skipping the channel
+DRIVER_FAILURES = (-95, -97, -99)
+# can_read waits at most this long per call (ms), so shutdown never waits long for the receive lock
+READ_SLICE_MS = 10
+# can_write never waits for space in the transmit queue (it returns TX_BUSY at once, and a timeout only waits for the
+# acknowledge on the bus), so a full queue is retried at this interval until the caller's timeout
+SEND_RETRY_S = 0.001
+# The library the macOS bundle ships, next to this module (PyInstaller and Nuitka keep the package layout)
+BUNDLED_LIBRARY = Path(__file__).resolve().parent / 'maccan' / 'libUVCANKVL.dylib'
 LENGTHS = (0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 24, 32, 48, 64)
 CLASSIC = dict(
     zip((1000000, 800000, 500000, 250000, 125000, 100000, 50000, 20000, 10000), range(0, -9, -1), strict=True)
@@ -82,44 +99,54 @@ class Frame(C.Structure):
     ]
 
 
+SIGNATURES = {
+    'can_test': [C.c_int32, C.c_uint8, C.c_void_p, C.POINTER(C.c_int)],
+    'can_init': [C.c_int32, C.c_uint8, C.c_void_p],
+    'can_start': [C.c_int, C.POINTER(Bitrate)],
+    'can_read': [C.c_int, C.POINTER(Frame), C.c_uint16],
+    'can_write': [C.c_int, C.POINTER(Frame), C.c_uint16],
+    'can_exit': [C.c_int],
+    'can_property': [C.c_int, C.c_uint16, C.c_void_p, C.c_uint32],
+}
+
+
+def open_library(path: Path) -> Any:
+    """Load a MacCAN library and declare the functions the backend calls (OSError or AttributeError when it fails)."""
+    lib = C.CDLL(str(path))
+    for name, args in SIGNATURES.items():
+        fn = getattr(lib, name)
+        fn.argtypes = args
+        fn.restype = C.c_int
+    return lib
+
+
 def load_driver() -> Any:
-    """Load the optional MacCAN driver from an explicit path or its standard installation directories."""
+    """Load the optional MacCAN driver: an explicit path, the bundled library or a standard installation."""
     global _DRIVER
     if sys.platform != 'darwin':
         raise can.CanInterfaceNotImplementedError('Kvaser Mac requires macOS')
     with _DRIVER_LOCK:
         if _DRIVER is None:
             configured = os.environ.get('CANEXPLORER_KVASER_MAC_LIBRARY')
+            # The bundled library (built with the Leaf v3 patch) comes before an installed MacCAN
             candidates = (
                 [Path(configured).expanduser().resolve()]
                 if configured
                 else [
+                    BUNDLED_LIBRARY,
                     Path('/usr/local/lib/libUVCANKVL.dylib'),
                     Path('/opt/homebrew/lib/libUVCANKVL.dylib'),
                 ]
             )
-            path = next((candidate for candidate in candidates if candidate.is_file()), candidates[0])
+            path = next((candidate for candidate in candidates if candidate.is_file()), None)
+            hint = 'Install libUVCANKVL.dylib or set CANEXPLORER_KVASER_MAC_LIBRARY to its absolute path.'
+            if path is None:
+                looked = ', '.join(str(candidate) for candidate in candidates)
+                raise can.CanInterfaceNotImplementedError(f'MacCAN driver not found (looked for {looked}). {hint}')
             try:
-                lib = C.CDLL(str(path))
-                signatures = {
-                    'can_test': [C.c_int32, C.c_uint8, C.c_void_p, C.POINTER(C.c_int)],
-                    'can_init': [C.c_int32, C.c_uint8, C.c_void_p],
-                    'can_start': [C.c_int, C.POINTER(Bitrate)],
-                    'can_read': [C.c_int, C.POINTER(Frame), C.c_uint16],
-                    'can_write': [C.c_int, C.POINTER(Frame), C.c_uint16],
-                    'can_exit': [C.c_int],
-                    'can_property': [C.c_int, C.c_uint16, C.c_void_p, C.c_uint32],
-                }
-                for name, args in signatures.items():
-                    fn = getattr(lib, name)
-                    fn.argtypes = args
-                    fn.restype = C.c_int
+                _DRIVER = open_library(path)
             except (OSError, AttributeError) as exc:
-                raise can.CanInterfaceNotImplementedError(
-                    f'Cannot load MacCAN driver {path}: {exc}. Install libUVCANKVL.dylib or set '
-                    'CANEXPLORER_KVASER_MAC_LIBRARY to its absolute path.'
-                ) from exc
-            _DRIVER = lib
+                raise can.CanInterfaceNotImplementedError(f'Cannot load MacCAN driver {path}: {exc}. {hint}') from exc
         return _DRIVER
 
 
@@ -226,7 +253,10 @@ class KvaserMacBus(can.BusABC):
         **kwargs: Any,
     ):
         self._handle = None
-        self._lock = threading.RLock()
+        # Separate locks: a blocking read must not hold up a send. Every native call under them is bounded
+        # (READ_SLICE_MS, non-blocking writes), and shutdown takes both before closing the channel
+        self._rx_lock = threading.Lock()
+        self._tx_lock = threading.Lock()
         self._echo = deque()
         self._timestamp_offset = None
         self._closed = False
@@ -265,9 +295,15 @@ class KvaserMacBus(can.BusABC):
             for channel in CHANNELS:
                 status = C.c_int(-2)
                 rc = lib.can_test(channel, 0, None, C.byref(status))
-                check(rc, f'probe channel {channel}')
-                if status.value == 0:
+                if rc in DRIVER_FAILURES:
+                    check(rc, f'probe channel {channel}')
+                if rc < 0:  # One channel that cannot be probed does not hide the others
+                    logger.debug(f'MacCAN probe of channel {channel}: {ERROR_NAMES.get(rc, "driver error")} ({rc})')
+                    continue
+                if status.value == BOARD_PRESENT:
                     configs.append({'interface': INTERFACE, 'channel': channel})
+                elif status.value == BOARD_OCCUPIED:  # Opened already, possibly by this application
+                    configs.append({'interface': INTERFACE, 'channel': channel, 'description': 'in use'})
         return configs
 
     def send(self, msg: can.Message, timeout: Optional[float] = None) -> None:
@@ -276,45 +312,72 @@ class KvaserMacBus(can.BusABC):
         if msg.is_fd and self._can_protocol != can.CanProtocol.CAN_FD:
             raise can.CanOperationError('CAN FD frame requires a CAN FD connection')
         frame = encode(msg)
-        wait = 0 if timeout is None else min(65534, max(0, math.ceil(timeout * 1000)))
-        with self._lock:
-            if self._closed:
-                raise can.CanOperationError('Kvaser channel is closed')
-            rc = self._lib.can_write(self._handle, C.byref(frame), wait)
-            check(rc, 'send', can.CanTimeoutError if rc in (-20, -50) else can.CanOperationError)
-            if self._receive_own:
-                echo = decode(frame, time.time(), self.channel)
-                echo.is_rx = False
-                self._echo.append(echo)
+        # python-can: None waits until the frame is queued (or the bus closes), 0 does not wait
+        deadline = None if timeout is None else time.monotonic() + max(0.0, timeout)
+        while True:
+            with self._tx_lock:
+                if self._closed:
+                    raise can.CanOperationError('Kvaser channel is closed')
+                rc = self._lib.can_write(self._handle, C.byref(frame), 0)
+                if rc == 0:
+                    if self._receive_own:
+                        echo = decode(frame, time.time(), self.channel)
+                        echo.is_rx = False
+                        self._echo.append(echo)
+                    return
+            if rc != TX_BUSY:
+                check(rc, 'send')
+            if deadline is not None and time.monotonic() >= deadline:
+                check(rc, 'send', can.CanTimeoutError)
+            time.sleep(SEND_RETRY_S)
 
     def _recv_internal(self, timeout: Optional[float]) -> tuple[Optional[can.Message], bool]:
         deadline = None if timeout is None else time.monotonic() + max(0, timeout)
         while True:
-            wait = 10 if deadline is None else min(10, max(0, math.ceil((deadline - time.monotonic()) * 1000)))
+            if deadline is None:
+                wait = READ_SLICE_MS
+            else:
+                wait = min(READ_SLICE_MS, max(0, math.ceil((deadline - time.monotonic()) * 1000)))
             frame = Frame()
-            with self._lock:
+            with self._rx_lock:
                 if self._closed:
+                    # BusABC.recv(None) retries empty reads forever.
+                    if timeout is None:
+                        raise can.CanOperationError('Kvaser channel is closed')
                     return None, False
                 if self._echo:
                     return self._echo.popleft(), False
                 rc = self._lib.can_read(self._handle, C.byref(frame), wait)
                 if rc == 0:
-                    stamp = frame.timestamp.sec + frame.timestamp.nsec / 1e9
-                    if self._timestamp_offset is None:
-                        self._timestamp_offset = time.time() - stamp
-                    return decode(frame, stamp + self._timestamp_offset, self.channel), False
-                if rc not in (-30, -50):
-                    check(rc, 'receive')
+                    message = self._received(frame)
+                    if message is not None:
+                        return message, False
+            if rc in (QUEUE_OVERRUN, MESSAGE_LOST):
+                # Frames were lost, but the channel still works: keep receiving
+                logger.warning(f'MacCAN channel {self.channel}: {ERROR_NAMES.get(rc, "message lost")} ({rc})')
+            elif rc not in (0, RX_EMPTY, TIMEOUT):
+                check(rc, 'receive')
             if deadline is not None and time.monotonic() >= deadline:
                 return None, False
-            # Yield between native calls so a sender or shutdown can acquire the lock.
-            time.sleep(0)
+
+    def _received(self, frame: Frame) -> Optional[can.Message]:
+        """The python-can message of a received frame, or None (logged) for a frame that cannot be decoded."""
+        stamp = frame.timestamp.sec + frame.timestamp.nsec / 1e9
+        if self._timestamp_offset is None:
+            self._timestamp_offset = time.time() - stamp
+        try:
+            return decode(frame, stamp + self._timestamp_offset, self.channel)
+        except can.CanOperationError as exc:
+            logger.warning(f'MacCAN channel {self.channel}: dropped a frame: {exc}')
+            return None
 
     def shutdown(self) -> None:
         super().shutdown()
-        with self._lock, _DRIVER_LOCK:
-            self._closed = True
+        self._closed = True  # Pending send retries and receive loops stop at their next turn
+        with self._rx_lock, self._tx_lock, _DRIVER_LOCK:
             self._echo.clear()
             if self._handle is not None:
                 handle, self._handle = self._handle, None
-                check(self._lib.can_exit(handle), 'close channel')
+                rc = self._lib.can_exit(handle)
+                if rc < 0:  # Typically an unplugged adapter: the channel is gone either way
+                    logger.warning(f'MacCAN close channel {self.channel}: {ERROR_NAMES.get(rc, "driver error")} ({rc})')

@@ -12,7 +12,7 @@ the first column. Install the vendor's driver or library for your adapter first;
 | *PcanBus* | `pcan` | PEAK-System PCAN-USB, PCAN-USB FD, PCAN-PCI(e), PCAN-LAN … | Windows, Linux, macOS | PCAN-Basic (Windows, Linux) or [PCBUSB / MacCAN](https://mac-can.com) (macOS) | ✓ |
 | *VectorBus* | `vector` | Vector VN1610, VN1630, VN1640, VN5610 … and the Vector virtual channels | Windows | Vector XL Driver Library (`vxlapi64.dll`) and the device driver | ✓ |
 | *KvaserBus* | `kvaser` | Kvaser Leaf, U100, Memorator, USBcan … | Windows, Linux | Kvaser CANlib (Windows) or linuxcan (Linux) | ✓ |
-| *KvaserMacBus* | `kvaser_mac` | Kvaser Leaf Light v2, Leaf Pro HS v2, U100P, Leaf v3 (see [below](#kvaser-on-macos)) | macOS | [MacCAN-KvaserCAN](https://github.com/mac-can/KvaserCAN-Library) (`libUVCANKVL.dylib`) | ✓ |
+| *KvaserMacBus* | `kvaser_mac` | Kvaser Leaf Light v2, Leaf Pro HS v2, U100P, Leaf v3 (see [below](#kvaser-on-macos)) | macOS | [MacCAN-KvaserCAN](https://github.com/mac-can/KvaserCAN-Library) (`libUVCANKVL.dylib`), bundled in the macOS app | ✓ |
 | *IXXATBus* | `ixxat` | HMS IXXAT USB-to-CAN, CAN-IB … | Windows | IXXAT VCI 3 or VCI 4 (VCI 4 for CAN FD) | ✓ |
 | *EtasBus* | `etas` | ETAS ES581, ES582, ES584, ES891 … and other BOA devices (see [below](#etas-devices)) | Windows | ETAS BOA (Basic Open API), installed with the ETAS device drivers | ✓ |
 | *NeoViBus* | `neovi` | Intrepid Control Systems neoVI, ValueCAN, RAD-Galaxy … | Windows, Linux, macOS | Intrepid's driver and the Python package `python-ics` ¹ | ✓ |
@@ -167,34 +167,39 @@ real panda, so treat this interface as **experimental**.
 
 ## Kvaser on macOS
 
-Install the optional [MacCAN-KvaserCAN](https://github.com/mac-can/KvaserCAN-Library) driver (CAN API V3).
-The backend loads `libUVCANKVL.dylib` from `/usr/local/lib` or `/opt/homebrew/lib`, or from the absolute
-path in `CANEXPLORER_KVASER_MAC_LIBRARY` when set. The library must match the architecture of CANExplorer.
-Launch CANExplorer and select **KvaserMacBus** (`kvaser_mac`). Click **Detect** or enter the channel number (usually
-`0`); select your bus bitrate and turn on CAN FD with the appropriate data bitrate if supported by the adapter.
+The macOS application ships the [MacCAN-KvaserCAN](https://github.com/mac-can/KvaserCAN-Library) driver (CAN API V3,
+`libUVCANKVL.dylib`), built from MacCAN 0.3.4 with CANExplorer's Leaf v3 patch: nothing needs to be installed. Select
+**KvaserMacBus** (`kvaser_mac`), click **Detect** or enter the channel number (usually `0`), select your bus bitrate and
+turn on CAN FD with the appropriate data bitrate if the adapter supports it. A channel that is already open (by this
+or another program) is still detected, marked *in use*.
 
-MacCAN 0.3.4 supports the Leaf Light v2 (classic CAN), Leaf Pro HS v2 and U100P. The Leaf v3 needs an additional
-driver patch, provided in `tools/maccan-leaf-v3.patch` in CANExplorer's source repository. To build the patched
-library, run the following in a CANExplorer source checkout with Apple's command-line developer tools installed:
+Supported adapters: Leaf Light v2 (classic CAN), Leaf Pro HS v2, U100P and, with the patch, the Leaf v3.
+
+**Running from source**, the backend looks for the library in this order: the absolute path in
+`CANEXPLORER_KVASER_MAC_LIBRARY`, the bundled copy (`can_explorer/core/interfaces/maccan/`), then `/usr/local/lib` and
+`/opt/homebrew/lib`. To build the patched library the way the application build does, run in a CANExplorer source
+checkout with git and Apple's command-line developer tools (`xcode-select --install`) installed:
 
 ```bash
-git clone https://github.com/mac-can/KvaserCAN-Library.git
-cd KvaserCAN-Library
-git checkout b45a0d8fa091493ea7cecb5a295042bf8ac103d4
-git apply ../tools/maccan-leaf-v3.patch
-make build_no
-make -C Libraries/CANAPI BINARY=UNIVERSAL
-export CANEXPLORER_KVASER_MAC_LIBRARY="$PWD/Binaries/libUVCANKVL.0.3.4.dylib"
-cd ..
+uv run python packaging/maccan.py    # builds build/maccan/libUVCANKVL.dylib (arm64 and x86_64)
+export CANEXPLORER_KVASER_MAC_LIBRARY="$PWD/build/maccan/libUVCANKVL.dylib"
 uv run canexplorer
 ```
 
-For the macOS application bundle, move the library to a standard installation directory with the unversioned name,
-or launch the executable from the same shell with the environment variable set. MacCAN exposes only the first
-physical CAN channel of a multi-channel adapter. `listen_only=True` is available to Python callers on compatible
-hardware; the GUI opens a normal active CAN connection. Receive-own-messages is a software echo of accepted writes.
-Device timestamps are anchored to the host's wall clock at the first received frame. Leaf v3 USB discovery,
-initialization and listen-only start/stop have been checked on physical hardware; on-wire RX/TX remains experimental.
+It fetches the pinned MacCAN commit, applies `tools/maccan-leaf-v3.patch` and builds it; a stock MacCAN installation
+in `/usr/local/lib` works too, but without the Leaf v3.
+
+Notes:
+
+- MacCAN exposes only the first physical CAN channel of a multi-channel adapter.
+- `listen_only=True` is available to Python callers on compatible hardware; the GUI opens a normal active connection.
+- Receive-own-messages is a software echo of accepted writes.
+- `send()` retries while the adapter's transmit queue is full, until its timeout (`None` waits until the frame is
+  queued or the bus is closed); the driver's write never waits for the bus acknowledge.
+- Lost or undecodable received frames are logged and skipped: reception goes on.
+- Device timestamps are anchored to the host's wall clock at the first received frame.
+- Leaf v3 USB discovery, initialisation, listen-only start/stop and classic CAN receive and transmit at 500 kbit/s
+  have been checked on physical hardware; on-wire CAN FD and sustained bus load are untested.
 
 ## LIN adapters
 

@@ -15,6 +15,9 @@ dist/CANExplorer-<version>-<platform>-<arch>[-<backend>].zip.
 With --j2534-bridge (Windows), the 32-bit J2534 bridge (can_explorer/core/interfaces/j2534_bridge.py) is built with the given
 32-bit Python, which needs PyInstaller, and added to the bundle as j2534-bridge32/j2534-bridge32.exe. It runs the
 32-bit J2534 drivers that the 64-bit application cannot load.
+
+On macOS the MacCAN Kvaser driver (libUVCANKVL.dylib, for the kvaser_mac interface) is built with the Leaf v3 patch by
+packaging/maccan.py and added to the bundle; this needs git and Xcode command line tools. --no-kvaser-mac leaves it out.
 """
 
 import argparse
@@ -29,6 +32,7 @@ import subprocess
 import sys
 from importlib.metadata import distribution, version
 from pathlib import Path
+from typing import Optional
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / 'dist'
@@ -115,7 +119,24 @@ def add_macos_usage(bundle: Path) -> None:
     subprocess.run(['codesign', '--force', '--deep', '--sign', '-', str(bundle)], check=True)
 
 
-def build_pyinstaller() -> Path:
+def load_maccan():
+    """packaging/maccan.py, which builds the patched MacCAN Kvaser driver (loaded by path: packaging is no package)."""
+    spec = importlib.util.spec_from_file_location('packaging_maccan', ROOT / 'packaging' / 'maccan.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def check_maccan_bundled(bundle: Path, library: Path) -> Path:
+    """The MacCAN library must be in the bundle: the kvaser_mac backend looks for it there (BUNDLED_LIBRARY)."""
+    found = next((path for path in bundle.rglob(library.name) if path.parent.name == 'maccan'), None)
+    if found is None:
+        raise SystemExit(f'{library.name} is missing from {bundle}')
+    return found
+
+
+def build_pyinstaller(maccan: Optional[Path] = None) -> Path:
+    """Build with PyInstaller; `maccan`: the MacCAN Kvaser library to bundle (macOS), with its license beside it."""
     import PyInstaller.__main__
 
     arguments = [
@@ -158,6 +179,10 @@ def build_pyinstaller() -> Path:
             print(f'Warning: {package} is not installed, the bundle has no libusb (sync with --extra usb)')
     for package in DATA_PACKAGES:
         arguments += ['--collect-data', package]
+    if maccan is not None:
+        module = load_maccan()
+        arguments += ['--add-binary', f'{maccan}{os.pathsep}{module.BUNDLE_FOLDER}']
+        arguments += ['--add-data', f'{maccan.parent / module.LICENSE}{os.pathsep}{module.BUNDLE_FOLDER}']
     PyInstaller.__main__.run(arguments)
     bundle = DIST / (f'{NAME}.app' if sys.platform == 'darwin' else NAME)
     if not bundle.exists():
@@ -259,7 +284,7 @@ def _numeric_version() -> str:
     return '.'.join(str(number) for number in (numbers + [0, 0, 0, 0])[:4])
 
 
-def build_nuitka(onefile: bool) -> Path:
+def build_nuitka(onefile: bool, maccan: Optional[Path] = None) -> Path:
     output = BUILD / 'nuitka'
     if sys.platform == 'darwin':
         mode = 'app'  # An .app bundle (onefile is not used for macOS GUI applications)
@@ -324,6 +349,15 @@ def build_nuitka(onefile: bool) -> Path:
     DIST.mkdir(exist_ok=True)
     _clean(bundle)
     shutil.move(str(built), str(bundle))
+    if maccan is not None:
+        # Copied in afterwards: Nuitka does not take shared libraries as data files. The app bundle keeps the
+        # standalone folder (the package layout) in Contents/MacOS; changing it invalidates the signature
+        module = load_maccan()
+        target = bundle / 'Contents' / 'MacOS' / module.BUNDLE_FOLDER
+        target.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(maccan, target / maccan.name)
+        shutil.copy2(maccan.parent / module.LICENSE, target / module.LICENSE)
+        subprocess.run(['codesign', '--force', '--deep', '--sign', '-', str(bundle)], check=True)
     return bundle
 
 
@@ -342,12 +376,18 @@ def main():
     parser.add_argument(
         '--j2534-bridge', metavar='PYTHON', help='Windows: build the J2534 bridge with this 32-bit Python'
     )
+    parser.add_argument(
+        '--no-kvaser-mac', action='store_true', help='macOS: do not build and bundle the MacCAN Kvaser driver'
+    )
     args = parser.parse_args()
     if args.onefile and args.backend != 'nuitka':
         parser.error('--onefile is only supported with --backend nuitka')
+    maccan = load_maccan().build_maccan() if sys.platform == 'darwin' and not args.no_kvaser_mac else None
     with build_module('Nuitka' if args.backend == 'nuitka' else 'PyInstaller'):
-        bundle = build_nuitka(args.onefile) if args.backend == 'nuitka' else build_pyinstaller()
+        bundle = build_nuitka(args.onefile, maccan) if args.backend == 'nuitka' else build_pyinstaller(maccan)
     print(f'Bundle: {bundle}')
+    if maccan is not None:
+        print(f'MacCAN Kvaser driver: {check_maccan_bundled(bundle, maccan)}')
     if args.j2534_bridge:
         print(f'J2534 bridge: {build_j2534_bridge(args.j2534_bridge, bundle)}')
     if args.archive:

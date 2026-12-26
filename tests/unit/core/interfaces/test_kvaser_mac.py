@@ -1,4 +1,5 @@
 import ctypes as C
+import threading
 from collections import deque
 
 import can
@@ -14,6 +15,10 @@ class FakeDriver:
         self.closed = []
         self.start_result = 0
         self.send_result = 0
+        self.send_results = deque()  # Results of the next writes, before send_result
+        self.read_results = deque()  # Results of the next reads, before the queued frames
+        self.exit_result = 0
+        self.boards = {2: (0, 0)}  # channel -> (can_test return code, board status); others are not present
         self.mode = None
         self.timing = None
 
@@ -30,22 +35,26 @@ class FakeDriver:
         return 0
 
     def can_read(self, handle, pointer, millis):
+        if self.read_results:
+            return self.read_results.popleft()
         if not self.rx:
             return -30
         C.memmove(pointer, C.byref(self.rx.popleft()), C.sizeof(backend.Frame))
         return 0
 
     def can_write(self, handle, pointer, millis):
-        self.tx.append(backend.Frame.from_buffer_copy(pointer._obj))
-        return self.send_result
+        result = self.send_results.popleft() if self.send_results else self.send_result
+        if result == 0:
+            self.tx.append(backend.Frame.from_buffer_copy(pointer._obj))
+        return result
 
     def can_exit(self, handle):
         self.closed.append(handle)
-        return 0
+        return self.exit_result
 
     def can_test(self, channel, mode, param, status):
-        status._obj.value = 0 if channel == 2 else -1
-        return 0
+        rc, status._obj.value = self.boards.get(channel, (0, -1))
+        return rc
 
 
 @pytest.fixture
@@ -89,9 +98,11 @@ def test_send_receive_filter_echo(driver):
         bus.send(accepted)
         assert driver.tx[-1].id == 0x123
         assert bus.recv(0.1).is_rx is False
-        driver.send_result = -50
+        driver.send_result = backend.TX_BUSY
         with pytest.raises(can.CanTimeoutError):
             bus.send(accepted, timeout=0.01)
+        with pytest.raises(can.CanTimeoutError):
+            bus.send(accepted, timeout=0)
         assert bus.recv(0) is None
 
 
@@ -145,3 +156,99 @@ def test_non_mac_reports_unsupported(monkeypatch):
     monkeypatch.setattr(backend.sys, 'platform', 'linux')
     with pytest.raises(can.CanInterfaceNotImplementedError, match='requires macOS'):
         backend.KvaserMacBus._detect_available_configs()
+
+
+def test_writes_never_wait_in_the_driver_and_a_full_queue_is_retried(driver):
+    # can_write's timeout waits for the bus acknowledge, not for queue space: the backend always writes without
+    # waiting and retries while the transmit queue is full, until the caller's timeout (None: until it is queued)
+    waits = []
+    write = driver.can_write
+    driver.can_write = lambda handle, pointer, millis: waits.append(millis) or write(handle, pointer, millis)
+    with backend.KvaserMacBus(channel=2) as bus:
+        driver.send_results.extend([backend.TX_BUSY] * 3)
+        bus.send(can.Message(arbitration_id=1, data=[1]))
+        assert len(driver.tx) == 1 and waits == [0, 0, 0, 0]
+        driver.send_results.extend([backend.TX_BUSY] * 2)
+        bus.send(can.Message(arbitration_id=2, data=[2]), timeout=1.0)
+        assert driver.tx[-1].id == 2
+        driver.send_result = -93
+        with pytest.raises(can.CanOperationError, match='-93') as error:
+            bus.send(can.Message(arbitration_id=3), timeout=1.0)
+        assert not isinstance(error.value, can.CanTimeoutError)
+
+
+def test_shutdown_ends_a_send_waiting_for_queue_space(driver):
+    bus = backend.KvaserMacBus(channel=2)
+    driver.send_result = backend.TX_BUSY
+    errors = []
+
+    def send():
+        try:
+            bus.send(can.Message(arbitration_id=1))
+        except can.CanError as exc:
+            errors.append(exc)
+
+    sender = threading.Thread(target=send)
+    sender.start()
+    bus.shutdown()
+    sender.join(5)
+    assert not sender.is_alive()
+    assert 'closed' in str(errors[0])
+    assert driver.closed == [2]
+
+
+def test_receive_survives_lost_frames_and_undecodable_frames(driver, caplog):
+    with backend.KvaserMacBus(channel=2) as bus:
+        bad = backend.encode(can.Message(arbitration_id=1, data=[1]))
+        bad.dlc = 12  # Above 8 without the FD flag
+        good = backend.encode(can.Message(arbitration_id=2, data=[2]))
+        driver.read_results.extend([backend.QUEUE_OVERRUN, backend.MESSAGE_LOST])
+        driver.rx.extend([bad, good])
+        assert bus.recv(1.0).arbitration_id == 2
+        assert 'queue overrun' in caplog.text and 'dropped a frame' in caplog.text
+        driver.read_results.append(-92)
+        with pytest.raises(can.CanOperationError, match='invalid handle'):
+            bus.recv(1.0)
+
+
+def test_detection_lists_occupied_channels_and_skips_failed_probes(driver):
+    driver.boards = {0: (0, backend.BOARD_OCCUPIED), 1: (-93, -2), 2: (0, backend.BOARD_PRESENT), 3: (-90, -1)}
+    assert backend.KvaserMacBus._detect_available_configs() == [
+        {'interface': 'kvaser_mac', 'channel': 0, 'description': 'in use'},
+        {'interface': 'kvaser_mac', 'channel': 2},
+    ]
+    driver.boards = {0: (-99, -2)}  # The driver itself fails: reported, not taken for "no channels"
+    with pytest.raises(can.CanOperationError, match='driver failure'):
+        backend.KvaserMacBus._detect_available_configs()
+
+
+def test_a_failing_close_is_logged_not_raised(driver, caplog):
+    bus = backend.KvaserMacBus(channel=2)
+    driver.exit_result = -99
+    bus.shutdown()
+    assert driver.closed == [2] and 'close channel 2' in caplog.text
+    with pytest.raises(can.CanOperationError, match='closed'):
+        bus.send(can.Message(arbitration_id=1))
+    assert bus.recv(0) is None
+    with pytest.raises(can.CanOperationError, match='closed'):
+        bus.recv()
+
+
+def test_the_bundled_library_comes_before_an_installed_one(monkeypatch, tmp_path):
+    bundled = tmp_path / 'maccan' / 'libUVCANKVL.dylib'
+    bundled.parent.mkdir()
+    bundled.write_bytes(b'')
+    opened = []
+    monkeypatch.setattr(backend.sys, 'platform', 'darwin')
+    monkeypatch.setattr(backend, '_DRIVER', None)
+    monkeypatch.delenv('CANEXPLORER_KVASER_MAC_LIBRARY', raising=False)
+    monkeypatch.setattr(backend, 'BUNDLED_LIBRARY', bundled)
+    monkeypatch.setattr(backend, 'open_library', lambda path: opened.append(path) or object())
+    backend.load_driver()
+    assert opened == [bundled]
+    monkeypatch.setattr(backend, '_DRIVER', None)
+    explicit = tmp_path / 'own.dylib'
+    explicit.write_bytes(b'')
+    monkeypatch.setenv('CANEXPLORER_KVASER_MAC_LIBRARY', str(explicit))
+    backend.load_driver()
+    assert opened[-1] == explicit.resolve()
