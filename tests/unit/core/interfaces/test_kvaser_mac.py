@@ -5,6 +5,7 @@ from collections import deque
 import can
 import pytest
 
+from can_explorer.core.analysis.bushealth import decode_error_frame
 from can_explorer.core.interfaces import kvaser_mac as backend
 
 
@@ -13,17 +14,21 @@ class FakeDriver:
         self.rx = deque()
         self.tx = []
         self.closed = []
+        self.clock = 80000000
         self.start_result = 0
         self.send_result = 0
         self.send_results = deque()  # Results of the next writes, before send_result
         self.read_results = deque()  # Results of the next reads, before the queued frames
         self.exit_result = 0
         self.boards = {2: (0, 0)}  # channel -> (can_test return code, board status); others are not present
+        self.opened = set()
+        self.overflows = 0
         self.mode = None
         self.timing = None
 
     def can_init(self, channel, mode, param):
         self.mode = mode
+        self.opened.add(channel)
         return channel
 
     def can_start(self, handle, timing):
@@ -31,7 +36,9 @@ class FakeDriver:
         return self.start_result
 
     def can_property(self, handle, param, value, size):
-        value._obj.value = 80000000
+        value._obj.value = {backend.PROPERTY_CAN_CLOCK: self.clock, backend.PROPERTY_RX_OVERFLOWS: self.overflows}[
+            param
+        ]
         return 0
 
     def can_read(self, handle, pointer, millis):
@@ -50,10 +57,12 @@ class FakeDriver:
 
     def can_exit(self, handle):
         self.closed.append(handle)
+        self.opened.discard(handle)
         return self.exit_result
 
     def can_test(self, channel, mode, param, status):
-        rc, status._obj.value = self.boards.get(channel, (0, -1))
+        # Like MacCAN, a channel that is open reports as occupied
+        rc, status._obj.value = (0, 1) if channel in self.opened else self.boards.get(channel, (0, -1))
         return rc
 
 
@@ -200,7 +209,7 @@ def test_shutdown_ends_a_send_waiting_for_queue_space(driver):
 def test_receive_survives_lost_frames_and_undecodable_frames(driver, caplog):
     with backend.KvaserMacBus(channel=2) as bus:
         bad = backend.encode(can.Message(arbitration_id=1, data=[1]))
-        bad.dlc = 12  # Above 8 without the FD flag
+        bad.dlc = 16  # Not a four-bit DLC
         good = backend.encode(can.Message(arbitration_id=2, data=[2]))
         driver.read_results.extend([backend.QUEUE_OVERRUN, backend.MESSAGE_LOST])
         driver.rx.extend([bad, good])
@@ -252,3 +261,97 @@ def test_the_bundled_library_comes_before_an_installed_one(monkeypatch, tmp_path
     monkeypatch.setenv('CANEXPLORER_KVASER_MAC_LIBRARY', str(explicit))
     backend.load_driver()
     assert opened[-1] == explicit.resolve()
+
+
+class FakeClock:
+    """Replaces the backend's time module: sleeping only moves the clock."""
+
+    def __init__(self):
+        self.now = 100.0
+        self.sleeps = []
+
+    def monotonic(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.sleeps.append(seconds)
+        self.now += seconds
+
+    time = monotonic
+
+
+@pytest.mark.parametrize('timeout, writes', [(0, 1), (0.0005, 2), (0.0025, 4)])
+def test_send_never_sleeps_past_its_timeout(driver, monkeypatch, timeout, writes):
+    clock = FakeClock()
+    attempts = []
+    with backend.KvaserMacBus(channel=2) as bus:
+        monkeypatch.setattr(backend, 'time', clock)
+        driver.can_write = lambda handle, pointer, millis: attempts.append(clock.now) or backend.TX_BUSY
+        with pytest.raises(can.CanTimeoutError):
+            bus.send(can.Message(arbitration_id=1), timeout=timeout)
+    assert len(attempts) == writes
+    assert attempts[-1] == pytest.approx(100.0 + timeout, abs=1e-9)
+    assert sum(clock.sleeps) == pytest.approx(timeout, abs=1e-9)
+
+
+@pytest.mark.parametrize('dlc', [9, 12, 15])
+def test_classic_dlc_codes_above_8_mean_8_bytes(driver, dlc):
+    data = bytes(range(8))
+    frame = backend.encode(can.Message(arbitration_id=0x123, is_extended_id=False, data=data))
+    frame.dlc = dlc
+    driver.rx.append(frame)
+    with backend.KvaserMacBus(channel=2) as bus:
+        message = bus.recv(1.0)
+    assert (message.arbitration_id, message.dlc, bytes(message.data)) == (0x123, 8, data)
+
+
+def test_error_frames_are_not_read_as_socketcan_error_classes():
+    frame = backend.Frame(id=0x40, flags=backend.FLAG_ERROR, dlc=4)  # 0x40: bus off in SocketCAN
+    message = backend.decode(frame, 1.0, 0)
+    assert message.is_error_frame and message.arbitration_id == 0
+    info = decode_error_frame(message)
+    assert info.state is None and info.kinds == ('unspecified',)
+
+
+def test_receive_queue_overflows_are_logged_once(driver, caplog, monkeypatch):
+    monkeypatch.setattr(backend, 'HEALTH_CHECK_S', 0)
+    with backend.KvaserMacBus(channel=2) as bus:
+        assert bus.recv(0) is None and not caplog.records
+        driver.overflows = 3
+        driver.rx.append(backend.encode(can.Message(arbitration_id=1)))
+        assert bus.recv(1.0).arbitration_id == 1  # Also noticed while frames keep arriving
+        bus.recv(0)
+        driver.overflows = 5
+        bus.recv(0)
+    assert [record.getMessage().split(', ')[1] for record in caplog.records] == ['3 frame(s) lost', '2 frame(s) lost']
+
+
+@pytest.mark.parametrize('board', [-1, backend.BOARD_PRESENT])  # Unplugged; unplugged and plugged in again
+def test_an_unplugged_adapter_ends_reception_after_the_queued_frames(driver, monkeypatch, board):
+    monkeypatch.setattr(backend, 'HEALTH_CHECK_S', 0)
+    with backend.KvaserMacBus(channel=2) as bus:
+        assert bus.recv(0) is None
+        driver.rx.append(backend.encode(can.Message(arbitration_id=1)))
+        driver.opened.clear()
+        driver.boards = {2: (0, board)}
+        assert bus.recv(1.0).arbitration_id == 1
+        with pytest.raises(can.CanOperationError, match='disconnected'):
+            bus.recv()
+
+
+@pytest.mark.parametrize('clock', [24000000, 80000000])
+@pytest.mark.parametrize('bitrate', [5000, 33333, 40000, 83333, 95200, 200000, 400000])
+def test_classic_bitrates_without_a_driver_preset(driver, clock, bitrate):
+    driver.clock = clock
+    with backend.KvaserMacBus(channel=2, bitrate=bitrate):
+        nominal = driver.timing.btr.nominal
+    quanta = 1 + nominal.tseg1 + nominal.tseg2
+    assert clock / (nominal.brp * quanta) == pytest.approx(bitrate, rel=1 / 256)
+    assert nominal.tseg1 <= 16 and nominal.tseg2 <= 8 and nominal.sjw <= min(4, nominal.tseg2)
+    assert (1 + nominal.tseg1) / quanta == pytest.approx(0.8, abs=0.05)
+
+
+def test_an_impossible_classic_bitrate_is_reported(driver):
+    with pytest.raises(can.CanInitializationError, match='bit timing'):
+        backend.KvaserMacBus(channel=2, bitrate=970000)
+    assert driver.closed == [2]

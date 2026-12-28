@@ -196,7 +196,11 @@ Notes:
 - Receive-own-messages is a software echo of accepted writes.
 - `send()` retries while the adapter's transmit queue is full, until its timeout (`None` waits until the frame is
   queued or the bus is closed); the driver's write never waits for the bus acknowledge.
-- Lost or undecodable received frames are logged and skipped: reception goes on.
+- Frames dropped because the driver's receive queue was full are counted in the log, and undecodable frames are logged
+  and skipped: reception goes on.
+- Unplugging the adapter ends reception with an error; reconnect after plugging it in again.
+- Classic frames with a DLC of 9 to 15 are shown with 8 data bytes. Error frames are shown without a cause, as the
+  meaning of the identifier the driver gives them is not documented.
 - Device timestamps are anchored to the host's wall clock at the first received frame.
 - Leaf v3 USB discovery, initialisation, listen-only start/stop and classic CAN receive and transmit at 500 kbit/s
   have been checked on physical hardware; on-wire CAN FD and sustained bus load are untested.

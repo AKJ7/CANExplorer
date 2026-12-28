@@ -26,7 +26,7 @@ INTERFACE = 'kvaser_mac'
 CHANNELS = range(8)  # MacCAN 0.3.4 exposes channel indices 0–7.
 MODE_MONITOR, MODE_ERROR_FRAMES, MODE_FD, MODE_BRS = 0x01, 0x02, 0x80, 0x40
 FLAG_EXTENDED, FLAG_REMOTE, FLAG_FD, FLAG_BRS, FLAG_ESI, FLAG_ERROR = 1, 2, 4, 8, 16, 128
-PROPERTY_CAN_CLOCK = 23
+PROPERTY_CAN_CLOCK, PROPERTY_RX_OVERFLOWS = 23, 29
 # can_test results (CANBRD_*): present and free, present but opened by someone (this application included)
 BOARD_PRESENT, BOARD_OCCUPIED = 0, 1
 # CAN API V3 return codes the backend handles itself
@@ -38,6 +38,9 @@ READ_SLICE_MS = 10
 # can_write never waits for space in the transmit queue (it returns TX_BUSY at once, and a timeout only waits for the
 # acknowledge on the bus), so a full queue is retried at this interval until the caller's timeout
 SEND_RETRY_S = 0.001
+# can_read reports neither frames dropped by a full receive queue nor an unplugged adapter (it only looks at the
+# driver's queue), so the receive loop asks the driver for both at this interval
+HEALTH_CHECK_S = 0.5
 # The library the macOS bundle ships, next to this module (PyInstaller and Nuitka keep the package layout)
 BUNDLED_LIBRARY = Path(__file__).resolve().parent / 'maccan' / 'libUVCANKVL.dylib'
 LENGTHS = (0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 24, 32, 48, 64)
@@ -156,6 +159,31 @@ def check(rc: int, operation: str, exception: type[can.CanError] = can.CanOperat
     return rc
 
 
+def classic_timing(clock: int, bitrate: int, sample_point: float = 80.0) -> Nominal:
+    """The classic CAN timing closest to a bitrate, then to a sample point (ValueError when there is none).
+
+    can.BitTiming limits the prescaler to 32, too little for low bitrates at 80 MHz. MacCAN accepts up to 1024; the
+    segments keep the classic controller limits, which every supported adapter takes.
+    """
+    solutions = []
+    for quanta in range(8, 26):
+        brp = round(clock / (bitrate * quanta))
+        if not 1 <= brp <= 1024:
+            continue
+        error = abs(clock / (brp * quanta) - bitrate)
+        if error > bitrate / 256:
+            continue
+        tseg1 = min(round(sample_point / 100 * quanta) - 1, 16)
+        tseg2 = quanta - tseg1 - 1
+        if tseg2 <= 8:
+            deviation = abs((1 + tseg1) / quanta * 100 - sample_point)
+            solutions.append((error, deviation, brp, tseg1, tseg2))
+    if not solutions:
+        raise ValueError('no suitable bit timing found')
+    _, _, brp, tseg1, tseg2 = min(solutions)
+    return Nominal(brp, tseg1, tseg2, min(tseg2, 4), 0)
+
+
 def make_bitrate(lib: Any, handle: int, bitrate: int, fd: bool, data_bitrate: int) -> Bitrate:
     result = Bitrate()
     if not fd and bitrate in CLASSIC:
@@ -176,8 +204,7 @@ def make_bitrate(lib: Any, handle: int, bitrate: int, fd: bool, data_bitrate: in
                 Data(timing.data_brp, timing.data_tseg1, timing.data_tseg2, timing.data_sjw),
             )
         else:
-            timing = can.BitTiming.from_sample_point(clock.value, bitrate, 80.0)
-            result.btr = Timing(clock.value, Nominal(timing.brp, timing.tseg1, timing.tseg2, timing.sjw, 0), Data())
+            result.btr = Timing(clock.value, classic_timing(clock.value, bitrate), Data())
     except ValueError as exc:
         raise can.CanInitializationError(
             f'Cannot calculate exact bit timing for {bitrate} / {data_bitrate}: {exc}'
@@ -219,18 +246,21 @@ def decode(frame: Frame, timestamp: float, channel: int) -> can.Message:
     flags = frame.flags
     fd = bool(flags & FLAG_FD)
     remote = bool(flags & FLAG_REMOTE)
-    if frame.dlc > (15 if fd else 8):
+    error = bool(flags & FLAG_ERROR)
+    if frame.dlc > 15:
         raise can.CanOperationError(f'MacCAN returned invalid DLC {frame.dlc}')
-    length = LENGTHS[frame.dlc]
+    # Classic CAN allows the DLC codes 9 to 15 too: they mean 8 bytes, and Hydra adapters pass them through
+    length = LENGTHS[frame.dlc if fd else min(frame.dlc, 8)]
     return can.Message(
         timestamp=timestamp,
-        arbitration_id=frame.id,
+        # The identifier of an error frame has no documented meaning, but would be read as SocketCAN error classes
+        arbitration_id=0 if error else frame.id,
         is_extended_id=bool(flags & FLAG_EXTENDED),
         is_remote_frame=remote,
         is_fd=fd,
         bitrate_switch=bool(flags & FLAG_BRS),
         error_state_indicator=bool(flags & FLAG_ESI),
-        is_error_frame=bool(flags & FLAG_ERROR),
+        is_error_frame=error,
         dlc=length,
         data=bytes(frame.data[:length]) if not remote else b'',
         channel=channel,
@@ -259,6 +289,8 @@ class KvaserMacBus(can.BusABC):
         self._tx_lock = threading.Lock()
         self._echo = deque()
         self._timestamp_offset = None
+        self._lost_frames = 0
+        self._next_health_check = 0.0
         self._closed = False
         self._can_protocol = can.CanProtocol.CAN_FD if fd else can.CanProtocol.CAN_20
         self._listen_only = bool(listen_only)
@@ -327,9 +359,11 @@ class KvaserMacBus(can.BusABC):
                     return
             if rc != TX_BUSY:
                 check(rc, 'send')
-            if deadline is not None and time.monotonic() >= deadline:
+            # Never sleep past the deadline: the last attempt is made when it is reached
+            remaining = SEND_RETRY_S if deadline is None else deadline - time.monotonic()
+            if remaining <= 0:
                 check(rc, 'send', can.CanTimeoutError)
-            time.sleep(SEND_RETRY_S)
+            time.sleep(min(SEND_RETRY_S, remaining))
 
     def _recv_internal(self, timeout: Optional[float]) -> tuple[Optional[can.Message], bool]:
         deadline = None if timeout is None else time.monotonic() + max(0, timeout)
@@ -348,6 +382,9 @@ class KvaserMacBus(can.BusABC):
                 if self._echo:
                     return self._echo.popleft(), False
                 rc = self._lib.can_read(self._handle, C.byref(frame), wait)
+                if time.monotonic() >= self._next_health_check:
+                    self._check_health(rc)
+                    self._next_health_check = time.monotonic() + HEALTH_CHECK_S
                 if rc == 0:
                     message = self._received(frame)
                     if message is not None:
@@ -359,6 +396,22 @@ class KvaserMacBus(can.BusABC):
                 check(rc, 'receive')
             if deadline is not None and time.monotonic() >= deadline:
                 return None, False
+
+    def _check_health(self, rc: int) -> None:
+        """Log frames the driver dropped, and raise CanOperationError once an unplugged adapter's queue is empty."""
+        count = C.c_uint64()
+        if self._lib.can_property(self._handle, PROPERTY_RX_OVERFLOWS, C.byref(count), C.sizeof(count)) == 0:
+            if count.value > self._lost_frames:
+                lost = count.value - self._lost_frames
+                logger.warning(f'MacCAN channel {self.channel}: receive queue overflow, {lost} frame(s) lost')
+            self._lost_frames = count.value
+        if rc != RX_EMPTY:
+            return
+        # The driver reports a channel this bus holds open as occupied. Anything else: the adapter was removed, or
+        # removed and plugged in again, which does not revive the open channel
+        status = C.c_int(BOARD_OCCUPIED)
+        if self._lib.can_test(self.channel, 0, None, C.byref(status)) == 0 and status.value != BOARD_OCCUPIED:
+            raise can.CanOperationError(f'Kvaser adapter on channel {self.channel} was disconnected')
 
     def _received(self, frame: Frame) -> Optional[can.Message]:
         """The python-can message of a received frame, or None (logged) for a frame that cannot be decoded."""
