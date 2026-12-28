@@ -236,6 +236,7 @@ support and the Linux kernel drivers.
 | PEAK PCAN (`pcan`) | PCAN-USB, PCAN-USB FD, PCAN-PCI(e), PCAN-LAN | Windows, Linux, macOS |
 | Vector (`vector`) | VN16xx, VN56xx and other XL Driver Library devices, Vector virtual channels | Windows |
 | Kvaser (`kvaser`) | Leaf, U100, Memorator, USBcan | Windows, Linux |
+| Kvaser Mac (`kvaser_mac`) | Leaf Light v2, Leaf Pro HS v2, U100P, Leaf v3 (MacCAN driver, bundled) | macOS |
 | IXXAT (`ixxat`) | HMS IXXAT USB-to-CAN, CAN-IB | Windows |
 | ETAS (`etas`) | ES581, ES582, ES584, ES891 (BOA) | Windows |
 | Intrepid neoVI (`neovi`) ¹ | neoVI, ValueCAN, RAD-Galaxy | Windows, Linux, macOS |

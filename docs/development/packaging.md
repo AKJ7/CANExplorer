@@ -41,9 +41,19 @@ with `--extra mqtt --extra usb`): gs_usb, CANalyst-II and the panda through pyus
 `libusb-package` (LGPL-2.1, loaded as a shared library like python-can itself). The `drivers` extra is not bundled:
 `cantact` has no build for current Python versions and `python-ics` and `nixnet` need vendor drivers anyway.
 
+On macOS the build also compiles the MacCAN Kvaser driver for the [`kvaser_mac` interface](../reference/interfaces.md#kvaser-on-macos)
+and bundles it, so users need not build or patch it themselves. `packaging/maccan.py` fetches the pinned
+MacCAN-KvaserCAN 0.3.4 commit with git, applies `tools/maccan-leaf-v3.patch` (Leaf v3 support), builds
+`libUVCANKVL.dylib` for arm64 and x86_64 with the Xcode command line tools and keeps it in `build/maccan/`, where it is
+reused until the commit or the patch changes. The bundle gets it in `can_explorer/core/interfaces/maccan/`, with its
+BSD-2-Clause license (MacCAN-KvaserCAN is dual-licensed BSD-2-Clause / GPL-3.0-or-later). The build fails if the
+driver cannot be built or does not end up in the bundle; `--no-kvaser-mac` leaves it out. Run
+`uv run python packaging/maccan.py` on its own to build the driver for running from source.
+
 After building, the release workflow runs `--check-interfaces` on each bundle (see
 [Command line](../reference/command-line.md#canexplorer)): it fails the job when an interface or libusb does not
-load, which a build itself does not notice for modules that are only loaded by name. Run it on a local build with
+load, which a build itself does not notice for modules that are only loaded by name. A bundled MacCAN driver must
+load too (a wrong architecture or a broken signature fails here); elsewhere it is reported as optional. Run it on a local build with
 `dist/CANExplorer/CANExplorer --check-interfaces` (`dist/CANExplorer.app/Contents/MacOS/CANExplorer` on macOS).
 
 MF4 log files are only supported when asammdf is installed in the build environment. The release bundles are

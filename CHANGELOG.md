@@ -8,6 +8,16 @@ development stages are listed by date and commit, newest first.
 
 ## [Unreleased]
 
+### Added
+
+- **Kvaser USB CAN and CAN FD on macOS** (`KvaserMacBus`, `kvaser_mac`) through the MacCAN driver, with channel
+  discovery (channels already in use included), classic and FD frames, and Leaf v3 support through a driver patch.
+  The macOS build compiles the patched driver (`packaging/maccan.py`) and bundles it, so the app needs no separate
+  install; `--check-interfaces` fails when the bundled driver does not load. A full transmit queue is retried until
+  the send timeout, frames lost to a full receive queue are logged, undecodable frames are skipped without stopping
+  reception, and unplugging the adapter is reported as an error. The MacCAN patch also reads the length and command
+  type of each Hydra message at its own offset when a USB packet contains several.
+
 ## [1.15.0] – 2026-12-21
 
 ### Added

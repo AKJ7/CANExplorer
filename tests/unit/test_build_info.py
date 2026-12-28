@@ -1,4 +1,5 @@
 import importlib.util
+import os
 import subprocess
 import sys
 import types
@@ -167,3 +168,65 @@ def test_macos_bundles_get_usage_descriptions_and_are_signed_again(monkeypatch, 
     assert info['CFBundleName'] == 'CANExplorer'
     assert 'Bluetooth' in info['NSBluetoothAlwaysUsageDescription'] and info['NSCameraUsageDescription']
     assert commands == [['codesign', '--force', '--deep', '--sign', '-', str(tmp_path / 'CANExplorer.app')]]
+
+
+def test_pyinstaller_bundles_the_maccan_driver_next_to_the_backend(monkeypatch, tmp_path):
+    pyinstaller = pytest.importorskip('PyInstaller.__main__')
+    build = _load_build_script()
+    calls = []
+    monkeypatch.setattr(pyinstaller, 'run', calls.append)
+    monkeypatch.setattr(build, 'DIST', tmp_path)
+    monkeypatch.setattr(build, 'add_macos_usage', lambda bundle: None)
+    (tmp_path / (f'{build.NAME}.app' if sys.platform == 'darwin' else build.NAME)).mkdir()
+    library = tmp_path / 'maccan' / 'libUVCANKVL.dylib'
+    build.build_pyinstaller(library)
+    arguments = calls[0]
+    folder = 'can_explorer/core/interfaces/maccan'
+    assert arguments[arguments.index('--add-binary') + 1] == f'{library}{os.pathsep}{folder}'
+    assert f'{library.parent / "LICENSE.BSD-2-Clause"}{os.pathsep}{folder}' in arguments
+    # The folder is where the backend looks for it
+    from can_explorer.core.interfaces import kvaser_mac
+
+    assert kvaser_mac.BUNDLED_LIBRARY.relative_to(ROOT).parent.as_posix() == folder
+
+
+def test_the_bundle_check_finds_the_maccan_driver(tmp_path):
+    build = _load_build_script()
+    bundle = tmp_path / 'CANExplorer.app'
+    library = tmp_path / 'libUVCANKVL.dylib'
+    with pytest.raises(SystemExit, match='missing'):
+        build.check_maccan_bundled(bundle, library)
+    bundled = bundle / 'Contents' / 'Frameworks' / 'can_explorer' / 'core' / 'interfaces' / 'maccan' / library.name
+    bundled.parent.mkdir(parents=True)
+    bundled.write_bytes(b'')
+    assert build.check_maccan_bundled(bundle, library) == bundled
+
+
+def test_the_maccan_driver_is_built_from_the_pinned_commit_with_the_patch(monkeypatch, tmp_path):
+    maccan = _load_build_script().load_maccan()
+    commands = []
+
+    def run(arguments, cwd):
+        commands.append([str(argument) for argument in arguments])
+        if arguments[:2] == ['make', '-C']:  # What the library Makefile leaves behind
+            built = cwd / 'Libraries' / 'CANAPI' / f'libUVCANKVL.{maccan.VERSION}.dylib'
+            built.parent.mkdir(parents=True)
+            built.write_bytes(b'dylib')
+            (cwd / maccan.LICENSE).write_text('BSD')
+
+    monkeypatch.setattr(maccan.sys, 'platform', 'darwin')
+    monkeypatch.setattr(maccan.shutil, 'which', lambda tool: f'/usr/bin/{tool}')
+    monkeypatch.setattr(maccan, '_run', run)
+    library = maccan.build_maccan(tmp_path)
+    assert library == tmp_path / 'libUVCANKVL.dylib' and library.read_bytes() == b'dylib'
+    assert (tmp_path / maccan.LICENSE).read_text() == 'BSD'
+    assert ['git', 'fetch', '--quiet', '--depth', '1', maccan.REPOSITORY, maccan.COMMIT] in commands
+    assert ['git', 'apply', str(maccan.PATCH)] in commands
+    assert commands[-1] == ['make', '-C', 'Libraries/CANAPI', 'BINARY=UNIVERSAL']
+    commands.clear()
+    assert maccan.build_maccan(tmp_path) == library and commands == []  # Same commit and patch: reused
+
+
+def test_the_maccan_patch_is_in_the_repository():
+    maccan = _load_build_script().load_maccan()
+    assert maccan.PATCH.is_file() and 'USB_LEAF_V3_PRODUCT_ID' in maccan.PATCH.read_text()
