@@ -62,3 +62,44 @@ def test_unavailable_calls_raise(monkeypatch):
         pcap_live.read_offline('whatever.pcap', lambda timestamp, data: None)
     with pytest.raises(pcap_live.PcapError, match='libpcap is not available'):
         pcap_live.PcapCapture('eth0', lambda timestamp, data: None).start()
+
+
+def test_no_packet_dll_fallback(mocker):
+    mocker.patch.object(pcap_live, 'sys', platform='win32')
+
+    mocker.patch.object(pcap_live.ctypes.util, 'find_library', return_value=None)
+
+    mock_cdll = mocker.patch.object(pcap_live.ctypes, 'CDLL', side_effect=OSError)
+
+    lib = pcap_live._load_library()
+
+    assert lib is None
+    mock_cdll.assert_called_once_with('wpcap.dll')
+
+
+def test_incompatible_library(mocker):
+    mocker.patch.object(pcap_live.ctypes.util, 'find_library', return_value=None)
+
+    mocker.patch.object(pcap_live.ctypes, 'CDLL', return_value=object())
+
+    assert pcap_live._load_library() is None
+
+
+def test_fallback_after_missing_symbols(mocker):
+    mocker.patch.object(pcap_live, 'sys', platform='win32')
+
+    mocker.patch.object(pcap_live.ctypes.util, 'find_library', return_value='incompatible.dll')
+
+    bad_lib = object()
+    good_lib = mocker.Mock()
+
+    mock_cdll = mocker.patch.object(pcap_live.ctypes, 'CDLL', side_effect=[bad_lib, good_lib])
+
+    lib = pcap_live._load_library()
+
+    assert lib is good_lib
+    assert mock_cdll.call_count == 2
+    assert mock_cdll.call_args_list == [
+        mocker.call('incompatible.dll'),
+        mocker.call('wpcap.dll'),
+    ]

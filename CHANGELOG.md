@@ -8,6 +8,12 @@ development stages are listed by date and commit, newest first.
 
 ## [Unreleased]
 
+### Fixed
+
+- Prevent a startup crash when a loaded libpcap library lacks required
+  symbols. Skip incompatible libraries and avoid using `Packet.dll`
+  as a fallback for `wpcap.dll` on Windows.
+
 ## [1.15.0] – 2026-12-21
 
 ### Added

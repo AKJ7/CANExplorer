@@ -23,7 +23,7 @@ LINKTYPE_ETHERNET = 1
 _LIBRARY_NAMES = {
     'linux': ['libpcap.so.1', 'libpcap.so.0.8', 'libpcap.so'],
     'darwin': ['libpcap.dylib', 'libpcap.A.dylib'],
-    'win32': ['wpcap.dll', 'Packet.dll'],
+    'win32': ['wpcap.dll'],
 }
 
 
@@ -62,13 +62,12 @@ def _load_library() -> Optional[ctypes.CDLL]:
     candidates += _LIBRARY_NAMES.get(sys.platform, ['libpcap.so'])
     for name in candidates:
         try:
-            return ctypes.CDLL(name)
-        except OSError:
+            lib = ctypes.CDLL(name)
+            _bind(lib)
+            return lib
+        except (OSError, AttributeError):
             continue
     return None
-
-
-_lib = _load_library()
 
 
 def _bind(lib: ctypes.CDLL) -> None:
@@ -91,8 +90,7 @@ def _bind(lib: ctypes.CDLL) -> None:
     lib.pcap_close.argtypes = [ctypes.c_void_p]
 
 
-if _lib is not None:
-    _bind(_lib)
+_lib = _load_library()
 
 
 def available() -> bool:

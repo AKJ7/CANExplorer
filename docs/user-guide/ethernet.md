@@ -111,6 +111,10 @@ traffic needs a **network tap** or a **mirror/SPAN port**, since a plain host on
 traffic addressed to it. You can also always capture with another tool (Wireshark and the like) and open the saved
 pcap/pcapng here.
 
+If no compatible libpcap library is found on Windows, CANExplorer
+still starts, but live Ethernet capture is unavailable. Install or
+repair Npcap to enable it.
+
 ## 10BASE-T1S
 
 10BASE-T1S (IEEE 802.3cg) is a multidrop automotive Ethernet physical layer: several nodes share one twisted pair
