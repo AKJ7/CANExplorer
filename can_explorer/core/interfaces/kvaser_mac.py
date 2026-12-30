@@ -346,10 +346,14 @@ class KvaserMacBus(can.BusABC):
         frame = encode(msg)
         # python-can: None waits until the frame is queued (or the bus closes), 0 does not wait
         deadline = None if timeout is None else time.monotonic() + max(0.0, timeout)
+        retry = False
         while True:
             with self._tx_lock:
                 if self._closed:
                     raise can.CanOperationError('Kvaser channel is closed')
+                # The sleep or the lock can end late: never queue a retry after the deadline
+                if retry and deadline is not None and time.monotonic() > deadline:
+                    check(TX_BUSY, 'send', can.CanTimeoutError)
                 rc = self._lib.can_write(self._handle, C.byref(frame), 0)
                 if rc == 0:
                     if self._receive_own:
@@ -364,6 +368,7 @@ class KvaserMacBus(can.BusABC):
             if remaining <= 0:
                 check(rc, 'send', can.CanTimeoutError)
             time.sleep(min(SEND_RETRY_S, remaining))
+            retry = True
 
     def _recv_internal(self, timeout: Optional[float]) -> tuple[Optional[can.Message], bool]:
         deadline = None if timeout is None else time.monotonic() + max(0, timeout)

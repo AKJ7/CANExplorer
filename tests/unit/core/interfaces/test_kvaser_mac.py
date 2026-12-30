@@ -294,6 +294,20 @@ def test_send_never_sleeps_past_its_timeout(driver, monkeypatch, timeout, writes
     assert sum(clock.sleeps) == pytest.approx(timeout, abs=1e-9)
 
 
+def test_send_does_not_retry_when_the_sleep_wakes_after_the_deadline(driver, monkeypatch):
+    class LateClock(FakeClock):
+        def sleep(self, seconds):
+            super().sleep(seconds + 0.0005)
+
+    driver.send_results.extend([backend.TX_BUSY, 0])
+    with backend.KvaserMacBus(channel=2) as bus:
+        monkeypatch.setattr(backend, 'time', LateClock())
+        with pytest.raises(can.CanTimeoutError):
+            bus.send(can.Message(arbitration_id=1), timeout=0.0005)
+    assert list(driver.send_results) == [0]  # One write only
+    assert driver.tx == []
+
+
 @pytest.mark.parametrize('dlc', [9, 12, 15])
 def test_classic_dlc_codes_above_8_mean_8_bytes(driver, dlc):
     data = bytes(range(8))
